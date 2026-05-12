@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>계약돋보기 — 데모 (편의점 가맹계약서)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans KR"', 'system-ui', 'sans-serif'] },
+          colors: {
+            ink: { 950: '#020617', 900: '#0F172A', 700: '#334155', 500: '#64748B', 400: '#94A3B8' },
+            cta: { 700: '#0369A1', 600: '#0284C7' },
+            paper: '#F8FAFC',
+            risk: { red: '#DC2626', amber: '#D97706', green: '#059669' },
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(2,6,23,0.04), 0 1px 3px rgba(2,6,23,0.06)',
+            cardHover: '0 4px 12px rgba(2,6,23,0.08), 0 2px 4px rgba(2,6,23,0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { font-family: 'Noto Sans KR', system-ui, sans-serif; background: #F8FAFC; color: #020617; }
+    .num-mono { font-variant-numeric: tabular-nums; }
+    .clause-anchor[data-active="true"] { background-color: #FEF3C7; transition: background 200ms; }
+    .underline-dotted { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: #94A3B8; }
+    .underline-dotted:hover { text-decoration-color: #0369A1; color: #0369A1; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(90deg); }
+    .chev { transition: transform 200ms; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-ink-900 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="font-semibold text-ink-900 leading-tight">계약돋보기</div>
+          <div class="text-xs text-ink-500 leading-tight">표준 · 통계 · 판례 비교 분석</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-ink-700 bg-slate-100 px-2.5 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>
+          체험 데모 — 사전 분석된 샘플 1건
+        </span>
+        <a href="#" class="text-sm text-ink-700 hover:text-ink-900 cursor-pointer">분석 시작</a>
+        <button class="text-sm font-medium bg-cta-700 hover:bg-cta-600 text-white px-3.5 py-1.5 rounded-md transition-colors duration-200 cursor-pointer">
+          내 계약서 분석 5만 원
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <!-- Hero / Summary -->
+    <section class="mb-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-5">
+        <div>
+          <div class="text-xs font-medium text-cta-700 uppercase tracking-wider mb-1.5">분석 완료</div>
+          <h1 class="text-2xl md:text-3xl font-bold text-ink-950 tracking-tight">
+            편의점 가맹계약서 · 정보공개서
+          </h1>
+          <p class="text-sm text-ink-500 mt-1">
+            업로드 파일: <span class="text-ink-700">cu_franchise_2026.pdf</span>
+            <span class="mx-2 text-ink-400">·</span>
+            <span>82페이지</span>
+            <span class="mx-2 text-ink-400">·</span>
+            <span class="num-mono">28.4초 만에 분석 완료</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-ink-500">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="10"></circle></svg>
+            Document Parse
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="10"></circle></svg>
+            Information Extract
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="10"></circle></svg>
+            Solar Pro 3
+          </span>
+        </div>
+      </div>
+
+      <!-- Metric cards -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-card">
+          <div class="text-xs text-ink-500 mb-1">총 조항 분석</div>
+          <div class="text-2xl font-semibold text-ink-950 num-mono">47<span class="text-base text-ink-400 ml-1">개</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-card">
+          <div class="flex items-center gap-1.5 text-xs text-risk-green mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>
+            표준 일치
+          </div>
+          <div class="text-2xl font-semibold text-ink-950 num-mono">38<span class="text-base text-ink-400 ml-1">개</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-card">
+          <div class="flex items-center gap-1.5 text-xs text-risk-amber mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+            통계와 상이
+          </div>
+          <div class="text-2xl font-semibold text-ink-950 num-mono">6<span class="text-base text-ink-400 ml-1">개</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-card">
+          <div class="flex items-center gap-1.5 text-xs text-risk-red mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+            판례상 위험
+          </div>
+          <div class="text-2xl font-semibold text-ink-950 num-mono">3<span class="text-base text-ink-400 ml-1">개</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2-pane layout -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: 계약서 원본 -->
+      <aside class="lg:col-span-5">
+        <div class="sticky top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-ink-700 uppercase tracking-wider">계약서 원본</h2>
+            <div class="flex items-center gap-2 text-xs text-ink-500">
+              <button class="hover:text-ink-900 cursor-pointer px-2 py-1 rounded hover:bg-slate-100">페이지 ←</button>
+              <span class="num-mono">14 / 82</span>
+              <button class="hover:text-ink-900 cursor-pointer px-2 py-1 rounded hover:bg-slate-100">→</button>
+            </div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-lg shadow-card overflow-hidden">
+            <div class="px-6 py-5 max-h-[640px] overflow-y-auto text-[13px] leading-7 text-ink-900">
+              <div class="text-center text-xs text-ink-500 mb-4 num-mono">— 14 —</div>
+
+              <p class="font-semibold mb-3">제8조 (가맹금)</p>
+              <p class="clause-anchor" data-clause="c8">
+                ① 가맹점주는 본 계약 체결 시 가맹본부에 가맹금 일금 일천만원 (₩10,000,000)을 지급한다. 가맹금은 본부의 상호·상표 사용권, 영업 노하우 전수, 초기 교육의 대가로 한다.
+              </p>
+              <p class="mt-2 clause-anchor" data-clause="c8">
+                ② 가맹금은 본 계약 해지 시에도 반환되지 아니한다. 단, 가맹본부의 귀책사유로 인한 해지의 경우 가맹사업법 제10조에 따른다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제10조 (로열티)</p>
+              <p class="clause-anchor" data-clause="c10">
+                가맹점주는 매월 영업총이익의 35%를 로열티로 가맹본부에 지급한다. 가맹본부는 해당 금원으로 시스템 운영, 광고, 물류 등의 비용을 충당한다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제13조 (계약의 해지 및 위약금)</p>
+              <p class="clause-anchor" data-clause="c13">
+                ① 다음 각 호의 사유가 발생한 경우, 가맹본부는 즉시 계약을 해지할 수 있다.
+              </p>
+              <ol class="list-decimal pl-6 mt-1 space-y-0.5 text-ink-700 clause-anchor" data-clause="c13">
+                <li>가맹점주가 본 계약상 의무를 30일 이상 불이행한 경우</li>
+                <li>가맹점주가 영업 중단 상태를 7일 이상 유지한 경우</li>
+                <li>본부의 영업 표준에 반복하여 위반한 경우</li>
+              </ol>
+              <p class="mt-2 clause-anchor" data-clause="c13">
+                ② 제1항의 사유로 계약이 해지된 경우, 가맹점주는 잔여 계약 기간 평균 월 매출액의 <mark class="bg-red-50 text-risk-red font-semibold px-1 rounded">6개월분</mark>에 해당하는 금액을 위약금으로 가맹본부에 지급한다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제15조 (영업시간)</p>
+              <p class="clause-anchor" data-clause="c15">
+                가맹점주는 <mark class="bg-amber-50 text-risk-amber font-semibold px-1 rounded">24시간 연중무휴</mark>로 점포를 운영하여야 한다. 영업시간 단축은 가맹본부의 서면 동의를 받은 경우에 한한다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제22조 (인테리어 및 시설)</p>
+              <p class="clause-anchor" data-clause="c22">
+                가맹점주는 본부가 지정한 협력업체를 통하여 인테리어 공사 및 시설 일체를 시공하여야 한다. 인테리어 비용은 통상 평당 350만 원 ~ 420만 원 수준이며, 5년 주기로 본부의 리뉴얼 요청에 따라 재시공의무가 있다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제25조 (영업지역 보호)</p>
+              <p class="clause-anchor" data-clause="c25">
+                가맹본부는 가맹점주의 점포 반경 <mark class="bg-amber-50 text-risk-amber font-semibold px-1 rounded">100m 이내</mark>에 동일 브랜드 신규 점포를 개설하지 아니한다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제30조 (계약 갱신)</p>
+              <p class="clause-anchor" data-clause="c30">
+                본 계약은 5년을 1기로 하며, 갱신 여부는 <mark class="bg-red-50 text-risk-red font-semibold px-1 rounded">가맹본부의 단독 재량</mark>에 의한다. 가맹점주는 갱신 거절에 대하여 이의를 제기할 수 없다.
+              </p>
+
+              <div class="mt-8 text-center text-xs text-ink-400 num-mono">— 다음 페이지 —</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: 조항별 태그 리스트 -->
+      <article class="lg:col-span-7">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-ink-700 uppercase tracking-wider">조항별 분석 결과</h2>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button class="px-2.5 py-1 rounded-md bg-ink-900 text-white cursor-pointer">위험순</button>
+            <button class="px-2.5 py-1 rounded-md text-ink-700 hover:bg-slate-100 cursor-pointer">조항순</button>
+          </div>
+        </div>
+
+        <ul class="space-y-2.5">
+          <!-- 위험 카드 1: 제13조 위약금 -->
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200 open:border-risk-red/30 open:shadow-cardHover" data-clause-link="c13">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-red bg-red-50 px-2 py-0.5 rounded border border-red-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                  판례상 위험
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제13조 — 잔여기간 6개월 위약금</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">통계 상위 5%, 유사 조항 무효 판례 존재</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-4">
+                <!-- 내 계약 -->
+                <div>
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs font-semibold text-ink-700">내 계약 — 제13조 ②</span>
+                  </div>
+                  <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                    "가맹점주는 잔여 계약 기간 평균 월 매출액의 6개월분에 해당하는 금액을 위약금으로 가맹본부에 지급한다."
+                  </blockquote>
+                </div>
+
+                <!-- 표준 비교 -->
+                <div class="bg-emerald-50/50 border border-emerald-100 rounded-md p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-green">
+                      <span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>
+                      표준 대비
+                    </div>
+                    <a href="#" class="text-xs underline-dotted text-ink-500 inline-flex items-center gap-1">
+                      공정위 가맹사업 표준약관 §17
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    </a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    표준약관은 "가맹점주에게 부당하게 과도한 경제적 부담을 지우지 아니한다"고 규정하며, 통상 <span class="font-semibold">잔여 영업이익의 N개월분</span> 기준 합리적 산정을 권고. <span class="text-risk-red font-semibold">"평균 월 매출액" 6개월분</span> 산정 방식은 표준 대비 산정 기준·기간 모두 가맹점주에게 불리.
+                  </p>
+                </div>
+
+                <!-- 시장 통계 비교 -->
+                <div class="bg-amber-50/50 border border-amber-100 rounded-md p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-amber">
+                      <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+                      시장 통계 대비
+                    </div>
+                    <a href="#" class="text-xs underline-dotted text-ink-500 inline-flex items-center gap-1">
+                      공정위 정보공개서 N=20건 분석
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    </a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6 mb-3">
+                    동종 편의점 가맹 평균 위약금 <span class="font-semibold num-mono">2.8개월</span>, 분포 80%가 <span class="font-semibold num-mono">3개월 이하</span>. 본 계약 <span class="text-risk-red font-semibold num-mono">6개월</span>은 분포 상위 <span class="text-risk-red font-semibold num-mono">5%</span> 수준.
+                  </p>
+                  <!-- 분포 시각화 -->
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-ink-500 w-20 num-mono shrink-0">1~2개월</span>
+                      <div class="flex-1 h-2 bg-amber-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-amber/60 rounded-full" style="width: 45%"></div>
+                      </div>
+                      <span class="text-xs text-ink-700 w-10 num-mono text-right">45%</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-ink-500 w-20 num-mono shrink-0">3개월</span>
+                      <div class="flex-1 h-2 bg-amber-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-amber/60 rounded-full" style="width: 35%"></div>
+                      </div>
+                      <span class="text-xs text-ink-700 w-10 num-mono text-right">35%</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-ink-500 w-20 num-mono shrink-0">4~5개월</span>
+                      <div class="flex-1 h-2 bg-amber-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-amber/60 rounded-full" style="width: 15%"></div>
+                      </div>
+                      <span class="text-xs text-ink-700 w-10 num-mono text-right">15%</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-risk-red w-20 num-mono shrink-0 font-semibold">6개월+</span>
+                      <div class="flex-1 h-2 bg-red-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-red rounded-full" style="width: 5%"></div>
+                      </div>
+                      <span class="text-xs text-risk-red w-10 num-mono text-right font-semibold">5% ← 본 계약</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- 판례 비교 -->
+                <div class="bg-red-50/50 border border-red-100 rounded-md p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-red">
+                      <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                      판례 대비
+                    </div>
+                    <a href="#" class="text-xs underline-dotted text-ink-500 inline-flex items-center gap-1">
+                      판례 원문 (국가법령정보센터)
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    </a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6 mb-2">
+                    <span class="font-semibold">대법원 2018다XXXXXX 판결</span> — 잔여 영업기간 매출액의 6개월분 위약금 조항을 <span class="text-risk-red font-semibold">"부당하게 과중한 손해배상 의무 부담" 불공정 약관</span>으로 판단, 약관규제법 제8조에 따라 <span class="text-risk-red font-semibold">무효</span>.
+                  </p>
+                  <p class="text-xs text-ink-500 italic">
+                    유사 판례: 서울고법 2020나YYYYYY, 부산지법 2019가합ZZZZZZ
+                  </p>
+                </div>
+
+                <!-- CTA -->
+                <div class="border-t border-slate-100 pt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div class="text-sm text-ink-700">
+                    이 조항은 분쟁 발생 가능성이 높습니다. 변호사 검토를 권장합니다.
+                  </div>
+                  <a href="#" class="inline-flex items-center gap-1.5 text-sm font-medium text-cta-700 hover:text-cta-600 underline-offset-4 hover:underline cursor-pointer whitespace-nowrap">
+                    변호사 상담 — 변협 변호사 검색 무료 연결
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+                  </a>
+                </div>
+              </div>
+            </details>
+          </li>
+
+          <!-- 위험 카드 2: 제30조 갱신 -->
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200 open:border-risk-red/30 open:shadow-cardHover" data-clause-link="c30">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-red bg-red-50 px-2 py-0.5 rounded border border-red-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                  판례상 위험
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제30조 — 갱신 본부 단독 재량</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">가맹사업법 §13 갱신요구권 제한 가능성, 판례 1건 무효</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-4">
+                <div>
+                  <div class="text-xs font-semibold text-ink-700 mb-2">내 계약 — 제30조</div>
+                  <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                    "갱신 여부는 가맹본부의 단독 재량에 의한다. 가맹점주는 갱신 거절에 대하여 이의를 제기할 수 없다."
+                  </blockquote>
+                </div>
+                <div class="bg-emerald-50/50 border border-emerald-100 rounded-md p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-green"><span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>표준 대비</div>
+                    <a href="#" class="text-xs underline-dotted text-ink-500">가맹사업법 §13</a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    가맹사업법 제13조는 가맹점주에게 <span class="font-semibold">최초 계약일로부터 10년 범위에서 갱신요구권</span>을 부여. 본 조항은 이 법정 권리를 사실상 배제하므로 강행규정 위반 가능성.
+                  </p>
+                </div>
+                <div class="bg-red-50/50 border border-red-100 rounded-md p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-red"><span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>판례 대비</div>
+                    <a href="#" class="text-xs underline-dotted text-ink-500">판례 원문</a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    <span class="font-semibold">대법원 2019다XXXXXX</span> — 갱신 거절을 본부 재량으로만 정한 조항은 가맹사업법 강행규정 회피로서 무효.
+                  </p>
+                </div>
+                <div class="border-t border-slate-100 pt-4 flex justify-end">
+                  <a href="#" class="inline-flex items-center gap-1.5 text-sm font-medium text-cta-700 hover:text-cta-600 cursor-pointer">변호사 상담 무료 연결 →</a>
+                </div>
+              </div>
+            </details>
+          </li>
+
+          <!-- 주의 카드: 제15조 24시간 -->
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200" data-clause-link="c15">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-amber bg-amber-50 px-2 py-0.5 rounded border border-amber-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+                  통계와 상이
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제15조 — 24시간 연중무휴 강제</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">2018년 가맹사업법 개정 후 심야 영업단축 권리 인정 — 본 계약 미반영</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-4">
+                <div>
+                  <div class="text-xs font-semibold text-ink-700 mb-2">내 계약 — 제15조</div>
+                  <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                    "가맹점주는 24시간 연중무휴로 점포를 운영하여야 한다. 영업시간 단축은 가맹본부의 서면 동의를 받은 경우에 한한다."
+                  </blockquote>
+                </div>
+                <div class="bg-emerald-50/50 border border-emerald-100 rounded-md p-4">
+                  <div class="flex items-center gap-2 text-xs font-semibold text-risk-green mb-2"><span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>표준 대비 — 가맹사업법 §12-2</div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    가맹사업법 제12조의2는 <span class="font-semibold">"질병, 가족 돌봄, 6개월 연속 손실"</span> 등 사유 시 가맹점주에게 <span class="font-semibold">심야 영업단축 청구권</span>을 부여. 본 계약 조항은 이를 본부 동의로 제한.
+                  </p>
+                </div>
+                <div class="bg-amber-50/50 border border-amber-100 rounded-md p-4">
+                  <div class="flex items-center gap-2 text-xs font-semibold text-risk-amber mb-2"><span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>시장 통계 — 정보공개서 N=20</div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    동종 편의점 가맹의 <span class="font-semibold num-mono">65%</span>는 심야 영업단축 조건을 계약서에 명시. 본 계약은 명시 없음 — 분쟁 시 본부 재량 우위.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </li>
+
+          <!-- 주의 카드: 제22조 인테리어 -->
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200" data-clause-link="c22">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-amber bg-amber-50 px-2 py-0.5 rounded border border-amber-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+                  통계와 상이
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제22조 — 본부 지정업체 인테리어 강제</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">시장 평균 인테리어 비용 평당 280만 원 — 본 계약 350~420만 원 (25~50% 상회)</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5">
+                <p class="text-sm text-ink-700">상세 비교 (펼침 — 데모 단축)</p>
+              </div>
+            </details>
+          </li>
+
+          <!-- 주의 카드: 제25조 영업지역 -->
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200" data-clause-link="c25">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-amber bg-amber-50 px-2 py-0.5 rounded border border-amber-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+                  통계와 상이
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제25조 — 영업지역 보호 100m</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">동종 편의점 평균 보호 거리 215m — 본 계약 100m (절반 이하)</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5">
+                <p class="text-sm text-ink-700">상세 비교 (펼침 — 데모 단축)</p>
+              </div>
+            </details>
+          </li>
+
+          <!-- 표준 일치 카드: 제8조 -->
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200" data-clause-link="c8">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-green bg-emerald-50 px-2 py-0.5 rounded border border-emerald-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>
+                  표준 일치
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제8조 — 가맹금 1,000만 원</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">동종 평균 950만 원, 표준 범위 — 별다른 주의 사항 없음</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5">
+                <p class="text-sm text-ink-700">상세 비교 (펼침 — 데모 단축)</p>
+              </div>
+            </details>
+          </li>
+        </ul>
+
+        <!-- 분석 자세히 보기 + 변호사 종합 -->
+        <div class="mt-6 bg-gradient-to-b from-slate-50 to-white border border-slate-200 rounded-lg p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="font-semibold text-ink-950">위험 조항 3건 — 변호사 종합 검토 권장</h3>
+              <p class="text-sm text-ink-500 mt-1">분석된 위험 3건을 변호사가 확인하면 평균 검토료 30~50만 원 수준.</p>
+            </div>
+            <a href="#" class="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium bg-cta-700 hover:bg-cta-600 text-white px-3.5 py-2 rounded-md transition-colors duration-200 cursor-pointer">
+              변협 변호사 검색
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 면책 -->
+    <section class="mt-12 max-w-3xl mx-auto">
+      <div class="bg-slate-100 border border-slate-200 rounded-lg p-5 text-sm text-ink-700 leading-6">
+        <div class="font-semibold text-ink-900 mb-2">면책 / 서비스 안내</div>
+        <p>
+          본 서비스는 <span class="font-semibold">표준계약서 · 시장 통계 · 판례와의 비교 사실만 제공</span>하며, 위법 여부 또는 개별 사건의 결과에 대한 법률 판단을 내리지 않습니다. 변호사법 제109조에 따른 법률 자문은 변호사로부터 별도로 받으시기 바랍니다. 변호사 연결은 변협 변호사 검색 페이지로의 무료 송출이며 본 서비스는 별도의 수수료를 수취하지 않습니다.
+        </p>
+      </div>
+      <div class="text-center text-xs text-ink-400 mt-6">
+        계약돋보기 — 연고전 AI 해커톤 2026 (Business Track) · 팀 집에가지마
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 카드 호버 → 좌측 원본 해당 조항 하이라이트
+    document.querySelectorAll('details[data-clause-link]').forEach((d) => {
+      const target = d.getAttribute('data-clause-link');
+      const anchors = document.querySelectorAll(`.clause-anchor[data-clause="${target}"]`);
+      const setActive = (on) => anchors.forEach((a) => a.setAttribute('data-active', on ? 'true' : 'false'));
+      d.addEventListener('mouseenter', () => setActive(true));
+      d.addEventListener('mouseleave', () => setActive(false));
+      d.addEventListener('toggle', () => {
+        if (d.open) {
+          setActive(true);
+          // 다른 카드는 닫음 (accordion behavior)
+          document.querySelectorAll('details[data-clause-link]').forEach((other) => {
+            if (other !== d) other.open = false;
+          });
+          // 좌측 원본을 해당 조항으로 스크롤
+          const firstAnchor = anchors[0];
+          if (firstAnchor) {
+            const container = firstAnchor.closest('.overflow-y-auto');
+            if (container) {
+              const offset = firstAnchor.offsetTop - container.offsetTop - 20;
+              container.scrollTo({ top: offset, behavior: 'smooth' });
+            }
+          }
+        } else {
+          setActive(false);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

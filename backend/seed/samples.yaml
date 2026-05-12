@@ -1,0 +1,36 @@
+samples:
+  - id: sample_01
+    title: "스타트업 백엔드 정규직 (정상)"
+    industry: "IT"
+    contract_type: "regular"
+    description: "표준에 부합하는 정규직 계약서 예시"
+    risk_summary: "안내 1-2건"
+    risk_tier: "low"
+    prebaked_report_id: "rpt_sample_01"
+    display_order: 1
+    html_path: "scripts/sample_html/sample_01.html"
+    pdf_path: "backend/seed/sample_pdfs/sample_01.pdf"
+
+  - id: sample_02
+    title: "카페 단시간 알바 (주의)"
+    industry: "외식"
+    contract_type: "part_time"
+    description: "수습·주휴·연차 등 표준과 차이가 있는 사례"
+    risk_summary: "검토 권장 3-4건"
+    risk_tier: "medium"
+    prebaked_report_id: "rpt_sample_02"
+    display_order: 2
+    html_path: "scripts/sample_html/sample_02.html"
+    pdf_path: "backend/seed/sample_pdfs/sample_02.pdf"
+
+  - id: sample_03
+    title: "IT 외주 계약 (위법 의심)"
+    industry: "IT"
+    contract_type: "fixed_term"
+    description: "경업금지·위약·해고예고 등 법령 위반 의심 조항 포함 사례"
+    risk_summary: "변호사 상담 권장 5-6건"
+    risk_tier: "high"
+    prebaked_report_id: "rpt_sample_03"
+    display_order: 3
+    html_path: "scripts/sample_html/sample_03.html"
+    pdf_path: "backend/seed/sample_pdfs/sample_03.pdf"

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>spec-5 D-5 위탁 고지 UI 후보 비교</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0F172A;
+      --cta:  #0369A1;
+      --bg:   #F8FAFC;
+      --slate-200: #E2E8F0;
+      --slate-400: #94A3B8;
+      --slate-500: #64748B;
+      --slate-700: #334155;
+      --red:   #DC2626;
+      --amber: #D97706;
+      --green: #059669;
+    }
+    html, body {
+      font-family: 'Noto Sans KR', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--navy);
+    }
+    .frame {
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(15,23,42,.05);
+      overflow: hidden;
+      position: relative;
+      min-height: 540px;
+    }
+    .frame-header {
+      background: var(--navy);
+      color: white;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.16);
+      color: white;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .frame-body {
+      padding: 24px;
+    }
+    .drop {
+      border: 2px dashed var(--slate-200);
+      border-radius: 8px;
+      padding: 28px 16px;
+      text-align: center;
+      color: var(--slate-500);
+      background: #fff;
+    }
+    .drop-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #F1F5F9;
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .notice-box {
+      margin-top: 16px;
+      background: #F1F5F9;
+      border: 1px solid #E2E8F0;
+      border-left: 3px solid var(--cta);
+      border-radius: 6px;
+      padding: 14px 16px;
+      font-size: 13px;
+      color: var(--slate-700);
+      line-height: 1.7;
+    }
+    .notice-box h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy);
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .notice-box ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .notice-box li + li { margin-top: 3px; }
+    .notice-box a {
+      color: var(--cta);
+      text-decoration: underline;
+      font-weight: 500;
+    }
+    .cta {
+      width: 100%;
+      background: var(--cta);
+      color: white;
+      padding: 12px 16px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .cta:hover { background: #075985; }
+    .cta:disabled {
+      background: #CBD5E1;
+      color: #94A3B8;
+      cursor: not-allowed;
+    }
+    .check-row {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--slate-700);
+    }
+    .check-row input { width: 16px; height: 16px; accent-color: var(--cta); }
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15,23,42,.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .modal {
+      background: white;
+      border-radius: 12px;
+      max-width: 420px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 10px 40px rgba(0,0,0,.3);
+    }
+    .modal h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body {
+      font-size: 13px;
+      color: var(--slate-700);
+      line-height: 1.7;
+    }
+    .modal-body ul { padding-left: 18px; margin: 8px 0; }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .modal-actions .ghost {
+      background: white;
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      cursor: pointer;
+      flex: 1;
+    }
+    .modal-actions .primary {
+      background: var(--cta);
+      color: white;
+      border: 0;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      flex: 2;
+    }
+    .label {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--slate-500);
+      margin-bottom: 10px;
+    }
+    .label .opt-name {
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .summary-card {
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--slate-700);
+      line-height: 1.6;
+    }
+    .summary-card .pro { color: var(--green); font-weight: 600; }
+    .summary-card .con { color: var(--red); font-weight: 600; }
+    .icon {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex: none;
+    }
+    .pulse {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--amber);
+      color: white;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="p-8">
+
+  <div class="max-w-7xl mx-auto">
+    <h1 class="text-xl font-bold mb-1">spec-5 D-5 — 위탁 고지 UI 후보 비교</h1>
+    <p class="text-sm text-slate-500 mb-6">업로드 페이지의 동의/고지 표시 방식 4 안. 시각 비교용 mockup.</p>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+      <!-- ====== 옵션 (b) 매 업로드 modal ====== -->
+      <div>
+        <div class="label">
+          <span class="opt-name">(b) 매 업로드 modal</span>
+          <span>dismiss → 다음 업로드 시 다시 표시</span>
+        </div>
+        <div class="frame">
+          <div class="frame-header">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>
+            계약돋보기 · 업로드
+            <span class="badge ml-auto">옵션 b</span>
+          </div>
+          <div class="frame-body">
+            <div class="drop">
+              <svg class="icon mx-auto mb-2" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              계약서 PDF/HWP/DOCX 를 끌어다 놓거나 클릭해서 선택
+            </div>
+            <button class="cta mt-4">분석 시작</button>
+          </div>
+
+          <!-- 모달 overlay -->
+          <div class="modal-overlay">
+            <div class="modal">
+              <h3>
+                <svg class="icon" style="width:18px;height:18px;color:var(--cta)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                분석 시작 전 알려드립니다
+              </h3>
+              <div class="modal-body">
+                <ul>
+                  <li>본문은 분석을 위해 Upstage AI 에 일시 전송됩니다.</li>
+                  <li>주민번호·계좌·카드 등 민감 정보는 전송 전 가려집니다.</li>
+                  <li>분석 후 데이터 저장 여부는 결과 화면에서 선택하실 수 있습니다 (디폴트: 저장 안 함).</li>
+                </ul>
+                <a href="#">개인정보 처리방침 자세히</a>
+              </div>
+              <div class="modal-actions">
+                <button class="ghost">취소</button>
+                <button class="primary">동의하고 분석 시작</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="summary-card mt-3">
+          <span class="pro">+</span> 매번 능동 동의 (망각 차단) ·
+          <span class="con">-</span> 매번 dismiss 반복 → "안 읽고 닫는" 패턴 강화, 시연 마찰
+        </div>
+      </div>
+
+      <!-- ====== 옵션 (α) inline 영구 + 매 업로드 체크박스 ====== -->
+      <div>
+        <div class="label">
+          <span class="opt-name">(α) inline 영구 + 매번 체크박스</span>
+          <span>분석 시작 비활성, 체크 후 활성</span>
+        </div>
+        <div class="frame">
+          <div class="frame-header">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>
+            계약돋보기 · 업로드
+            <span class="badge ml-auto">옵션 α</span>
+          </div>
+          <div class="frame-body">
+            <div class="drop">
+              <svg class="icon mx-auto mb-2" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              <div class="drop-file">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                근로계약서_2026.pdf · 142 KB
+              </div>
+            </div>
+
+            <div class="notice-box">
+              <h4>
+                <svg class="icon" style="color:var(--cta)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                분석 시작 전 알려드립니다
+              </h4>
+              <ul>
+                <li>본문은 분석을 위해 Upstage AI 에 일시 전송됩니다 (처리 위탁)</li>
+                <li>주민번호·계좌·카드 등 민감 정보는 전송 전 가려집니다</li>
+                <li>분석 후 데이터 저장 여부는 결과 화면에서 선택하실 수 있습니다 (디폴트: 저장 안 함)</li>
+              </ul>
+              <div class="mt-2"><a href="#">개인정보 처리방침 자세히</a></div>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" />
+              <span>위 내용을 확인했습니다</span>
+            </label>
+
+            <button class="cta mt-3" disabled>분석 시작 (체크 후 활성화)</button>
+          </div>
+        </div>
+        <div class="summary-card mt-3">
+          <span class="pro">+</span> 환경 자체 (dismiss 불가) + 매번 명시 동의 ·
+          <span class="con">-</span> 매번 체크 1 클릭 마찰
+        </div>
+      </div>
+
+      <!-- ====== 옵션 (β) inline 영구, 체크박스 없음 ====== -->
+      <div>
+        <div class="label">
+          <span class="opt-name">(β) inline 영구, 체크박스 없음</span>
+          <span>안내 상시 visible, 자동 진행</span>
+        </div>
+        <div class="frame">
+          <div class="frame-header">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>
+            계약돋보기 · 업로드
+            <span class="badge ml-auto">옵션 β</span>
+          </div>
+          <div class="frame-body">
+            <div class="drop">
+              <svg class="icon mx-auto mb-2" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              <div class="drop-file">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                근로계약서_2026.pdf · 142 KB
+              </div>
+            </div>
+
+            <div class="notice-box">
+              <h4>
+                <svg class="icon" style="color:var(--cta)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                분석 시작 전 알려드립니다
+              </h4>
+              <ul>
+                <li>본문은 분석을 위해 Upstage AI 에 일시 전송됩니다 (처리 위탁)</li>
+                <li>주민번호·계좌·카드 등 민감 정보는 전송 전 가려집니다</li>
+                <li>분석 후 데이터 저장 여부는 결과 화면에서 선택하실 수 있습니다 (디폴트: 저장 안 함)</li>
+              </ul>
+              <div class="mt-2"><a href="#">개인정보 처리방침 자세히</a></div>
+            </div>
+
+            <button class="cta mt-4">분석 시작</button>
+            <div class="text-xs text-slate-500 text-center mt-2">분석 시작 시 위 내용에 동의한 것으로 간주합니다</div>
+          </div>
+        </div>
+        <div class="summary-card mt-3">
+          <span class="pro">+</span> 마찰 0 + 안내 상시 가시 ·
+          <span class="con">-</span> 명시 동의 layer 없음 (§26 충족은 OK, 신뢰 narrative 한 단 약함)
+        </div>
+      </div>
+
+      <!-- ====== 옵션 (γ) modal + inline 영구 ====== -->
+      <div>
+        <div class="label">
+          <span class="opt-name">(γ) modal + inline 영구</span>
+          <span>첫 방문 modal 1 회 + inline 항상</span>
+        </div>
+        <div class="frame">
+          <div class="frame-header">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/></svg>
+            계약돋보기 · 업로드
+            <span class="badge ml-auto">옵션 γ</span>
+          </div>
+          <div class="frame-body">
+            <div class="drop">
+              <svg class="icon mx-auto mb-2" style="width:24px;height:24px" viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
+              <div class="drop-file">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+                근로계약서_2026.pdf · 142 KB
+              </div>
+            </div>
+
+            <div class="notice-box">
+              <h4>
+                <svg class="icon" style="color:var(--cta)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+                분석 시작 전 알려드립니다
+              </h4>
+              <ul>
+                <li>본문은 분석을 위해 Upstage AI 에 일시 전송됩니다 (처리 위탁)</li>
+                <li>주민번호·계좌·카드 등 민감 정보는 전송 전 가려집니다</li>
+                <li>분석 후 데이터 저장 여부는 결과 화면에서 선택하실 수 있습니다 (디폴트: 저장 안 함)</li>
+              </ul>
+              <div class="mt-2"><a href="#">개인정보 처리방침 자세히</a></div>
+            </div>
+
+            <button class="cta mt-4">분석 시작</button>
+          </div>
+
+          <!-- 첫 방문 modal -->
+          <div class="modal-overlay">
+            <div class="modal">
+              <span class="pulse">첫 방문만</span>
+              <h3>
+                <svg class="icon" style="width:18px;height:18px;color:var(--cta)" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+                계약돋보기에 오신 것을 환영합니다
+              </h3>
+              <div class="modal-body">
+                <p class="mb-2">시작하기 전에 데이터 정책을 알려드립니다.</p>
+                <ul>
+                  <li>본문은 분석을 위해 Upstage AI 에 일시 전송됩니다</li>
+                  <li>민감 정보 (RRN/계좌/카드) 는 전송 전 가려집니다</li>
+                  <li>결과 저장은 결과 화면에서 선택 (디폴트: 저장 안 함)</li>
+                </ul>
+                <a href="#">처리방침 자세히</a>
+              </div>
+              <div class="modal-actions">
+                <button class="primary" style="flex:1">확인하고 시작</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="summary-card mt-3">
+          <span class="pro">+</span> 첫 방문 강조 + 이후 inline 으로 망각 차단 ·
+          <span class="con">-</span> 모달 1 회는 "이미 보았다" 가짜 동의 패턴 잔존, 그 후 사용자는 inline 도 안 읽을 가능성
+        </div>
+      </div>
+
+    </div>
+
+    <div class="mt-8 p-4 bg-white border border-slate-200 rounded-lg text-sm text-slate-600">
+      <strong class="text-slate-900">읽는 법</strong> · 각 frame 은 업로드 페이지 시안. 옵션 b 와 γ 는 modal overlay 가 덮인 상태로 표시. 옵션 α 는 체크박스 미체크 → 분석 시작 버튼 비활성. β 는 체크박스 없이 자동 진행. 데모 디자인 토큰 (Navy + Blue CTA + slate 배경 + Noto Sans KR) 따름.
+    </div>
+  </div>
+
+</body>
+</html>

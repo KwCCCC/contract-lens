@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>계약돋보기 — 운영자 대시보드 (spec-14)</title>
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --paper:           210 40% 98%;
+    --ink-950:         222 84%  5%;
+    --ink-900:         222 47% 11%;
+    --ink-700:         215 25% 27%;
+    --ink-500:         215 19% 35%;
+    --ink-400:         215 20% 65%;
+    --ink-200:         214 32% 91%;
+    --cta-700:         201 96% 32%;
+    --cta-600:         200 98% 39%;
+    --risk-red:          0 72% 51%;
+    --risk-amber:       32 95% 44%;
+    --risk-green:      161 94% 30%;
+    --risk-bg-red:       0 86% 97%;
+    --risk-bg-amber:    48 100% 96%;
+    --risk-bg-green:   152 81% 96%;
+  }
+  html, body { font-family: 'Pretendard Variable', Pretendard, -apple-system, system-ui, sans-serif; background: hsl(var(--paper)); color: hsl(var(--ink-900)); }
+  .tnum { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: 'tnum' 1, 'lnum' 1; }
+  .t-display { font-weight: 800; letter-spacing: -0.02em; }
+  .t-stat    { font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; }
+  .t-h2      { font-weight: 600; letter-spacing: -0.01em; }
+  .t-h3      { font-weight: 600; }
+  .t-label   { font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+  .t-caption { font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+  .t-body-emph { font-weight: 600; }
+
+  .card { background: white; border: 1px solid hsl(var(--ink-200)); border-radius: 12px; }
+  .card-warn { background: hsl(var(--risk-bg-amber)); border-color: hsl(var(--risk-amber) / 0.35); }
+  .card-danger { background: hsl(var(--risk-bg-red)); border-color: hsl(var(--risk-red) / 0.35); }
+  .card-ok { background: white; }
+
+  .live-dot { width: 8px; height: 8px; border-radius: 999px; background: hsl(var(--risk-green)); position: relative; }
+  .live-dot::after { content: ''; position: absolute; inset: -4px; border-radius: 999px; background: hsl(var(--risk-green) / 0.35); animation: pulse 1.8s ease-out infinite; }
+  @keyframes pulse { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(2.2); opacity: 0; } }
+
+  table.dense { border-collapse: separate; border-spacing: 0; }
+  table.dense th, table.dense td { padding: 10px 14px; border-bottom: 1px solid hsl(var(--ink-200)); }
+  table.dense thead th { background: hsl(var(--paper)); color: hsl(var(--ink-500)); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; }
+  table.dense tbody tr:hover { background: hsl(var(--paper)); }
+
+  .bar-track { height: 6px; background: hsl(var(--ink-200)); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: hsl(var(--cta-700)); }
+  .bar-row-track { height: 4px; background: hsl(var(--ink-200) / 0.5); border-radius: 999px; overflow: hidden; }
+  .bar-row-fill  { height: 100%; border-radius: 999px; }
+
+  /* donut chart */
+  .donut-svg { transform: rotate(-90deg); }
+  .donut-seg { fill: none; stroke-width: 22; transition: stroke-width 0.2s; }
+  .donut-seg:hover { stroke-width: 26; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+
+  /* api 색상 팔레트 (Document = blue, Solar = amber, Embed/Rerank = slate) */
+  .c-doc-1   { background: #0369A1; } .s-doc-1   { stroke: #0369A1; }
+  .c-doc-2   { background: #0284C7; } .s-doc-2   { stroke: #0284C7; }
+  .c-doc-3   { background: #38BDF8; } .s-doc-3   { stroke: #38BDF8; }
+  .c-solar-1 { background: #D97706; } .s-solar-1 { stroke: #D97706; }
+  .c-solar-2 { background: #F59E0B; } .s-solar-2 { stroke: #F59E0B; }
+  .c-emb     { background: #475569; } .s-emb     { stroke: #475569; }
+  .c-rer     { background: #94A3B8; } .s-rer     { stroke: #94A3B8; }
+
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: hsl(var(--ink-200)); border-radius: 999px; }
+
+  /* token entry overlay (preview only) */
+  .gate-bg { background: linear-gradient(180deg, hsl(var(--paper)) 0%, hsl(var(--ink-200) / 0.6) 100%); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<!-- =========================================================
+     상태 1. 토큰 입력 게이트 (sessionStorage 미보유 시)
+     ========================================================= -->
+<section id="gate-preview" class="border-b border-[hsl(var(--ink-200))]">
+  <div class="max-w-[1280px] mx-auto px-8 py-10">
+    <div class="t-caption text-[hsl(var(--ink-500))] mb-4">상태 1 / 토큰 게이트</div>
+    <div class="gate-bg rounded-2xl border border-[hsl(var(--ink-200))] p-10 flex flex-col items-center text-center">
+      <div class="t-caption text-[hsl(var(--cta-700))] mb-3">contract magnifier · admin</div>
+      <h2 class="t-display text-[44px] leading-[1.05] mb-3">관리자 토큰 입력</h2>
+      <p class="text-[hsl(var(--ink-500))] mb-8 max-w-md">시연 운영자만 접근하는 페이지입니다. ADMIN_TOKEN 환경변수와 일치해야 합니다.</p>
+      <div class="w-full max-w-md flex flex-col gap-3">
+        <label class="t-label text-[11px] text-[hsl(var(--ink-500))] text-left">X-Admin-Token</label>
+        <input type="password" placeholder="••••••••••••••••••••••••••••••••" class="tnum px-4 py-3 rounded-lg border border-[hsl(var(--ink-200))] bg-white font-mono text-[15px] focus:outline-none focus:ring-2 focus:ring-[hsl(var(--cta-700))] focus:border-transparent" />
+        <button class="bg-[hsl(var(--cta-700))] hover:bg-[hsl(var(--cta-600))] text-white font-semibold py-3 rounded-lg transition-colors">접속</button>
+        <p class="text-[12px] text-[hsl(var(--ink-500))] mt-1">sessionStorage 에 저장 · 탭 닫으면 자동 폐기</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =========================================================
+     상태 2. 대시보드 본체
+     ========================================================= -->
+<section class="max-w-[1280px] mx-auto px-8 py-10">
+  <div class="t-caption text-[hsl(var(--ink-500))] mb-4">상태 2 / 대시보드 본체</div>
+
+  <!-- 헤더 -->
+  <header class="flex items-end justify-between mb-8">
+    <div>
+      <div class="t-caption text-[hsl(var(--cta-700))] mb-2">contract magnifier · admin</div>
+      <h1 class="t-display text-[40px] leading-[1.05]">운영자 대시보드</h1>
+      <p class="text-[hsl(var(--ink-500))] mt-2 text-[14px]">시연 라이브 모니터링 · 5초 자동 갱신</p>
+    </div>
+    <div class="flex items-center gap-6 text-[13px]">
+      <div class="flex items-center gap-2">
+        <span class="live-dot"></span>
+        <span class="t-body-emph text-[hsl(var(--ink-700))]">LIVE</span>
+      </div>
+      <div class="text-right">
+        <div class="t-label text-[10px] text-[hsl(var(--ink-500))]">UPTIME</div>
+        <div class="t-stat text-[16px] tnum">47h 23m</div>
+      </div>
+      <div class="text-right">
+        <div class="t-label text-[10px] text-[hsl(var(--ink-500))]">마지막 갱신</div>
+        <div class="t-stat text-[16px] tnum">14:08:32</div>
+      </div>
+      <button class="px-3 py-2 text-[12px] rounded-md border border-[hsl(var(--ink-200))] hover:bg-[hsl(var(--paper))] text-[hsl(var(--ink-700))]">토큰 재설정</button>
+    </div>
+  </header>
+
+  <!-- 카드 3개 -->
+  <div class="grid grid-cols-3 gap-4 mb-6">
+    <!-- running_jobs -->
+    <div class="card card-ok p-5">
+      <div class="t-label text-[10px] text-[hsl(var(--ink-500))] mb-3">실행 중 작업</div>
+      <div class="flex items-baseline gap-2">
+        <span class="t-stat text-[40px]">2</span>
+        <span class="text-[13px] text-[hsl(var(--ink-500))]">jobs</span>
+      </div>
+      <div class="mt-3 text-[12px] text-[hsl(var(--ink-500))]">TaskManager 정상</div>
+    </div>
+
+    <!-- total_cost_usd -->
+    <div class="card card-ok p-5">
+      <div class="t-label text-[10px] text-[hsl(var(--ink-500))] mb-3">총 누적 비용</div>
+      <div class="flex items-baseline gap-2">
+        <span class="text-[18px] t-stat text-[hsl(var(--ink-500))]">$</span>
+        <span class="t-stat text-[40px]">1.476</span>
+      </div>
+      <div class="mt-3 text-[12px] text-[hsl(var(--ink-500))]">257 calls · retention 30일</div>
+    </div>
+
+    <!-- cost_per_analysis_usd (단위경제 KPI) -->
+    <div class="card card-ok p-5">
+      <div class="t-label text-[10px] text-[hsl(var(--ink-500))] mb-3">분석 1건당 평균 비용</div>
+      <div class="flex items-baseline gap-2">
+        <span class="text-[18px] t-stat text-[hsl(var(--ink-500))]">$</span>
+        <span class="t-stat text-[40px]">0.057</span>
+      </div>
+      <div class="mt-3 text-[12px] text-[hsl(var(--ink-500))]">total / done_jobs · 26건 done</div>
+    </div>
+  </div>
+
+  <!-- cost share donut + 범례 -->
+  <div class="card mb-6 overflow-hidden">
+    <div class="flex items-center justify-between px-5 py-4 border-b border-[hsl(var(--ink-200))]">
+      <h2 class="t-h2 text-[18px]">Upstage 비용 분포 · 누적</h2>
+      <span class="t-caption text-[10px] text-[hsl(var(--ink-500))]">cost_events SUM by api</span>
+    </div>
+    <div class="grid grid-cols-5 gap-6 px-6 py-6 items-center">
+      <!-- donut SVG -->
+      <div class="col-span-2 flex items-center justify-center">
+        <div class="relative" style="width: 220px; height: 220px;">
+          <svg class="donut-svg" width="220" height="220" viewBox="0 0 200 200">
+            <circle cx="100" cy="100" r="80" fill="none" stroke="hsl(var(--ink-200))" stroke-width="22" />
+            <!-- segments, circumference = 502.65 -->
+            <circle class="donut-seg s-doc-1"   cx="100" cy="100" r="80" stroke-dasharray="228.79 502.65" stroke-dashoffset="0"      />
+            <circle class="donut-seg s-doc-2"   cx="100" cy="100" r="80" stroke-dasharray="159.39 502.65" stroke-dashoffset="-228.79"/>
+            <circle class="donut-seg s-doc-3"   cx="100" cy="100" r="80" stroke-dasharray="44.27 502.65"  stroke-dashoffset="-388.18"/>
+            <circle class="donut-seg s-solar-1" cx="100" cy="100" r="80" stroke-dasharray="36.79 502.65"  stroke-dashoffset="-432.45"/>
+            <circle class="donut-seg s-solar-2" cx="100" cy="100" r="80" stroke-dasharray="21.11 502.65"  stroke-dashoffset="-469.24"/>
+            <circle class="donut-seg s-emb"     cx="100" cy="100" r="80" stroke-dasharray="7.14 502.65"   stroke-dashoffset="-490.35"/>
+            <circle class="donut-seg s-rer"     cx="100" cy="100" r="80" stroke-dasharray="5.13 502.65"   stroke-dashoffset="-497.49"/>
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center">
+            <div class="t-caption text-[9px] text-[hsl(var(--ink-500))] mb-1">총 누적</div>
+            <div class="t-stat text-[28px] tnum">$1.476</div>
+            <div class="text-[11px] text-[hsl(var(--ink-500))] mt-1">257 calls</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 범례 -->
+      <div class="col-span-3">
+        <div class="t-caption text-[10px] text-[hsl(var(--ink-500))] mb-3">api 별 비중</div>
+        <ul class="space-y-2.5">
+          <li class="flex items-center gap-3 text-[13px]">
+            <span class="legend-dot c-doc-1"></span>
+            <span class="t-body-emph flex-1">document-parse</span>
+            <span class="text-[hsl(var(--ink-500))] tnum w-12 text-right">45.5%</span>
+            <span class="tnum w-16 text-right t-body-emph">$0.672</span>
+          </li>
+          <li class="flex items-center gap-3 text-[13px]">
+            <span class="legend-dot c-doc-2"></span>
+            <span class="t-body-emph flex-1">information-extract</span>
+            <span class="text-[hsl(var(--ink-500))] tnum w-12 text-right">31.7%</span>
+            <span class="tnum w-16 text-right t-body-emph">$0.468</span>
+          </li>
+          <li class="flex items-center gap-3 text-[13px]">
+            <span class="legend-dot c-doc-3"></span>
+            <span class="t-body-emph flex-1">document-classify</span>
+            <span class="text-[hsl(var(--ink-500))] tnum w-12 text-right">8.8%</span>
+            <span class="tnum w-16 text-right t-body-emph">$0.130</span>
+          </li>
+          <li class="flex items-center gap-3 text-[13px]">
+            <span class="legend-dot c-solar-1"></span>
+            <span class="t-body-emph flex-1">solar-pro-3 · synth</span>
+            <span class="text-[hsl(var(--ink-500))] tnum w-12 text-right">7.3%</span>
+            <span class="tnum w-16 text-right t-body-emph">$0.108</span>
+          </li>
+          <li class="flex items-center gap-3 text-[13px]">
+            <span class="legend-dot c-solar-2"></span>
+            <span class="t-body-emph flex-1">solar-pro-3 · match</span>
+            <span class="text-[hsl(var(--ink-500))] tnum w-12 text-right">4.2%</span>
+            <span class="tnum w-16 text-right t-body-emph">$0.062</span>
+          </li>
+          <li class="flex items-center gap-3 text-[13px]">
+            <span class="legend-dot c-emb"></span>
+            <span class="t-body-emph flex-1">embedding</span>
+            <span class="text-[hsl(var(--ink-500))] tnum w-12 text-right">1.4%</span>
+            <span class="tnum w-16 text-right t-body-emph">$0.021</span>
+          </li>
+          <li class="flex items-center gap-3 text-[13px]">
+            <span class="legend-dot c-rer"></span>
+            <span class="t-body-emph flex-1">reranker</span>
+            <span class="text-[hsl(var(--ink-500))] tnum w-12 text-right">1.0%</span>
+            <span class="tnum w-16 text-right t-body-emph">$0.015</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- per_api_stats 표 + recent_errors 사이드 -->
+  <div class="grid grid-cols-3 gap-4">
+    <!-- 표 (2/3 너비) -->
+    <div class="col-span-2 card overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[hsl(var(--ink-200))]">
+        <h2 class="t-h2 text-[18px]">Upstage 호출 통계 · 누적</h2>
+        <span class="t-caption text-[10px] text-[hsl(var(--ink-500))]">cost_events GROUP BY api, stage · retention 30일</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="dense w-full text-[13px]">
+          <thead>
+            <tr>
+              <th class="text-left">API / Stage</th>
+              <th class="text-right">호출</th>
+              <th class="text-right">avg latency</th>
+              <th class="text-right">avg tokens (in/out)</th>
+              <th class="text-right">avg cost</th>
+              <th class="text-right" style="min-width: 160px;">누적</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="t-body-emph">document-parse</div>
+                <div class="text-[11px] text-[hsl(var(--ink-500))] tracking-wider uppercase">parse</div>
+              </td>
+              <td class="text-right tnum">28</td>
+              <td class="text-right tnum">4,210 ms</td>
+              <td class="text-right tnum text-[hsl(var(--ink-500))]">— / —</td>
+              <td class="text-right tnum">$0.0240</td>
+              <td class="text-right">
+                <div class="tnum t-body-emph">$0.672</div>
+                <div class="bar-row-track mt-1.5 ml-auto" style="width: 120px;"><div class="bar-row-fill c-doc-1" style="width: 100%;"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="t-body-emph">information-extract</div>
+                <div class="text-[11px] text-[hsl(var(--ink-500))] tracking-wider uppercase">extract</div>
+              </td>
+              <td class="text-right tnum">26</td>
+              <td class="text-right tnum">3,180 ms</td>
+              <td class="text-right tnum text-[hsl(var(--ink-500))]">— / —</td>
+              <td class="text-right tnum">$0.0180</td>
+              <td class="text-right">
+                <div class="tnum t-body-emph">$0.468</div>
+                <div class="bar-row-track mt-1.5 ml-auto" style="width: 120px;"><div class="bar-row-fill c-doc-2" style="width: 69.6%;"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="t-body-emph">document-classify</div>
+                <div class="text-[11px] text-[hsl(var(--ink-500))] tracking-wider uppercase">classify</div>
+              </td>
+              <td class="text-right tnum">26</td>
+              <td class="text-right tnum">820 ms</td>
+              <td class="text-right tnum text-[hsl(var(--ink-500))]">— / —</td>
+              <td class="text-right tnum">$0.0050</td>
+              <td class="text-right">
+                <div class="tnum t-body-emph">$0.130</div>
+                <div class="bar-row-track mt-1.5 ml-auto" style="width: 120px;"><div class="bar-row-fill c-doc-3" style="width: 19.3%;"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="t-body-emph">solar-pro-3</div>
+                <div class="text-[11px] text-[hsl(var(--ink-500))] tracking-wider uppercase">synth</div>
+              </td>
+              <td class="text-right tnum">47</td>
+              <td class="text-right tnum">2,840 ms</td>
+              <td class="text-right tnum">1,850 / 420</td>
+              <td class="text-right tnum">$0.0023</td>
+              <td class="text-right">
+                <div class="tnum t-body-emph">$0.108</div>
+                <div class="bar-row-track mt-1.5 ml-auto" style="width: 120px;"><div class="bar-row-fill c-solar-1" style="width: 16.1%;"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="t-body-emph">solar-pro-3</div>
+                <div class="text-[11px] text-[hsl(var(--ink-500))] tracking-wider uppercase">match</div>
+              </td>
+              <td class="text-right tnum">52</td>
+              <td class="text-right tnum">1,920 ms</td>
+              <td class="text-right tnum">980 / 240</td>
+              <td class="text-right tnum">$0.0012</td>
+              <td class="text-right">
+                <div class="tnum t-body-emph">$0.062</div>
+                <div class="bar-row-track mt-1.5 ml-auto" style="width: 120px;"><div class="bar-row-fill c-solar-2" style="width: 9.2%;"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="t-body-emph">embedding</div>
+                <div class="text-[11px] text-[hsl(var(--ink-500))] tracking-wider uppercase">embed</div>
+              </td>
+              <td class="text-right tnum">26</td>
+              <td class="text-right tnum">680 ms</td>
+              <td class="text-right tnum">8,420 / —</td>
+              <td class="text-right tnum">$0.0008</td>
+              <td class="text-right">
+                <div class="tnum t-body-emph">$0.021</div>
+                <div class="bar-row-track mt-1.5 ml-auto" style="width: 120px;"><div class="bar-row-fill c-emb" style="width: 3.1%;"></div></div>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <div class="t-body-emph">reranker</div>
+                <div class="text-[11px] text-[hsl(var(--ink-500))] tracking-wider uppercase">match</div>
+              </td>
+              <td class="text-right tnum">52</td>
+              <td class="text-right tnum">340 ms</td>
+              <td class="text-right tnum text-[hsl(var(--ink-500))]">— / —</td>
+              <td class="text-right tnum">$0.0003</td>
+              <td class="text-right">
+                <div class="tnum t-body-emph">$0.015</div>
+                <div class="bar-row-track mt-1.5 ml-auto" style="width: 120px;"><div class="bar-row-fill c-rer" style="width: 2.2%;"></div></div>
+              </td>
+            </tr>
+            <tr style="background: hsl(var(--paper));">
+              <td class="t-body-emph">합계</td>
+              <td class="text-right tnum t-body-emph">257</td>
+              <td class="text-right tnum text-[hsl(var(--ink-500))]">—</td>
+              <td class="text-right tnum text-[hsl(var(--ink-500))]">—</td>
+              <td class="text-right tnum text-[hsl(var(--ink-500))]">—</td>
+              <td class="text-right t-stat text-[15px]">$1.476</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- recent_errors -->
+    <div class="card overflow-hidden flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-[hsl(var(--ink-200))]">
+        <h2 class="t-h2 text-[18px]">최근 에러</h2>
+        <span class="t-caption text-[10px] text-[hsl(var(--ink-500))]">latest 5</span>
+      </div>
+      <div class="scrollbar-thin overflow-y-auto" style="max-height: 420px;">
+        <!-- error 1 — 5분 이내 (강조) -->
+        <div class="px-5 py-4 border-b border-[hsl(var(--ink-200))]" style="background: hsl(var(--risk-bg-red));">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <span class="t-label text-[10px]" style="color: hsl(var(--risk-red));">2분 전</span>
+            <span class="text-[10px] tnum text-[hsl(var(--ink-500))]">14:06:14</span>
+          </div>
+          <div class="t-body-emph text-[13px] text-[hsl(var(--ink-900))] mb-1">UpstageRateLimitError</div>
+          <div class="text-[12px] text-[hsl(var(--ink-700))] leading-snug">parse semaphore 대기 중 client default timeout 30s 도달. job 7c41ab... synth stage 직전 실패.</div>
+          <div class="mt-2 text-[10px] tracking-wider uppercase font-mono text-[hsl(var(--ink-500))]">job_id 7c41ab92 · mode B</div>
+        </div>
+
+        <div class="px-5 py-4 border-b border-[hsl(var(--ink-200))]">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <span class="t-label text-[10px] text-[hsl(var(--ink-500))]">14분 전</span>
+            <span class="text-[10px] tnum text-[hsl(var(--ink-500))]">13:54:02</span>
+          </div>
+          <div class="t-body-emph text-[13px] text-[hsl(var(--ink-900))] mb-1">HwpSourceUnsupported</div>
+          <div class="text-[12px] text-[hsl(var(--ink-700))] leading-snug">HwpSource 휴리스틱 10MB 초과. 사용자 안내 카드 반환.</div>
+          <div class="mt-2 text-[10px] tracking-wider uppercase font-mono text-[hsl(var(--ink-500))]">job_id e9b3aa01 · mode B</div>
+        </div>
+
+        <div class="px-5 py-4 border-b border-[hsl(var(--ink-200))]">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <span class="t-label text-[10px] text-[hsl(var(--ink-500))]">1h 4m 전</span>
+            <span class="text-[10px] tnum text-[hsl(var(--ink-500))]">13:04:21</span>
+          </div>
+          <div class="t-body-emph text-[13px] text-[hsl(var(--ink-900))] mb-1">SolarJsonValidationError</div>
+          <div class="text-[12px] text-[hsl(var(--ink-700))] leading-snug">synth 응답 schema 불일치. reasoning_steps 필드 누락. fail-fast.</div>
+          <div class="mt-2 text-[10px] tracking-wider uppercase font-mono text-[hsl(var(--ink-500))]">job_id 4a0db77f · mode A</div>
+        </div>
+
+        <div class="px-5 py-4 border-b border-[hsl(var(--ink-200))]">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <span class="t-label text-[10px] text-[hsl(var(--ink-500))]">3h 17m 전</span>
+            <span class="text-[10px] tnum text-[hsl(var(--ink-500))]">10:51:08</span>
+          </div>
+          <div class="t-body-emph text-[13px] text-[hsl(var(--ink-900))] mb-1">SSE Force-Disconnect</div>
+          <div class="text-[12px] text-[hsl(var(--ink-700))] leading-snug">slow consumer queue full. EOF sentinel 송신.</div>
+          <div class="mt-2 text-[10px] tracking-wider uppercase font-mono text-[hsl(var(--ink-500))]">job_id a3f29c10 · mode B</div>
+        </div>
+
+        <div class="px-5 py-4">
+          <div class="flex items-start justify-between gap-2 mb-1">
+            <span class="t-label text-[10px] text-[hsl(var(--ink-500))]">8h 02m 전</span>
+            <span class="text-[10px] tnum text-[hsl(var(--ink-500))]">06:06:30</span>
+          </div>
+          <div class="t-body-emph text-[13px] text-[hsl(var(--ink-900))] mb-1">UpstageTimeoutError</div>
+          <div class="text-[12px] text-[hsl(var(--ink-700))] leading-snug">extract stage 30s 초과. 1회 retry 후 fail-fast.</div>
+          <div class="mt-2 text-[10px] tracking-wider uppercase font-mono text-[hsl(var(--ink-500))]">job_id b27ffd44 · mode B</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- footnote -->
+  <footer class="mt-8 pt-6 border-t border-[hsl(var(--ink-200))] text-[12px] text-[hsl(var(--ink-500))] flex items-center justify-between">
+    <div>spec-14 observability · 본 페이지 mockup (gitignore 권장)</div>
+    <div class="tnum">/api/v1/admin/health-snapshot · /admin</div>
+  </footer>
+</section>
+
+</body>
+</html>

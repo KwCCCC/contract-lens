@@ -1,0 +1,10 @@
+.superpowers/
+.env
+*.log
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.DS_Store
+
+backend/seed/_raw/

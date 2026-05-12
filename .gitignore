@@ -8,3 +8,20 @@ node_modules/
 .DS_Store
 
 backend/seed/_raw/
+
+data/contract.db
+data/contract.db-journal
+data/contract.db-wal
+data/contract.db-shm
+data/chroma/
+
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+frontend/.next/
+frontend/.vite/
+
+# T0-01 §spec-1 §1: frontend/src/types/ 는 generated 이지만 *git 추적* 한다 (gen drift 게이트). ignore 하지 않음.

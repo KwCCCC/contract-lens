@@ -17,6 +17,20 @@ if (typeof globalThis.localStorage === "undefined" || typeof globalThis.localSto
   Object.defineProperty(globalThis, "localStorage", { value: localStorageMock, writable: true });
 }
 
+if (typeof globalThis.IntersectionObserver === "undefined") {
+  class IntersectionObserverStub {
+    root: Element | null = null;
+    rootMargin = "";
+    thresholds: ReadonlyArray<number> = [];
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+    takeRecords() { return []; }
+  }
+  (globalThis as unknown as { IntersectionObserver: typeof IntersectionObserverStub }).IntersectionObserver =
+    IntersectionObserverStub;
+}
+
 if (typeof globalThis.EventSource === "undefined") {
   class EventSourceStub {
     onopen: ((ev: Event) => void) | null = null;

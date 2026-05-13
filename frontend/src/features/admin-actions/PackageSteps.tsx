@@ -129,7 +129,7 @@ export function PackageSteps({ token }: PackageStepsProps) {
         </div>
       </div>
       {STEPS.map((step, si) => (
-        <details key={step.id} open={si === 0}>
+        <details key={step.id} open={si === 0} data-step={step.id}>
           <summary className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm cursor-pointer list-none">
             <div className="flex items-center justify-between">
               <div>

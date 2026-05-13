@@ -1425,3 +1425,27 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-11~ 후속 task 영향 없음 (ItemDrilldown 은 StageProgress 의 closed sub-view)
   - T4-28~32 e2e (Tier 1 fake stream 시 retrieving 의 item label 표시) 는 textContent 기반으로 작성
 
+## D-66  T4-11 upload-modal = spec-12 §7.2 + spec-13 §12 SSOT (features/landing 영역, onSubmit 내장, ConfigResponse 필드 = allowed_extensions)
+
+- date: 2026-05-13
+- task: T4-11-upload-modal
+- spec_refs: [spec-12 §7.2, spec-12 §3.7, spec-12 §5.3, spec-13 §12, spec-13 §12.1, D-61, D-62]
+- 충돌:
+  - (1) 파일 위치: task body = `frontend/src/features/upload/UploadModal.tsx` 별도 영역 / spec-12 §7.1 + spec-13 §2.2 SSOT = `frontend/src/features/landing/UploadModal.tsx` (Landing 영역, LandingPage 의 hero zone 에서 open). D-61 의 "useAnalyze 의 LandingPage 책임 분리" 와 동일 정신 — Landing 영역이 UploadModal 의 책임
+  - (2) Props shape: task body = `{ open, onSubmit }` (onSubmit 외부 콜백) / spec-12 §7.2 + spec-13 §12 SSOT = `{ open, onClose, config }` (config = useConfig 결과 주입, onSubmit 은 modal 내부에서 api.POST + setQueryData + navigate). D-61 정신 = page-level hook 분리, modal 이 fetch 책임 자체 보유 (LandingPage 가 useConfig 호출 후 prop 으로 전달)
+  - (3) onSubmit 책임: task body = 외부 콜백 → 통과 / spec SSOT = 내부 `api.POST('/api/v1/jobs', body={file, consent_acknowledged: true})` + `sessionStorage.setItem('job_${job_id}_filename', file.name)` + Tier 1 (status='done') 시 `qc.setQueryData(['report', report_id], data.report)` + `navigate('/analyze/${job_id}', { replace: true, state: { tier1, reportId, fileName } })` / Tier 2 (status='queued') 시 navigate state 없이. spec 채택
+  - (4) ConfigResponse 필드명: spec-13 §12 본문 = `config.supported_extensions` / 실제 openapi schema + queries.ts D-62 CONFIG_FALLBACK = `config.allowed_extensions`. 의미 동일 (D-19 별칭 회피) → 실제 코드의 `allowed_extensions` 채택, spec-13 §12 본문은 후속 spec sync 시 별칭 정리 가능 (Tier 2 자율 채택)
+  - (5) 검증 메시지 텍스트: task body = "30MB" / "허용되지 않는 확장자" / spec-13 §12 SSOT = "최대 ${max_upload_mb}MB 까지 업로드 가능합니다" / "지원하지 않는 확장자입니다 (${ext})". spec 채택 (D-19 별칭 회피). test 도 같이 spec 매칭 텍스트로 작성 (/지원하지 않는 확장자/ + /30MB/ 둘 다 spec 본문 그대로 통과)
+  - (6) ProblemDetails 객체 형식: task body acceptance test = `onSubmit.mockRejectedValue({ type, title })` plain object / spec SSOT = `api.POST` reject 시 `ProblemError` 인스턴스. test 재작성 — api.POST mock 으로 ProblemError throw 후 errorMessage(e) 로 표시. spec 채택 (D-63 errorMessage 본체 SSOT)
+  - (7) errorMessage 사용: spec-13 §12 SSOT = `<InlineErrorBanner message={errorMessage(error)} />`. D-63 의 i18n/errors.ts 의 errorMessage(e) 그대로. 채택 (D-63 일관)
+  - (8) consent 체크박스: task body 미언급 / spec-13 §12.1 = ConsentCheckbox 필수 (위탁 고지, submit 버튼 disabled). spec 채택
+  - (9) Dialog UI: shadcn/ui Dialog 가 frontend 에 있는지 확인 필요 — 미설치라면 dialog 없이 div role="dialog" 단순 fallback (G-3 typecheck 우선)
+- 결정: spec-12 §7.2 + spec-13 §12 SSOT 완전 채택 (D-04 spec 우선 + D-19 별칭 회피 + D-61 LandingPage 책임 분리 + D-62 useConfig fallback + D-63 errorMessage SSOT). 파일 = `src/features/landing/UploadModal.tsx`, props = `{ open, onClose, config }`, fetch 내장 (api.POST + qc.setQueryData + navigate). config.allowed_extensions 필드 채택.
+- 실행:
+  - `frontend/src/features/landing/UploadModal.tsx` = spec-12 §7.2 + spec-13 §12 본체. useState (file/consent/isSubmitting/error) + useRef AbortController + useEffect cleanup. clientValidate(file) → ProblemError throw (about:blank, validation_error). onSubmit = api.POST → status='done' Tier 1 분기 setQueryData+navigate(state) / status='queued' Tier 2 분기 navigate(no state). catch ProblemError → setError(e) + setIsSubmitting(false). render = open prop 기반 conditional + file input (testid 'file-input') + consent checkbox + submit button (role 'button' name '업로드' or '분석 시작') + 에러 표시
+  - `frontend/src/features/landing/__tests__/UploadModal.test.tsx` = 4 test. (a) 30MB 초과 → 검증 메시지 "30MB" 포함. (b) 확장자 외 (.txt) → "지원하지 않는 확장자". (c) double-submit → api.POST mock 호출 1회만 (isSubmittingRef 가드). (d) ProblemError reject → errorMessage 표시. api.POST mock 은 vi.mock('@/api/client') + navigate mock 은 vi.mock('react-router-dom')
+- 영향:
+  - T4-12 landing (LandingPage 본체) = useConfig() + UploadModal 마운트 + hero zone 의 dashed border zone 클릭 시 open=true
+  - T4-20 analyze-page = sessionStorage 의 `job_${id}_filename` + router state.{tier1, reportId, fileName} 둘 다 source (D-61 useAnalyze 의 jobIdFromUrl + reportId 분기)
+  - shadcn/ui Dialog 미설치면 div role="dialog" 단순 fallback — 시각 폴리싱은 T4-33 demo-polish 에서 조정
+

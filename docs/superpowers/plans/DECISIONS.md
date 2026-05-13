@@ -1170,3 +1170,20 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - T3-22 CI drift = `cd frontend && pnpm gen && git diff --exit-code src/api/openapi.ts src/api/events.ts src/api/events.zod.ts` (client.ts/problem.ts 는 hand-written, drift 검증 대상 X)
   - frontend `VITE_API_BASE` env var 노출 (T0-09 의 env table 갱신 필요는 dev-only — Tier 2 기록)
+
+## D-55  T3-22 ci-drift = backend openapi.json/sse_schema.json + frontend src/api/{openapi,events,events.zod}.ts SSOT
+
+- date: 2026-05-13
+- task: T3-22-ci-drift-check
+- spec_refs: [spec-1 §7.bis, spec-10 §5.4, spec-12 §6.5, spec-12 D-4]
+- 충돌:
+  - frontend drift 경로: task body = `frontend/src/types/` / D-53 채택 + spec-12 §6.5 line 806 = `frontend/src/api/` (gen 산출물만: openapi.ts / events.ts / events.zod.ts)
+  - hand-written 파일 (client.ts / problem.ts) 은 drift 검증 대상 X — `git diff --exit-code` 가 3 gen 파일에만 한정되어야 false positive 회피
+  - test 파일: task body = `tests/ci/test_drift_script.sh` 와 `.py` 가 혼재 / 실제 repo 최상위는 backend/frontend 외 별도 tests/ 부재 → backend 에 통합 (`backend/tests/ci/test_drift_script.py`) 채택
+  - CI job 구조: task body = `needs: backend-tests` / 실제 ci.yml = `backend-unit` 와 `frontend-unit` 분리, drift 는 둘 다 의존 → `needs: [backend-unit, frontend-unit]`
+- 결정: spec-12 §6.5 + spec-10 §5.4 SSOT. drift 검증 = backend openapi.json + sse_schema.json + frontend src/api/openapi.ts + events.ts + events.zod.ts 의 5 파일 한정. script = `scripts/ci-drift-check.sh` (set -euo pipefail), CI job = `api-drift` (backend-unit + frontend-unit needs)
+- 실행:
+  - `scripts/ci-drift-check.sh` 작성 (backend dump + frontend gen + 5 파일 한정 git diff)
+  - `.github/workflows/ci.yml` 에 `api-drift` job 추가 (uv + pnpm + node setup 결합)
+  - `backend/tests/ci/test_drift_script.py` 2 test (drift 인위 시 fail / clean 시 pass)
+- 영향: backend / frontend 양쪽 install dep 모두 필요, CI 시간 증가 약 1-2 분

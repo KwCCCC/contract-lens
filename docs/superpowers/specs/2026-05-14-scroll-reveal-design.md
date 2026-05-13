@@ -3,7 +3,7 @@
 랜딩 페이지 *전체* 의 콘텐츠가 스크롤 in-view 시점에 stagger 로 등장하는 1-shot reveal 패턴. 본 spec 가 닫는 범위:
 
 - `useReveal` React hook 의 API · 반환 shape · 의존성 (`IntersectionObserver` + `matchMedia`)
-- `.reveal` CSS 유틸 (`globals.css` `@layer utilities`) · variant 2종 (up / scale) + `.is-instant` (fast-scroll bypass) · `prefers-reduced-motion` 이중 안전망
+- `.reveal` CSS 유틸 (`globals.css` `@layer utilities`) · variant 2종 (up / scale) · `prefers-reduced-motion` 이중 안전망
 - stagger 모델 (`--reveal-delay` CSS 변수 inline 주입)
 - 랜딩 페이지 전체 element 별 delay 표 (Hero / Mission / Samples / Footnote)
 - `IntersectionObserver` 미지원 환경 (또는 JS 비활성) fallback 룰
@@ -47,8 +47,8 @@ SSOT:
   opacity: 0;
   transform: translateY(16px);
   transition:
-    opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
@@ -62,13 +62,6 @@ SSOT:
 
 .reveal[data-reveal="scale"]           { transform: scale(0.96); }
 .reveal[data-reveal="scale"].is-visible { transform: scale(1); }
-
-.reveal.is-instant {
-  opacity: 1;
-  transform: none;
-  transition: none;
-  transition-delay: 0ms;
-}
 
 @media (prefers-reduced-motion: reduce) {
   .reveal,
@@ -95,7 +88,7 @@ interface UseRevealOptions {
   delay?: number;
   /** 시각 변종 — default "up" */
   variant?: RevealVariant;
-  /** IntersectionObserver threshold — default [0.15, 0.5]. 0.5 통과 시 .is-instant */
+  /** IntersectionObserver threshold — default 0.15 (mockup 1:1) */
   threshold?: number | number[];
   /** rootMargin override — default "0px 0px -50px 0px" */
   rootMargin?: string;
@@ -103,7 +96,7 @@ interface UseRevealOptions {
 
 interface UseRevealReturn<T extends HTMLElement> {
   ref: RefObject<T>;
-  className: string;                // "reveal" | "reveal is-visible" | "reveal is-visible is-instant"
+  className: string;                // "reveal" | "reveal is-visible"
   style: CSSProperties;             // hook 내부 `as CSSProperties` cast — 호출자 cast 의식 0
   "data-reveal": RevealVariant;
 }
@@ -127,9 +120,8 @@ on mount (useEffect):
     const entry = entries[0]
     if (!entry.isIntersecting) return
     setVisible(true)
-    if (entry.intersectionRatio >= 0.5) setInstant(true)
     observer.disconnect()
-  }, { threshold: [0.15, 0.5], rootMargin })
+  }, { threshold: 0.15, rootMargin })
   if (ref.current) observer.observe(ref.current)
 
 on cleanup:
@@ -220,7 +212,7 @@ export function MissionSection() {
 - 스크롤 down 으로 Mission 진입 시 eyebrow → h2 → 4 tile (scale 0.96 → 1) → closing 순 reveal
 - Samples 섹션 진입 시 h2 → sub → 3 card stagger
 - 모든 element 1-shot — 위로 scroll back 시 재실행 없음
-- fast-scroll 시 (첫 트리거 시점 `intersectionRatio >= 0.5` 도달) stagger / transition 없이 즉시 visible (`.is-instant`) — devtools 로 첫 트리거 ratio 확인
+- transition duration 700ms 적용 — 모든 element 가 mockup 1:1 timing (R-2 patch)
 - macOS / iOS `Reduce Motion` 토글 ON 상태에서 모든 reveal 즉시 visible · transition 0 · IntersectionObserver 미생성 (devtools 로 observer 존재 확인 시 0개)
 - `useReveal` 호출당 IntersectionObserver 1개 인스턴스 생성 후 첫 트리거에 disconnect — leak 0
 - 320 / 768 / 1024 / 1440 width 4종에서 reveal 정상 (rootMargin 동일 적용)

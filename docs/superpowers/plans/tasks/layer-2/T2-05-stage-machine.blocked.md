@@ -86,3 +86,7 @@ def test_mark_cancelled_after_done_rejects(session: Session):
 - `_enter_stage` rowcount=0 = race (다른 워커가 이미 cancel/fail). RuntimeError → run_pipeline 의 main except 가 잡아서 cleanup
 - `_mark_cancelled` 반환 = `cursor.rowcount` — Layer 3 cancel endpoint 가 200/409 분기에 사용
 - `problem_details` 는 JSON column (T0-08 schema)
+
+## Block reason (worker=controller-direct, 2026-05-13T07:20:38Z)
+
+spec-8 §2.5 helper SSOT vs task body 충돌 + spec-3 §3.1 jobs 모델 누락 컬럼 (last_event_seq, started_at, error_code, error_message). 단일 task 범위 초과 (T0-06 Job 모델 patch + PipelineDeps 신규 + 7 async helper + Layer 3 T3-18 cost-recorder 의 last_error_type 컬럼명 충돌). Tier 3 격상: (1) Job 모델 schema 재정렬 (별도 chore-T0-06-jobs-schema-patch task 신설 권장) -> (2) PipelineDeps 분리 (services/deps.py) -> (3) T2-05 본문 재작성 (async helper 4종 + JobStage Enum 인용, _mark_failed=>_fail_stage rename) 순서 분해 필요. 사용자 결정 대기.

@@ -2,7 +2,7 @@
 name: T3-18-cost-recorder
 layer: 3
 spec_refs: [spec-14 Q1]
-depends_on: [T0-06-sqlmodel-tables]
+depends_on: [T0-06-sqlmodel-base]
 status: todo
 ---
 

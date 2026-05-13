@@ -2,7 +2,7 @@
 name: T3-12-samples-list
 layer: 3
 spec_refs: [spec-10 §7.x, spec-13]
-depends_on: [T0-06-sqlmodel-tables]
+depends_on: [T0-06-sqlmodel-base]
 status: todo
 ---
 

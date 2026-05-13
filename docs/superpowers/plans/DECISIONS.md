@@ -271,3 +271,13 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - cost_events.api 컬럼 enum 자체는 5종 (parse/extract/classify/chat/embed) 으로 유지. 향후 wrapper rename 시 별도 task / spec 갱신 (Tier 3)
   - spec-14 §5.1 example 의 `"api": "solar-pro-3"` (hyphen) ≠ 본 매핑 `solar_pro_3` (snake) — operationId D-? 정신과 정합 (snake_case 외부 contract). spec 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
   - 후속 T3-16 (per-api-stats) 도 동일 매핑 채택 권장
+
+## D-21  task queue stale dep name 정정 (`T0-06-sqlmodel-tables` → `T0-06-sqlmodel-base`)
+
+- date: 2026-05-13
+- task: 큐 housekeeping (T3-15/16/17 chain 종료 직전)
+- spec_refs: 없음 (task queue artifact)
+- 결정: `T3-12-samples-list.todo.md` 와 `T3-18-cost-recorder.todo.md` 의 `depends_on: [T0-06-sqlmodel-tables]` 는 stale 명명. 실제 done task base 는 `T0-06-sqlmodel-base`. `scripts/next-task.sh` 가 정확 매칭이라 두 task 가 영구 blocked 였음. 정식 이름으로 정정 (D-19 정신, alias 도입 회피).
+- 영향:
+  - T3-12, T3-18 이 next-task 큐에 정상 진입
+  - 후속 chain 에서 claimable 로 잡힘

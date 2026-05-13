@@ -151,6 +151,25 @@ describe("ReportLayout", () => {
       HTMLElement.prototype.scrollTo = originalScrollTo;
     }
   });
+
+  test("AdminCTAPanel renders when 체불 위험 있음", () => {
+    const report = makeReport({
+      clauses: [
+        clause({
+          id: "c-wage",
+          dimension_keys: ["wage_weekly_rest"],
+          severity: "red",
+        }),
+      ],
+    });
+    render(<ReportLayout report={report} />);
+    expect(screen.getByTestId("admin-cta-panel")).toBeInTheDocument();
+  });
+
+  test("AdminCTAPanel 미렌더 when 체불 dimension 없음", () => {
+    render(<ReportLayout report={makeReport()} />);
+    expect(screen.queryByTestId("admin-cta-panel")).not.toBeInTheDocument();
+  });
 });
 
 describe("ReportInlineWithOptIn", () => {

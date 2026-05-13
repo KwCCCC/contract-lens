@@ -95,13 +95,19 @@
 
 ## 10. Worker mode (worktree 자율 실행)
 
-본 repo 는 plan step 5 의 자율 워크트리 실행 모드로 진입함. **별도 Claude Code 세션 N개가 각 worktree 에서 독립 worker 로 동작**. 본 세션이 worktree 안에서 시작됐다면 (cwd = `*-wt-*`) 자동으로 worker mode.
+본 repo 는 plan step 5 의 자율 워크트리 실행 모드. **사용자가 터미널 N개에서 `cd /Users/kwcheon/upstage-hakathon && claude` 후 동일 프롬프트 1줄 입력**. 각 claude 인스턴스가 자동으로 worker 가 됨.
 
-### Worker 진입 시 첫 메시지 (사용자가 보냄)
+### Worker 진입 프롬프트 (사용자가 보내는 한 줄, 매번 동일)
 
 ```
-WORKER mode. task=<T?-NN-slug> worker=<wt-X>. CLAUDE.md §10 따라 자율 진행.
+WORKER. chain mode. CLAUDE.md §10 따라 자율 진행.
 ```
+
+### Worker 가 자동 실행할 첫 시퀀스 (위 프롬프트 받자마자)
+
+1. **claim + worktree 생성**: `bash scripts/spawn-worker.sh` → JSON `{"worker":"wt-XXX","task":"T?-NN-slug","worktree":"/Users/kwcheon/upstage-hakathon-wt-XXX"}` 받음. claimable 없으면 "더 이상 처리할 task 없음" 보고 후 종료.
+2. **worktree 진입**: 받은 worktree 경로로 `cd <worktree>` (Bash tool 의 cwd 가 이 명령 이후 영속).
+3. 이후 모든 작업은 그 worktree 안에서.
 
 ### Worker 자율 흐름 (한 task 완수)
 

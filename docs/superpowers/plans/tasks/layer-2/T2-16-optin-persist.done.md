@@ -2,7 +2,7 @@
 name: T2-16-optin-persist
 layer: 2
 spec_refs: [spec-8 §7.3, spec-4 D-3]
-depends_on: [T2-15-optin-store, T1-15-cache-repo]
+depends_on: [T2-15-optin-store, T1-15-cache-repo, T2-22-jobs-schema-patch]
 status: todo
 ---
 
@@ -99,3 +99,16 @@ async def test_cache_entries_insert_or_ignore_on_duplicate(session, store, done_
 - opt_in=false 도 idempotent: `store.pop` + `jobs.opt_in_status = 'declined'` UPDATE
 - store 에 entry 없음 = 이미 처리됨 → `OptInResult(persisted=False)` 반환 (404 아님, Layer 3 매핑)
 - 트랜잭션 실패 시 store.pop 도 롤백되지 않음 — store 는 메모리라 별도 처리. handler 가 트랜잭션 commit 성공 후 store.pop.
+
+## Block reason (worker=controller-direct, 2026-05-13T07:55Z)
+
+spec-8 §7.4 `_commit_opt_in_true` 가 jobs.report_id / jobs.cache_key 컬럼에 UPDATE 의존. 현재 Job 모델 (`backend/src/app/models/job.py`) 에 두 컬럼 누락. 이는 D-30 (T2-05) 의 jobs schema drift 와 동일 root cause:
+
+- spec-3 §3.1 jobs SSOT: id / sha256 / status / current_stage / started_at / last_event_seq / completed_at / opt_in / report_id / cache_key / error_code / error_message
+- 실제 Job 모델: id / sha256 / status / current_stage / current_stage_started_at / opt_in / consent_acknowledged_at / last_error_type / last_error_detail / completed_at / created_at / source_kind
+
+누락: `report_id`, `cache_key`, `last_event_seq`, `started_at`, `error_code`, `error_message`. 다른 컬럼 (`last_error_type`/`last_error_detail`/`current_stage_started_at`/`consent_acknowledged_at`/`source_kind`) 와 충돌.
+
+본 task 범위 외 (D-30 권장 해소책 `chore-T0-06-jobs-schema-patch` 신설 후 재진입). Tier 3 block — 사용자 결정 대기.
+
+추가: spec §7.3 의 POST /opt-in HTTP handler 자체는 L3 layer (router) 책임. 본 task 의 두 트랜잭션 helper (`_commit_opt_in_true`, `_commit_opt_in_false`) + sweeper module 함수 (`_opt_in_sweeper(app)`, D-33 에서 T2-16 으로 분리) 까지가 T2-16 범위 — 셋 다 jobs schema 결정에 의존.

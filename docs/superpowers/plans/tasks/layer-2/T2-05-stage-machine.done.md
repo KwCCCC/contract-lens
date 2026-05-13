@@ -2,7 +2,7 @@
 name: T2-05-stage-machine
 layer: 2
 spec_refs: [spec-8 §3.3, spec-8 §4.3]
-depends_on: [T2-03-task-manager]
+depends_on: [T2-03-task-manager, T2-22-jobs-schema-patch]
 status: todo
 ---
 

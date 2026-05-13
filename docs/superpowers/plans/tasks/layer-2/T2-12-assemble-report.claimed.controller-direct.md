@@ -88,3 +88,15 @@ def test_card_marks_pii_excluded():
 - ClauseCard.id = clause.id (T2-08 의 extract 단계 부여)
 - ClauseCard.paragraphs[].marks = compare 의 highlights + (별도 PII mark 가 있다면) — 본 단계는 compare 의 highlight 만 옮김
 - 가중합 1군데 정의 = `def _weighted_overall(red: int, amber: int) -> Literal["low","medium","high"]`
+
+## Block reason (worker=controller-direct, 2026-05-13T08:10Z)
+
+spec-9 §3.2~3.4 + §4 helper chain SSOT 와 task body 의 함수 시그니처/위치/데이터 타입이 완전 별개 설계. T2-08 (analyze_to_clean_report) / T2-09 (classify_dimensions) / T2-10 (retrieve helpers) / T2-11 (compare helpers) / T2-12 (assemble) 가 모두 하나의 helper chain (`async run_retrieving(clients, cards, bm25, chroma)`, `_classify_dimensions`, `_run_comparing`, `assemble_report` + `analyze_to_clean_report` 의 호출 site) — 단일 task 단위로 결정/구현 어려움.
+
+핵심 충돌 (본 task 영향분):
+- 데이터 타입: spec `ClassifiedClause` / `RetrievedHits` / `CollectionHit` ↔ task body `Clause` / `ClauseDim` / `RetrievalHits`
+- API: spec async chain (clients, bm25, chroma 인자) ↔ task body sync 단일 함수 호출 형식
+- 위치: spec `services/retrieval/{__init__,bm25_index}.py` + `services/comparison/...` + `services/assemble.py` ↔ task body `analysis/{retrieve,compare,assemble}.py`
+- 결합 helper: `_select_priority_dimensions`, `_expand_standards_bm25`, `_rrf_combine`, `_post_standards/precedents/stats` 모두 spec §4.3~4.5 본문 코드 있음 — task body 의 단순 helper 와 시그니처 다름
+
+L2 progress memory 의 "분석 helper chain 일괄 재작성 (T2-08/09 trigger)" 결정 대기 — 사용자가 spec §3/§4 본문 코드를 그대로 코드화 채택할지, task body 의 단순 sync API 로 재작성할지 결정 후 T2-08~14 일괄 재진입. Tier 3 block.

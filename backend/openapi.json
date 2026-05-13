@@ -488,6 +488,38 @@
         "title": "OptInBody",
         "type": "object"
       },
+      "OrderRequest": {
+        "properties": {
+          "package_kind": {
+            "const": "labor_grievance",
+            "title": "Package Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package_kind"
+        ],
+        "title": "OrderRequest",
+        "type": "object"
+      },
+      "OrderResponse": {
+        "properties": {
+          "expires_in_seconds": {
+            "title": "Expires In Seconds",
+            "type": "integer"
+          },
+          "package_token": {
+            "title": "Package Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package_token",
+          "expires_in_seconds"
+        ],
+        "title": "OrderResponse",
+        "type": "object"
+      },
       "Paragraph": {
         "additionalProperties": false,
         "properties": {
@@ -1612,6 +1644,47 @@
         "summary": "Get Result",
         "tags": [
           "jobs"
+        ]
+      }
+    },
+    "/api/v1/packages/orders": {
+      "post": {
+        "operationId": "packages_create_order",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Order",
+        "tags": [
+          "packages"
         ]
       }
     },

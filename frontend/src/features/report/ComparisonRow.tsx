@@ -14,18 +14,23 @@ const ROW_TONE: Record<
   RowSeverity,
   { bg: string; border: string; dot: string; text: string }
 > = {
-  red: { bg: "bg-red-50/50", border: "border-red-100", dot: "bg-red-600", text: "text-red-700" },
+  red: {
+    bg: "bg-risk-red/5",
+    border: "border-risk-red/20",
+    dot: "bg-risk-red",
+    text: "text-risk-red",
+  },
   amber: {
-    bg: "bg-amber-50/50",
-    border: "border-amber-100",
-    dot: "bg-amber-500",
-    text: "text-amber-700",
+    bg: "bg-risk-amber/5",
+    border: "border-risk-amber/20",
+    dot: "bg-risk-amber",
+    text: "text-risk-amber",
   },
   green: {
-    bg: "bg-emerald-50/50",
-    border: "border-emerald-100",
-    dot: "bg-emerald-600",
-    text: "text-emerald-700",
+    bg: "bg-risk-green/5",
+    border: "border-risk-green/20",
+    dot: "bg-risk-green",
+    text: "text-risk-green",
   },
 };
 
@@ -67,13 +72,13 @@ export function ComparisonRow({ kind, severity, label, cell }: Props) {
       <div
         data-testid={testid}
         data-relevant="false"
-        className="rounded-md p-4 border bg-slate-50 border-slate-200"
+        className="rounded-[10px] px-4 py-3.5 border bg-ink-50 border-ink-100"
       >
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
+        <div className="flex items-center gap-2 text-xs font-semibold text-ink-500 mb-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-ink-300" />
           {label}
         </div>
-        <p className="text-sm text-slate-500 italic">
+        <p className="text-sm text-ink-500 italic">
           {cell.reason ?? "자료 미가용"}
         </p>
       </div>
@@ -86,7 +91,7 @@ export function ComparisonRow({ kind, severity, label, cell }: Props) {
     <div
       data-testid={testid}
       data-relevant="true"
-      className={cn("rounded-md p-4 border", tone.bg, tone.border)}
+      className={cn("rounded-[10px] px-4 py-3.5 border", tone.bg, tone.border)}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className={cn("flex items-center gap-2 text-xs font-semibold", tone.text)}>
@@ -99,14 +104,16 @@ export function ComparisonRow({ kind, severity, label, cell }: Props) {
             target="_blank"
             rel="noreferrer noopener"
             data-testid={`${testid}-source`}
-            className="text-xs text-slate-500 inline-flex items-center gap-1 underline decoration-dotted underline-offset-2 hover:text-blue-700"
+            className="text-[11.5px] text-ink-400 inline-flex items-center gap-1 underline decoration-dotted underline-offset-[3px] hover:text-ink-700"
           >
             {sourceLabel(cell)}
           </a>
         )}
       </div>
       {cell.diff_text && (
-        <div className="text-sm text-slate-900 leading-6">{formatPii(cell.diff_text)}</div>
+        <div className="text-sm text-ink-900 leading-[1.7] break-keep">
+          {formatPii(cell.diff_text)}
+        </div>
       )}
     </div>
   );

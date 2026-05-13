@@ -4,7 +4,6 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { Badge } from "@/components/ui/badge";
 import { formatPii } from "@/lib/formatPii";
 import { cn } from "@/lib/utils";
 
@@ -18,9 +17,14 @@ const BADGE_LABEL: Record<Severity, string> = {
   amber: "표준과 상이",
 };
 
-const BADGE_VARIANT: Record<Severity, "riskRed" | "riskAmber"> = {
-  red: "riskRed",
-  amber: "riskAmber",
+const BADGE_TONE: Record<Severity, string> = {
+  red: "bg-risk-red/5 text-risk-red border-risk-red/20",
+  amber: "bg-risk-amber/5 text-risk-amber border-risk-amber/20",
+};
+
+const BADGE_DOT: Record<Severity, string> = {
+  red: "bg-risk-red",
+  amber: "bg-risk-amber",
 };
 
 type Props = {
@@ -37,22 +41,37 @@ export function RiskCard({ clause, onHover }: Props) {
       onMouseEnter={() => onHover(clause.id)}
       onMouseLeave={() => onHover(null)}
       className={cn(
-        "group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow",
-        severity === "red"
-          ? "data-[state=open]:border-red-300"
-          : "data-[state=open]:border-amber-300",
+        "group bg-white border border-ink-100 rounded-[12px] overflow-hidden",
+        "transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]",
+        "hover:-translate-y-0.5 hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.16)] hover:border-ink-200",
+        "data-[state=open]:border-ink-300 data-[state=open]:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.14)]",
       )}
     >
-      <AccordionTrigger className="px-5 py-4 flex items-start gap-3">
-        <Badge variant={BADGE_VARIANT[severity]}>{BADGE_LABEL[severity]}</Badge>
+      <AccordionTrigger className="px-[18px] py-4 flex items-start gap-3.5">
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-[3px] text-[11.5px] font-semibold border flex-shrink-0",
+            BADGE_TONE[severity],
+          )}
+        >
+          <span
+            className={cn(
+              "w-[5px] h-[5px] rounded-full",
+              BADGE_DOT[severity],
+            )}
+          />
+          {BADGE_LABEL[severity]}
+        </span>
         <div className="flex-1 min-w-0 text-left">
-          <span className="font-semibold text-slate-900">
+          <span className="text-[14.5px] font-bold text-ink-900 -tracking-[0.015em]">
             제{clause.clause_order}조
           </span>
-          <p className="text-sm text-slate-500 mt-1">{formatPii(clause.summary)}</p>
+          <p className="text-[13px] text-ink-500 mt-0.5 leading-[1.55] break-keep">
+            {formatPii(clause.summary)}
+          </p>
         </div>
       </AccordionTrigger>
-      <AccordionContent className="border-t border-slate-100 px-5 py-5">
+      <AccordionContent className="border-t border-ink-100 px-[18px] py-5 bg-paper">
         <ComparisonGrid clause={clause} />
       </AccordionContent>
     </AccordionItem>

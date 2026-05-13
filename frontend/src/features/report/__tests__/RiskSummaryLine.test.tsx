@@ -97,4 +97,26 @@ describe("LawyerCTAPanel", () => {
       /위험 조항 0건/,
     );
   });
+
+  test("red>0 → '위반 의심 N개 조항' 헤드라인", () => {
+    render(
+      <LawyerCTAPanel
+        riskSummary={summary({ lawyer_cta: true, red_count: 5, amber_count: 2 })}
+      />,
+    );
+    expect(screen.getByTestId("lawyer-cta-panel").textContent).toMatch(
+      /위반 의심 5개 조항/,
+    );
+  });
+
+  test("red=0 && amber>0 → '검토 권장 N개 조항' 헤드라인", () => {
+    render(
+      <LawyerCTAPanel
+        riskSummary={summary({ lawyer_cta: true, red_count: 0, amber_count: 3 })}
+      />,
+    );
+    expect(screen.getByTestId("lawyer-cta-panel").textContent).toMatch(
+      /검토 권장 3개 조항/,
+    );
+  });
 });

@@ -543,3 +543,22 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - 후속 T2-07 (cleanup-4-stage), T2-14 (run-pipeline) 가 SourceKind Enum import
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-32  T2-07 cleanup helper 위치 = `services/cleanup.py` (D-31 services/ 컨벤션 정합), Outcome 4 enum 채택
+
+- date: 2026-05-13
+- task: T2-07-cleanup-4-stage (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-8 D-4, spec-8 §5.4]
+- 충돌: task body acceptance test 의 helper 시그니처 (`cleanup_after_pipeline(job_id, outcome, tmp_path)` + `Outcome` Enum 4 멤버) 는 spec §5.4 의 cleanup 매트릭스를 단일화한 추상. spec 본문에는 정확한 helper signature 미정의 (cleanup 이 finally + 매트릭스로 분산). 단 위치만 task body 의 `pipeline/cleanup.py` ↔ spec §2.5 의 services/ 컨벤션 차이.
+- 결정: **task body 의 helper 패턴 채택 + 위치만 `services/cleanup.py` 정정**. 근거:
+  - spec §5.4 매트릭스 4 outcome (정상 / CancelledError / UpstageError|Exception / SIGTERM) ≡ task body Outcome (SUCCESS / CANCEL / FAILED / SIGTERM) — semantic 정합
+  - helper 단일화는 spec 의 finally 분산 책임 안 (run_pipeline finally 1군데서 호출) 과 호환
+  - 위치 = `services/` (D-31 정합, services/source.py + services/task_manager.py 와 같은 layer)
+- 실행 plan (T2-07 진입 시):
+  - `backend/src/app/services/cleanup.py` 신규 — `Outcome(StrEnum)` 4 멤버 + `cleanup_after_pipeline(job_id: str, outcome: Outcome, tmp_path: Path) -> None`
+  - 본문: `tmp_path.unlink(missing_ok=True)` + try/except OSError swallow (best-effort)
+  - test 6건 (task body 그대로) — import 경로만 `app.services.cleanup` 으로 정정
+  - DoD G-4: `len(list(Outcome)) == 4`
+- 영향:
+  - 후속 T2-14 (run_pipeline) 의 finally 가 `cleanup_after_pipeline` 호출 site
+  - task body 본문의 위치 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

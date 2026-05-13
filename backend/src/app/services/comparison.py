@@ -53,7 +53,7 @@ class SolarComparisons(BaseModel):
 
 
 class SolarComparisonOutput(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     comparable: bool = False
     severity: Severity = "green"
     summary: str = ""

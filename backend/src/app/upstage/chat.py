@@ -10,7 +10,7 @@ from app.upstage.errors import UpstageSchemaMismatch
 _transport: httpx.AsyncBaseTransport | None = None
 
 _CHAT_URL = "/v1/chat/completions"
-_TIMEOUT_SEC = 30.0
+_TIMEOUT_SEC = 120.0
 _MAX_ATTEMPTS = 2
 _DEFAULT_MODEL = "solar-pro2"
 

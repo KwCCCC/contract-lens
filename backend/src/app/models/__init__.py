@@ -2,6 +2,7 @@ from app.models.aggregated_stat import AggregatedStat
 from app.models.cache_entry import CacheEntry
 from app.models.cost_event import CostEvent
 from app.models.job import Job, JobStage, JobStatus
+from app.models.package_token import PackageToken
 from app.models.precedent import Precedent
 from app.models.report import Report
 from app.models.sample import Sample
@@ -15,6 +16,7 @@ __all__ = [
     "Job",
     "JobStage",
     "JobStatus",
+    "PackageToken",
     "Precedent",
     "Report",
     "Sample",

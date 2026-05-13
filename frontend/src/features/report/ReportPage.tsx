@@ -63,7 +63,7 @@ export function ReportPage() {
   }
   return (
     <section data-testid="page-report" data-state="loaded">
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-5xl mx-auto px-6 py-12 sm:py-16">
         <ReportLayout report={report} />
       </div>
     </section>

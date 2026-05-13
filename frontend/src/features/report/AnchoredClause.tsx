@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 
 import type { components } from "@/api/openapi";
+import { formatPii } from "@/lib/formatPii";
 
 import { ClauseMetadataBadges } from "./ClauseMetadataBadges";
 
@@ -14,21 +15,23 @@ const SEVERITY_MARK_CLASS: Record<"red" | "amber" | "green", string> = {
 };
 
 function clauseLabel(c: ClauseCard): string {
-  if (c.summary) return c.summary;
+  if (c.summary) return formatPii(c.summary);
   return `제${c.clause_order}조`;
 }
 
 function renderParagraphWithMarks(p: Paragraph): ReactNode {
-  if (!p.marks || p.marks.length === 0) return p.text;
+  const text = formatPii(p.text);
+  if (!p.marks || p.marks.length === 0) return text;
   type Span = { start: number; end: number; severity: "red" | "amber" | "green" };
   const spans: Span[] = [];
   for (const m of p.marks) {
     if (!m.text_span) continue;
-    const idx = p.text.indexOf(m.text_span);
+    const span = formatPii(m.text_span);
+    const idx = text.indexOf(span);
     if (idx < 0) continue;
-    spans.push({ start: idx, end: idx + m.text_span.length, severity: m.severity });
+    spans.push({ start: idx, end: idx + span.length, severity: m.severity });
   }
-  if (spans.length === 0) return p.text;
+  if (spans.length === 0) return text;
   spans.sort((a, b) => a.start - b.start);
   const merged: Span[] = [];
   for (const s of spans) {
@@ -39,19 +42,19 @@ function renderParagraphWithMarks(p: Paragraph): ReactNode {
   const out: ReactNode[] = [];
   let cursor = 0;
   merged.forEach((s, i) => {
-    if (s.start > cursor) out.push(<Fragment key={`t${i}`}>{p.text.slice(cursor, s.start)}</Fragment>);
+    if (s.start > cursor) out.push(<Fragment key={`t${i}`}>{text.slice(cursor, s.start)}</Fragment>);
     out.push(
       <mark
         key={`m${i}`}
         data-severity={s.severity}
         className={SEVERITY_MARK_CLASS[s.severity]}
       >
-        {p.text.slice(s.start, s.end)}
+        {text.slice(s.start, s.end)}
       </mark>,
     );
     cursor = s.end;
   });
-  if (cursor < p.text.length) out.push(<Fragment key="t-tail">{p.text.slice(cursor)}</Fragment>);
+  if (cursor < text.length) out.push(<Fragment key="t-tail">{text.slice(cursor)}</Fragment>);
   return out;
 }
 

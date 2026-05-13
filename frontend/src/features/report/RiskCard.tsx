@@ -5,6 +5,7 @@ import {
   AccordionTrigger,
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
+import { formatPii } from "@/lib/formatPii";
 import { cn } from "@/lib/utils";
 
 import { ComparisonGrid } from "./ComparisonGrid";
@@ -48,7 +49,7 @@ export function RiskCard({ clause, onHover }: Props) {
           <span className="font-semibold text-slate-900">
             제{clause.clause_order}조
           </span>
-          <p className="text-sm text-slate-500 mt-1">{clause.summary}</p>
+          <p className="text-sm text-slate-500 mt-1">{formatPii(clause.summary)}</p>
         </div>
       </AccordionTrigger>
       <AccordionContent className="border-t border-slate-100 px-5 py-5">

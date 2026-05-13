@@ -18,6 +18,7 @@ async def run_comparing_multi(
     broadcaster: MultiAgentBroadcaster,
     llm_call: Callable,
     cell_inflight_cap: int,
+    chroma: Any = None,
 ) -> list[dict | None]:
     if len(cells) != len(retrieved):
         raise ValueError(f"cells({len(cells)}) vs retrieved({len(retrieved)}) mismatch")
@@ -30,6 +31,7 @@ async def run_comparing_multi(
             "precedents": _serialize_top3(hit, "precedent"),
             "law_index": law_index,
             "case_no_set": case_no_set,
+            "chroma": chroma,
         }
         return await compare_cell_multi(
             cell=cell,

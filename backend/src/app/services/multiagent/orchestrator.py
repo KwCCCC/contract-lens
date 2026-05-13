@@ -31,10 +31,12 @@ async def compare_cell_multi(
             a_task = asyncio.create_task(run_agent_a(
                 cell=cell, context=context, broadcaster=broadcaster,
                 cell_id=cell_id, llm_call=llm_call,
+                chroma=context.get("chroma"),
             ))
             b_task = asyncio.create_task(run_agent_b(
                 cell=cell, context=context, broadcaster=broadcaster,
                 cell_id=cell_id, llm_call=llm_call,
+                chroma=context.get("chroma"),
             ))
             a_out, b_out = await asyncio.gather(a_task, b_task, return_exceptions=True)
 

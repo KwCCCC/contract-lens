@@ -133,6 +133,7 @@ async def analyze_to_clean_report(
             broadcaster=broadcaster,
             llm_call=llm_call,
             cell_inflight_cap=settings.multi_agent_cell_inflight,
+            chroma=chroma,
         )
         solar_outputs = [
             SolarComparisonOutput.model_validate(o) if o is not None else _fail_placeholder()

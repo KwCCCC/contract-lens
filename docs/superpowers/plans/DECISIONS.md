@@ -1146,3 +1146,27 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - T3-21 openapi-fetch client 가 `src/api/openapi.ts` 의 `paths` type 소비 + `src/api/events.zod.ts` 의 SseEventSchema 소비
   - T3-22 CI drift = `cd frontend && pnpm gen && git diff --exit-code src/api/`
+
+## D-54  T3-21 openapi-fetch client = spec-12 §6.1-6.4 SSOT (api/client.ts, ProblemError, errorMessage)
+
+- date: 2026-05-13
+- task: T3-21-openapi-fetch-client
+- spec_refs: [spec-12 §6.1, spec-12 §6.2, spec-12 §6.3, spec-12 §6.4, spec-10 §9.4, spec-12 D-4]
+- 충돌:
+  - 파일 위치: task body = `src/lib/api-client.ts` / `src/lib/problem-details.ts` / `src/lib/error-fallback.ts` / spec-12 §6 = `src/api/client.ts` / `src/api/problem.ts` / `src/i18n/errors.ts`
+  - client export 명: task body = `client` / spec-12 §6.1 = `api`
+  - Error class 명 + shape: task body = `ProblemDetailsError extends Error` 평탄 fields (code/status/detail) / spec-12 §6.2 = `ProblemError extends Error` + `detail: ProblemDetails` (RFC 7807 객체 그대로 보존)
+  - message API: task body = error.message 자체 / spec-12 §6.4 = `errorMessage(e: ProblemError)` 별도 함수 (server title 우선 + FALLBACK lookup)
+  - baseUrl env: task body = `VITE_API_BASE_URL` / spec-12 §6.1 = `VITE_API_BASE`
+  - FALLBACK 키 집합: task body = `upstage_quota` / `admin_unauthorized` / `opt_in_expired` 등 (9종, error_code namespace 와 미정합) / spec-10 §9.4 + spec-12 §6.4 = `network_error` / `sse_malformed` / `http_error` / `forbidden_origin` / `not_found` / `gone` / `unsupported_format` / `unsupported_media_type` / `payload_too_large` / `validation_error` / `internal_error` (11종)
+  - test 위치: task body = `frontend/tests/lib/api-client.test.ts` / vitest include = `src/tests/api/`
+  - ProblemDetailsSchema: task body 미언급 / spec-12 §6.2 = Zod schema (type/title/status/code + optional detail/stage/item_id) 로 runtime safeParse
+- 결정: spec-12 §6.1-6.4 SSOT 채택. task body 의 9종 FALLBACK + ProblemDetailsError + lib/ 경로 모두 폐기. baseUrl env = `VITE_API_BASE`, error class = `ProblemError(detail: ProblemDetails)`, 메시지 fallback = `errorMessage(e)` 함수
+- 실행:
+  - `frontend/src/api/client.ts` — `createClient<paths>({ baseUrl: import.meta.env.VITE_API_BASE, credentials: 'omit' })` + `onResponse` middleware
+  - `frontend/src/api/problem.ts` — `ProblemDetailsSchema` (Zod) + `ProblemError extends Error` + `type ProblemDetails`
+  - `frontend/src/i18n/errors.ts` — `FALLBACK` 11종 + `errorMessage(e: ProblemError)`
+  - `frontend/src/tests/api/client.test.ts` vitest 4 test (problem+json throw / server title 우선 / FALLBACK lookup / 200 typed data)
+- 영향:
+  - T3-22 CI drift = `cd frontend && pnpm gen && git diff --exit-code src/api/openapi.ts src/api/events.ts src/api/events.zod.ts` (client.ts/problem.ts 는 hand-written, drift 검증 대상 X)
+  - frontend `VITE_API_BASE` env var 노출 (T0-09 의 env table 갱신 필요는 dev-only — Tier 2 기록)

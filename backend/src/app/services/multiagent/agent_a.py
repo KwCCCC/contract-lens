@@ -75,15 +75,26 @@ def _format_cell_prompt(cell: dict[str, Any], context: dict[str, Any]) -> str:
 def _build_tool_registry(
     context: dict[str, Any], chroma: Any
 ) -> dict[str, Callable[..., Awaitable[Any]]]:
+    from app.services.multiagent.collection_query import get_by_id, query_collection
+
     async def lookup_standard_clause(query: str, limit: int = 3) -> str:
-        if chroma is None:
-            return "\n".join(s.get("document_text", "") for s in context.get("standards", []))
-        return ""
+        seed = [s.get("document_text", "") for s in context.get("standards", [])]
+        if chroma is None or chroma.standards is None:
+            return "\n---\n".join(seed)
+        hits = await query_collection(chroma.standards, query, top_k=max(1, min(limit, 5)))
+        if not hits:
+            return "\n---\n".join(seed)
+        lines = [f"[{h['metadata'].get('id','?')}] {h['document_text']}" for h in hits]
+        return "\n---\n".join(lines)
 
     async def lookup_standard_section(section_id: str) -> str:
-        if chroma is None:
-            return ""
-        return ""
+        seed = "\n---\n".join(s.get("document_text", "") for s in context.get("standards", []))
+        if chroma is None or chroma.standards is None:
+            return seed
+        rec = await get_by_id(chroma.standards, section_id)
+        if rec is None:
+            return seed
+        return rec["document_text"]
 
     return {
         "lookup_standard_clause": lookup_standard_clause,

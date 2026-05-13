@@ -73,22 +73,43 @@ def _format_cell_prompt(cell: dict[str, Any], context: dict[str, Any]) -> str:
 
 
 def _build_tool_registry(context: dict[str, Any], chroma: Any) -> dict[str, Callable]:
+    from app.services.multiagent.collection_query import get_by_id, query_collection
+
     async def lookup_statistics(query: str, limit: int = 3) -> str:
-        if chroma is None:
-            return "\n".join(s.get("document_text", "") for s in context.get("stats", []))
-        return ""
+        seed = [s.get("document_text", "") for s in context.get("stats", [])]
+        if chroma is None or chroma.stats is None:
+            return "\n---\n".join(seed)
+        hits = await query_collection(chroma.stats, query, top_k=max(1, min(limit, 5)))
+        if not hits:
+            return "\n---\n".join(seed)
+        return "\n---\n".join(h["document_text"] for h in hits)
 
     async def lookup_case_law(query: str, limit: int = 3) -> str:
-        if chroma is None:
-            return "\n".join(p.get("document_text", "") for p in context.get("precedents", []))
-        return ""
+        seed = [p.get("document_text", "") for p in context.get("precedents", [])]
+        if chroma is None or chroma.precedents is None:
+            return "\n---\n".join(seed)
+        hits = await query_collection(chroma.precedents, query, top_k=max(1, min(limit, 5)))
+        if not hits:
+            return "\n---\n".join(seed)
+        lines = []
+        for h in hits:
+            cn = h["metadata"].get("case_no") or _extract_case_no(h["document_text"])
+            lines.append(f"[case_no={cn}] {h['document_text']}")
+        return "\n---\n".join(lines)
 
     async def lookup_case_by_id(case_no: str) -> str:
-        if chroma is None:
-            for p in context.get("precedents", []):
-                if case_no in p.get("document_text", "") or case_no in str(p.get("metadata", {})):
-                    return p.get("document_text", "")
-            return ""
+        for p in context.get("precedents", []):
+            text = p.get("document_text", "")
+            meta = p.get("metadata", {})
+            if case_no in text or meta.get("case_no") == case_no:
+                return text
+        if chroma is not None and chroma.precedents is not None:
+            hits = await query_collection(chroma.precedents, case_no, top_k=5)
+            for h in hits:
+                text = h["document_text"]
+                meta = h["metadata"]
+                if case_no in text or meta.get("case_no") == case_no:
+                    return text
         return ""
 
     return {
@@ -96,3 +117,15 @@ def _build_tool_registry(context: dict[str, Any], chroma: Any) -> dict[str, Call
         "lookup_case_law": lookup_case_law,
         "lookup_case_by_id": lookup_case_by_id,
     }
+
+
+_CASE_NO_RE = None
+
+
+def _extract_case_no(text: str) -> str | None:
+    import re
+    global _CASE_NO_RE
+    if _CASE_NO_RE is None:
+        _CASE_NO_RE = re.compile(r"\d{4}[가-힣]+\d+")
+    m = _CASE_NO_RE.search(text)
+    return m.group(0) if m else None

@@ -3,7 +3,9 @@ import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Navigate, useBlocker, useNavigate, useParams } from "react-router-dom";
 
+import type { components } from "@/api/openapi";
 import { ReportInlineWithOptIn } from "@/features/report/ReportInlineWithOptIn";
+import { ReportLayout } from "@/features/report/ReportLayout";
 
 import { StageProgress } from "./StageProgress";
 import { useAnalyze } from "./useAnalyze";
@@ -78,6 +80,7 @@ function ReportInlineEphemeral({
 }: {
   state: Extract<AnalyzeState, { status: "opt_in_declined" }>;
 }) {
+  const report = state.reportInline as unknown as components["schemas"]["ReportResponse"];
   return (
     <div data-testid="page-analyze-ephemeral" className="max-w-7xl mx-auto px-6 py-8">
       <div className="bg-amber-50/80 border border-amber-200 rounded-lg p-4 mb-6">
@@ -86,9 +89,7 @@ function ReportInlineEphemeral({
           <strong>{state.fileName}</strong> 의 분석 결과입니다. 새로고침·뒤로가기·탭 닫기 시 영구 손실됩니다.
         </p>
       </div>
-      <div className="text-sm text-slate-500">
-        (Ephemeral 화면 — ReportLayout 폴리싱은 T4-33)
-      </div>
+      <ReportLayout report={report} />
     </div>
   );
 }

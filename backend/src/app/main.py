@@ -8,8 +8,8 @@ from app.api.endpoints import health as health_endpoint
 from app.api.router import api_v1
 from app.chroma_init import init_collections, verify_collections
 from app.config import get_settings
-from app.domain.bm25 import build_indexes
 from app.logging import configure_logging, get_logger
+from app.services.retrieval.bm25_index import build_bm25_indexes
 
 
 def _operation_id(route: APIRoute) -> str:
@@ -24,7 +24,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
 
     init_collections(settings.chroma_path)
     verify_collections(settings.chroma_path)
-    _app.state.bm25_indexes = build_indexes()
+    _app.state.bm25_indexes = build_bm25_indexes()
     log.info("startup_complete", chroma_path=settings.chroma_path)
 
     yield

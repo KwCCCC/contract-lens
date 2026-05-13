@@ -25,9 +25,16 @@ _STUB_STANDARD = StandardSeed(
 
 
 @pytest.fixture(autouse=True)
-def _stub_bm25_standards(monkeypatch: pytest.MonkeyPatch) -> None:
+def _stub_bm25_seeds(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
-        "app.domain.bm25._load_standards_for_bm25", lambda: [_STUB_STANDARD]
+        "app.services.retrieval.bm25_index._load_standards",
+        lambda: [_STUB_STANDARD],
+    )
+    monkeypatch.setattr(
+        "app.services.retrieval.bm25_index._load_precedents", lambda: []
+    )
+    monkeypatch.setattr(
+        "app.services.retrieval.bm25_index._load_stats", lambda: []
     )
 
 

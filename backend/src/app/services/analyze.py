@@ -3,8 +3,10 @@ from __future__ import annotations
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from app.api.schemas.report import ReportResponse
+from app.config import get_settings
 from app.models.job import JobStage
 from app.pii.masker import pre_mask_for_external_many
 from app.services.assemble import assemble_report
@@ -15,7 +17,10 @@ from app.services.classify import (
     filter_to_cards,
 )
 from app.services.clauses import flatten_clauses
-from app.services.comparison import run_comparing
+from app.services.comparison import SolarComparisonOutput, run_comparing
+from app.services.multiagent.runner import run_comparing_multi
+from app.services.multiagent.solar_llm import make_solar_chat_caller
+from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.retrieval import ChromaCollections, run_retrieving
 from app.services.retrieval.bm25_index import Bm25Indexes
 from app.upstage.classify import classify
@@ -41,6 +46,29 @@ class AnalysisResult:
     parties: dict[str, str]
 
 
+def _cell_dict(card: ClassifiedClause) -> dict[str, Any]:
+    return {
+        "id": card.clause.id,
+        "clause_text": card.clause.clause_text,
+        "dimension_keys": list(card.dimension_keys),
+    }
+
+
+def _fail_placeholder() -> SolarComparisonOutput:
+    return SolarComparisonOutput(
+        comparable=False,
+        severity="green",
+        summary="",
+        commentary="",
+        comparisons={
+            "standard": {"relevant": False},
+            "precedent": {"relevant": False},
+            "stat": {"relevant": False},
+        },
+        highlights=[],
+    )
+
+
 async def analyze_to_clean_report(
     pdf_path: Path,
     bm25: Bm25Indexes,
@@ -49,6 +77,9 @@ async def analyze_to_clean_report(
     on_stage_enter: StageEnterHook | None = None,
     on_retrieve_item_start: RetrieveItemHook | None = None,
     on_retrieve_item_done: RetrieveItemDoneHook | None = None,
+    law_index: Any = None,
+    case_no_set: frozenset[str] | None = None,
+    broadcaster: MultiAgentBroadcaster | None = None,
 ) -> AnalysisResult:
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.PARSING)
@@ -91,7 +122,24 @@ async def analyze_to_clean_report(
 
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.COMPARING)
-    solar_outputs = await run_comparing(cards, retrieved)
+    if broadcaster is not None:
+        settings = get_settings()
+        llm_call = make_solar_chat_caller(timeout_sec=settings.multi_agent_agent_timeout_sec)
+        multi_outputs = await run_comparing_multi(
+            cells=[_cell_dict(card) for card in cards],
+            retrieved=retrieved,
+            law_index=law_index,
+            case_no_set=case_no_set if case_no_set is not None else frozenset(),
+            broadcaster=broadcaster,
+            llm_call=llm_call,
+            cell_inflight_cap=settings.multi_agent_cell_inflight,
+        )
+        solar_outputs = [
+            SolarComparisonOutput.model_validate(o) if o is not None else _fail_placeholder()
+            for o in multi_outputs
+        ]
+    else:
+        solar_outputs = await run_comparing(cards, retrieved)
 
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.ASSEMBLING)
@@ -108,4 +156,6 @@ __all__ = [
     "RetrieveItemHook",
     "StageEnterHook",
     "analyze_to_clean_report",
+    "_cell_dict",
+    "_fail_placeholder",
 ]

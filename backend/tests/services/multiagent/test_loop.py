@@ -19,9 +19,18 @@ class _FakePublisher:
         self.events.append(event)
 
 
+def _async_seq(start: int = 0):
+    counter = {"n": start}
+
+    async def factory() -> int:
+        counter["n"] += 1
+        return counter["n"]
+
+    return factory
+
+
 def _mk_bc() -> MultiAgentBroadcaster:
-    seq = iter(range(1000)).__next__
-    return MultiAgentBroadcaster(publisher=_FakePublisher(), job_id="j1", seq_factory=seq)
+    return MultiAgentBroadcaster(publisher=_FakePublisher(), job_id="j1", seq_factory=_async_seq())
 
 
 @pytest.mark.asyncio

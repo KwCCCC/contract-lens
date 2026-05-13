@@ -9,9 +9,19 @@ class _Pub:
     async def publish(self, jid, e): self.events.append(e)
 
 
+def _async_seq(start: int = 0):
+    counter = {"n": start}
+
+    async def factory() -> int:
+        counter["n"] += 1
+        return counter["n"]
+
+    return factory
+
+
 @pytest.mark.asyncio
 async def test_verifier_pass_clean_judge_output():
-    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=iter(range(100)).__next__)
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
     responses = iter([
         {"type": "tool", "name": "check_legal_terms", "args": {"text": "표준과 차이"}},
         {"type": "tool", "name": "validate_case_id", "args": {"case_no": "2024나1"}},
@@ -33,7 +43,7 @@ async def test_verifier_pass_clean_judge_output():
 
 @pytest.mark.asyncio
 async def test_verifier_rejects_legal_terms_and_rewrite_path():
-    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=iter(range(100)).__next__)
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
     responses = iter([
         {"type": "tool", "name": "check_legal_terms", "args": {"text": "위법"}},
         {"type": "terminal", "name": "submit_verifier_verdict",

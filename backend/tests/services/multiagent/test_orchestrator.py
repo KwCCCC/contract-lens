@@ -11,9 +11,19 @@ class _Pub:
     async def publish(self, jid, e): self.events.append(e)
 
 
+def _async_seq(start: int = 0):
+    counter = {"n": start}
+
+    async def factory() -> int:
+        counter["n"] += 1
+        return counter["n"]
+
+    return factory
+
+
 @pytest.mark.asyncio
 async def test_compare_cell_happy_path(monkeypatch):
-    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=iter(range(1000)).__next__)
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
     sem = asyncio.Semaphore(2)
 
     async def fake_a(**kw):
@@ -42,7 +52,7 @@ async def test_compare_cell_happy_path(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_compare_cell_fails_if_analyzer_a_raises(monkeypatch):
-    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=iter(range(1000)).__next__)
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
     sem = asyncio.Semaphore(2)
 
     async def fake_a(**kw): raise RuntimeError("a fail")

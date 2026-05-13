@@ -9,7 +9,9 @@ from fastapi.responses import JSONResponse
 
 from app.api.deps import (
     get_bm25,
+    get_case_no_set,
     get_chroma,
+    get_law_index,
     get_opt_in_store,
     get_publisher,
     get_session_factory,
@@ -49,6 +51,8 @@ async def create_job(
     bm25: Annotated[Bm25Indexes, Depends(get_bm25)],
     chroma: Annotated[ChromaCollections, Depends(get_chroma)],
     upload_tmp_dir: Annotated[Path, Depends(get_upload_tmp_dir)],
+    law_index: Annotated[object, Depends(get_law_index)] = None,
+    case_no_set: Annotated[frozenset, Depends(get_case_no_set)] = None,
 ) -> CreateJobResponse:
     if not consent_acknowledged:
         raise problem(
@@ -121,6 +125,8 @@ async def create_job(
                 opt_in_store=opt_in_store,
                 bm25=bm25,
                 chroma=chroma,
+                law_index=law_index,
+                case_no_set=case_no_set if case_no_set is not None else frozenset(),
             ),
         )
         tmp_path = None

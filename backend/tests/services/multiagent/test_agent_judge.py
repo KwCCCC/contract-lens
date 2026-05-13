@@ -11,6 +11,16 @@ class _Pub:
     async def publish(self, jid, e): self.events.append(e)
 
 
+def _async_seq(start: int = 0):
+    counter = {"n": start}
+
+    async def factory() -> int:
+        counter["n"] += 1
+        return counter["n"]
+
+    return factory
+
+
 @pytest.mark.asyncio
 async def test_judge_uses_lookup_law_tool(tmp_path: Path):
     json_path = tmp_path / "law.json"
@@ -21,7 +31,7 @@ async def test_judge_uses_lookup_law_tool(tmp_path: Path):
         encoding="utf-8",
     )
     idx = load_law_index(json_path)
-    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=iter(range(100)).__next__)
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
 
     responses = iter([
         {"type": "tool", "name": "lookup_law_article", "args": {"article_id": "labor_53"}},

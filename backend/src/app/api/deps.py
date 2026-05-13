@@ -58,3 +58,11 @@ def get_chroma(request: Request) -> ChromaCollections:
 
 def get_upload_tmp_dir(request: Request) -> Path:
     return cast(Path, request.app.state.upload_tmp_dir)
+
+
+def get_law_index(request: Request) -> object:
+    return getattr(request.app.state, "law_index", None)
+
+
+def get_case_no_set(request: Request) -> frozenset[str]:
+    return cast(frozenset, getattr(request.app.state, "case_no_set", frozenset()))

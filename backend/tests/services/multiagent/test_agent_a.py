@@ -12,7 +12,14 @@ async def test_run_agent_a_with_mocked_llm():
         def __init__(self): self.events = []
         async def publish(self, jid, e): self.events.append(e)
 
-    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=iter(range(100)).__next__)
+    def _async_seq(start: int = 0):
+        counter = {"n": start}
+        async def factory() -> int:
+            counter["n"] += 1
+            return counter["n"]
+        return factory
+
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
 
     responses = iter([
         {"type": "tool", "name": "lookup_standard_clause", "args": {"query": "연장근로"}},

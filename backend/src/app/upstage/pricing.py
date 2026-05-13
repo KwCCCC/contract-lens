@@ -80,6 +80,36 @@ def _extract_usage(api: str, response: dict[str, Any]) -> dict[str, Any]:
     raise ValueError(f"unknown api: {api}")
 
 
+async def record_cost(
+    api: str,
+    *,
+    stage: str,
+    response_json: dict[str, Any],
+    latency_ms: int,
+    mode: str = "live",
+    job_id: str | None = None,
+    model: str = "",
+) -> None:
+    try:
+        usage = _extract_usage(api, response_json)
+        cost = _price(api, usage)
+        await insert_cost_event(
+            {
+                "api": api,
+                "stage": stage,
+                "mode": mode,
+                "job_id": job_id,
+                "model": model,
+                "input_tokens": int(usage.get("prompt_tokens", 0)),
+                "output_tokens": int(usage.get("completion_tokens", 0)),
+                "cost_usd": float(cost),
+                "latency_ms": latency_ms,
+            }
+        )
+    except Exception as e:
+        logger.warning("cost record failed: %s", e)
+
+
 async def insert_cost_event(event: dict[str, Any]) -> None:
     def _do() -> None:
         with Session(engine) as session:

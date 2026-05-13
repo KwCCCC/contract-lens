@@ -1,4 +1,5 @@
 import asyncio
+import time
 from pathlib import Path
 from typing import Any
 
@@ -6,6 +7,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
+from app.upstage import pricing
 from app.upstage.client import SEMAPHORE_TABLE, UPSTAGE_API_BASE
 
 _transport: httpx.AsyncBaseTransport | None = None
@@ -101,6 +103,7 @@ async def parse(file_path: Path) -> ParsedDocument:
     ):
         for attempt in range(1, _MAX_ATTEMPTS + 1):
             file_bytes = file_path.read_bytes()
+            started = time.monotonic()
             response = await client.post(
                 _PARSE_URL,
                 files={"document": (file_path.name, file_bytes, "application/pdf")},
@@ -119,7 +122,16 @@ async def parse(file_path: Path) -> ParsedDocument:
                     await asyncio.sleep(_RATE_LIMIT_BACKOFF_BASE_SEC * (2 ** (attempt - 1)))
                     continue
             response.raise_for_status()
-            return _build_doc(response.json())
+            payload = response.json()
+            latency_ms = int((time.monotonic() - started) * 1000)
+            await pricing.record_cost(
+                "parse",
+                stage="parsing",
+                response_json=payload,
+                latency_ms=latency_ms,
+                model="document-parse",
+            )
+            return _build_doc(payload)
 
     assert last_error is not None
     raise last_error

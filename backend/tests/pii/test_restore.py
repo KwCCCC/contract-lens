@@ -29,7 +29,6 @@ def _risk() -> RiskSummary:
         amber_count=0,
         green_count=1,
         score=100,
-        lawyer_cta=False,
     )
 
 

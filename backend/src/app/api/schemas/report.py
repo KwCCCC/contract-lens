@@ -102,7 +102,6 @@ class RiskSummary(BaseModel):
     amber_count: int
     green_count: int
     score: int
-    lawyer_cta: bool
 
 
 class ReportResponse(BaseModel):

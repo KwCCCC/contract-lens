@@ -851,10 +851,6 @@
           "title": "Green Count",
           "type": "integer"
         },
-        "lawyer_cta": {
-          "title": "Lawyer Cta",
-          "type": "boolean"
-        },
         "level": {
           "enum": [
             "low",
@@ -883,8 +879,7 @@
         "red_count",
         "amber_count",
         "green_count",
-        "score",
-        "lawyer_cta"
+        "score"
       ],
       "title": "RiskSummary",
       "type": "object"

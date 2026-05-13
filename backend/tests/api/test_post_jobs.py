@@ -36,7 +36,6 @@ def _bare_report_json() -> tuple[str, str]:
             amber_count=0,
             green_count=0,
             score=0,
-            lawyer_cta=False,
         ),
         clauses=[],
     )

@@ -198,7 +198,6 @@ def _build_mock_report(sample_id: str, report_id: str) -> ReportResponse:
         amber_count=amber,
         green_count=green,
         score=(red * 30 + amber * 10),
-        lawyer_cta=(profile["level"] == "high"),
     )
     return ReportResponse(
         id=report_id,

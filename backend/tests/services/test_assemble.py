@@ -136,7 +136,6 @@ def test_compute_risk_summary_scoring() -> None:
     # red*3 + amber*1 = 0 → low
     r0 = compute_risk_summary([], total_clauses=5)
     assert r0.level == "low"
-    assert r0.lawyer_cta is False
     assert r0.total_clauses == 5
 
 
@@ -184,7 +183,7 @@ def test_assemble_report_keeps_green_in_clauses() -> None:
     assert report.risk_summary.green_count == 1
 
 
-def test_assemble_report_score_high_lawyer_cta() -> None:
+def test_assemble_report_score_high() -> None:
     cards = [_card(f"c-{i}") for i in range(2)]
     retrieved = [
         RetrievedHits(standard=None, precedent=None, stat=None) for _ in cards
@@ -202,7 +201,6 @@ def test_assemble_report_score_high_lawyer_cta() -> None:
     # red*3+amber*1 = 6 → high
     assert report.risk_summary.score == 6
     assert report.risk_summary.level == "high"
-    assert report.risk_summary.lawyer_cta is True
 
 
 def test_assemble_report_score_medium() -> None:
@@ -217,7 +215,6 @@ def test_assemble_report_score_medium() -> None:
     )
     # red*3 = 3 → medium
     assert report.risk_summary.level == "medium"
-    assert report.risk_summary.lawyer_cta is True
 
 
 def test_assemble_clause_attaches_standard_hit() -> None:

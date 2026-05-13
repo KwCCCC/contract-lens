@@ -189,7 +189,6 @@ def compute_risk_summary(
         amber_count=amber,
         green_count=green,
         score=red * 3 + amber * 1,
-        lawyer_cta=level != "low",
     )
 
 

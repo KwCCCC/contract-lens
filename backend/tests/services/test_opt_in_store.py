@@ -25,7 +25,6 @@ def _empty_report(report_id: str = "rep-1") -> ReportResponse:
             amber_count=0,
             green_count=0,
             score=100,
-            lawyer_cta=False,
         ),
         clauses=[],
     )

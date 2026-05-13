@@ -42,7 +42,6 @@ def _empty_report() -> ReportResponse:
             amber_count=0,
             green_count=1,
             score=0,
-            lawyer_cta=False,
         ),
         clauses=[
             ClauseCard(

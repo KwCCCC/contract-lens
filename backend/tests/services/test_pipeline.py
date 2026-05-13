@@ -569,7 +569,6 @@ def _bare_report(report_id: str = "rep-1") -> Any:
             amber_count=0,
             green_count=0,
             score=0,
-            lawyer_cta=False,
         ),
         clauses=[],
     )
@@ -599,7 +598,6 @@ def _report_with_placeholder_text(text: str) -> Any:
             amber_count=0,
             green_count=1,
             score=0,
-            lawyer_cta=False,
         ),
         clauses=[
             ClauseCard(

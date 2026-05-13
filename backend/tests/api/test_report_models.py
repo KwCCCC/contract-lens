@@ -56,7 +56,6 @@ def test_report_response_minimal_roundtrip() -> None:
             amber_count=0,
             green_count=1,
             score=0,
-            lawyer_cta=False,
         ),
         clauses=[_minimal_clause_card()],
     )
@@ -79,7 +78,6 @@ def test_risk_summary_level_enum() -> None:
         amber_count=0,
         green_count=5,
         score=0,
-        lawyer_cta=False,
     )
     assert rs.level == "low"
     with pytest.raises(ValidationError):
@@ -90,7 +88,6 @@ def test_risk_summary_level_enum() -> None:
             amber_count=0,
             green_count=1,
             score=0,
-            lawyer_cta=False,
         )
 
 

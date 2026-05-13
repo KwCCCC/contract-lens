@@ -594,3 +594,38 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T2-16 (optin-persist) 가 `_opt_in_sweeper` 모듈 함수 + `_commit_opt_in_false(session, job_id)` 트랜잭션 helper 함께 작성
   - T2-18 (pipeline-complete-optin) 가 `OptInStore.put(PendingOptIn(...))` 호출 site (analysis 완료 시점)
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-34  T2-17 restore_report_for_live = spec-8 §7.2 SSOT 채택 (ReportResponse 객체 단위 wrapper, T1-03 generic walker 위임), `is_expired_for_live` helper 보존
+
+- date: 2026-05-13
+- task: T2-17-restore-walker-bind (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-8 §7.1, spec-8 §7.2, spec-10 §6.1]
+- 충돌: task body acceptance test ↔ spec-8 §7.2 본문이 다름.
+  - 시그니처: task body `restore_report_for_live(clean_report: str, parties: list[str]) -> ReportResponse` ↔ spec `restore_report_for_live(report: ReportResponse, parties: dict[str, str]) -> ReportResponse`
+  - 위치: task body `backend/src/app/optin/restore.py` ↔ spec `backend/src/app/pii/restore.py` (T1-03 의 pii/ layer)
+  - parties 타입: task body `list[str]` (순서 기반) ↔ spec `dict[str, str]` (placeholder → 실제값 mapping. D-33 PendingOptIn.parties 와 정합)
+  - clean_report 입력: task body `str` (JSON) ↔ spec `ReportResponse` 객체 (D-33 PendingOptIn.clean_report 가 이미 객체)
+  - placeholder format: task body `$PARTY_N$` ↔ T1-03 `_PLACEHOLDER_RE = re.compile(r"<[A-Z_]+_\d+>")` (예: `<HOST_0>`)
+  - walker 호출 site: spec §7.2 본문이 6 필드 enum walker (`c.source_text`, `c.commentary_text`, `paragraphs[].text`, `marks[].text_span`, `comparisons.standard.diff_text`, `comparisons.precedent.diff_text` + 안전판 `stat.diff_text`) ↔ T1-03 `restore_for_live(dict, parties)` 가 이미 generic depth-first walker (모든 string node 치환)
+- 결정: **spec-8 §7.2 시그니처 + 위치 채택. 구현은 T1-03 generic walker 위임 (model_dump → restore_for_live → model_validate)**. 근거:
+  - spec §7.2 시그니처 + 위치는 PendingOptIn (D-33) 정합 / pii/ layer 책임 분리 정합
+  - T1-03 generic walker 가 spec §7.2 의 6 필드 enum 보다 더 안전: Solar 환각 placeholder 가 enum 외 필드에 새어 나와도 catch. spec 본문의 "안전판 stat.diff_text 도 walk" 는 generic walker 가 자연스럽게 처리
+  - parties = `dict[str, str]` (placeholder → 실제값). T1-03 walker 의 `parties: dict[str, str]` 인자 형식과 동일
+  - `is_expired_for_live(job) -> bool` helper 보존 — spec-10 §6.1 의 410 분기 로직 (status != 'done' 또는 now - completed_at > 30min). Layer 3 endpoint 가 호출. spec §7 본문은 boolean helper 분리 명시 안 했으나 매트릭스 (§7.5 / spec-10 §6.1) 의 직접 표현 → 분리 합리
+  - D-04 / D-19 / D-26~33 정신 (SSOT 우선)
+- 실행 plan (T2-17 진입 시):
+  - `backend/src/app/pii/restore.py` 신규 — `restore_report_for_live(report, parties) -> ReportResponse` + `is_expired_for_live(job: Job) -> bool`
+  - `restore_report_for_live` 구현: `report.model_dump()` → T1-03 `restore_for_live(dict, parties)` → `ReportResponse.model_validate(restored_dict)`. parties 빈 dict 면 deep copy 만
+  - `is_expired_for_live` 구현: `job.status != JobStatus.DONE` 또는 `job.completed_at is None` 또는 `now - job.completed_at > timedelta(minutes=30)` → True
+  - test 6건 rewrite:
+    - `test_restore_replaces_placeholders_in_nested_strings`: `<HOST_0>` placeholder + parties `{"<HOST_0>": "홍길동"}` → 재귀 치환 확인 (clauses[].paragraphs[].text)
+    - `test_restore_returns_validated_report_response`: 빈 parties → ReportResponse 모델 검증 통과 + report.id 보존
+    - `test_restore_handles_safe_field_stat_diff_text`: comparisons.stat.diff_text 에 placeholder → generic walker 가 자연 치환
+    - `test_is_expired_within_30min_false`: completed_at = now - 10min → False
+    - `test_is_expired_after_30min_true`: completed_at = now - 31min → True
+    - `test_is_expired_non_done_status_true`: status = cancelled → True
+  - DoD G-4 변경: parties dict 가 ReportResponse 안에 *포함되지 않음* (input/output 양쪽 모두) 검증 + 6 필드 placeholder 치환 동작 검증
+- 영향:
+  - T2-18 (pipeline-complete-optin) 가 `restore_report_for_live(analysis.report, analysis.parties)` 호출 site (spec §7.1)
+  - Layer 3 GET /result endpoint (T3-*) 가 `is_expired_for_live(job)` 분기로 410 trigger
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

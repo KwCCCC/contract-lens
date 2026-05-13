@@ -1213,3 +1213,32 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - L2 = 20 done + 2 blocked (closed scope, L3/L4 영향 없음)
   - Mode A 데모 (LandingPage SampleCard → /report/{prebaked_report_id}) 는 prebake 미실행 상태 = report row 부재 → T4-12 (landing) 또는 T4-21 (report-page) E2E 에서 fallback 필요. T4 진행 시 별도 결정
 
+## D-57  T4-01 router-shell = spec-12 §5.1 + §7.1 SSOT (createBrowserRouter, features/*/Page, singular report path)
+
+- date: 2026-05-13
+- task: T4-01-router-shell
+- spec_refs: [spec-12 §5.1, spec-12 §5.3, spec-12 §7.1, spec-12 D-3]
+- 충돌:
+  - (1) Router 종류: task body = `<Routes>`/`<Route>` JSX (`AppRoutes` 컴포넌트) + `MemoryRouter` 호환 / spec-12 §5.1 = `createBrowserRouter` (data router) + `RouterProvider`
+  - (2) 파일 경로: task body = `routes.tsx` + `layout/AppShell.tsx` + `layout/AppHeader.tsx` + `pages/*.tsx` / spec-12 §7.1 SSOT = `router.tsx` + `components/layout/AppShell.tsx` + `components/layout/Header.tsx` + `components/layout/NotFoundPage.tsx` + `features/{landing,analyze,report}/PageName.tsx`
+  - (3) Path: task body = `/analyze` (no param) / `/reports/:id` (plural) / `/admin` / spec-12 §5.1 = `analyze/:jobId` / `report/:reportId` (singular) / catch-all `*`. spec-12 §5.3 의 navigate target 도 `/report/{prebaked_report_id}` (singular) 사용
+  - (4) AdminPage: task body 에 있음 / spec-12 §5.1 tree 미언급 (spec-14 admin spec 별도, T4-22/T4-27 가 router 확장 책임)
+- 결정: spec-12 §5.1 + §7.1 SSOT 채택 (D-04 spec-우선 + D-19 별칭 회피).
+  - Router = `createBrowserRouter` 정의를 export, test 는 `createMemoryRouter` + `RouterProvider`
+  - 파일 경로 = §7.1 tree 그대로 (`router.tsx` + `components/layout/*` + `features/*/PageName.tsx`)
+  - Path = `analyze/:jobId` / `report/:reportId` / `*`
+  - AdminPage 미포함. T4-22 또는 T4-27 가 router children 에 `/admin/*` 추가
+  - `navigateAfterMode(navigate, {mode, to})` = `lib/routing.ts` (task body 그대로 채택, spec-12 §5.3 표 의 push/replace 정책 박제)
+- 실행:
+  - `frontend/src/router.tsx` = `createBrowserRouter([{ path: '/', element: <AppShell />, children: [...] }])` export
+  - `frontend/src/components/layout/AppShell.tsx` = `<><Header /><Outlet /></>`
+  - `frontend/src/components/layout/Header.tsx` = 로고 클릭 → `useNavigate()` `push '/'` (admin link 는 T4-22 에서)
+  - `frontend/src/components/layout/NotFoundPage.tsx` = `data-testid="page-notfound"` placeholder
+  - `frontend/src/features/{landing,analyze,report}/{LandingPage,AnalyzePage,ReportPage}.tsx` = placeholder
+  - `frontend/src/lib/routing.ts` = `navigateAfterMode`
+  - `frontend/src/__tests__/router.test.tsx` = `createMemoryRouter` 기반 4 path + navigateAfterMode 3 경우
+  - `frontend/src/main.tsx` 갱신 = `<RouterProvider router={router} />`
+- 영향:
+  - 기존 `App.tsx` 의 smoke.test.tsx 가 깨질 수 있음 ("계약돋보기" 텍스트 + Pretendard fontFamily). LandingPage placeholder 에 "계약돋보기" 텍스트 + AppShell wrapping 으로 main fontFamily 보존 — smoke test 호환 유지 (T4-12 가 LandingPage 본문 작성 시 갱신)
+  - admin route 미포함 = T4-22 (admin-auth) 가 router children 에 admin route 추가하는 step 명시 필요
+

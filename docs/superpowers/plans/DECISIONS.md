@@ -1086,3 +1086,23 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - clean-up 의무 = T3-23 wiring 시 SsePublisher singleton 부착 + run_pipeline 이 publisher.publish 호출하는지 확인
   - frontend 영향 X — catch-up 1개 → live event 이어받기 동일
+
+## D-51  T3-23 app-factory-wire = synchronous singletons in create_app, async lifecycle in lifespan
+
+- date: 2026-05-13
+- task: T3-23-app-factory-wire
+- spec_refs: [spec-1 §10]
+- 충돌:
+  - task body test (`test_task_manager_singleton_in_app_state`) 가 `app = create_app()` 직후 `app.state.task_manager` 존재 확인 — 단 AsyncClient 없이 lifespan 미발동
+  - spec-1 §10 + FastAPI 관행 = 모든 state setup 을 lifespan 안에서 (cleanup 일관 보장)
+- 결정: hybrid 채택
+  - `create_app()` 안에서 동기 singleton (`TaskManager`, `OptInStore`, `SsePublisher`, `session_factory`, `upload_tmp_dir`) 부착 — 테스트 + 단순 instantiation 만으로 가용
+  - `lifespan` 안에서 비동기 + heavy lifecycle (`init_collections` / `load_chroma_collections` / `build_bm25_indexes` / `_opt_in_sweeper` task 생성 / shutdown 시 cancel + `task_manager.shutdown()`)
+- 실행:
+  - `app/main.py` 전면 재작성. `create_app()` = install_middleware + register_exception_handlers + include_router + install_operation_id + app.state.* 동기 set
+  - `app/chroma_init.py` 에 `load_chroma_collections(path) -> ChromaCollections` helper 추가 (lifespan 에서 사용)
+  - `tests/test_app_factory_wire.py` 10 test (router 부착 + state singleton + operation_id + exception handler + healthz e2e)
+- 영향:
+  - lifespan 미발동 환경 (단순 unit test) 에서도 router 호출 가능 (state.* 모두 사전 set)
+  - prod 환경에서 lifespan 발동 시 chroma/bm25 init + sweeper task 추가 wire (cleanup teardown 일관)
+  - bm25/chroma 가 필요한 endpoint (POST /jobs) 는 lifespan 발동 환경에서만 정상 작동 — 단순 unit test 는 dependency_overrides 또는 manual app.state.bm25/chroma set 으로 대응

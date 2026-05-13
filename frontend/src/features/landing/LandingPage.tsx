@@ -11,11 +11,46 @@ export function LandingPage() {
   const { data: samples, isLoading: isSamplesLoading } = useSamples();
 
   return (
-    <main className="max-w-6xl mx-auto px-6 py-12" data-testid="page-landing">
-      <Hero onUploadClick={() => setUploadOpen(true)} maxMb={config.max_upload_mb} maxPages={config.max_pages} extLabel={config.allowed_extensions.join(", ")} />
-      <SamplesSection samples={samples ?? []} isLoading={isSamplesLoading} />
-      <UploadModal open={uploadOpen} onClose={() => setUploadOpen(false)} config={config} />
+    <main className="relative" data-testid="page-landing">
+      <BackgroundGrid />
+      <div className="relative max-w-5xl mx-auto px-6 pt-16 pb-24 sm:pt-24 sm:pb-32">
+        <Hero
+          onUploadClick={() => setUploadOpen(true)}
+          maxMb={config.max_upload_mb}
+          maxPages={config.max_pages}
+          extLabel={config.allowed_extensions.join(", ")}
+        />
+        <SamplesSection samples={samples ?? []} isLoading={isSamplesLoading} />
+        <Footnote />
+      </div>
+      <UploadModal
+        open={uploadOpen}
+        onClose={() => setUploadOpen(false)}
+        config={config}
+      />
     </main>
+  );
+}
+
+function BackgroundGrid() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 overflow-hidden"
+    >
+      <div
+        className="absolute inset-x-0 top-0 h-[520px] opacity-[0.32]"
+        style={{
+          backgroundImage:
+            "linear-gradient(hsl(var(--ink-100)) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--ink-100)) 1px, transparent 1px)",
+          backgroundSize: "56px 56px",
+          maskImage:
+            "linear-gradient(to bottom, black 0%, black 55%, transparent 100%)",
+          WebkitMaskImage:
+            "linear-gradient(to bottom, black 0%, black 55%, transparent 100%)",
+        }}
+      />
+    </div>
   );
 }
 
@@ -31,48 +66,136 @@ function Hero({
   extLabel: string;
 }) {
   return (
-    <section className="text-center mb-10">
-      <div className="text-xs font-semibold text-blue-700 uppercase tracking-wider mb-2">
-        연고전 AI 해커톤 2026 · Business Track
-      </div>
-      <h1 className="text-3xl font-extrabold text-slate-900 mb-3">
-        내 계약서, 표준과 얼마나 다를까?
+    <section className="relative">
+      <h1 className="text-[40px] sm:text-[60px] leading-[1.08] font-extrabold text-ink-900 tracking-[-0.025em] mb-7 break-keep">
+        내 계약서가
+        <br />
+        <span className="text-ink-400 font-bold">표준과 어디서</span>{" "}
+        <span className="relative inline-block">
+          <span className="relative z-10">다른지</span>
+          <svg
+            aria-hidden="true"
+            className="absolute -bottom-1 left-0 w-full h-2.5"
+            viewBox="0 0 220 12"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M2 8 C 60 2, 130 12, 218 4"
+              stroke="hsl(var(--cta-500))"
+              strokeWidth="3"
+              fill="none"
+              strokeLinecap="round"
+            />
+          </svg>
+        </span>
+        <span className="text-ink-400 font-bold">.</span>
       </h1>
-      <p className="text-base text-slate-500 max-w-xl mx-auto mb-8">
-        정부 표준계약서 · 시장 통계 · 판례 DB 와 비교해 차이점만 30초 안에 리포트. 위법 판단 없음.
+
+      <p className="text-[16px] sm:text-[17px] leading-[1.75] text-ink-700 max-w-[40rem] mb-12 break-keep">
+        계약서 PDF 한 장을 올리면 고용노동부·공정위·국토부 표준계약서, 대법원
+        판례, 업종 통계와 조항별로 맞춰보고{" "}
+        <span className="font-semibold text-ink-900 underline decoration-cta-500 decoration-2 underline-offset-4">
+          차이가 있는 부분만 추려서
+        </span>{" "}
+        보여드립니다. 위법 여부는 가리지 않습니다 — 우려되는 조항은 변호사
+        자문으로 이어드립니다.
       </p>
 
-      <div
-        role="button"
-        tabIndex={0}
-        data-testid="upload-zone"
-        aria-label="내 계약서 업로드"
-        onClick={onUploadClick}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onUploadClick();
-          }
-        }}
-        className="max-w-xl mx-auto bg-white border-2 border-dashed border-blue-600 rounded-xl p-10 hover:bg-blue-50 cursor-pointer focus-within:ring-2 focus-within:ring-blue-600"
-      >
-        <div className="text-base font-semibold text-slate-900 mb-1">
-          파일을 끌어 놓거나 클릭해 업로드
-        </div>
-        <p className="text-xs text-slate-500">
-          {extLabel} · 최대 {maxMb}MB · {maxPages}페이지
-        </p>
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-16">
         <button
           type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onUploadClick();
-          }}
-          className="mt-4 text-sm font-medium bg-blue-600 text-white px-6 py-2.5 rounded-md hover:bg-blue-700"
+          onClick={onUploadClick}
+          className="group inline-flex items-center justify-center gap-2.5 bg-ink-900 text-paper px-7 py-4 rounded-md text-[14px] font-semibold hover:bg-ink-700 active:bg-ink-900 transition-colors shadow-[0_1px_0_0_rgba(255,255,255,0.4)_inset,0_8px_24px_-12px_rgba(15,23,42,0.5)]"
+          data-testid="hero-cta"
         >
-          계약서 선택
+          <UploadIcon className="w-4 h-4" />
+          계약서 올려보기
+          <span className="text-ink-300 font-mono text-[11px] ml-1.5">
+            {extLabel.replace(/\s+/g, "")}
+          </span>
         </button>
+        <span
+          role="button"
+          tabIndex={0}
+          data-testid="upload-zone"
+          aria-label="내 계약서 업로드"
+          onClick={onUploadClick}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              onUploadClick();
+            }
+          }}
+          className="inline-flex items-center gap-2 text-[13px] text-ink-400 hover:text-ink-700 cursor-pointer transition-colors px-2"
+        >
+          또는 끌어 놓기
+          <span className="font-mono text-[10px] text-ink-300">
+            ≤ {maxMb}MB · {maxPages}p
+          </span>
+        </span>
       </div>
+
+      <Numbers />
     </section>
+  );
+}
+
+function Numbers() {
+  const items: { value: string; suffix: string; label: string }[] = [
+    { value: "18", suffix: "건", label: "정부 표준계약서 조항" },
+    { value: "55", suffix: "건", label: "대법원·하급심 판례" },
+    { value: "6", suffix: "종", label: "업종별 임금·근로 통계" },
+    { value: "30", suffix: "초", label: "평균 분석 소요" },
+  ];
+  return (
+    <div className="border-t border-b border-ink-100 py-8 grid grid-cols-2 sm:grid-cols-4 gap-y-7 gap-x-4">
+      {items.map((it, i) => (
+        <div
+          key={it.label}
+          className={`text-left ${
+            i > 0 ? "sm:border-l sm:border-ink-100 sm:pl-6" : "sm:pl-0"
+          }`}
+        >
+          <div className="text-[36px] sm:text-[40px] leading-none font-extrabold text-ink-900 tracking-[-0.03em] tabular-nums">
+            {it.value}
+            <span className="text-[15px] font-medium text-ink-400 ml-0.5 tracking-normal">
+              {it.suffix}
+            </span>
+          </div>
+          <div className="text-[11px] font-medium text-ink-400 mt-2.5 tracking-wide">
+            {it.label}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function UploadIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      xmlns="http://www.w3.org/2000/svg"
+      className={className}
+      aria-hidden="true"
+      fill="none"
+    >
+      <path
+        d="M8 2v9m0-9-3 3m3-3 3 3M3 12v1.5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5V12"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function Footnote() {
+  return (
+    <p className="text-[11px] font-mono leading-relaxed text-ink-300 mt-16 max-w-md break-keep">
+      ※ 본 서비스는 비교 사실만 제공합니다. 위법 여부 판단은 변호사법 §109 에
+      따라 하지 않으며, 구체적 사안은 변호사 자문이 필요합니다.
+    </p>
   );
 }

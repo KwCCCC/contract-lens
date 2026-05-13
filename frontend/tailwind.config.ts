@@ -81,6 +81,28 @@ const config: Config = {
           "Noto Sans KR",
           "sans-serif",
         ],
+        pretendard: [
+          "Pretendard",
+          "system-ui",
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "Noto Sans KR",
+          "sans-serif",
+        ],
+        serif: [
+          "Noto Serif KR",
+          "Apple SD Gothic Neo",
+          "Nanum Myeongjo",
+          "ui-serif",
+          "Georgia",
+          "serif",
+        ],
+        mono: [
+          "IBM Plex Mono",
+          "ui-monospace",
+          "SFMono-Regular",
+          "monospace",
+        ],
       },
       keyframes: {
         "accordion-down": {

@@ -20,6 +20,47 @@
         "title": "Body_create_job_api_v1_jobs_post",
         "type": "object"
       },
+      "ChatbotRequest": {
+        "properties": {
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "package_token": {
+            "title": "Package Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "package_token",
+          "message"
+        ],
+        "title": "ChatbotRequest",
+        "type": "object"
+      },
+      "ChatbotResponse": {
+        "properties": {
+          "content": {
+            "title": "Content",
+            "type": "string"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "content",
+          "used",
+          "limit"
+        ],
+        "title": "ChatbotResponse",
+        "type": "object"
+      },
       "ClauseCard": {
         "additionalProperties": false,
         "properties": {
@@ -1280,6 +1321,47 @@
         "summary": "Get Stats",
         "tags": [
           "admin"
+        ]
+      }
+    },
+    "/api/v1/chatbot/messages": {
+      "post": {
+        "operationId": "chatbot_post_message",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatbotRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatbotResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Message",
+        "tags": [
+          "chatbot"
         ]
       }
     },

@@ -89,6 +89,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/chatbot/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Message */
+        post: operations["chatbot_post_message"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/config": {
         parameters: {
             query?: never;
@@ -269,6 +286,22 @@ export interface components {
             consent_acknowledged: boolean;
             /** File */
             file: string;
+        };
+        /** ChatbotRequest */
+        ChatbotRequest: {
+            /** Message */
+            message: string;
+            /** Package Token */
+            package_token: string;
+        };
+        /** ChatbotResponse */
+        ChatbotResponse: {
+            /** Content */
+            content: string;
+            /** Limit */
+            limit: number;
+            /** Used */
+            used: number;
         };
         /** ClauseCard */
         ClauseCard: {
@@ -825,6 +858,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StatsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    chatbot_post_message: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatbotRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatbotResponse"];
                 };
             };
             /** @description Validation Error */

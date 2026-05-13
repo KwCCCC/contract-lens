@@ -90,3 +90,62 @@
 - Upstage API for-agents raw: https://console.upstage.ai/api/docs/for-agents/raw
 - 국토부·고용부·공정위 표준계약서 — 구체 URL은 brainstorming 단계에서 확정
 - 판례 DB(케이스노트, 국가법령정보센터 등) — 활용 가능성 brainstorming에서 검토
+
+---
+
+## 10. Worker mode (worktree 자율 실행)
+
+본 repo 는 plan step 5 의 자율 워크트리 실행 모드로 진입함. **별도 Claude Code 세션 N개가 각 worktree 에서 독립 worker 로 동작**. 본 세션이 worktree 안에서 시작됐다면 (cwd = `*-wt-*`) 자동으로 worker mode.
+
+### Worker 진입 시 첫 메시지 (사용자가 보냄)
+
+```
+WORKER mode. task=<T?-NN-slug> worker=<wt-X>. CLAUDE.md §10 따라 자율 진행.
+```
+
+### Worker 자율 흐름 (한 task 완수)
+
+1. **task 파일 로드**
+   - claim 파일 = `docs/superpowers/plans/tasks/layer-N/<task>.claimed.<worker>.md`
+   - frontmatter `spec_refs` 의 spec 들 + Goal/Files/Acceptance test/DoD/Implementation pointer 정독
+2. **spec_refs 읽기** — `docs/superpowers/specs/spec-N-*.md` 의 인용 §만 grep + Read
+3. **TDD 권장** — failing acceptance test 작성 → 구현 → 통과
+4. **DoD 4 게이트 일괄 실행** — `scripts/verify-task.sh task <task>` 또는 task 파일의 Acceptance test 직접 실행:
+   - G-1: acceptance test
+   - G-2: unit test (`uv run pytest tests/test_<feature>.py -v` 또는 `pnpm test`)
+   - G-3: lint+type (`uv run ruff check src/ tests/ && uv run mypy --strict src/ tests/` / `pnpm lint && pnpm typecheck`)
+   - G-4: spec checklist (task 의 G-4 항목 직접 실행)
+5. **commit** — `feat(<task>): <한 줄 요약>` (Co-Authored-By 금지, 이모지 금지)
+6. **finish** — `scripts/finish-task.sh <task> <worker> done` (rebase main → ff merge → claimed→done rename → worktree 정리). `cd <main-repo>` 가 자동
+7. **다음 task** — 본 worker 의 worktree 가 정리됐으므로, 새 worker 띄우려면 사용자가 `scripts/spawn-worker.sh <layer> <new-suffix>` 호출
+
+### Tier 자율 결정 분기 (INDEX.md 의 표 그대로)
+
+- Tier 1 (spec 안에 닫힘) — 자율 실행, 기록 없음
+- Tier 2 (spec 사이 정합 영향) — `docs/superpowers/plans/DECISIONS.md` 에 누적 entry 추가 (D-NN format) + 자율 진행
+- Tier 3 (spec 본문 갱신 필요 또는 충돌) — `scripts/finish-task.sh <task> <worker> block "<사유>"` → 사용자 호출
+- Tier 4 (마감/scope 영향) — 동일하게 block + 사유에 즉시 호출 표시
+
+### Merge 충돌 (worker 자율 해결, M-4 의도)
+
+`finish-task.sh` 가 main rebase 시 충돌 발생 시:
+1. 충돌 파일 = ours/theirs 중 logical merge (양쪽 의도 모두 반영)
+2. `git add <file> && git rebase --continue`
+3. 다시 `scripts/finish-task.sh <task> <worker> done`
+4. 못 풀면 → `block "rebase conflict in <file>: <사유>"`
+
+### Worker 가 *하지 말 것*
+
+- main repo (`/Users/kwcheon/upstage-hakathon`) 에서 직접 작업 — 항상 worktree 안에서만
+- 다른 worker 의 worktree 또는 claim 파일 건드리기 — atomic rename queue 가 격리
+- Co-Authored-By: Claude / Generated with Claude Code 푸터 — CLAUDE.md §1 글로벌 룰 준수
+- 이모지 사용 — §5 글로벌 룰 준수
+- spec 본문 직접 수정 — Tier 3 격이라 block 으로만
+
+### Controller (=본 메인 세션) 가 할 일
+
+- worker 띄우기: `scripts/spawn-worker.sh <layer> <suffix>` 후 사용자에게 진입 명령 안내
+- 진행 모니터링: `ls docs/superpowers/plans/tasks/layer-N/` 의 done/blocked 비율
+- Tier 3/4 blocked 응답: `.blocked.md` 본문 확인 후 spec 수정 또는 결정 후 todo 로 되돌리기
+- Layer 종료: `scripts/verify-task.sh layer-N` + `scripts/advance-layer.sh N+1`
+- 중간 메모리 갱신: 진행 상황 누적 시 `~/.claude/projects/.../memory/l*-execution-progress.md` 업데이트

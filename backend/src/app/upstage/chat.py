@@ -14,7 +14,6 @@ _TIMEOUT_SEC = 30.0
 _MAX_ATTEMPTS = 2
 _DEFAULT_MODEL = "solar-pro2"
 
-COMPARE_SEED: int = 42
 SOLAR_SEED_SUPPORTED: bool = get_settings().solar_seed_supported
 
 

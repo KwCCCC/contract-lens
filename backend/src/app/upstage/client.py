@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import time
-from collections.abc import Callable, Coroutine
 from dataclasses import dataclass
 from typing import Any
 
@@ -45,15 +44,8 @@ _API_URL: dict[str, str] = {
 }
 
 
-CostHook = Callable[..., Coroutine[Any, Any, None]]
-_COST_HOOK: CostHook | None = None
 _PENDING_HOOK_TASKS: set[asyncio.Task[None]] = set()
 _global_transport: httpx.AsyncBaseTransport | None = None
-
-
-def set_cost_hook(hook: CostHook | None) -> None:
-    global _COST_HOOK
-    _COST_HOOK = hook
 
 
 class UpstageClient:
@@ -133,16 +125,6 @@ async def _upstage_call(
         response = await client.request(method, url, **request_kwargs)
 
     latency_ms = int((time.monotonic() - started) * 1000)
-
-    legacy_hook = _COST_HOOK
-    if legacy_hook is not None:
-        legacy_task = asyncio.create_task(
-            legacy_hook(
-                api=api, stage=stage, mode=mode, job_id=job_id, response=response
-            )
-        )
-        _PENDING_HOOK_TASKS.add(legacy_task)
-        legacy_task.add_done_callback(_PENDING_HOOK_TASKS.discard)
 
     if response.status_code < 400:
         try:

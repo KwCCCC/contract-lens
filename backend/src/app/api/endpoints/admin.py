@@ -1,14 +1,17 @@
 from __future__ import annotations
 
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
-from sqlmodel import Session
+from sqlalchemy import func
+from sqlmodel import Session, select
 
 from app.api.deps import get_task_manager, verify_admin_token
 from app.db import get_session
+from app.models.cost_event import CostEvent
+from app.models.job import Job, JobStatus
 from app.observability import cost_repo
 from app.services.task_manager import TaskManager
 
@@ -134,4 +137,117 @@ def get_recent_errors(session: SessionDep) -> RecentErrorsResponse:
             )
             for it in items
         ]
+    )
+
+
+class HealthRecentError(BaseModel):
+    created_at: datetime
+    error_type: str
+    job_id: str
+    mode: str
+    stage: str
+
+
+class HealthPerApiStat(BaseModel):
+    api: str
+    stage: str
+    calls: int
+    avg_latency_ms: float
+    max_latency_ms: float
+    avg_tokens_in: float
+    avg_tokens_out: float
+    avg_cost_usd: float
+    total_cost_usd: float
+
+
+class HealthSnapshotResponse(BaseModel):
+    uptime_sec: int
+    running_jobs: int
+    total_cost_usd: float
+    done_jobs: int
+    cost_per_analysis_usd: float
+    recent_errors: list[HealthRecentError]
+    per_api_stats: list[HealthPerApiStat]
+
+
+_RECENT_ERROR_LIMIT = 10
+
+
+@router.get(
+    "/health-snapshot",
+    response_model=HealthSnapshotResponse,
+    operation_id="admin_get_health_snapshot",
+)
+def get_health_snapshot(
+    request: Request,
+    session: SessionDep,
+    task_manager: Annotated[TaskManager, Depends(get_task_manager)],
+) -> HealthSnapshotResponse:
+    kpi = cost_repo.kpi(session, running_jobs=task_manager.size())
+    done_jobs_count = int(
+        session.exec(select(func.count("*")).where(Job.status == JobStatus.DONE)).one()
+    )
+    started_at: datetime | None = getattr(request.app.state, "started_at", None)
+    uptime_sec = (
+        int((datetime.now(UTC) - started_at).total_seconds()) if started_at else 0
+    )
+
+    error_rows = session.exec(
+        select(Job.completed_at, Job.last_error_type, Job.id, Job.source_kind, Job.current_stage)
+        .where(Job.status.in_([JobStatus.FAILED, JobStatus.CANCELLED]))  # type: ignore[attr-defined]
+        .where(Job.last_error_type.is_not(None))  # type: ignore[union-attr]
+        .where(Job.completed_at.is_not(None))  # type: ignore[union-attr]
+        .order_by(Job.completed_at.desc())  # type: ignore[union-attr]
+        .limit(_RECENT_ERROR_LIMIT)
+    ).all()
+    recent_errors: list[HealthRecentError] = []
+    for completed_at, error_type, job_id, source_kind, stage in error_rows:
+        recent_errors.append(
+            HealthRecentError(
+                created_at=completed_at,
+                error_type=str(error_type),
+                job_id=str(job_id),
+                mode=str(source_kind),
+                stage=stage.value if hasattr(stage, "value") else str(stage),
+            )
+        )
+
+    api_rows = session.exec(
+        select(
+            CostEvent.api,
+            CostEvent.stage,
+            func.count("*"),
+            func.coalesce(func.avg(CostEvent.latency_ms), 0.0),
+            func.coalesce(func.max(CostEvent.latency_ms), 0),
+            func.coalesce(func.avg(CostEvent.input_tokens), 0.0),
+            func.coalesce(func.avg(CostEvent.output_tokens), 0.0),
+            func.coalesce(func.avg(CostEvent.cost_usd), 0.0),
+            func.coalesce(func.sum(CostEvent.cost_usd), 0.0),
+        ).group_by(CostEvent.api, CostEvent.stage)
+    ).all()
+    per_api_stats: list[HealthPerApiStat] = []
+    for api, stage, calls, avg_lat, max_lat, avg_in, avg_out, avg_cost, sum_cost in api_rows:
+        per_api_stats.append(
+            HealthPerApiStat(
+                api=str(api),
+                stage=str(stage),
+                calls=int(calls),
+                avg_latency_ms=float(avg_lat),
+                max_latency_ms=float(max_lat),
+                avg_tokens_in=float(avg_in),
+                avg_tokens_out=float(avg_out),
+                avg_cost_usd=float(avg_cost),
+                total_cost_usd=float(sum_cost),
+            )
+        )
+    per_api_stats.sort(key=lambda s: (-s.total_cost_usd, s.api))
+
+    return HealthSnapshotResponse(
+        uptime_sec=uptime_sec,
+        running_jobs=int(kpi["running_jobs"]),
+        total_cost_usd=float(kpi["total_cost_usd"]),
+        done_jobs=done_jobs_count,
+        cost_per_analysis_usd=float(kpi["cost_per_analysis_usd"]),
+        recent_errors=recent_errors,
+        per_api_stats=per_api_stats,
     )

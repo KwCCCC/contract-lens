@@ -4,6 +4,7 @@ import asyncio
 import tempfile
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
+from datetime import UTC, datetime
 from pathlib import Path
 
 from fastapi import FastAPI
@@ -43,6 +44,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     verify_collections(settings.chroma_path)
     app.state.chroma = load_chroma_collections(settings.chroma_path)
     app.state.bm25_indexes = build_bm25_indexes()
+    app.state.started_at = datetime.now(UTC)
 
     sweeper_task = asyncio.create_task(_opt_in_sweeper(app))
     app.state.opt_in_sweeper_task = sweeper_task

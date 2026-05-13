@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useConfig, useSamples } from "@/api/queries";
 
+import { MissionSection } from "./MissionSection";
 import { SamplesSection } from "./SamplesSection";
 import { UploadModal } from "./UploadModal";
 
@@ -20,6 +21,7 @@ export function LandingPage() {
           maxPages={config.max_pages}
           extLabel={config.allowed_extensions.join(", ")}
         />
+        <MissionSection />
         <SamplesSection samples={samples ?? []} isLoading={isSamplesLoading} />
         <Footnote />
       </div>

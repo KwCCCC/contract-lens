@@ -12,7 +12,12 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "gen": "echo TODO: openapi-typescript + json-schema-to-typescript + json-schema-to-zod (T3-20)"
+    "gen:openapi": "openapi-typescript ../backend/openapi.json -o src/api/openapi.ts",
+    "gen:sse:ts": "json2ts -i ../backend/sse_schema.json -o src/api/events.ts",
+    "gen:sse:zod": "json-schema-to-zod -i ../backend/sse_schema.json -o src/api/events.zod.ts",
+    "gen": "pnpm gen:openapi && pnpm gen:sse:ts && pnpm gen:sse:zod",
+    "predev": "pnpm gen",
+    "prebuild": "pnpm gen"
   },
   "dependencies": {
     "@radix-ui/react-accordion": "^1.2.12",
@@ -32,7 +37,8 @@
     "react-dom": "^18.3.1",
     "react-router-dom": "^6.28.0",
     "tailwind-merge": "^2.5.4",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@eslint/js": "^9.14.0",

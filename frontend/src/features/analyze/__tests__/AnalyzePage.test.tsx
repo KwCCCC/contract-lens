@@ -95,6 +95,11 @@ describe("AnalyzePage state 분기", () => {
       itemsDone: null,
       itemsTotal: null,
       isCatchUpPending: false,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: 0,
+      prep_ended_at: null,
+      prep_duration_ms: null,
     });
     render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
     expect(screen.getByTestId("page-analyze")).toBeInTheDocument();

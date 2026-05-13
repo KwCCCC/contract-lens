@@ -18,6 +18,11 @@ function streamingState(
     itemsDone: null,
     itemsTotal: null,
     isCatchUpPending: false,
+    cells: [],
+    active_cell_index: null,
+    prep_started_at: 0,
+    prep_ended_at: null,
+    prep_duration_ms: null,
     ...overrides,
   };
 }

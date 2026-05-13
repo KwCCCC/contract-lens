@@ -52,6 +52,11 @@ function deriveInitialState(
       itemsDone: null,
       itemsTotal: null,
       isCatchUpPending: true,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: Date.now(),
+      prep_ended_at: null,
+      prep_duration_ms: null,
     };
   }
   return idleState;

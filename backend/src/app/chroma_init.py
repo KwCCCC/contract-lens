@@ -2,6 +2,8 @@ from pathlib import Path
 
 import chromadb
 
+from app.services.retrieval import ChromaCollections
+
 COLLECTION_NAMES: tuple[str, ...] = ("standards", "precedents", "stats")
 
 
@@ -22,3 +24,16 @@ def verify_collections(path: str) -> None:
     missing = [name for name in COLLECTION_NAMES if name not in existing]
     if missing:
         raise RuntimeError(f"chroma collection missing: {', '.join(missing)}")
+
+
+def load_chroma_collections(path: str) -> ChromaCollections:
+    client = chromadb.PersistentClient(path=path)
+    return ChromaCollections(
+        standards=client.get_or_create_collection(
+            name="standards", embedding_function=None
+        ),
+        precedents=client.get_or_create_collection(
+            name="precedents", embedding_function=None
+        ),
+        stats=client.get_or_create_collection(name="stats", embedding_function=None),
+    )

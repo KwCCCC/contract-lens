@@ -1,46 +1,89 @@
+from __future__ import annotations
+
+import asyncio
+import tempfile
 from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.routing import APIRoute
+from sqlmodel import Session
 
 from app.api.endpoints import health as health_endpoint
+from app.api.exceptions import register_exception_handlers
+from app.api.middleware import install_middleware
+from app.api.operation_id import install_operation_id
 from app.api.router import api_v1
-from app.chroma_init import init_collections, verify_collections
+from app.chroma_init import init_collections, load_chroma_collections, verify_collections
 from app.config import get_settings
+from app.db import engine
 from app.logging import configure_logging, get_logger
+from app.services.opt_in_handler import _opt_in_sweeper
+from app.services.opt_in_store import OptInStore
 from app.services.retrieval.bm25_index import build_bm25_indexes
+from app.services.task_manager import TaskManager
+from app.sse import stage_labels  # noqa: F401 — init-time invariant assert
+from app.sse.pubsub import SsePublisher
 
 
-def _operation_id(route: APIRoute) -> str:
-    return route.operation_id or route.name
+def _make_session_factory(db_engine: object) -> object:
+    def _factory() -> Session:
+        return Session(db_engine)  # type: ignore[arg-type]
+
+    return _factory
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings = get_settings()
     configure_logging(settings.log_level)
     log = get_logger("app.lifespan")
 
     init_collections(settings.chroma_path)
     verify_collections(settings.chroma_path)
-    _app.state.bm25_indexes = build_bm25_indexes()
+    app.state.chroma = load_chroma_collections(settings.chroma_path)
+    app.state.bm25_indexes = build_bm25_indexes()
+
+    sweeper_task = asyncio.create_task(_opt_in_sweeper(app))
+    app.state.opt_in_sweeper_task = sweeper_task
     log.info("startup_complete", chroma_path=settings.chroma_path)
 
-    yield
-
-    log.info("shutdown_complete")
+    try:
+        yield
+    finally:
+        sweeper_task.cancel()
+        with suppress(asyncio.CancelledError):
+            await sweeper_task
+        await app.state.task_manager.shutdown()
+        log.info("shutdown_complete")
 
 
 def create_app() -> FastAPI:
+    settings = get_settings()
     app = FastAPI(
         title="계약돋보기 API",
         version="0.1.0",
         lifespan=lifespan,
-        generate_unique_id_function=_operation_id,
     )
+
+    install_middleware(
+        app,
+        allowed_origins=[
+            o.strip() for o in settings.cors_allowed_origins.split(",") if o.strip()
+        ],
+    )
+    register_exception_handlers(app)
+
+    app.state.session_factory = _make_session_factory(engine)
+    app.state.task_manager = TaskManager()
+    app.state.opt_in_store = OptInStore()
+    app.state.sse_publisher = SsePublisher()
+    app.state.upload_tmp_dir = Path(tempfile.gettempdir()) / "contract-magnifier-uploads"
+    app.state.upload_tmp_dir.mkdir(parents=True, exist_ok=True)
+
     app.include_router(api_v1)
     app.include_router(health_endpoint.router)
+    install_operation_id(app)
     return app
 
 

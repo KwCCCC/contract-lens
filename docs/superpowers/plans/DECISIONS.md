@@ -836,3 +836,43 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T2-14 run_pipeline = `_analyze_with_stage_events(session_factory, publisher, job_id, pdf_path, bm25, chroma)` 호출
   - task body 의 `analysis/stage_events.py` 경로 폐기 (Tier 3 격상 후보, 마감 후 일괄)
   - acceptance test 의 5 stage 가정 → 6 stage 로 조정 (task body 본문 갱신 필요)
+
+## D-42  T2-14 run_pipeline = spec-8 §2.1 SSOT 채택 + L3 cache lookup 분리 + T2-18 미완 baseline _mark_done
+
+- date: 2026-05-13
+- task: T2-14-run-pipeline
+- spec_refs: [spec-8 §2.1, spec-8 §4.2, spec-8 §6.1]
+- 충돌:
+  - 위치: task body = `pipeline/runner.py` / spec-8 §2.5 helper 표면 표 + D-31~36 = `services/pipeline.py`
+  - signature: task body = `run_pipeline(job_id: str) -> None` / spec-8 §2.1 = `run_pipeline(job_id, tmp_path, cache_key, deps) -> None`
+  - cache lookup 위치: task body = run_pipeline 내부 / spec-8 §4.2 본문 코드 = POST /jobs 핸들러 (L3) 가 `_cache_lookup` 후 Tier 1 hit 시 즉시 return. miss 시에만 background task 로 run_pipeline 등록
+  - PipelineDeps: D-39 결정 (clients wrapper 미도입). 본 task 도 단일 grouping dataclass 미도입 — 필요 deps 만 개별 인자
+  - problem_details 컬럼: task body acceptance test 가 `j.problem_details["title"]` 검증. Job 모델에 해당 컬럼 없음 (현재 = last_error_type + last_error_detail 만). RFC 7807 wrapping 은 L3 API 응답 시점 책임
+  - FORMAT_CONVERSION stage: spec-8 §2.1 본문 = `_enter_stage(FORMAT_CONVERSION)` + `_convert_if_needed` 후 `_analyze_with_stage_events`. task body 의 acceptance test 는 미언급 (PDF only 가정)
+  - T2-18 미완: spec-8 §6.1 의 `_complete_pipeline_pending_optin` (opt-in store put + Report write) 미구현. T2-14 baseline 은 stub 필요
+- 결정: **spec-8 §2.1 본문 SSOT (signature + flow) 채택. cache lookup 은 L3 POST /jobs 의 책임 (본 task 범위 외)**. 7 세부:
+  1. **위치**: `backend/src/app/services/pipeline.py` 에 `run_pipeline` 추가. `pipeline/runner.py` 신규 미생성
+  2. **signature**: `async def run_pipeline(job_id: str, tmp_path: Path, cache_key: str, *, session_factory: SessionFactory, publisher: SsePublisher, bm25: Bm25Indexes, chroma: ChromaCollections) -> None`. task_manager 인자 미포함 (cancel 은 task_manager.cancel 이 외부에서 호출되어 CancelledError 발생)
+  3. **cache lookup 제거**: run_pipeline 내부에서 lookup_cache 호출 없음. task body acceptance test `test_cache_hit_short_circuits` 폐기. L3 POST /jobs (T3-*) 가 Tier 1 hit/miss 분기 + run_pipeline 등록
+  4. **FORMAT_CONVERSION stage emit**: `_enter_stage(FORMAT_CONVERSION)` + 신규 `_convert_if_needed(tmp_path) -> Path` helper. helper 흐름 = 확장자 기반 SourceKind 분기, PDF/IMAGE → tmp_path 그대로 반환, HWP/HWPX/DOCX → `convert_hwp(tmp_path)` 호출
+  5. **`_mark_done` baseline helper 신규** (T2-18 가 확장): jobs UPDATE status='DONE', current_stage='DONE', completed_at, last_event_seq+1, RETURNING last_event_seq → publish DoneEvent(seq=N, job_id, report=analysis.report, report_id=None) → publisher.close(job_id). Report row write + opt-in store put 은 T2-18 책임
+  6. **except 매핑**:
+     - `asyncio.CancelledError` → `_mark_cancelled` + `_bump_seq` + publish `CancelledEvent(seq)` + `publisher.close` + re-raise (asyncio 룰)
+     - `NoClausesError` (= app.services.classify.NoClausesError) → `_fail_stage(job_id, error_code='analysis_no_clauses', error_message=str(exc))` + `_bump_seq` + publish `ErrorEvent(seq, code='analysis_no_clauses', message=str(exc))` + close
+     - `UpstageError` → `_fail_stage(job_id, error_code=exc.code.value, error_message=exc.detail)` + bump + publish `ErrorEvent(seq, code=exc.code.value, message=exc.detail)` + close
+     - 그 외 `Exception` → `_fail_stage('internal_error', '내부 오류')` + bump + publish `ErrorEvent(seq, code='internal_error', message='내부 오류')` + close. logger.exception 으로 stacktrace
+  7. **finally**: `cleanup_after_pipeline(job_id, outcome, tmp_path)` 호출 (T2-07 helper 재사용). outcome 은 try/except 의 분기 결과로 결정 — local 변수 `outcome: Outcome = Outcome.SUCCESS` 디폴트 후 except 마다 갱신
+- 근거:
+  - spec-8 §4.2 본문이 cache lookup = POST /jobs 책임을 명시 — L3 분리가 SSOT
+  - PipelineDeps 미도입은 D-39 정신 일관. 필요 deps 만 개별 인자가 호출자 명시성 ↑
+  - T2-18 미완 상태에서 _mark_done baseline 은 happy path 통과 + done event 보장. T2-18 진입 시 wrapper 확장으로 backward-compat
+  - problem_details 컬럼 미도입은 D-04 (스펙 우선) — Job 모델 컬럼 변경은 별도 Tier 3 변경. RFC 7807 변환은 L3 GET /jobs/{id} 응답 시점에 last_error_type + last_error_detail → problem details 매핑
+- 실행 plan (T2-14 본 task 진입):
+  - `services/pipeline.py`: `_convert_if_needed`, `_mark_done`, `run_pipeline` 신규
+  - `tests/services/test_pipeline.py`: 4 test 추가 — happy_path_done / no_clauses_to_failed / cancel_during_running / unexpected_exception_to_failed. cache_hit_short_circuits 폐기. problem_details 검증은 last_error_type/detail 로 대체
+  - DoD G-4: 6 stage StageEvent + DoneEvent close + 3 error 경로 각 ErrorEvent close + CancelledEvent close + tmp_path 정리
+- 영향:
+  - L3 POST /jobs router (T3-*) = (1) `_stream_and_hash` → (2) `lookup_cache` → hit 시 Tier 1 response, miss 시 (3) `_insert_job_queued` + (4) `task_manager.register(job_id, run_pipeline(job_id, tmp_path, cache_key, ...))`. tmp_path 소유권을 task 로 이전
+  - T2-18 = `_mark_done` 을 확장하여 (a) Report row write + (b) opt_in_store put + (c) DoneEvent.report_id 채움. signature 영향 없음
+  - L3 GET /jobs/{id} 가 last_error_type/detail → RFC 7807 problem details wrapping
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 일괄)

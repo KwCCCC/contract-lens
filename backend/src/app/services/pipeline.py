@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import asyncio
+import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
@@ -11,13 +13,19 @@ from sqlmodel import Session
 
 from app.models.job import Job, JobStage, JobStatus
 from app.services.analyze import AnalysisResult, analyze_to_clean_report
-from app.services.classify import ClassifiedClause
+from app.services.classify import ClassifiedClause, NoClausesError
+from app.services.cleanup import Outcome, cleanup_after_pipeline
 from app.services.retrieval import ChromaCollections
 from app.services.retrieval.bm25_index import Bm25Indexes
+from app.services.source import SourceKind, _detect_source_kind
 from app.services.task_manager import TaskManager
-from app.sse.events import ProgressEvent, StageEvent
+from app.sse.events import CancelledEvent, DoneEvent, ErrorEvent, ProgressEvent, StageEvent
 from app.sse.pubsub import SsePublisher
 from app.sse.stage_labels import STAGE_LABELS
+from app.upstage.errors import UpstageError
+from app.upstage.hwp import convert_hwp
+
+logger = logging.getLogger(__name__)
 
 SessionFactory = Callable[[], Session]
 
@@ -220,6 +228,129 @@ async def _analyze_with_stage_events(
         on_retrieve_item_start=_on_item_start,
         on_retrieve_item_done=_on_item_done,
     )
+
+
+async def _convert_if_needed(tmp_path: Path) -> Path:
+    kind = _detect_source_kind(tmp_path.name)
+    if kind in (SourceKind.PDF, SourceKind.IMAGE):
+        return tmp_path
+    if kind in (SourceKind.HWP, SourceKind.HWPX, SourceKind.DOCX):
+        return await convert_hwp(tmp_path)
+    raise UpstageError(f"unsupported_source_kind: {kind.value}")
+
+
+async def _mark_done(
+    session_factory: SessionFactory,
+    publisher: SsePublisher,
+    job_id: str,
+    analysis: AnalysisResult,
+) -> None:
+    with session_factory() as session:
+        result = session.execute(
+            text(
+                """
+                UPDATE jobs
+                SET status='DONE',
+                    current_stage='DONE',
+                    completed_at=CURRENT_TIMESTAMP,
+                    last_event_seq = last_event_seq + 1
+                WHERE id=:id AND status='RUNNING'
+                RETURNING last_event_seq
+                """
+            ),
+            {"id": job_id},
+        )
+        new_seq = cast(int, result.scalar_one())
+        session.commit()
+    await publisher.publish(
+        job_id,
+        DoneEvent(
+            seq=new_seq,
+            job_id=job_id,
+            report_id=None,
+            report=analysis.report,
+        ),
+    )
+    await publisher.close(job_id)
+
+
+async def run_pipeline(
+    job_id: str,
+    tmp_path: Path,
+    cache_key: str,
+    *,
+    session_factory: SessionFactory,
+    publisher: SsePublisher,
+    bm25: Bm25Indexes,
+    chroma: ChromaCollections,
+) -> None:
+    outcome: Outcome = Outcome.SUCCESS
+    try:
+        await _transition_running(session_factory, job_id)
+
+        await _enter_stage(
+            session_factory, publisher, job_id, JobStage.FORMAT_CONVERSION
+        )
+        pdf_path = await _convert_if_needed(tmp_path)
+
+        analysis = await _analyze_with_stage_events(
+            session_factory, publisher, job_id, pdf_path, bm25, chroma
+        )
+        await _mark_done(session_factory, publisher, job_id, analysis)
+    except asyncio.CancelledError:
+        outcome = Outcome.CANCEL
+        await _mark_cancelled(session_factory, job_id)
+        new_seq = await _bump_seq(session_factory, job_id)
+        await publisher.publish(job_id, CancelledEvent(seq=new_seq))
+        await publisher.close(job_id)
+        raise
+    except NoClausesError as exc:
+        outcome = Outcome.FAILED
+        await _fail_stage(
+            session_factory,
+            job_id,
+            error_code="analysis_no_clauses",
+            error_message=str(exc),
+        )
+        new_seq = await _bump_seq(session_factory, job_id)
+        await publisher.publish(
+            job_id,
+            ErrorEvent(seq=new_seq, code="analysis_no_clauses", message=str(exc)),
+        )
+        await publisher.close(job_id)
+    except UpstageError as exc:
+        outcome = Outcome.FAILED
+        await _fail_stage(
+            session_factory,
+            job_id,
+            error_code=exc.code.value,
+            error_message=exc.detail,
+        )
+        new_seq = await _bump_seq(session_factory, job_id)
+        await publisher.publish(
+            job_id,
+            ErrorEvent(seq=new_seq, code=exc.code.value, message=exc.detail),
+        )
+        await publisher.close(job_id)
+    except Exception:
+        outcome = Outcome.FAILED
+        logger.exception(
+            "unexpected pipeline failure", extra={"job_id": job_id}
+        )
+        await _fail_stage(
+            session_factory,
+            job_id,
+            error_code="internal_error",
+            error_message="내부 오류",
+        )
+        new_seq = await _bump_seq(session_factory, job_id)
+        await publisher.publish(
+            job_id,
+            ErrorEvent(seq=new_seq, code="internal_error", message="내부 오류"),
+        )
+        await publisher.close(job_id)
+    finally:
+        cleanup_after_pipeline(job_id, outcome, tmp_path)
 
 
 def _ensure_datetime(value: object) -> datetime:

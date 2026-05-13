@@ -18,10 +18,17 @@ from app.services.pipeline import (
     _fail_stage,
     _mark_cancelled,
     _transition_running,
+    run_pipeline,
 )
 from app.services.retrieval import ChromaCollections
 from app.services.retrieval.bm25_index import Bm25Indexes
-from app.sse.events import ProgressEvent, StageEvent
+from app.sse.events import (
+    CancelledEvent,
+    DoneEvent,
+    ErrorEvent,
+    ProgressEvent,
+    StageEvent,
+)
 from app.sse.pubsub import SsePublisher
 from app.upstage.chat import ChatResponse
 from app.upstage.extract import ExtractedFields
@@ -293,6 +300,175 @@ async def test_analyze_with_stage_events_per_card_running_and_done(
     assert {e.item_id for e in running} == {"c-1-1", "c-1-2", "c-1-3"}
     assert sorted(e.items_done for e in done) == [1, 2, 3]
     assert all(e.items_total == 3 for e in done)
+
+
+def _insert_queued_job(factory: SessionFactory) -> str:
+    return _insert_job(factory, status=JobStatus.QUEUED, stage=JobStage.QUEUED)
+
+
+async def test_run_pipeline_happy_path_done(
+    session_factory: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _patch_pipeline_three_cards(monkeypatch)
+    job_id = _insert_queued_job(session_factory)
+    publisher = SsePublisher()
+    queue = await publisher.subscribe(job_id)
+    tmp_file = tmp_path / f"{job_id}.pdf"
+    tmp_file.write_bytes(b"%PDF-1.4 fake")
+
+    await run_pipeline(
+        job_id,
+        tmp_file,
+        cache_key="a" * 64,
+        session_factory=session_factory,
+        publisher=publisher,
+        bm25=_empty_bm25(),
+        chroma=_empty_chroma(),
+    )
+
+    job = _reload(session_factory, job_id)
+    assert job.status == JobStatus.DONE
+    assert job.current_stage == JobStage.DONE
+    assert job.completed_at is not None
+    assert not tmp_file.exists()
+
+    events: list[Any] = []
+    while not queue.empty():
+        events.append(queue.get_nowait())
+    assert any(isinstance(e, DoneEvent) for e in events)
+
+
+async def test_run_pipeline_no_clauses_to_failed(
+    session_factory: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    monkeypatch.setattr(
+        "app.services.analyze.parse",
+        AsyncMock(return_value=_doc([])),
+    )
+    monkeypatch.setattr(
+        "app.services.analyze.classify",
+        AsyncMock(return_value=ContractType.LABOR_REGULAR),
+    )
+    monkeypatch.setattr(
+        "app.services.analyze.extract",
+        AsyncMock(return_value=ExtractedFields(fields={}, raw={})),
+    )
+
+    job_id = _insert_queued_job(session_factory)
+    publisher = SsePublisher()
+    queue = await publisher.subscribe(job_id)
+    tmp_file = tmp_path / f"{job_id}.pdf"
+    tmp_file.write_bytes(b"%PDF-1.4 fake")
+
+    await run_pipeline(
+        job_id,
+        tmp_file,
+        cache_key="b" * 64,
+        session_factory=session_factory,
+        publisher=publisher,
+        bm25=_empty_bm25(),
+        chroma=_empty_chroma(),
+    )
+
+    job = _reload(session_factory, job_id)
+    assert job.status == JobStatus.FAILED
+    assert job.last_error_type == "analysis_no_clauses"
+    assert not tmp_file.exists()
+
+    errors = [
+        e
+        for e in _drain(queue)
+        if isinstance(e, ErrorEvent)
+    ]
+    assert len(errors) == 1
+    assert errors[0].code == "analysis_no_clauses"
+
+
+async def test_run_pipeline_cancel_during_running(
+    session_factory: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    async def _slow_parse(*_a: Any, **_kw: Any) -> Any:
+        await asyncio.sleep(5.0)
+        raise AssertionError("should be cancelled before reaching here")
+
+    monkeypatch.setattr("app.services.analyze.parse", _slow_parse)
+
+    job_id = _insert_queued_job(session_factory)
+    publisher = SsePublisher()
+    queue = await publisher.subscribe(job_id)
+    tmp_file = tmp_path / f"{job_id}.pdf"
+    tmp_file.write_bytes(b"%PDF-1.4 fake")
+
+    task = asyncio.create_task(
+        run_pipeline(
+            job_id,
+            tmp_file,
+            cache_key="c" * 64,
+            session_factory=session_factory,
+            publisher=publisher,
+            bm25=_empty_bm25(),
+            chroma=_empty_chroma(),
+        )
+    )
+    await asyncio.sleep(0.05)
+    task.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await task
+
+    job = _reload(session_factory, job_id)
+    assert job.status == JobStatus.CANCELLED
+    assert not tmp_file.exists()
+
+    cancelleds = [e for e in _drain(queue) if isinstance(e, CancelledEvent)]
+    assert len(cancelleds) == 1
+
+
+async def test_run_pipeline_unexpected_exception_to_failed(
+    session_factory: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    async def _boom(*_a: Any, **_kw: Any) -> Any:
+        raise RuntimeError("oops")
+
+    monkeypatch.setattr("app.services.analyze.parse", _boom)
+
+    job_id = _insert_queued_job(session_factory)
+    publisher = SsePublisher()
+    queue = await publisher.subscribe(job_id)
+    tmp_file = tmp_path / f"{job_id}.pdf"
+    tmp_file.write_bytes(b"%PDF-1.4 fake")
+
+    await run_pipeline(
+        job_id,
+        tmp_file,
+        cache_key="d" * 64,
+        session_factory=session_factory,
+        publisher=publisher,
+        bm25=_empty_bm25(),
+        chroma=_empty_chroma(),
+    )
+
+    job = _reload(session_factory, job_id)
+    assert job.status == JobStatus.FAILED
+    assert job.last_error_type == "internal_error"
+    assert not tmp_file.exists()
+
+    errors = [e for e in _drain(queue) if isinstance(e, ErrorEvent)]
+    assert errors and errors[0].code == "internal_error"
+
+
+def _drain(queue: asyncio.Queue[Any]) -> list[Any]:
+    out: list[Any] = []
+    while not queue.empty():
+        out.append(queue.get_nowait())
+    return out
 
 
 async def test_analyze_with_stage_events_db_first_then_publish(

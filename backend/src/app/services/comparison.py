@@ -13,11 +13,21 @@ from app.services.retrieval import CollectionHit, RetrievedHits
 from app.upstage.chat import chat, json_mode_response_format
 
 Severity = Literal["red", "amber", "green"]
+_VALID_SEVERITIES: set[str] = {"red", "amber", "green"}
+
+
+def _coerce_severity(value: Any) -> Any:
+    if not isinstance(value, str):
+        return "green"
+    normalized = value.strip().lower()
+    if normalized not in _VALID_SEVERITIES:
+        return "green"
+    return normalized
 
 
 class SolarComparisonCell(BaseModel):
     model_config = ConfigDict(extra="ignore")
-    relevant: bool
+    relevant: bool = False
     diff_text: str | None = None
     reason: str | None = None
 
@@ -28,18 +38,39 @@ class SolarComparisonCell(BaseModel):
             return False
         return value
 
+    @field_validator("diff_text", "reason", mode="before")
+    @classmethod
+    def _coerce_str_or_none(cls, value: Any) -> Any:
+        if value is None:
+            return None
+        if isinstance(value, list):
+            joined = "\n".join(str(item) for item in value if item is not None)
+            return joined or None
+        if not isinstance(value, str):
+            return str(value)
+        return value
+
 
 class SolarHighlight(BaseModel):
     model_config = ConfigDict(extra="ignore")
-    text_span: str
-    severity: Severity
-    reason: str
+    text_span: str = ""
+    severity: Severity = "green"
+    reason: str = ""
 
     @field_validator("severity", mode="before")
     @classmethod
     def _normalize_severity(cls, value: Any) -> Any:
-        if isinstance(value, str):
-            return value.strip().lower()
+        return _coerce_severity(value)
+
+    @field_validator("text_span", "reason", mode="before")
+    @classmethod
+    def _coerce_null_str(cls, value: Any) -> Any:
+        if value is None:
+            return ""
+        if isinstance(value, list):
+            return "\n".join(str(item) for item in value if item is not None)
+        if not isinstance(value, str):
+            return str(value)
         return value
 
 
@@ -78,8 +109,17 @@ class SolarComparisonOutput(BaseModel):
     @field_validator("severity", mode="before")
     @classmethod
     def _normalize_severity(cls, value: Any) -> Any:
-        if isinstance(value, str):
-            return value.strip().lower()
+        return _coerce_severity(value)
+
+    @field_validator("summary", "commentary", mode="before")
+    @classmethod
+    def _coerce_str(cls, value: Any) -> Any:
+        if value is None:
+            return ""
+        if isinstance(value, list):
+            return "\n".join(str(item) for item in value if item is not None)
+        if not isinstance(value, str):
+            return str(value)
         return value
 
     @model_validator(mode="before")
@@ -91,10 +131,6 @@ class SolarComparisonOutput(BaseModel):
             data["comparable"] = False
         if data.get("severity") is None:
             data["severity"] = "green"
-        if data.get("summary") is None:
-            data["summary"] = ""
-        if data.get("commentary") is None:
-            data["commentary"] = ""
         if data.get("highlights") is None:
             data["highlights"] = []
         comparisons = data.get("comparisons")
@@ -204,7 +240,7 @@ async def run_comparing(
                 model="solar-pro3",
                 response_format=json_mode_response_format(),
                 seed=settings.compare_seed,
-                max_tokens=8192,
+                max_tokens=16384,
             )
         payload = json.loads(response.content)
         return SolarComparisonOutput.model_validate(payload)

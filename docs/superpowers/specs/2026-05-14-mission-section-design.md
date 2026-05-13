@@ -53,10 +53,12 @@ SSOT:
 
 | # | grid 위치 | 톤 | num | unit | label |
 |---|---|---|---|---|---|
-| 01 | 좌상 (1.55fr) | `bg-ink-900 text-white` | `2조 678` | `억 원` | `2025년 임금체불 신고액 · 3년 연속 사상 최대` |
-| 02 | 우상 (1fr) | `bg-white border-ink-100 text-ink-900` | `1만 9,577` | `건` | `연간 부당해고 구제신청` |
-| 03 | 좌하 (1fr) | `bg-cta-700 text-white` | `26.9` | `%` | `부당해고 인정률 · 4건 중 1건만 인정` |
-| 04 | 우하 (1fr) | `bg-ink-50 text-ink-900` | `50` | `%↑` | `매년 5인 미만 사업장 사유로 각하 증가` |
+| 01 | 좌상 | `bg-ink-900 text-white` | `2조 678` | `억 원` | `2025년 임금체불 신고액 · 3년 연속 사상 최대` |
+| 02 | 우상 | `bg-white border-ink-100 text-ink-900` | `1만 9,577` | `건` | `연간 부당해고 구제신청` |
+| 03 | 좌하 | `bg-cta-700 text-white` | `26.9` | `%` | `부당해고 인정률 · 4건 중 1건만 인정` |
+| 04 | 우하 | `bg-ink-50 text-ink-900` | `50` | `%↑` | `매년 5인 미만 사업장 사유로 각하 증가` |
+
+grid template (mockup v2): `grid-template-columns: 1.55fr 1fr` × `grid-template-rows: auto auto` × 2x2. **컬럼** 폭 = 좌측 1.55fr (01/03 공유) / 우측 1fr (02/04 공유). 4 tile 의 *시각 차별* = bg/fg 톤 mapping only (M-5), 폭 차별 X.
 
 tile 공통:
 - container = `rounded-[20px] p-8 min-h-[220px] flex flex-col justify-between`
@@ -91,21 +93,21 @@ export function MissionSection(): JSX.Element;
 
 ```
 <section className="py-24">
-  <div className="container max-w-5xl mx-auto px-6">
-    <div>  {/* eyebrow */}
-      <span>왜 만들었나 · Problem</span>
-    </div>
-    <h2>근로계약, 가장 자주 맺지만 <em>가장 무방비합니다.</em></h2>
-    <div className="bento grid">
-      <article className="tile hero">…</article>
-      <article className="tile b">…</article>
-      <article className="tile c">…</article>
-      <article className="tile d">…</article>
-    </div>
-    <div className="closing">…</div>
+  <div>  {/* eyebrow */}
+    <span>왜 만들었나 · Problem</span>
   </div>
+  <h2>근로계약, 가장 자주 맺지만 <em>가장 무방비합니다.</em></h2>
+  <div className="bento grid">
+    <article className="tile hero">…</article>
+    <article className="tile b">…</article>
+    <article className="tile c">…</article>
+    <article className="tile d">…</article>
+  </div>
+  <div className="closing">…</div>
 </section>
 ```
+
+container wrapper (`max-w-5xl mx-auto px-6`) = LandingPage 부모 `<div>` 가 이미 제공 — MissionSection 자체에 미포함 (Hero/SamplesSection 도 동일 패턴, 이중 wrapper 회피).
 
 className 은 Tailwind utility 1차, 복합 stat tile 4종은 globals.css 의 utility class (`.tile`, `.bento`) 또는 inline arbitrary-value Tailwind. *구현 시 선택* — 본 spec 미특정 (둘 다 acceptance criteria 통과 가능).
 

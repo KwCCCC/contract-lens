@@ -1,0 +1,51 @@
+import pytest
+from app.services.multiagent.agent_verifier import run_agent_verifier, rewrite_judge
+from app.services.multiagent.schemas import JudgeOut, VerifierOut
+from app.services.multiagent.sse import MultiAgentBroadcaster
+
+
+class _Pub:
+    def __init__(self): self.events = []
+    async def publish(self, jid, e): self.events.append(e)
+
+
+@pytest.mark.asyncio
+async def test_verifier_pass_clean_judge_output():
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=iter(range(100)).__next__)
+    responses = iter([
+        {"type": "tool", "name": "check_legal_terms", "args": {"text": "표준과 차이"}},
+        {"type": "tool", "name": "validate_case_id", "args": {"case_no": "2024나1"}},
+        {"type": "tool", "name": "validate_quote_in_context", "args": {"quote": "1주 12시간 한도"}},
+        {"type": "terminal", "name": "submit_verifier_verdict",
+         "args": {"verdict": "pass", "flags": []}},
+    ])
+    async def llm(messages, tools): return next(responses)
+
+    judge = JudgeOut(consensus="agree", severity="amber", summary="표준과 차이", recommendation="명시 권장")
+    out = await run_agent_verifier(
+        cell={"id": "c1"}, judge_out=judge, a_out=None, b_out=None,
+        standards_top3=["사용자는 ... 1주 12시간 한도 ..."],
+        case_no_set={"2024나1"},
+        broadcaster=bc, cell_id="c1", llm_call=llm,
+    )
+    assert out.verdict == "pass"
+
+
+@pytest.mark.asyncio
+async def test_verifier_rejects_legal_terms_and_rewrite_path():
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=iter(range(100)).__next__)
+    responses = iter([
+        {"type": "tool", "name": "check_legal_terms", "args": {"text": "위법"}},
+        {"type": "terminal", "name": "submit_verifier_verdict",
+         "args": {"verdict": "rewrite", "flags": ["legal_term"]}},
+    ])
+    async def llm(messages, tools): return next(responses)
+
+    judge = JudgeOut(consensus="agree", severity="red", summary="이 조항은 위법입니다", recommendation="삭제")
+    out = await run_agent_verifier(
+        cell={"id": "c1"}, judge_out=judge, a_out=None, b_out=None,
+        standards_top3=["..."], case_no_set=set(),
+        broadcaster=bc, cell_id="c1", llm_call=llm,
+    )
+    assert out.verdict == "rewrite"
+    assert "legal_term" in out.flags

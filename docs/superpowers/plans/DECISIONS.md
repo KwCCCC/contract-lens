@@ -316,22 +316,38 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T2-01 외 다수 L2 task 가 next-task 큐에 진입 가능
   - 별칭 도입 회피 (D-18/D-19 정신)
 
-## D-26  T2-01 ReportResponse 8 클래스 schema = Tier 3 미해결 (spec-10 §7.1 ↔ task body acceptance test 전면 diverge)
+## D-26  T2-01 ReportResponse 10 클래스 schema = spec-9 §7.1 SSOT 채택, task body acceptance test 폐기
 
 - date: 2026-05-13
-- task: T2-01-report-response-models (CLAIM 보류)
-- spec_refs: [spec-10 §7.1, spec-9 §7.1]
-- 충돌: task body 의 acceptance test 가 사용하는 schema 와 spec-10 §7.1 표의 schema 가 *완전히 다른 별개 설계*.
-  - `Mark`: task `{start, end, kind: pii|risk|standard|precedent}` ↔ spec `{text_span, severity: red|amber|green}`
-  - `ClauseMetadata`: task `{severity, comparable, dimensions}` ↔ spec `{has_table, has_stamp, has_handwriting}`
+- task: T2-01-report-response-models (다음 chain 진입 직전 적용)
+- spec_refs: [spec-9 §7.1, spec-9 §1 D-5, spec-9 §7.2, spec-10 §7.1]
+- 충돌: task body 의 acceptance test schema ↔ spec 의 정식 schema 가 *완전히 다른 별개 설계*.
+  - `Mark`: task `{start, end, kind: pii|risk|standard|precedent}` ↔ spec `{text_span, severity: red|amber|green, reason}`
+  - `ClauseMetadata`: task `{severity, comparable, dimensions}` ↔ spec `{has_table, has_stamp, has_handwriting}` (Document Parse layout 신호)
   - `ClauseCard`: task `{id, title, paragraphs, metadata, comparisons, summary, commentary}` ↔ spec `{id, clause_order, page, dimension_keys, severity, summary, source_text, paragraphs, commentary_text, comparisons, metadata}`
   - `RiskSummary`: task `{total_clauses, red, amber, green, overall: low|medium|high}` ↔ spec `{level, total_clauses, red_count, amber_count, green_count, score, lawyer_cta}`
   - `ReportResponse`: task `{contract_type, parties_count, carded_clauses, risk_summary, cards[]}` ↔ spec `{id, created_at, contract_type_label, risk_summary, clauses[]}`
-- 결정 보류: D-04 precedent (task body 우선) vs D-19 정신 (모델 SSOT 우선) 의 충돌 + spec-9 §7.1 가 *내용 SSOT* 라는 spec-10 §7.1 미주 → spec-9 §7.1 까지 검토 후 사용자 결정 필요. controller-direct 자율 범위 밖, Tier 3 격.
+- 결정: **spec-9 §7.1 채택**. 근거:
+  - spec-10 §7.1 미주가 "spec-9 §7.1 가 *내용 SSOT*" 로 명시 (위치 ↔ 내용 분리)
+  - spec-9 §7.1 가 코드 블록까지 명시 (추상 X, 구체적 결정) — D-04 적용 외
+  - spec-9 §1 D-5 결정사항 + spec-9 §7.2 `assemble_report` 코드가 spec schema 로 직접 build → 후속 T2-08/12/14 critical path
+  - D-19 정신 (SSOT 우선, alias 폐기) 적용. task body 는 stale 별개 초안.
+  - 사용자 confirm 완료 (2026-05-13)
+- 실행 plan (T2-01 진입 시):
+  - `backend/src/app/api/schemas.py` 에 10 클래스 정의 (Mark / Paragraph / ClauseMetadata / StandardCell / PrecedentCell / StatCell / Comparisons / ClauseCard / RiskSummary / ReportResponse) — spec-9 §7.1 코드 블록 그대로
+  - `model_config = ConfigDict(extra="forbid")` 전 클래스
+  - 위치 = spec-10 §7.1 의 `backend/src/app/api/schemas.py` (spec-9 §7.1 의 `backend/src/app/api/schemas.py` 와 일치). task body 의 `backend/src/app/api/models/report.py` 폐기
+  - test 5건 rewrite (의도 보존: roundtrip / json_schema dump / Literal enum / optional cells / extra=forbid):
+    - `test_report_response_minimal_roundtrip`: spec field 명명 사용 (`Mark(text_span=..., severity=..., reason=...)`, `RiskSummary(level=..., red_count=..., ...)`, `ReportResponse(id=..., created_at=..., contract_type_label=..., risk_summary=..., clauses=[ClauseCard(id=..., clause_order=..., page=..., dimension_keys=[...], severity=..., summary=..., source_text=..., paragraphs=[...], commentary_text=..., comparisons=..., metadata=...)])`
+    - `test_json_schema_dump_callable`: `"ClauseCard" in schema["$defs"]` 유지
+    - `test_risk_summary_level_enum`: `level="low"` (task body 의 `overall` → `level`)
+    - `test_clause_metadata_layout_flags`: `has_table=True / has_stamp=False / has_handwriting=False` (task body 의 severity/dimensions → spec layout 신호)
+    - `test_comparison_cells_required`: `Comparisons(standard=StandardCell(relevant=False), precedent=PrecedentCell(relevant=False), stat=StatCell(relevant=False))` — spec 은 3 cell required (task body 의 None optional 은 미적용)
+  - DoD G-4 변경: `grep -c "^class " schemas.py == 10` (spec-9 §7.1 의 10 클래스)
 - 영향:
-  - T2-01 진입 전 사용자 결정 필요
-  - 본 chain 종료 (다음 진입 task 가 Tier 3 충돌 → chain stop 룰 준수)
-  - 후속 T2-* 다수가 ReportResponse import 라 본 schema 결정이 critical path
+  - 후속 T2-08/12/14 가 spec schema import 정합
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+  - `backend/src/app/api/schemas/` 디렉토리는 이미 존재 (problem_details.py, sample.py) → `schemas.py` 단일 파일 vs `schemas/report.py` 모듈 분할 충돌. **결정**: `backend/src/app/api/schemas/report.py` 채택 (디렉토리 패턴 유지, 기존 problem_details.py / sample.py 와 정합). spec-9 §7.1 / spec-10 §7.1 의 `schemas.py` 위치는 마감 후 갱신.
 
 ## D-24  T4-02 AnalyzeState = spec-12 §3.1 (`status` field, 12 정식 status) — task body 의 `kind`/tier1_fake_stream/tier2_* 명명 폐기
 

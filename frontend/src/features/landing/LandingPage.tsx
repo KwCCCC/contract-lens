@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useConfig, useSamples } from "@/api/queries";
+import { useReveal } from "@/lib/useReveal";
 
 import { MissionSection } from "./MissionSection";
 import { SamplesSection } from "./SamplesSection";
@@ -67,9 +68,18 @@ function Hero({
   maxPages: number;
   extLabel: string;
 }) {
+  const h1Reveal = useReveal<HTMLHeadingElement>({ delay: 0 });
+  const ledeReveal = useReveal<HTMLParagraphElement>({ delay: 120 });
+  const ctaReveal = useReveal<HTMLDivElement>({ delay: 220 });
+
   return (
     <section className="relative">
-      <h1 className="text-[40px] sm:text-[60px] leading-[1.08] font-extrabold text-ink-900 tracking-[-0.025em] mb-7 break-keep">
+      <h1
+        ref={h1Reveal.ref}
+        className={`${h1Reveal.className} text-[40px] sm:text-[60px] leading-[1.08] font-extrabold text-ink-900 tracking-[-0.025em] mb-7 break-keep`}
+        style={h1Reveal.style}
+        data-reveal={h1Reveal["data-reveal"]}
+      >
         내 계약서가
         <br />
         <span className="text-ink-400 font-bold">표준과 어디서</span>{" "}
@@ -93,7 +103,12 @@ function Hero({
         <span className="text-ink-400 font-bold">.</span>
       </h1>
 
-      <p className="text-[16px] sm:text-[17px] leading-[1.75] text-ink-700 max-w-[40rem] mb-12 break-keep">
+      <p
+        ref={ledeReveal.ref}
+        className={`${ledeReveal.className} text-[16px] sm:text-[17px] leading-[1.75] text-ink-700 max-w-[40rem] mb-12 break-keep`}
+        style={ledeReveal.style}
+        data-reveal={ledeReveal["data-reveal"]}
+      >
         계약서 PDF 한 장을 올리면 고용노동부·공정위·국토부 표준계약서, 대법원
         판례, 업종 통계와 조항별로 맞춰보고{" "}
         <span className="font-semibold text-ink-900 underline decoration-cta-500 decoration-2 underline-offset-4">
@@ -103,7 +118,12 @@ function Hero({
         자문으로 이어드립니다.
       </p>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-16">
+      <div
+        ref={ctaReveal.ref}
+        className={`${ctaReveal.className} flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-16`}
+        style={ctaReveal.style}
+        data-reveal={ctaReveal["data-reveal"]}
+      >
         <button
           type="button"
           onClick={onUploadClick}

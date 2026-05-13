@@ -89,4 +89,17 @@ describe("LandingPage 통합", () => {
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
+
+  it("Hero child elements (h1 / lede / cta row) 모두 .reveal class", () => {
+    renderPage();
+    const h1 = screen.getByRole("heading", { level: 1 });
+    expect(h1.className).toContain("reveal");
+
+    const lede = screen.getByText(/계약서 PDF 한 장을 올리면/);
+    expect(lede.className).toContain("reveal");
+
+    // CTA row = hero-cta button 의 가장 가까운 div wrapper
+    const cta = screen.getByTestId("hero-cta").parentElement;
+    expect(cta?.className).toContain("reveal");
+  });
 });

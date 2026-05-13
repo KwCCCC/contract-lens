@@ -45,7 +45,7 @@ async def test_prebake_chroma_only_indexes_all_three(tmp_path, monkeypatch):
     monkeypatch.setenv('CHROMA_PATH', str(tmp_path / 'chroma'))
     async def fake_embed(texts):
         return [[0.1] * 4 for _ in texts]
-    monkeypatch.setattr('app.prebake.seed_cli.embed_batch', fake_embed)
+    monkeypatch.setattr('app.domain.indexer.embed_batch', fake_embed)
     from app.prebake.seed_cli import run_prebake
     await run_prebake(chroma_only=True)
     import chromadb

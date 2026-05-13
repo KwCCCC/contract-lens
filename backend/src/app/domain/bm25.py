@@ -6,6 +6,7 @@ from typing import Any
 
 from rank_bm25 import BM25Okapi
 
+from app.config import get_settings
 from app.domain.seed_loader import load_standards
 from app.domain.seed_schemas import StandardSeed
 
@@ -34,7 +35,7 @@ class Bm25Indexes:
 
 
 def _load_standards_for_bm25() -> list[StandardSeed]:
-    return load_standards(Path("seed") / "standard.json")
+    return load_standards(Path(get_settings().seeds_dir) / "standard.json")
 
 
 def build_indexes() -> Bm25Indexes:

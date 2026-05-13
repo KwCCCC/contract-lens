@@ -1747,3 +1747,27 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-23 admin-kpi + T4-24 ~ T4-26 모든 admin polling 이 adminFetch 사용
   - T4-27 admin-page = AdminAuthGate(children=AdminPageBody)
 
+## D-78  T4-23 admin-kpi = spec-14 §5.1 SSOT (endpoint = /api/v1/admin/health-snapshot 단일, useHealthSnapshot 공유 query, has_recent_error derive)
+
+- date: 2026-05-13
+- task: T4-23-admin-kpi (+ T4-24/25/26 의 공유 source)
+- spec_refs: [spec-14 D-3, spec-14 §5.1, spec-14 §5.3]
+- 충돌:
+  - (1) endpoint: task body = `/api/v1/admin/stats` / spec-14 §5.1 SSOT = `/api/v1/admin/health-snapshot` 단일. spec 채택
+  - (2) has_recent_error 필드: task body 응답 필드 / spec-14 SSOT = `recent_errors[]` 배열 + 'created_at' 별 5분 이내 detection. 본 task 에서 derive: `recentErrorWithin5Min = recent_errors.some(e => Date.now() - new Date(e.created_at).getTime() < 5*60*1000)`. spec 채택
+  - (3) queryKey: task body = `['admin', 'stats']` / 본 결정 = `['admin', 'health-snapshot']` (endpoint 매핑 일관)
+  - (4) refetchInterval: spec = 5초 (D-3.e). useQuery refetchInterval: 5000 채택
+  - (5) 카드 3개: spec D-3.g = running_jobs / total_cost_usd / cost_per_analysis_usd. 채택
+  - (6) 강조 룰: spec D-3.h = (a) running_jobs >= 3 amber / (b) recent_errors.created_at ≤ 5분 red. 채택
+  - (7) 'highlight' className: task body = `/highlight/` regex / 채택 = `data-highlight="true"` attribute + cn 분기 (testid 위주)
+- 결정: spec-14 §5.1 SSOT 완전 채택. endpoint = health-snapshot, useHealthSnapshot 공유 query (T4-23/24/25/26 모두 source), has_recent_error derive 5분 window.
+- 실행:
+  - `frontend/src/features/admin/useHealthSnapshot.ts` = useQuery 5초 polling. queryKey ['admin','health-snapshot']. queryFn = adminFetch('/api/v1/admin/health-snapshot')
+  - `frontend/src/features/admin/AdminKpiCards.tsx` = props = `{ snapshot }` (HealthSnapshot 타입) + 3 카드 + highlight 룰
+  - `frontend/src/features/admin/__tests__/AdminKpiCards.test.tsx` = 3 test (3 카드 + 값 / running_jobs>=3 highlight / recent_errors 5분 이내 → kpi-error-flag)
+- 영향:
+  - T4-24 donut chart = `snapshot.per_api_stats` 의 cost share 시각 (Recharts/SVG 직접)
+  - T4-25 per-api-stats 표 = `snapshot.per_api_stats`
+  - T4-26 errors = `snapshot.recent_errors[]`
+  - T4-27 admin-page = useHealthSnapshot + 4 컴포넌트 합성
+

@@ -7,9 +7,10 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel, Field
 from sqlmodel import Session
 
-from app.api.deps import verify_admin_token
+from app.api.deps import get_task_manager, verify_admin_token
 from app.db import get_session
 from app.observability import cost_repo
+from app.services.task_manager import TaskManager
 
 router = APIRouter(
     prefix="/admin",
@@ -18,6 +19,32 @@ router = APIRouter(
 )
 
 SessionDep = Annotated[Session, Depends(get_session)]
+
+
+class StatsResponse(BaseModel):
+    running_jobs: int = Field(..., description="process 내 실행 중 task 수")
+    total_cost_usd: float = Field(..., description="cost_events 누적 비용 (USD)")
+    cost_per_analysis_usd: float = Field(
+        ...,
+        description="total_cost_usd / done jobs 수 (없으면 0.0)",
+    )
+
+
+@router.get(
+    "/stats",
+    response_model=StatsResponse,
+    operation_id="admin_get_stats",
+)
+def get_stats(
+    session: SessionDep,
+    task_manager: Annotated[TaskManager, Depends(get_task_manager)],
+) -> StatsResponse:
+    payload = cost_repo.kpi(session, running_jobs=task_manager.size())
+    return StatsResponse(
+        running_jobs=int(payload["running_jobs"]),
+        total_cost_usd=float(payload["total_cost_usd"]),
+        cost_per_analysis_usd=float(payload["cost_per_analysis_usd"]),
+    )
 
 
 class CostDistributionItem(BaseModel):

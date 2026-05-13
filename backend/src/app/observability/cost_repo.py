@@ -91,6 +91,25 @@ def per_api_stats(session: Session) -> list[dict[str, Any]]:
     return items
 
 
+def kpi(session: Session, *, running_jobs: int) -> dict[str, Any]:
+    total_cost = (
+        session.exec(select(func.coalesce(func.sum(CostEvent.cost_usd), 0.0))).one()
+    )
+    total_cost_usd = float(total_cost)
+    analyses = session.exec(
+        select(func.count("*")).where(Job.status == JobStatus.DONE)
+    ).one()
+    analyses_count = int(analyses)
+    cost_per_analysis = (
+        total_cost_usd / analyses_count if analyses_count > 0 else 0.0
+    )
+    return {
+        "running_jobs": int(running_jobs),
+        "total_cost_usd": total_cost_usd,
+        "cost_per_analysis_usd": cost_per_analysis,
+    }
+
+
 def recent_errors(
     session: Session,
     window_seconds: int = 300,

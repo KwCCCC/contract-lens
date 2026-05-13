@@ -16,6 +16,7 @@ from app.pii.restore import restore_report_for_live
 from app.services.analyze import AnalysisResult, analyze_to_clean_report
 from app.services.classify import ClassifiedClause, NoClausesError
 from app.services.cleanup import Outcome, cleanup_after_pipeline
+from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.opt_in_store import OptInStore, PendingOptIn
 from app.services.retrieval import ChromaCollections
 from app.services.retrieval.bm25_index import Bm25Indexes
@@ -210,6 +211,9 @@ async def _analyze_with_stage_events(
     pdf_path: Path,
     bm25: Bm25Indexes,
     chroma: ChromaCollections,
+    *,
+    law_index: object = None,
+    case_no_set: frozenset[str] | None = None,
 ) -> AnalysisResult:
     async def _on_stage(stage: JobStage) -> None:
         await _enter_stage(session_factory, publisher, job_id, stage)
@@ -222,6 +226,17 @@ async def _analyze_with_stage_events(
             session_factory, publisher, job_id, card, done, total
         )
 
+    broadcaster: MultiAgentBroadcaster | None = None
+    if law_index is not None:
+        async def _seq_from_db() -> int:
+            return await _bump_seq(session_factory, job_id)
+
+        broadcaster = MultiAgentBroadcaster(
+            publisher=publisher,
+            job_id=job_id,
+            seq_factory=_seq_from_db,
+        )
+
     return await analyze_to_clean_report(
         pdf_path,
         bm25,
@@ -229,6 +244,9 @@ async def _analyze_with_stage_events(
         on_stage_enter=_on_stage,
         on_retrieve_item_start=_on_item_start,
         on_retrieve_item_done=_on_item_done,
+        law_index=law_index,
+        case_no_set=case_no_set,
+        broadcaster=broadcaster,
     )
 
 
@@ -299,6 +317,8 @@ async def run_pipeline(
     opt_in_store: OptInStore,
     bm25: Bm25Indexes,
     chroma: ChromaCollections,
+    law_index: object = None,
+    case_no_set: frozenset[str] | None = None,
 ) -> None:
     outcome: Outcome = Outcome.SUCCESS
     try:
@@ -310,7 +330,9 @@ async def run_pipeline(
         pdf_path = await _convert_if_needed(tmp_path)
 
         analysis = await _analyze_with_stage_events(
-            session_factory, publisher, job_id, pdf_path, bm25, chroma
+            session_factory, publisher, job_id, pdf_path, bm25, chroma,
+            law_index=law_index,
+            case_no_set=case_no_set,
         )
         await _complete_pipeline_pending_optin(
             session_factory,

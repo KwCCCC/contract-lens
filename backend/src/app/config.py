@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     # multi-agent harness
     multi_agent_cell_inflight: int = 2
     multi_agent_law_articles_path: str = "seed/law_articles.json"
+    multi_agent_agent_timeout_sec: float = 60.0
 
     rrf_k: int = 60
     rrf_min_score: float = 0.01

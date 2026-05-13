@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import tempfile
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, suppress
@@ -51,6 +52,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.law_index = load_law_index(law_path)
     else:
         app.state.law_index = None
+
+    prec_path = Path(settings.seeds_dir) / "precedents.json"
+    if prec_path.exists():
+        raw = json.loads(prec_path.read_text(encoding="utf-8"))
+        app.state.case_no_set = frozenset(r["case_no"] for r in raw if "case_no" in r)
+    else:
+        app.state.case_no_set = frozenset()
 
     app.state.started_at = datetime.now(UTC)
 

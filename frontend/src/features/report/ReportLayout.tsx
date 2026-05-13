@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { components } from "@/api/openapi";
 
-import { ClauseViewer, PageNav, pageRange } from "./ClauseViewer";
+import { ClauseViewer } from "./ClauseViewer";
 import { LawyerCTAPanel } from "./LawyerCTAPanel";
+import { PageNav } from "./PageNav";
+import { pageRange } from "./pageRange";
 import { RiskList } from "./RiskList";
 import { RiskSummaryLine } from "./RiskSummaryLine";
 import { SectionHeader } from "./SectionHeader";

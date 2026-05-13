@@ -1,0 +1,856 @@
+{
+  "$defs": {
+    "CancelledEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "cancelled",
+          "default": "cancelled",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq"
+      ],
+      "title": "CancelledEvent",
+      "type": "object"
+    },
+    "ClauseCard": {
+      "additionalProperties": false,
+      "properties": {
+        "clause_order": {
+          "title": "Clause Order",
+          "type": "integer"
+        },
+        "commentary_text": {
+          "title": "Commentary Text",
+          "type": "string"
+        },
+        "comparisons": {
+          "$ref": "#/$defs/Comparisons"
+        },
+        "dimension_keys": {
+          "items": {
+            "$ref": "#/$defs/DimensionKey"
+          },
+          "title": "Dimension Keys",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/$defs/ClauseMetadata"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "paragraphs": {
+          "items": {
+            "$ref": "#/$defs/Paragraph"
+          },
+          "title": "Paragraphs",
+          "type": "array"
+        },
+        "severity": {
+          "enum": [
+            "red",
+            "amber",
+            "green"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "source_text": {
+          "title": "Source Text",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "clause_order",
+        "page",
+        "dimension_keys",
+        "severity",
+        "summary",
+        "source_text",
+        "paragraphs",
+        "commentary_text",
+        "comparisons",
+        "metadata"
+      ],
+      "title": "ClauseCard",
+      "type": "object"
+    },
+    "ClauseMetadata": {
+      "additionalProperties": false,
+      "properties": {
+        "has_handwriting": {
+          "default": false,
+          "title": "Has Handwriting",
+          "type": "boolean"
+        },
+        "has_stamp": {
+          "default": false,
+          "title": "Has Stamp",
+          "type": "boolean"
+        },
+        "has_table": {
+          "default": false,
+          "title": "Has Table",
+          "type": "boolean"
+        }
+      },
+      "title": "ClauseMetadata",
+      "type": "object"
+    },
+    "Comparisons": {
+      "additionalProperties": false,
+      "properties": {
+        "precedent": {
+          "$ref": "#/$defs/PrecedentCell"
+        },
+        "standard": {
+          "$ref": "#/$defs/StandardCell"
+        },
+        "stat": {
+          "$ref": "#/$defs/StatCell"
+        }
+      },
+      "required": [
+        "standard",
+        "precedent",
+        "stat"
+      ],
+      "title": "Comparisons",
+      "type": "object"
+    },
+    "DimensionKey": {
+      "type": "string"
+    },
+    "DoneEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "report": {
+          "$ref": "#/$defs/ReportResponse"
+        },
+        "report_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Report Id"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "done",
+          "default": "done",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "job_id",
+        "report"
+      ],
+      "title": "DoneEvent",
+      "type": "object"
+    },
+    "ErrorEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "item_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item Id"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "stage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobStage"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "type": {
+          "const": "error",
+          "default": "error",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "code",
+        "message"
+      ],
+      "title": "ErrorEvent",
+      "type": "object"
+    },
+    "JobStage": {
+      "enum": [
+        "queued",
+        "format_conversion",
+        "validate_post_conversion",
+        "parsing",
+        "extracting",
+        "classifying",
+        "retrieving",
+        "comparing",
+        "assembling",
+        "done"
+      ],
+      "title": "JobStage",
+      "type": "string"
+    },
+    "Mark": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "red",
+            "amber",
+            "green"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "text_span": {
+          "title": "Text Span",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text_span",
+        "severity",
+        "reason"
+      ],
+      "title": "Mark",
+      "type": "object"
+    },
+    "Paragraph": {
+      "additionalProperties": false,
+      "properties": {
+        "marks": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Mark"
+          },
+          "title": "Marks",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ],
+      "title": "Paragraph",
+      "type": "object"
+    },
+    "PrecedentCell": {
+      "additionalProperties": false,
+      "properties": {
+        "case_number": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Number"
+        },
+        "court": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Court"
+        },
+        "decided_at": {
+          "anyOf": [
+            {
+              "format": "date",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Decided At"
+        },
+        "diff_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diff Text"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "relevant": {
+          "title": "Relevant",
+          "type": "boolean"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        }
+      },
+      "required": [
+        "relevant"
+      ],
+      "title": "PrecedentCell",
+      "type": "object"
+    },
+    "ProgressEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "item_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item Id"
+        },
+        "item_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item Label"
+        },
+        "item_status": {
+          "anyOf": [
+            {
+              "enum": [
+                "queued",
+                "running",
+                "done",
+                "failed"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item Status"
+        },
+        "item_substep": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Item Substep"
+        },
+        "items_done": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Items Done"
+        },
+        "items_total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Items Total"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "stage": {
+          "$ref": "#/$defs/JobStage"
+        },
+        "type": {
+          "const": "progress",
+          "default": "progress",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "stage"
+      ],
+      "title": "ProgressEvent",
+      "type": "object"
+    },
+    "ReportResponse": {
+      "additionalProperties": false,
+      "properties": {
+        "clauses": {
+          "items": {
+            "$ref": "#/$defs/ClauseCard"
+          },
+          "title": "Clauses",
+          "type": "array"
+        },
+        "contract_type_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Type Label"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "risk_summary": {
+          "$ref": "#/$defs/RiskSummary"
+        }
+      },
+      "required": [
+        "id",
+        "created_at",
+        "risk_summary",
+        "clauses"
+      ],
+      "title": "ReportResponse",
+      "type": "object"
+    },
+    "RiskSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "amber_count": {
+          "title": "Amber Count",
+          "type": "integer"
+        },
+        "green_count": {
+          "title": "Green Count",
+          "type": "integer"
+        },
+        "lawyer_cta": {
+          "title": "Lawyer Cta",
+          "type": "boolean"
+        },
+        "level": {
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "red_count": {
+          "title": "Red Count",
+          "type": "integer"
+        },
+        "score": {
+          "title": "Score",
+          "type": "integer"
+        },
+        "total_clauses": {
+          "title": "Total Clauses",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "level",
+        "total_clauses",
+        "red_count",
+        "amber_count",
+        "green_count",
+        "score",
+        "lawyer_cta"
+      ],
+      "title": "RiskSummary",
+      "type": "object"
+    },
+    "StageEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "stage": {
+          "$ref": "#/$defs/JobStage"
+        },
+        "stage_label": {
+          "title": "Stage Label",
+          "type": "string"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "total_items": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total Items"
+        },
+        "type": {
+          "const": "stage",
+          "default": "stage",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "stage",
+        "stage_label",
+        "started_at"
+      ],
+      "title": "StageEvent",
+      "type": "object"
+    },
+    "StandardCell": {
+      "additionalProperties": false,
+      "properties": {
+        "contract_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Contract Type"
+        },
+        "diff_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diff Text"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "relevant": {
+          "title": "Relevant",
+          "type": "boolean"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "source_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Title"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        }
+      },
+      "required": [
+        "relevant"
+      ],
+      "title": "StandardCell",
+      "type": "object"
+    },
+    "StatCell": {
+      "additionalProperties": false,
+      "properties": {
+        "diff_text": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Diff Text"
+        },
+        "industry": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Industry"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reason"
+        },
+        "relevant": {
+          "title": "Relevant",
+          "type": "boolean"
+        },
+        "source_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Id"
+        },
+        "source_url": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Url"
+        },
+        "value_label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value Label"
+        },
+        "year": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Year"
+        }
+      },
+      "required": [
+        "relevant"
+      ],
+      "title": "StatCell",
+      "type": "object"
+    }
+  },
+  "discriminator": {
+    "mapping": {
+      "cancelled": "#/$defs/CancelledEvent",
+      "done": "#/$defs/DoneEvent",
+      "error": "#/$defs/ErrorEvent",
+      "progress": "#/$defs/ProgressEvent",
+      "stage": "#/$defs/StageEvent"
+    },
+    "propertyName": "type"
+  },
+  "oneOf": [
+    {
+      "$ref": "#/$defs/StageEvent"
+    },
+    {
+      "$ref": "#/$defs/ProgressEvent"
+    },
+    {
+      "$ref": "#/$defs/DoneEvent"
+    },
+    {
+      "$ref": "#/$defs/ErrorEvent"
+    },
+    {
+      "$ref": "#/$defs/CancelledEvent"
+    }
+  ]
+}

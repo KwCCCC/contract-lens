@@ -1,0 +1,1491 @@
+{
+  "components": {
+    "schemas": {
+      "Body_create_job_api_v1_jobs_post": {
+        "properties": {
+          "consent_acknowledged": {
+            "title": "Consent Acknowledged",
+            "type": "boolean"
+          },
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file",
+          "consent_acknowledged"
+        ],
+        "title": "Body_create_job_api_v1_jobs_post",
+        "type": "object"
+      },
+      "ClauseCard": {
+        "additionalProperties": false,
+        "properties": {
+          "clause_order": {
+            "title": "Clause Order",
+            "type": "integer"
+          },
+          "commentary_text": {
+            "title": "Commentary Text",
+            "type": "string"
+          },
+          "comparisons": {
+            "$ref": "#/components/schemas/Comparisons"
+          },
+          "dimension_keys": {
+            "items": {
+              "$ref": "#/components/schemas/DimensionKey"
+            },
+            "title": "Dimension Keys",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "metadata": {
+            "$ref": "#/components/schemas/ClauseMetadata"
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "paragraphs": {
+            "items": {
+              "$ref": "#/components/schemas/Paragraph"
+            },
+            "title": "Paragraphs",
+            "type": "array"
+          },
+          "severity": {
+            "enum": [
+              "red",
+              "amber",
+              "green"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "source_text": {
+            "title": "Source Text",
+            "type": "string"
+          },
+          "summary": {
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "clause_order",
+          "page",
+          "dimension_keys",
+          "severity",
+          "summary",
+          "source_text",
+          "paragraphs",
+          "commentary_text",
+          "comparisons",
+          "metadata"
+        ],
+        "title": "ClauseCard",
+        "type": "object"
+      },
+      "ClauseMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "has_handwriting": {
+            "default": false,
+            "title": "Has Handwriting",
+            "type": "boolean"
+          },
+          "has_stamp": {
+            "default": false,
+            "title": "Has Stamp",
+            "type": "boolean"
+          },
+          "has_table": {
+            "default": false,
+            "title": "Has Table",
+            "type": "boolean"
+          }
+        },
+        "title": "ClauseMetadata",
+        "type": "object"
+      },
+      "Comparisons": {
+        "additionalProperties": false,
+        "properties": {
+          "precedent": {
+            "$ref": "#/components/schemas/PrecedentCell"
+          },
+          "standard": {
+            "$ref": "#/components/schemas/StandardCell"
+          },
+          "stat": {
+            "$ref": "#/components/schemas/StatCell"
+          }
+        },
+        "required": [
+          "standard",
+          "precedent",
+          "stat"
+        ],
+        "title": "Comparisons",
+        "type": "object"
+      },
+      "ConfigResponse": {
+        "properties": {
+          "allowed_extensions": {
+            "description": "허용 파일 확장자 목록",
+            "items": {
+              "type": "string"
+            },
+            "title": "Allowed Extensions",
+            "type": "array"
+          },
+          "api_base_prefix": {
+            "description": "API 라우터 prefix",
+            "title": "Api Base Prefix",
+            "type": "string"
+          },
+          "max_pages": {
+            "description": "단일 문서 최대 페이지 수",
+            "title": "Max Pages",
+            "type": "integer"
+          },
+          "max_upload_mb": {
+            "description": "단일 업로드 최대 용량 (MB)",
+            "title": "Max Upload Mb",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_upload_mb",
+          "max_pages",
+          "allowed_extensions",
+          "api_base_prefix"
+        ],
+        "title": "ConfigResponse",
+        "type": "object"
+      },
+      "CostDistributionItem": {
+        "properties": {
+          "api": {
+            "description": "Upstage API 정식 이름 (snake_case)",
+            "title": "Api",
+            "type": "string"
+          },
+          "cost_usd": {
+            "description": "해당 API 누적 비용 (USD)",
+            "title": "Cost Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "api",
+          "cost_usd"
+        ],
+        "title": "CostDistributionItem",
+        "type": "object"
+      },
+      "CostDistributionResponse": {
+        "properties": {
+          "items": {
+            "description": "Upstage 4 API 비용 분포 (donut chart 소스, 항상 4 row)",
+            "items": {
+              "$ref": "#/components/schemas/CostDistributionItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "CostDistributionResponse",
+        "type": "object"
+      },
+      "CreateJobResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report Id"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "job_id",
+          "status"
+        ],
+        "title": "CreateJobResponse",
+        "type": "object"
+      },
+      "DimensionKey": {
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Mark": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "red",
+              "amber",
+              "green"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "text_span": {
+            "title": "Text Span",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text_span",
+          "severity",
+          "reason"
+        ],
+        "title": "Mark",
+        "type": "object"
+      },
+      "OptInBody": {
+        "additionalProperties": false,
+        "properties": {
+          "opt_in": {
+            "title": "Opt In",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "opt_in"
+        ],
+        "title": "OptInBody",
+        "type": "object"
+      },
+      "Paragraph": {
+        "additionalProperties": false,
+        "properties": {
+          "marks": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/Mark"
+            },
+            "title": "Marks",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "Paragraph",
+        "type": "object"
+      },
+      "PerApiStatItem": {
+        "properties": {
+          "api": {
+            "description": "Upstage API 정식 이름 (snake_case)",
+            "title": "Api",
+            "type": "string"
+          },
+          "avg_latency_ms": {
+            "description": "평균 latency (ms)",
+            "title": "Avg Latency Ms",
+            "type": "number"
+          },
+          "count": {
+            "description": "호출 횟수",
+            "title": "Count",
+            "type": "integer"
+          },
+          "sum_cost_usd": {
+            "description": "누적 비용 (USD)",
+            "title": "Sum Cost Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "api",
+          "count",
+          "avg_latency_ms",
+          "sum_cost_usd"
+        ],
+        "title": "PerApiStatItem",
+        "type": "object"
+      },
+      "PerApiStatsResponse": {
+        "properties": {
+          "items": {
+            "description": "Upstage 4 API 통계 (count desc → api asc)",
+            "items": {
+              "$ref": "#/components/schemas/PerApiStatItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "PerApiStatsResponse",
+        "type": "object"
+      },
+      "PrecedentCell": {
+        "additionalProperties": false,
+        "properties": {
+          "case_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Case Number"
+          },
+          "court": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Court"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "diff_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff Text"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "relevant": {
+            "title": "Relevant",
+            "type": "boolean"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "relevant"
+        ],
+        "title": "PrecedentCell",
+        "type": "object"
+      },
+      "RecentErrorItem": {
+        "properties": {
+          "count": {
+            "description": "window 내 발생 횟수",
+            "title": "Count",
+            "type": "integer"
+          },
+          "error_type": {
+            "description": "error_type (ErrorCode StrEnum value 만)",
+            "title": "Error Type",
+            "type": "string"
+          },
+          "last_at": {
+            "description": "가장 최근 발생 시각 (UTC)",
+            "format": "date-time",
+            "title": "Last At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "error_type",
+          "count",
+          "last_at"
+        ],
+        "title": "RecentErrorItem",
+        "type": "object"
+      },
+      "RecentErrorsResponse": {
+        "properties": {
+          "items": {
+            "description": "최근 5분 내 jobs.last_error_type 분포 (count desc → last_at desc)",
+            "items": {
+              "$ref": "#/components/schemas/RecentErrorItem"
+            },
+            "title": "Items",
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "title": "RecentErrorsResponse",
+        "type": "object"
+      },
+      "ReportResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "clauses": {
+            "items": {
+              "$ref": "#/components/schemas/ClauseCard"
+            },
+            "title": "Clauses",
+            "type": "array"
+          },
+          "contract_type_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Type Label"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "risk_summary": {
+            "$ref": "#/components/schemas/RiskSummary"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "risk_summary",
+          "clauses"
+        ],
+        "title": "ReportResponse",
+        "type": "object"
+      },
+      "RiskSummary": {
+        "additionalProperties": false,
+        "properties": {
+          "amber_count": {
+            "title": "Amber Count",
+            "type": "integer"
+          },
+          "green_count": {
+            "title": "Green Count",
+            "type": "integer"
+          },
+          "lawyer_cta": {
+            "title": "Lawyer Cta",
+            "type": "boolean"
+          },
+          "level": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "red_count": {
+            "title": "Red Count",
+            "type": "integer"
+          },
+          "score": {
+            "title": "Score",
+            "type": "integer"
+          },
+          "total_clauses": {
+            "title": "Total Clauses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "level",
+          "total_clauses",
+          "red_count",
+          "amber_count",
+          "green_count",
+          "score",
+          "lawyer_cta"
+        ],
+        "title": "RiskSummary",
+        "type": "object"
+      },
+      "SampleMeta": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "description": "간단 설명",
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "description": "샘플 식별자",
+            "title": "Id",
+            "type": "string"
+          },
+          "industry": {
+            "description": "업종",
+            "title": "Industry",
+            "type": "string"
+          },
+          "prebaked_report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "사전 분석 리포트 id (참조: GET /reports/{id})",
+            "title": "Prebaked Report Id"
+          },
+          "risk_summary": {
+            "description": "리스크 한줄 라벨 (예: '안내 1-2건')",
+            "title": "Risk Summary",
+            "type": "string"
+          },
+          "title": {
+            "description": "샘플 제목",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "industry",
+          "description",
+          "prebaked_report_id",
+          "risk_summary"
+        ],
+        "title": "SampleMeta",
+        "type": "object"
+      },
+      "StandardCell": {
+        "additionalProperties": false,
+        "properties": {
+          "contract_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract Type"
+          },
+          "diff_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff Text"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "relevant": {
+            "title": "Relevant",
+            "type": "boolean"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "source_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Title"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          }
+        },
+        "required": [
+          "relevant"
+        ],
+        "title": "StandardCell",
+        "type": "object"
+      },
+      "StatCell": {
+        "additionalProperties": false,
+        "properties": {
+          "diff_text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Diff Text"
+          },
+          "industry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Industry"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "relevant": {
+            "title": "Relevant",
+            "type": "boolean"
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id"
+          },
+          "source_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Url"
+          },
+          "value_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value Label"
+          },
+          "year": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Year"
+          }
+        },
+        "required": [
+          "relevant"
+        ],
+        "title": "StatCell",
+        "type": "object"
+      },
+      "StatsResponse": {
+        "properties": {
+          "cost_per_analysis_usd": {
+            "description": "total_cost_usd / done jobs 수 (없으면 0.0)",
+            "title": "Cost Per Analysis Usd",
+            "type": "number"
+          },
+          "running_jobs": {
+            "description": "process 내 실행 중 task 수",
+            "title": "Running Jobs",
+            "type": "integer"
+          },
+          "total_cost_usd": {
+            "description": "cost_events 누적 비용 (USD)",
+            "title": "Total Cost Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "running_jobs",
+          "total_cost_usd",
+          "cost_per_analysis_usd"
+        ],
+        "title": "StatsResponse",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "계약돋보기 API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v1/admin/cost-distribution": {
+      "get": {
+        "operationId": "admin_get_cost_distribution",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Admin-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CostDistributionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Cost Distribution",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/per-api-stats": {
+      "get": {
+        "operationId": "admin_get_per_api_stats",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Admin-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerApiStatsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Per Api Stats",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/recent-errors": {
+      "get": {
+        "operationId": "admin_get_recent_errors",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Admin-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecentErrorsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Recent Errors",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/stats": {
+      "get": {
+        "operationId": "admin_get_stats",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Admin-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatsResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Stats",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/config": {
+      "get": {
+        "operationId": "config_get_config",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfigResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Get Config",
+        "tags": [
+          "config"
+        ]
+      }
+    },
+    "/api/v1/jobs": {
+      "post": {
+        "operationId": "jobs_create_job",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_create_job_api_v1_jobs_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateJobResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Create Job",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{job_id}/cancel": {
+      "post": {
+        "operationId": "jobs_cancel",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Cancel",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{job_id}/events": {
+      "get": {
+        "operationId": "sse_stream_events",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Last-Event-ID",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stream Events",
+        "tags": [
+          "sse"
+        ]
+      }
+    },
+    "/api/v1/jobs/{job_id}/opt-in": {
+      "post": {
+        "operationId": "jobs_opt_in",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptInBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Opt In",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/jobs/{job_id}/result": {
+      "get": {
+        "operationId": "jobs_get_result",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Result",
+        "tags": [
+          "jobs"
+        ]
+      }
+    },
+    "/api/v1/reports/{report_id}": {
+      "get": {
+        "operationId": "reports_get_report",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Report",
+        "tags": [
+          "reports"
+        ]
+      }
+    },
+    "/api/v1/samples": {
+      "get": {
+        "operationId": "samples_list_samples",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SampleMeta"
+                  },
+                  "title": "Response Samples List",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Samples",
+        "tags": [
+          "samples"
+        ]
+      }
+    },
+    "/api/v1/samples/{sample_id}": {
+      "get": {
+        "operationId": "samples_get_sample",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sample_id",
+            "required": true,
+            "schema": {
+              "title": "Sample Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SampleMeta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Sample",
+        "tags": [
+          "samples"
+        ]
+      }
+    },
+    "/healthz": {
+      "get": {
+        "operationId": "health_health_check",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "title": "Response Health Check",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health Check",
+        "tags": [
+          "health"
+        ]
+      }
+    }
+  }
+}

@@ -1127,3 +1127,22 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - T3-22 CI drift check = `uv run python -m app.prebake.openapi_dump && git diff --exit-code backend/openapi.json backend/sse_schema.json`
   - T3-20 pnpm-gen + T3-21 openapi-fetch-client 의 입력 산출물 확정
+
+## D-53  T3-20 pnpm-gen = spec-12 §6.5 SSOT (src/api/* paths, 3 sub-scripts), backend dump 제외
+
+- date: 2026-05-13
+- task: T3-20-pnpm-gen
+- spec_refs: [spec-12 §6.5, spec-12 D-4]
+- 충돌:
+  - 산출물 경로: task body = `src/types/api.d.ts` / `src/types/sse.d.ts` / `src/types/schemas.ts` / spec-12 §6.5 = `src/api/openapi.ts` / `src/api/events.ts` / `src/api/events.zod.ts`
+  - zod input: task body = `-i ../backend/openapi.json` / spec-12 §6.5 = `-i ../backend/sse_schema.json` (SSE only, spec-12 D-4(3) 의 "runtime 검증 = Zod (SSE / ProblemDetails 만)" 정합)
+  - gen 구성: task body = 단일 4-step + `scripts/gen-api-types.sh` 안 backend dump / spec-12 §6.5 = 3 sub-script + 1 composite, backend dump 미포함 (spec-12 §1061 의 backend pre-commit hook 항목으로 분리됨)
+  - 테스트 위치: task body = `frontend/tests/gen/test-gen-script.test.ts` / 실제 vitest include = `src/**/*.{test,spec}.{ts,tsx}` → `src/tests/gen/api-gen.test.ts`
+- 결정: spec-12 §6.5 SSOT 채택. 3 sub-script (gen:openapi / gen:sse:ts / gen:sse:zod) + composite gen + predev/prebuild. 산출물 경로 = `src/api/*`. backend dump 는 frontend gen 책임 밖 (별도 backend pre-commit / T3-22 drift check 에서 호출)
+- 실행:
+  - `frontend/package.json` scripts.gen + gen:openapi + gen:sse:ts + gen:sse:zod + predev + prebuild
+  - `frontend/src/api/openapi.ts` + `events.ts` + `events.zod.ts` git 커밋 (drift 검증 대상)
+  - `frontend/src/tests/gen/api-gen.test.ts` vitest 3 test
+- 영향:
+  - T3-21 openapi-fetch client 가 `src/api/openapi.ts` 의 `paths` type 소비 + `src/api/events.zod.ts` 의 SseEventSchema 소비
+  - T3-22 CI drift = `cd frontend && pnpm gen && git diff --exit-code src/api/`

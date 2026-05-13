@@ -1526,3 +1526,30 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-18 report-layout 의 책임 확장 — currentPage lazy initializer + totalPageCount derive + 빈 clauses 안전성 test 포함
   - 후속 task 추가 영향 없음
 
+## D-70  T4-15 risk-list = spec-13 §6.2 + §5 SSOT (red/amber 만 + 빈 패널 텍스트, BADGE_LABEL = '판례상 위험'/'표준과 상이', controlled Accordion, ComparisonGrid stub)
+
+- date: 2026-05-13
+- task: T4-15-risk-list
+- spec_refs: [spec-13 §5, spec-13 §6.1, spec-13 §6.2, spec-13 §6.3]
+- 충돌:
+  - (1) BADGE_LABEL 텍스트: task body = `red: '위반', amber: '주의'` / spec-13 §6.1 SSOT = `red: '판례상 위험', amber: '표준과 상이'`. spec 채택 (D-19 별칭 회피). test 도 spec 텍스트로 수정 (D-67 의 SampleCard parseSeverity 가 "위험" 매칭하므로 일관)
+  - (2) sortClauseCards 시그니처: task body = `(clauses) => sorted` 단일 인자 / spec-13 §5 SSOT = `(clauses, mode: SortMode) => sorted` 2 인자 (mode = 'severity'|'clause_order'). spec 채택. SEVERITY_ORDER = { red:0, amber:1 } (red/amber 만 - green/none 분기 폐기 = spec-9 옵션 Q 정신, RiskList 의 filter 이후 sort)
+  - (3) RiskList Props: task body = `{ clauses }` / spec-13 §6.2 SSOT = `{ clauses, onActiveClauseChange, onPageJump }` 3 props (D-3 sync controller). spec 채택. test 에서는 onActiveClauseChange/onPageJump 가 noop fn 으로 통과
+  - (4) RiskCard Props: task body = `{ clause }` / spec-13 §6.1 SSOT = `{ clause, onHover }`. spec 채택
+  - (5) Accordion controlled: task body 미언급 / spec SSOT = shadcn Accordion `type="single" collapsible value/onValueChange`. spec 채택
+  - (6) 빈 안내 텍스트: task body = "우려되는 조항이 없" 매칭 / spec-13 §6.2 SSOT = "표준에 부합하는 계약입니다." + "위반 의심 조항이 검출되지 않았습니다." (2 line). spec 채택, test 매칭은 "표준에 부합" 또는 "위반 의심 조항이 검출되지 않" regex
+  - (7) ComparisonGrid 의존성: spec-13 §6.1 의 RiskCard 가 AccordionContent 안에서 `<ComparisonGrid clause={clause} />` import. T4-16 dependency. 본 task 진행 시 ComparisonGrid stub (placeholder div) 미리 작성, T4-16 에서 본체로 교체. stub 시그니처 = `{ clause: ClauseCard }`
+  - (8) SortToggle 위치: spec-13 §5 = RiskList 안 inline + SortMode state. 본 task 에서 SortToggle 도 inline 으로 함께 구현 (spec §5 SSOT 채택 — sortClauseCards.ts 가 SortToggle 도 export)
+  - (9) cva variants of RiskCard: spec-13 §6.1 = cardVariants(cva) `data-[state=open]:border-risk-red/30` 등 — 본 task 에서는 cva 안 쓰고 cn 으로 inline className 분기 (D-19 별칭 회피 의미 — cva 자체는 시각 폴리싱 영역, demo 우선 단순화 유지). 시각 폴리싱은 T4-33 demo-polish 에서 보정
+- 결정: spec-13 §5 + §6.1 + §6.2 SSOT 완전 채택 (D-04 + D-19 + D-68 일관). 파일 = `src/features/report/{RiskList, RiskCard, sortClauseCards, ComparisonGrid(stub)}.tsx`. BADGE_LABEL = spec 텍스트, 빈 패널 = spec 2-line, controlled Accordion + sync controller.
+- 실행:
+  - `frontend/src/features/report/sortClauseCards.ts` = SortMode + SEVERITY_ORDER + sortClauseCards + SortToggle 컴포넌트 (inline 한 파일 — RiskList 가 import)
+  - `frontend/src/features/report/RiskCard.tsx` = spec-13 §6.1 본체. AccordionItem + Badge (variant=riskRed/riskAmber) + AccordionTrigger (제N조 + summary) + AccordionContent (ComparisonGrid)
+  - `frontend/src/features/report/RiskList.tsx` = spec-13 §6.2 본체. filter red|amber → sort → Accordion controlled. 빈 결과 시 spec 2-line 패널
+  - `frontend/src/features/report/ComparisonGrid.tsx` = stub `function ComparisonGrid({clause}: {clause: ClauseCard}) { return <div data-testid={`comparison-grid-${clause.id}`}>비교 데이터 (T4-16)</div>; }` — T4-16 에서 본체 교체
+  - `frontend/src/features/report/__tests__/RiskList.test.tsx` = 5 test (green 미렌더 / sort severity-rank + clause_order asc / BADGE_LABEL spec 텍스트 / 빈 패널 spec 텍스트 / onPageJump 호출 (Accordion 열림 시))
+- 영향:
+  - T4-16 comparison-grid = stub 의 ComparisonGrid.tsx 본체 교체 (RiskCard 가 이미 호출)
+  - T4-18 report-layout = RiskList 의 onActiveClauseChange/onPageJump 를 setActiveClauseId/setCurrentPage 로 wiring
+  - cva variants 시각 폴리싱은 T4-33 demo-polish
+

@@ -12,10 +12,10 @@ from app.models.cost_event import CostEvent
 logger = logging.getLogger(__name__)
 
 _PARSE_PAGE_PRICE = Decimal("0.01")
-_EXTRACT_PAGE_PRICE = Decimal("0.01")
-_CLASSIFY_CALL_PRICE = Decimal("0.005")
-_CHAT_PROMPT_TOKEN_PRICE = Decimal("0.0001")
-_CHAT_COMPLETION_TOKEN_PRICE = Decimal("0.0003")
+_EXTRACT_PAGE_PRICE = Decimal("0.04")
+_CLASSIFY_CALL_PRICE = Decimal("0.004")
+_CHAT_PROMPT_TOKEN_PRICE = Decimal("0.00000015")
+_CHAT_COMPLETION_TOKEN_PRICE = Decimal("0.0000006")
 _EMBED_PER_1K_PRICE = Decimal("0.0001")
 
 

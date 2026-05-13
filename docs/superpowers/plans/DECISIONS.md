@@ -1771,3 +1771,24 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-26 errors = `snapshot.recent_errors[]`
   - T4-27 admin-page = useHealthSnapshot + 4 컴포넌트 합성
 
+## D-79  T4-24/25/26 admin sub-components = spec-14 §5.1 SSOT (HealthSnapshot.per_api_stats / recent_errors 그대로 props, alias 별칭 일관)
+
+- date: 2026-05-13
+- task: T4-24/25/26 (admin donut + per-api + recent-errors)
+- spec_refs: [spec-14 §5.1, spec-14 §5.3, spec-14 §5.4]
+- 충돌:
+  - (1) DonutChart 의 cost-distribution endpoint: task body = 별도 endpoint / spec-14 §5.1 SSOT = health-snapshot 의 per_api_stats[].total_cost_usd 가 source. spec 채택. props = `{ data: Array<{ label, value }> }` (parent 가 mapping)
+  - (2) PerApiStatsTable Props 필드명: task body = `{ api, count, sum_cost_usd, p50_ms }` / spec-14 §5.1 SSOT = `{ api, stage, calls, avg_latency_ms, max_latency_ms, avg_tokens_in, avg_tokens_out, avg_cost_usd, total_cost_usd }`. 의미 동일 (D-19): count=calls / sum_cost_usd=total_cost_usd / p50_ms=avg_latency_ms (가까운 의미). spec/openapi SSOT 채택 = openapi 의 PerApiStatItem 사용 (이미 frontend openapi.ts 에 정의 — `PerApiStatItem` 검색 결과: api, avg_latency_ms 등). 그러나 본 task 는 admin/types.ts 의 PerApiStat 사용 (D-78 정의)
+  - (3) RecentErrors props 필드명: task body = `{ ts, error_type, body_message? }` / spec-14 §5.1 SSOT = `{ created_at, error_type, job_id, mode, stage }`. spec 채택. body_message 자체 X (spec-14 §5 PII 차단 — raw exception body 미저장)
+  - (4) RecentErrors 5분 가드: task body acceptance test '5분 이상 → 미표시' / spec-14 D-3.h = recent_errors.created_at ≤ 5분 → red 배경. 채택 = task body — 클라이언트 가드 + 5분 이내만 표시
+  - (5) RecentErrors count_by_type 집계: task body '<error_type> × N' 형태 / spec 미명시. 채택 = task body
+  - (6) DonutChart SVG arc: task body acceptance test 의 `data-angle` attribute / 채택 = test fixture 위해 path 에 data-angle 추가
+- 결정: spec-14 §5.1 SSOT 완전 채택 + task body 의 시각 룰 (D-04 + D-19 + D-78 일관). 3 컴포넌트 = `src/features/admin/{DonutChart, PerApiStatsTable, RecentErrors}.tsx`. props 는 spec SSOT 의 PerApiStat / RecentError 그대로.
+- 실행:
+  - `DonutChart.tsx` = SVG arc + data-slice + data-angle attribute. props `{ data: Array<{label, value, color?}> }`. value=0 filter, total=0 시 empty state '데이터 없음'
+  - `PerApiStatsTable.tsx` = props `{ stats: PerApiStat[] }` (spec SSOT 필드명). row 별 inline bar (width % = avg_latency_ms / max(avg_latency_ms)). calls=0 시 dim 처리 (row 의 data-dim="true" + className 'dim')
+  - `RecentErrors.tsx` = props `{ errors: RecentError[] }` (spec SSOT). 클라 5분 가드 + count_by_type 집계 (DESC). 빈 state '최근 에러 없음'
+  - test 3 set 각각 5 test 내외. body_message 키워드 검증 X (spec-14 PII 차단 = body_message field 자체 미수신)
+- 영향:
+  - T4-27 admin-page 가 useHealthSnapshot data → DonutChart(per_api_stats→{label,value}) / PerApiStatsTable(per_api_stats) / RecentErrors(recent_errors) 합성
+

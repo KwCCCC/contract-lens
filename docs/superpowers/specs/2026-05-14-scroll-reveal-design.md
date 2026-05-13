@@ -187,7 +187,7 @@ export function MissionSection() {
   const t4 = useReveal({ delay: 260, variant: "scale" });
 
   return (
-    <section className="py-24">
+    <section data-testid="mission-section" className="py-24">
       <div ref={eyebrow.ref} className={eyebrow.className} style={eyebrow.style} data-reveal={eyebrow["data-reveal"]}>
         …
       </div>
@@ -195,10 +195,10 @@ export function MissionSection() {
         …
       </h2>
       <div className="bento grid">
-        <article ref={t1.ref} className={`${t1.className} tile hero`} style={t1.style} data-reveal={t1["data-reveal"]}>
+        <article ref={t1.ref} className={`${t1.className} tile hero`} style={t1.style} data-reveal={t1["data-reveal"]} data-testid="mission-tile-01">
           …
         </article>
-        {/* t2, t3, t4 동일 패턴 */}
+        {/* t2 (data-testid="mission-tile-02"), t3 ("mission-tile-03"), t4 ("mission-tile-04") 동일 패턴 */}
       </div>
       <div ref={closing.ref} className={`${closing.className} closing`} style={closing.style} data-reveal={closing["data-reveal"]}>
         …

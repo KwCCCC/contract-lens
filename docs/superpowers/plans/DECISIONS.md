@@ -914,3 +914,39 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - L3 POST /opt-in (T3-*) = `_commit_opt_in_true(session, entry)` 호출. entry.clean_report (ReportResponse) → model_dump_json() 으로 Report row write. cache_key = entry.cache_key
   - D-42 의 영향 항목 중 "Report row write + DoneEvent.report_id 채움" 부분 무효화 (본 결정으로 덮어씀)
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 일괄)
+
+## D-44  T3-02 exception handler = spec-10 §9.3 SSOT 채택 + 실제 ErrorCode StrEnum 보존 (D-35 의미 동일 rename 금지)
+
+- date: 2026-05-13
+- task: T3-02-exception-handler (G-0 spec-sync 적용)
+- spec_refs: [spec-10 §9.3, spec-10 §9.4, spec-9 D-4]
+- 충돌:
+  - NoClausesError 위치: task body = `app.comparison.clause_extractor` (디렉토리 미존재) / 실제 = `app.services.classify` (D-39/D-40 정합, error_code="analysis_no_clauses")
+  - 매핑 code 값: task body = `upstage_quota` / `upstage_schema_mismatch` / `upstage_network` / 실제 `app.upstage.errors.ErrorCode` StrEnum value = `quota_exceeded` / `schema_mismatch` / `upstage_network_error` (D-35 의미 동일 보존). spec-10 §9.4 명시 namespace (`upstage_5xx` 등) 와도 drift 상태이나 ProblemDetails.code: ErrorCode StrEnum 으로 정의된 T3-01 done 이 SSOT
+  - JobCancelledError / OptInExpiredError: task body 의 DoD G-4 list 에 포함되나 클래스 미존재. spec §9.4 의 410 gone 은 router (T3-10) 가 `problem(410, code=GONE, ...)` 직접 raise 하는 패턴 — 본 task 범위 밖
+  - handler 구조: task body = 도메인별 분기 / spec §9.3 = 4 handler (ProblemException + RequestValidationError + UpstageError + Exception). 단일 UpstageError handler 가 subclass.code.value 그대로 응답 + status 매핑 표
+- 결정: **spec-10 §9.3 의 handler 구조 SSOT + 실제 ErrorCode StrEnum value 그대로 응답 (D-35 보존)**. 5 handler:
+  1. **ProblemException** (HTTPException subclass with `.problem: ProblemDetails`) — `problem(status, code, title, detail?)` factory + handler 가 `exc.status_code` + `exc.problem.model_copy(instance=path)` 응답
+  2. **RequestValidationError** → 422 / ErrorCode.VALIDATION_ERROR (신규 멤버) / "요청이 올바르지 않습니다"
+  3. **services.classify.NoClausesError** → 422 / ErrorCode.ANALYSIS_NO_CLAUSES (신규 멤버) / "분석 가능한 조항을 찾지 못했습니다"
+  4. **UpstageError** (subclass 포함) → status 매핑 표:
+     - UpstageQuotaError (code=QUOTA_EXCEEDED) → 503
+     - UpstageSchemaMismatch / UpstageNetworkError / UpstageTimeoutError / 그 외 UpstageError → 502
+     - 응답 code = `exc.code.value` (실제 StrEnum value)
+  5. **Exception** (catch-all) → 500 / ErrorCode.INTERNAL_ERROR / "내부 오류" (detail 노출 금지, logger.exception 만)
+- ErrorCode 멤버 추가 (`app.upstage.errors.ErrorCode`): `ANALYSIS_NO_CLAUSES = "analysis_no_clauses"` + `VALIDATION_ERROR = "validation_error"`. _TITLES 매핑도 추가. 신규 멤버 = rename 아님 (D-35 무관). 위치는 기존 모듈 보존 (`app.upstage.errors` SSOT, rename 금지)
+- 근거:
+  - spec-10 §9.3 의 4 handler 구조 = HTTPException pattern + RFC 7807 grouping. 도메인 exception 마다 별도 handler 보다 단일 UpstageError handler + status 매핑 표가 확장에 강건
+  - ErrorCode StrEnum value 보존 (D-35) — code 가 frontend 와 SSE ErrorEvent 와 contract. rename 시 다른 layer 도 동기화 필요
+  - JobCancelledError / OptInExpiredError 미정의는 router 가 `problem()` 호출 패턴으로 spec §9.6 호환 (별도 클래스 불필요)
+  - spec-10 §9.4 의 `upstage_5xx` / `analysis_no_clauses` 등 namespace 표와 실제 StrEnum value drift 는 별도 Tier 3 sync (해커톤 마감 후)
+- 실행 plan:
+  - `app.upstage.errors`: ErrorCode 에 `ANALYSIS_NO_CLAUSES` + `VALIDATION_ERROR` 멤버 추가. _TITLES 추가
+  - `backend/src/app/api/exceptions.py` 신규: `ProblemException` + `problem(status, code, title, detail?, stage?, item_id?)` factory + `register_exception_handlers(app)`. ProblemDetails 는 기존 `app.api.schemas.problem_details` 재사용 (rename 금지)
+  - ProblemDetails 확장: stage / item_id 옵션 필드 추가 (spec §9.1). 기존 model_config extra="forbid" 와 정합
+  - `backend/tests/api/test_exception_handler.py` 신규: task body 의 3 test 기준 (경로/code 정정) + ProblemException passthrough + RequestValidationError 422 + Exception → 500
+  - DoD G-4: 5 handler 등록 + status 매핑 표 + ErrorCode value 응답 + RFC 7807 media_type
+- 영향:
+  - T3-06~10 router 들이 `from app.api.exceptions import problem` import 후 도메인별 raise (404 NOT_FOUND, 410 GONE, 409 CONFLICT 등) — 본 task 가 selectable pattern 제공
+  - main.py 가 `register_exception_handlers(app)` 호출 (T3-23 wiring)
+  - task body 본문 갱신 필요 (Tier 3, 마감 후 일괄)

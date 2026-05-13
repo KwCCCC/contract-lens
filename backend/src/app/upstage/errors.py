@@ -11,6 +11,8 @@ class ErrorCode(StrEnum):
     BAD_REQUEST = "upstage_bad_request"
     AUTH_ERROR = "upstage_auth_error"
     CREDIT_EXHAUSTED = "upstage_credit_exhausted"
+    ANALYSIS_NO_CLAUSES = "analysis_no_clauses"
+    VALIDATION_ERROR = "validation_error"
     INTERNAL_ERROR = "internal_error"
 
 
@@ -23,6 +25,8 @@ _TITLES: dict[ErrorCode, str] = {
     ErrorCode.BAD_REQUEST: "Upstage 잘못된 요청",
     ErrorCode.AUTH_ERROR: "Upstage 인증 오류",
     ErrorCode.CREDIT_EXHAUSTED: "Upstage 크레딧 소진",
+    ErrorCode.ANALYSIS_NO_CLAUSES: "분석 가능한 조항을 찾지 못했습니다",
+    ErrorCode.VALIDATION_ERROR: "요청이 올바르지 않습니다",
     ErrorCode.INTERNAL_ERROR: "내부 오류",
 }
 

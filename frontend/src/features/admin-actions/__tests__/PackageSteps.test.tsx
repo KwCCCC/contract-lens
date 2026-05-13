@@ -42,3 +42,11 @@ test("step3 has 진정서 download chip", () => {
   fireEvent.click(summary!);
   expect(screen.getAllByText(/고용노동부 진정서 양식/).length).toBeGreaterThan(0);
 });
+
+test("progress bar reflects checked items", () => {
+  render(<PackageSteps token="abc" />);
+  expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "0");
+  fireEvent.click((screen.getAllByRole("checkbox") as HTMLElement[])[0]!);
+  const bar = screen.getByRole("progressbar");
+  expect(Number(bar.getAttribute("aria-valuenow"))).toBeGreaterThan(0);
+});

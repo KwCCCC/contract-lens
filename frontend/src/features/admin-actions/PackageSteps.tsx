@@ -99,8 +99,35 @@ interface PackageStepsProps {
 export function PackageSteps({ token }: PackageStepsProps) {
   const { checks, toggle } = useStepChecks(token);
 
+  const totalItems = STEPS.flatMap(s => s.items).length;
+  const doneItems = Object.values(checks).filter(Boolean).length;
+  const pct = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+
   return (
     <div className="space-y-6">
+      <div className="space-y-2">
+        <div className="flex items-baseline justify-between">
+          <span className="font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
+            진행률
+          </span>
+          <span className="font-mono tabular-nums">
+            <span className="text-[20px] font-bold text-slate-900">{pct}</span>
+            <span className="text-[12px] text-slate-500">% · {doneItems}/{totalItems}</span>
+          </span>
+        </div>
+        <div
+          role="progressbar"
+          aria-valuenow={pct}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          className="h-1.5 bg-slate-100 rounded-full overflow-hidden"
+        >
+          <div
+            className="h-full bg-cta-500 rounded-full transition-all duration-500 ease-out"
+            style={{ width: `${pct}%` }}
+          />
+        </div>
+      </div>
       {STEPS.map((step, si) => (
         <details key={step.id} open={si === 0}>
           <summary className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm cursor-pointer list-none">

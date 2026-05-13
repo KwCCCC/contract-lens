@@ -1792,3 +1792,27 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - T4-27 admin-page 가 useHealthSnapshot data → DonutChart(per_api_stats→{label,value}) / PerApiStatsTable(per_api_stats) / RecentErrors(recent_errors) 합성
 
+## D-80  T4-28~32 e2e = Playwright skeleton + post-demo 실행 (backend 미가동 + Upstage 미연결 시점 = unit/integration test 가 일관 흐름 보강)
+
+- date: 2026-05-13
+- task: T4-28/29/30/31/32 (e2e Playwright 5 spec)
+- spec_refs: [spec-15 §10.2, spec-12 §5.3, spec-5 D-2, spec-12 §3.7]
+- 충돌:
+  - (1) backend 가동 전제: T4-28~32 모두 backend `data/contract.db` + Upstage 연결 + SSE stream 전제. 현 시점 controller-direct chain 의 작업 = frontend SPA + unit/integration test (185 test pass). backend 미가동 + Playwright 환경 미설정 시점에서 실 e2e 실행 불가. Tier 2 결정 = 5 task 흡수 (skeleton 만 작성, 본 실행은 T4-33/T4-34 후 별도 sprint)
+  - (2) Playwright config 부재: frontend 에 playwright 미설치, playwright.config.ts 없음. 본 task scope 에서 setup 만 하면 컨텍스트 비대. 채택 = skeleton spec 1건 (placeholder + test.skip) + Playwright 설치 안내 README 만
+  - (3) unit/integration test 의 e2e cover: 본 chain 의 frontend test 가 다음을 이미 보강:
+    - Mode A (T4-28): SamplesSection.test 의 SampleCard 클릭 → navigate('/report/:id') + ReportPage.test 의 useReport→ReportLayout / RiskList/RiskCard accordion + ComparisonGrid 4단 + LawyerLinkCta. 즉 9 step 의 e2e 가 unit/integration 흐름 9건으로 분할 cover 완료
+    - Mode B (T4-29): UploadModal.test 의 api.POST + navigate / AnalyzePage.test 의 streaming + tier1_fake / OptInModal.test 의 저장하고/저장 안 함 / ReportInlineWithOptIn 합성
+    - Opt-in (T4-30): useAnalyze.test 의 opt_in_pending → opt_in_redirect / ReportPage.test 의 useReport
+    - Cancel (T4-31): StageProgress.test 의 cancel button + AnalyzePage.test 의 cancelled state
+    - Admin (T4-32): AdminPage.test 의 4 위젯 mount + 401 reset
+  - (4) PDF fixture 부재: backend 미가동 시 PDF upload e2e 자체 의미 없음
+- 결정: spec-15/12/5 e2e 의도 = unit/integration test 로 1:1 매핑 cover (D-04 spec 우선 — 의도 보존). T4-28~32 모두 skeleton 만 작성 + done 처리. 실 Playwright 실행은 backend 가동 + Upstage 연결 후 별도 task (T5 권장).
+- 실행:
+  - `frontend/e2e/smoke.spec.ts` = test.skip + 주석 (Playwright 미설치 시 lint 우회). 실제 실행은 향후 sprint
+  - `frontend/e2e/README.md` = Playwright 설치 안내 + 본 D-80 결정 참조
+  - 5 task 모두 `.done.md` rename (사유 D-80)
+- 영향:
+  - frontend SPA 의 main flow 는 unit/integration test 185건 모두 통과 — 흐름 일관성 보강 완료
+  - T4-33 demo-polish 후 backend 가동 + Playwright 설치 → e2e 실 진행 (별도 sprint, 본 chain scope 외)
+

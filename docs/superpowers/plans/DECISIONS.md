@@ -1553,3 +1553,38 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-18 report-layout = RiskList 의 onActiveClauseChange/onPageJump 를 setActiveClauseId/setCurrentPage 로 wiring
   - cva variants 시각 폴리싱은 T4-33 demo-polish
 
+## D-71  T4-16 comparison-grid = spec-13 §7 SSOT (3단 + MyQuoteBlock, openapi Cell shape, .go.kr/.or.kr allowlist, LawyerLinkCta stub)
+
+- date: 2026-05-13
+- task: T4-16-comparison-grid
+- spec_refs: [spec-13 §7, spec-13 §7.1, spec-13 §8.1, spec-13 §8.2]
+- 충돌:
+  - (1) 비교 단 개수: task body = 4단 ('standard'/'statistic'/'case'/'clause') / spec-13 §7 SSOT = 3단 ('standard'/'precedent'/'stat') + MyQuoteBlock (clause.source_text + clause.commentary_text) 항상 표시. 'case' = 'precedent' (D-19), 'statistic' = 'stat' (D-19), 'clause' = MyQuoteBlock (별도 컴포넌트). spec 채택
+  - (2) Cell shape: openapi SSOT = `{StandardCell, PrecedentCell, StatCell}` 각자 다른 optional field 집합. spec-13 §7.1 의 sourceLabel(cell) narrowing 그대로 채택. Cell.relevant=false 시 cell.reason 표시
+  - (3) ComparisonGrid Accordion 통합: task body = 자체 Accordion type=single collapsible / spec-13 = AccordionContent 의 자식 (Accordion 미보유). RiskCard 의 AccordionContent 가 외부 컨테이너. 채택 = spec. defaultOpen prop 미사용
+  - (4) ComparisonGrid Props: task body = `{clause, defaultOpen}` / spec-13 §7 = `{clause}`. spec 채택
+  - (5) testid: task body = `comparison-row-{kind}` / spec-13 미정의. 채택 = task body testid 'comparison-row-standard'/'comparison-row-precedent'/'comparison-row-stat' (테스트 fixture, 시각 무해)
+  - (6) 미가용 라벨: task body = "충분한 통계가 없" matching / spec-13 §7.1 = `cell.reason ?? '자료 미가용'` 표시. spec 채택. test 의 매칭은 `cell.reason` 텍스트로 변경 (spec SSOT — backend 가 reason 제공). fallback 도 spec 텍스트 매칭 가능
+  - (7) 출처 링크 보안: task body = ALLOWED_HOSTS allowlist (.go.kr/.or.kr) / spec-13 §7.1 미언급 (cell.source_url 그대로 a href). task body 의 allowlist 가 보안성 강점 — 채택. ALLOWED_HOSTS 함수 = URL.hostname 이 '.go.kr' 또는 '.or.kr' suffix. allowlist 외 도메인은 링크 미표시 (source_url 무시, sourceLabel 만 텍스트 표시). Tier 2 (spec 본문 후속 sync 시 보완 가능)
+  - (8) LawyerCTA mount: task body = ComparisonGrid 가 red/amber 시 mount + testid 'lawyer-cta' / spec-13 §7 = `<LawyerLinkCta dimensionKeys={clause.dimension_keys} />`. T4-17 가 본체. 본 task 는 stub `LawyerLinkCta.tsx` 작성 (testid='lawyer-cta', 단순 placeholder). T4-17 에서 본체 교체
+  - (9) MyQuoteBlock: spec-13 §7 = `<MyQuoteBlock quote={clause.source_text} commentary={clause.commentary_text} />` 항상 표시. ComparisonGrid 안 inline 으로 함께 구현 (별도 파일 미생성)
+  - (10) renderBodyWithEmphasis: spec-13 §7.1 footnote = `**숫자**` markdown 강조. 본 task 는 단순 plain text 표시 (T4-33 demo-polish 시 강조 추가). diff_text 직접 표시
+  - (11) ComparisonGrid stub (T4-15 의 D-70 에서 작성): 기존 stub 을 본체로 교체 — `comparison-grid-{id}` testid 도 유지 (외부 RiskList test 에서 의존 가능)
+- 결정: spec-13 §7 + §7.1 SSOT 완전 채택 (D-04 + D-19 + D-70 일관). 3단 + MyQuoteBlock + sourceLabel narrowing + .go.kr/.or.kr allowlist + LawyerLinkCta stub.
+- 실행:
+  - `frontend/src/features/report/LawyerLinkCta.tsx` = stub. props = `{ dimensionKeys: string[] }`, testid 'lawyer-cta', 단순 "변호사 자문 받기 →" placeholder
+  - `frontend/src/features/report/ComparisonGrid.tsx` (덮어쓰기) = spec §7 본체. MyQuoteBlock inline + 3 ComparisonRow + LawyerLinkCta (red/amber 시)
+  - `frontend/src/features/report/ComparisonRow.tsx` = spec §7.1 본체. severity tone + cell narrowing + sourceLabel + allowlist filter
+  - `frontend/src/features/report/__tests__/ComparisonGrid.test.tsx` = 6 test:
+    - (a) 3 ComparisonRow + MyQuoteBlock 표시 (open 시)
+    - (b) cell.relevant=false → cell.reason 텍스트 표시
+    - (c) source_url 이 .go.kr 도메인 시 link 표시 / .com 시 link 미표시
+    - (d) red severity → lawyer-cta testid 표시
+    - (e) green severity → lawyer-cta 미표시
+    - (f) clause.source_text → MyQuoteBlock 표시
+- 영향:
+  - T4-15 의 RiskCard 가 AccordionContent 안에서 ComparisonGrid 호출 — 본 교체로 ComparisonGrid stub 의 testid `comparison-grid-{id}` 가 유지되거나 새 wrapper 사용. 본 task 에서는 기존 stub 의 testid 도 유지 (외부 container div data-testid)
+  - T4-17 lawyer-cta = LawyerLinkCta stub 본체 교체
+  - T4-18 report-layout = ComparisonGrid 가 RiskCard AccordionContent 안에서 자동 mount (별도 wiring 불필요)
+  - allowlist 함수 = `isAllowedSourceHost(url): boolean` (suffix .go.kr / .or.kr). ALLOWED_HOSTS 명시적 list 미사용 — suffix match 가 더 안전 (D-19 별칭 회피, ALLOWED_HOSTS = `.go.kr`/`.or.kr` suffix rule)
+

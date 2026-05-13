@@ -72,7 +72,7 @@ async def test_request_id_echo():
 - [x] G-1: 4 test 통과
 - [x] G-2: N/A
 - [x] G-3: mypy strict + ruff clean
-- [x] G-4: spec-10 §10 의 (allow_credentials=False / methods=['GET','POST','OPTIONS'] / headers=['content-type','x-admin-token','x-request-id']) 1:1 일치 (D-10: spec-10 §10.1 본문 outdated, task body = SSOT)
+- [x] G-4: spec-10 §10 의 (allow_credentials=False / methods=['GET','POST','OPTIONS'] / headers=['content-type','x-admin-token','x-request-id']) 1:1 일치 (D-11: spec-10 §10.1 본문 outdated, task body = SSOT)
 
 ## Implementation pointer
 

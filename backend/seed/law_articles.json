@@ -1,0 +1,182 @@
+[
+  {
+    "article_id": "labor_43",
+    "law_name": "근로기준법",
+    "article_number": "§43",
+    "label": "임금 지급",
+    "body": "① 임금은 통화(通貨)로 직접 근로자에게 그 전액을 지급하여야 한다. 다만, 법령 또는 단체협약에 특별한 규정이 있는 경우에는 임금의 일부를 공제하거나 통화 이외의 것으로 지급할 수 있다. ② 임금은 매월 1회 이상 일정한 날짜를 정하여 지급하여야 한다. 다만, 임시로 지급하는 임금, 수당, 그 밖에 이에 준하는 것 또는 대통령령으로 정하는 임금에 대하여는 그러하지 아니하다.",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제43조",
+    "dimension_keys": ["wage_weekly_rest"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_55",
+    "law_name": "근로기준법",
+    "article_number": "§55",
+    "label": "휴일",
+    "body": "① 사용자는 근로자에게 1주에 평균 1회 이상의 유급휴일을 보장하여야 한다. ② 사용자는 근로자에게 대통령령으로 정하는 휴일을 유급으로 보장하여야 한다. 다만, 근로자대표와 서면으로 합의한 경우 특정한 근로일로 대체할 수 있다.",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제55조",
+    "dimension_keys": ["wage_weekly_rest"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_60",
+    "law_name": "근로기준법",
+    "article_number": "§60",
+    "label": "연차 유급휴가",
+    "body": "① 사용자는 1년간 80퍼센트 이상 출근한 근로자에게 15일의 유급휴가를 주어야 한다. ② 사용자는 계속하여 근로한 기간이 1년 미만인 근로자 또는 1년간 80퍼센트 미만 출근한 근로자에게 1개월 개근 시 1일의 유급휴가를 주어야 한다. (이하 항 생략)",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제60조",
+    "dimension_keys": ["annual_leave"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_35",
+    "law_name": "근로기준법",
+    "article_number": "§35",
+    "label": "해고의 예고 적용 제외",
+    "body": "제26조는 다음 각 호의 어느 하나에 해당하는 근로자에게는 적용하지 아니한다. 1. 일용근로자로서 3개월을 계속 근무하지 아니한 자 2. 2개월 이내의 기간을 정하여 사용된 자 3. 월급근로자로서 6개월이 되지 못한 자 4. 계절적 업무에 6개월 이내의 기간을 정하여 사용된 자 5. 수습 사용 중인 근로자 (이하 호 생략)",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제35조",
+    "dimension_keys": ["probation"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_20",
+    "law_name": "근로기준법",
+    "article_number": "§20",
+    "label": "위약 예정의 금지",
+    "body": "사용자는 근로계약 불이행에 대한 위약금 또는 손해배상액을 예정하는 계약을 체결하지 못한다.",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제20조",
+    "dimension_keys": ["penalty_predetermined"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_23",
+    "law_name": "근로기준법",
+    "article_number": "§23",
+    "label": "해고 등의 제한",
+    "body": "① 사용자는 근로자에게 정당한 이유 없이 해고, 휴직, 정직, 전직, 감봉, 그 밖의 징벌(이하 \"부당해고 등\"이라 한다)을 하지 못한다. ② 사용자는 근로자가 업무상 부상 또는 질병의 요양을 위하여 휴업한 기간과 그 후 30일 동안 또는 산전(産前)·산후(産後)의 여성이 이 법에 따라 휴업한 기간과 그 후 30일 동안은 해고하지 못한다. 다만, 사용자가 제84조에 따라 일시보상을 하였을 경우 또는 사업을 계속할 수 없게 된 경우에는 그러하지 아니하다.",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제23조",
+    "dimension_keys": ["dismissal"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_26",
+    "law_name": "근로기준법",
+    "article_number": "§26",
+    "label": "해고의 예고",
+    "body": "사용자는 근로자를 해고(경영상 이유에 의한 해고를 포함한다)하려면 적어도 30일 전에 예고를 하여야 하고, 30일 전에 예고를 하지 아니하였을 때에는 30일분 이상의 통상임금을 지급하여야 한다. 다만, 다음 각 호의 어느 하나에 해당하는 경우에는 그러하지 아니하다. (이하 호 생략)",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제26조",
+    "dimension_keys": ["dismissal"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_27",
+    "law_name": "근로기준법",
+    "article_number": "§27",
+    "label": "해고사유 등의 서면 통지",
+    "body": "① 사용자는 근로자를 해고하려면 해고사유와 해고시기를 서면으로 통지하여야 한다. ② 근로자에 대한 해고는 제1항에 따라 서면으로 통지하여야 효력이 있다. ③ 사용자가 제26조에 따른 해고의 예고를 해고사유와 해고시기를 명시하여 서면으로 한 경우에는 제1항에 따른 통지를 한 것으로 본다.",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제27조",
+    "dimension_keys": ["dismissal"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_53",
+    "law_name": "근로기준법",
+    "article_number": "§53",
+    "label": "연장 근로의 제한",
+    "body": "① 당사자 간에 합의하면 1주 간에 12시간을 한도로 제50조의 근로시간을 연장할 수 있다. ② 당사자 간에 합의하면 1주 간에 12시간을 한도로 제51조의 근로시간을 연장할 수 있다. (이하 항 생략)",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제53조",
+    "dimension_keys": ["overtime_premium"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_56",
+    "law_name": "근로기준법",
+    "article_number": "§56",
+    "label": "연장·야간 및 휴일 근로",
+    "body": "① 사용자는 연장근로(제53조·제59조 및 제69조 단서에 따라 연장된 시간의 근로를 말한다)에 대하여는 통상임금의 100분의 50 이상을 가산하여 근로자에게 지급하여야 한다. ② 제1항에도 불구하고 사용자는 휴일근로에 대하여는 다음 각 호의 기준에 따른 금액 이상을 가산하여 근로자에게 지급하여야 한다. 1. 8시간 이내의 휴일근로: 통상임금의 100분의 50 2. 8시간을 초과한 휴일근로: 통상임금의 100분의 100 ③ 사용자는 야간근로(오후 10시부터 다음 날 오전 6시 사이의 근로를 말한다)에 대하여는 통상임금의 100분의 50 이상을 가산하여 근로자에게 지급하여야 한다.",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제56조",
+    "dimension_keys": ["overtime_premium"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "fixed_term_4",
+    "law_name": "기간제 및 단시간근로자 보호 등에 관한 법률",
+    "article_number": "§4",
+    "label": "기간제근로자의 사용",
+    "body": "① 사용자는 2년을 초과하지 아니하는 범위 안에서(기간제 근로계약의 반복갱신 등의 경우에는 그 계속근로한 총기간이 2년을 초과하지 아니하는 범위 안에서) 기간제근로자를 사용할 수 있다. 다만, 다음 각 호의 어느 하나에 해당하는 경우에는 2년을 초과하여 기간제근로자로 사용할 수 있다. (이하 호 생략) ② 사용자가 제1항 단서의 사유가 없거나 소멸되었음에도 불구하고 2년을 초과하여 기간제근로자로 사용하는 경우에는 그 기간제근로자는 기간의 정함이 없는 근로계약을 체결한 근로자로 본다.",
+    "source_url": "https://www.law.go.kr/법령/기간제및단시간근로자보호등에관한법률/제4조",
+    "dimension_keys": ["contract_period"],
+    "category": "contract_period_law"
+  },
+  {
+    "article_id": "health_insurance_6",
+    "law_name": "국민건강보험법",
+    "article_number": "§6",
+    "label": "가입자의 종류",
+    "body": "① 가입자는 직장가입자와 지역가입자로 구분한다. ② 모든 사업장의 근로자 및 사용자와 공무원 및 교직원은 직장가입자가 된다. 다만, 다음 각 호의 어느 하나에 해당하는 사람은 제외한다. 1. 고용 기간이 1개월 미만인 일용근로자 2. 「병역법」에 따른 현역병(지원에 의하지 아니하고 임용된 부사관을 포함한다), 전환복무된 사람 및 군간부후보생 3. 선거에 당선되어 취임하는 공무원으로서 매월 보수 또는 보수에 준하는 급료를 받지 아니하는 사람 4. 그 밖에 사업장의 특성, 고용 형태 및 사업의 종류 등을 고려하여 대통령령으로 정하는 사업장의 근로자 및 사용자와 공무원 및 교직원 (이하 항 생략)",
+    "source_url": "https://www.law.go.kr/법령/국민건강보험법/제6조",
+    "dimension_keys": ["social_insurance"],
+    "category": "social_insurance_law"
+  },
+  {
+    "article_id": "national_pension_8",
+    "law_name": "국민연금법",
+    "article_number": "§8",
+    "label": "사업장가입자",
+    "body": "① 사업장에 종사하는 18세 이상 60세 미만의 근로자와 사용자는 당연히 사업장가입자가 된다. 다만, 다음 각 호의 어느 하나에 해당하는 자는 제외한다. 1. 「공무원연금법」을 적용받는 공무원 2. 「군인연금법」을 적용받는 군인 3. 「사립학교교직원 연금법」을 적용받는 교직원 4. 별정우체국 직원 (이하 항 생략)",
+    "source_url": "https://www.law.go.kr/법령/국민연금법/제8조",
+    "dimension_keys": ["social_insurance"],
+    "category": "social_insurance_law"
+  },
+  {
+    "article_id": "employment_insurance_8",
+    "law_name": "고용보험법",
+    "article_number": "§8",
+    "label": "적용 제외",
+    "body": "다음 각 호의 어느 하나에 해당하는 사람에게는 이 법을 적용하지 아니한다. 다만, 제2호에 해당하는 사람 중 대통령령으로 정하는 사람에게는 제4장(실업급여) 및 제5장(육아휴직 급여 등)을 적용할 수 있다. 1. 65세 이후에 고용되거나 자영업을 개시한 사람 2. 소정(所定)근로시간이 대통령령으로 정하는 시간 미만인 사람 3. 「국가공무원법」과 「지방공무원법」에 따른 공무원 (이하 호 생략)",
+    "source_url": "https://www.law.go.kr/법령/고용보험법/제8조",
+    "dimension_keys": ["social_insurance"],
+    "category": "social_insurance_law"
+  },
+  {
+    "article_id": "severance_pay_8",
+    "law_name": "근로자퇴직급여 보장법",
+    "article_number": "§8",
+    "label": "퇴직금제도의 설정 등",
+    "body": "① 퇴직금제도를 설정하려는 사용자는 계속근로기간 1년에 대하여 30일분 이상의 평균임금을 퇴직금으로 퇴직 근로자에게 지급할 수 있는 제도를 설정하여야 한다. ② 제1항에도 불구하고 사용자가 「근로기준법」 제36조에 따른 퇴직금 지급을 위하여 대통령령으로 정하는 사항을 정한 경우에는 퇴직금을 미리 정산하여 지급할 수 있다. (이하 항 생략)",
+    "source_url": "https://www.law.go.kr/법령/근로자퇴직급여보장법/제8조",
+    "dimension_keys": ["severance_pay"],
+    "category": "severance_law"
+  },
+  {
+    "article_id": "lawyer_109",
+    "law_name": "변호사법",
+    "article_number": "§109",
+    "label": "벌칙 (변호사 아닌 자의 법률사무 취급 등)",
+    "body": "다음 각 호의 어느 하나에 해당하는 자는 7년 이하의 징역 또는 5천만원 이하의 벌금에 처한다. 1. 변호사가 아니면서 금품·향응 또는 그 밖의 이익을 받거나 받을 것을 약속하고 또는 제3자에게 이를 공여하게 하거나 공여하게 할 것을 약속하고 다음 각 목의 사건에 관하여 감정·대리·중재·화해·청탁·법률상담 또는 법률 관계 문서 작성, 그 밖의 법률사무를 취급한 자. 가. 소송 사건, 비송 사건, 가사 조정 또는 심판 사건 나. 행정심판 또는 심사의 청구나 이의신청, 그 밖에 행정기관에 대한 불복신청 사건 (이하 목·호 생략)",
+    "source_url": "https://www.law.go.kr/법령/변호사법/제109조",
+    "dimension_keys": [],
+    "category": "lawyer_act"
+  },
+  {
+    "article_id": "labor_15",
+    "law_name": "근로기준법",
+    "article_number": "§15",
+    "label": "이 법을 위반한 근로계약",
+    "body": "① 이 법에서 정하는 기준에 미치지 못하는 근로조건을 정한 근로계약은 그 부분에 한하여 무효로 한다. ② 제1항에 따라 무효로 된 부분은 이 법에서 정한 기준에 따른다.",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제15조",
+    "dimension_keys": ["penalty_predetermined", "wage_weekly_rest", "annual_leave", "overtime_premium", "dismissal"],
+    "category": "labor_law"
+  },
+  {
+    "article_id": "labor_17",
+    "law_name": "근로기준법",
+    "article_number": "§17",
+    "label": "근로조건의 명시",
+    "body": "① 사용자는 근로계약을 체결할 때에 근로자에게 다음 각 호의 사항을 명시하여야 한다. 근로계약 체결 후 다음 각 호의 사항을 변경하는 경우에도 또한 같다. 1. 임금 2. 소정근로시간 3. 제55조에 따른 휴일 4. 제60조에 따른 연차 유급휴가 5. 그 밖에 대통령령으로 정하는 근로조건 ② 사용자는 제1항 제1호와 관련한 임금의 구성항목·계산방법·지급방법 및 제2호부터 제4호까지의 사항이 명시된 서면을 근로자에게 교부하여야 한다. 다만, 본인이 요구하지 아니하는 경우에는 그러하지 아니하다. (이하 항 생략)",
+    "source_url": "https://www.law.go.kr/법령/근로기준법/제17조",
+    "dimension_keys": ["wage_weekly_rest", "annual_leave", "overtime_premium", "contract_period"],
+    "category": "labor_law"
+  }
+]

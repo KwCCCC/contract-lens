@@ -70,13 +70,17 @@ function stageAtMs(elapsedMs: number, stageEndMs: Record<JobStage, number>): Job
 export function useTierOneFakeStream(state: AnalyzeState, dispatch: Dispatch<AnalyzeEvent>): void {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const reportId = state.status === "tier1_fake" ? state.reportId : null;
+  const rawClausesRef = useRef<unknown[]>([]);
+  if (state.status === "tier1_fake") {
+    rawClausesRef.current = state.reportInline.clauses ?? [];
+  }
 
   useEffect(() => {
-    if (state.status !== "tier1_fake") return;
+    if (reportId === null) return;
 
     const totalMs = TIER1_TOTAL_SECONDS * 1000;
     const stageEndMs = computeCumulative(totalMs);
-    const rawClauses = state.reportInline.clauses ?? [];
+    const rawClauses = rawClausesRef.current;
     const sortedClauses: Clause[] = rawClauses
       .filter(isClause)
       .map((c) => ({ id: c.id, clause_order: c.clause_order, page: c.page }))
@@ -150,5 +154,5 @@ export function useTierOneFakeStream(state: AnalyzeState, dispatch: Dispatch<Ana
         intervalRef.current = null;
       }
     };
-  }, [reportId, dispatch, state]);
+  }, [reportId, dispatch]);
 }

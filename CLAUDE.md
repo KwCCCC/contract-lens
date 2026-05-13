@@ -144,7 +144,7 @@ WORKER mode. task=<T?-NN-slug> worker=<wt-X>. CLAUDE.md §10 따라 자율 진�
 
 ### Controller (=본 메인 세션) 가 할 일
 
-- worker 띄우기: `scripts/spawn-worker.sh <layer> <suffix>` 후 사용자에게 진입 명령 안내
+- worker 띄우기: `scripts/spawn-worker.sh <suffix>` 후 사용자에게 진입 명령 안내
 - 진행 모니터링: `ls docs/superpowers/plans/tasks/layer-N/` 의 done/blocked 비율
 - Tier 3/4 blocked 응답: `.blocked.md` 본문 확인 후 spec 수정 또는 결정 후 todo 로 되돌리기
 - Layer 종료: `scripts/verify-task.sh layer-N` + `scripts/advance-layer.sh N+1`

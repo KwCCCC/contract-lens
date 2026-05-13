@@ -30,6 +30,29 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - Layer 1 의 T1-25 (sample HTML narrative 본문) 작성 시 본 매핑 그대로 채택
   - prebake (Layer 2) 의 sample 3건 입력 PDF 도 본 매핑 그대로 채택
 
+## D-05  M-4 변경: Layer outer batch boundary 제거 → task-level depends_on DAG 만 사용
+
+- date: 2026-05-13
+- task: plan-step-5 (자율 워크트리 실행)
+- spec_refs: [INDEX.md M-4]
+- 결정: 기존 M-4 의 "Layer N 의 *모든* task 가 done 진입한 뒤에만 Layer N+1 의 todo claimable" 룰 폐기. **task 의 `depends_on:` frontmatter 만 진실**. cross-layer claimable 가능 (예: T0-04 done 직후 T1-04, T3-03, T3-13 동시 시작).
+- 영향:
+  - L0 8/18 done 시점에서 L1 (6 task), L3 (3 task), L4 (1 task) 의 일부 task 가 즉시 claimable. cross-layer 병렬로 throughput ~3-5x 증가
+  - `scripts/next-task.sh` 가 layer 인자 없이 모든 layer 순회 (인자 받으면 legacy 모드)
+  - `scripts/spawn-worker.sh` 도 layer 인자 무시 가능
+  - `scripts/advance-layer.sh` 의 layer 토글 의미 약화 — 단순 verify 도구로 격하
+
+## D-06  M-4 cap 변경: 3 → unbounded (운영자 판단)
+
+- date: 2026-05-13
+- task: plan-step-5
+- spec_refs: [INDEX.md M-4]
+- 결정: "최대 worktree 동시 3개" cap 폐기. 운영자가 직접 N 결정. 권장 = CPU 코어수 또는 즉시 claimable task 수 중 작은 값.
+- 영향:
+  - macOS M1/M2 8 코어 환경에서 6 worker 까지 안전 (uv/pnpm/pytest 의 IO/CPU 부하 감안)
+  - git index 동시 commit race = M-5 atomic rename queue 로 보호 (단일 fail 시 spawn-worker 가 retry 필요 — 후속 보강)
+  - L1+ 진입 시 fan-out 가 더 커서 4-6 worker 효과적
+
 ## D-04  Upstage cap 환경변수 이름 = `_CAP` (T0-04) > `_CONCURRENCY` (spec-1 §8)
 
 - date: 2026-05-13

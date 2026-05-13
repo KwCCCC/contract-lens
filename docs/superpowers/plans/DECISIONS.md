@@ -781,3 +781,25 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T2-09 진입 부터 `services/classify.py`, `services/retrieval/__init__.py`, `services/comparison.py`, `services/assemble.py` 신규 (spec 본문 위치 + 컨벤션 정합)
   - T2-14 (run_pipeline) 진입 시 PipelineDeps 정의 — `clients: UpstageClients` 대신 단일 grouping 미사용. 필요한 모듈만 import
   - 본 cluster 후속 task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 일괄)
+
+## D-40  T2-08 analyze_to_clean_report = spec-9 §8 SSOT 채택 (4 결정 일괄)
+
+- date: 2026-05-13
+- task: T2-08-analyze-core
+- spec_refs: [spec-9 §8, spec-5 §5.4]
+- 결정: spec-9 §8 본문 호출 흐름 + 데이터 타입 그대로 채택. 4 세부 결정 일괄:
+  1. **ParsedDocument → list[ExtractedClause] 변환 helper 위치 = `services/clauses.py` 신규**. 시그니처 `flatten_clauses(doc: ParsedDocument) -> list[ExtractedClause]`. id 룰 = `f"c-{page_idx}-{order_in_page}"` (1-based). clause_text source = paragraph dict 의 `text` 필드 (parse.py 의 Page.paragraphs shape 정합)
+  2. **pre_mask_for_external 호출 단위 = list overload 추가**. 신규 `pre_mask_for_external_many(texts: list[str]) -> tuple[list[str], dict[str, str]]` 를 `app/pii/masker.py` 에 추가. 기존 단일 string API 보존 (counter/inverse 누적은 many 내부에서 처리, 동일 raw 값은 동일 placeholder 재사용)
+  3. **AnalysisResult.parties 타입 = `dict[str, str]`** (placeholder ↔ 실제값). spec-9 §8 + spec-5 §5.4 + spec-8 PendingOptIn.parties 모두 정합. task body 의 `list[str]` 폐기
+  4. **ContractType classify 호출 순서 = parse → classify → extract → mask → classify_dim → retrieve → compare → assemble**. classify 결과는 (a) `build_extract_schema(contract_type)` 입력 + (b) ReportResponse.contract_type_label 매핑 (예: LABOR_REGULAR → "근로계약서 (정규직)")
+- 근거:
+  - spec-9 §8 본문 코드가 통합 entry SSOT — chain 구조 + 데이터 흐름 그대로 채택
+  - D-39 정신 (spec body SSOT + 의미 동일 식별자 보존) 일관 적용
+  - list overload 는 기존 PII 단위 테스트 영향 없는 비파괴 변경
+- 영향:
+  - `services/clauses.py` 신규 (flatten helper) + test
+  - `pii/masker.py` 에 `pre_mask_for_external_many` 추가 + test
+  - `services/analyze.py` 신규 (analyze_to_clean_report + AnalysisResult dataclass)
+  - `NoClausesError` 는 기존 `services/classify.py` 의 것 재사용 (filter_to_cards 가 raise)
+  - task body 의 `analysis/{core,errors,types}.py` 경로/모듈명 폐기. 위치 = `services/`
+  - T2-08 acceptance test 의 `result.parties: list` 가정 폐기 (dict[str,str])

@@ -36,7 +36,7 @@ def test_compare_returns_full_output(monkeypatch):
         },
         "highlights": [{"start": 0, "end": 5, "kind": "risk"}],
     })
-    out = compare_card(clause_text="월급 100만원", hits=_dummy_hits(), dimensions=["wage"])
+    out = compare_card(clause_text="월급 100만원", hits=_dummy_hits(), dimensions=["wage_weekly_rest"])
     assert isinstance(out, ComparisonOutput)
     assert out.severity == "amber"
     assert out.comparable is True
@@ -60,7 +60,7 @@ def test_solar_called_with_temperature_zero_json_mode(monkeypatch):
         captured.update(kwargs)
         return _ok_compare()
     monkeypatch.setattr("app.analysis.compare.solar_chat", _capture)
-    compare_card(clause_text="x", hits=_empty_hits(), dimensions=["wage"])
+    compare_card(clause_text="x", hits=_empty_hits(), dimensions=["wage_weekly_rest"])
     assert captured["temperature"] == 0
     assert captured["response_format"]["type"] == "json_object"
 
@@ -76,7 +76,7 @@ def test_compare_one_chat_per_card(monkeypatch):
         call_count["n"] += 1
         return _ok_compare()
     monkeypatch.setattr("app.analysis.compare.solar_chat", _count)
-    compare_card(clause_text="x", hits=_dummy_hits(), dimensions=["wage"])
+    compare_card(clause_text="x", hits=_dummy_hits(), dimensions=["wage_weekly_rest"])
     assert call_count["n"] == 1
 ```
 

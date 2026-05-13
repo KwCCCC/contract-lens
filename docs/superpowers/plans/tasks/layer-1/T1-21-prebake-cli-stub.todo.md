@@ -25,7 +25,7 @@ def write_seeds(tmp_path: Path):
     (tmp_path / 'seeds').mkdir()
     (tmp_path / 'seeds' / 'standard.json').write_text(json.dumps([
         {'id': 's-1', 'base_id': 'b-1', 'contract_type': 'labor_regular',
-         'dimension_keys': ['wage'], 'title': 't', 'text': 'x',
+         'dimension_keys': ['wage_weekly_rest'], 'title': 't', 'text': 'x',
          'source': 'https://www.law.go.kr/x'},
     ], ensure_ascii=False))
     (tmp_path / 'seeds' / 'case.json').write_text(json.dumps([
@@ -60,7 +60,7 @@ async def test_dry_run_aborts_on_invalid_suffix(tmp_path, monkeypatch):
     (tmp_path / 'seeds').mkdir()
     (tmp_path / 'seeds' / 'standard.json').write_text(json.dumps([
         {'id': 's-1', 'base_id': 'b-1', 'contract_type': 'labor_regular',
-         'dimension_keys': ['wage'], 'title': 't', 'text': 'x',
+         'dimension_keys': ['wage_weekly_rest'], 'title': 't', 'text': 'x',
          'source': 'https://example.com/x'},
     ], ensure_ascii=False))
     monkeypatch.setenv('SEEDS_DIR', str(tmp_path / 'seeds'))

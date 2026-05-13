@@ -29,7 +29,7 @@ def test_load_standards_valid(tmp_path):
     p = tmp_path / 'standard.json'
     write_json(p, [
         {'id': 's-1', 'base_id': 'base-1', 'contract_type': 'labor_regular',
-         'dimension_keys': ['wage'], 'title': '임금', 'text': '월 200만원',
+         'dimension_keys': ['wage_weekly_rest'], 'title': '임금', 'text': '월 200만원',
          'source': 'https://www.law.go.kr/x'},
     ])
     rows = load_standards(p)
@@ -40,10 +40,10 @@ def test_duplicate_id_aborts(tmp_path):
     p = tmp_path / 'standard.json'
     write_json(p, [
         {'id': 's-1', 'base_id': 'b', 'contract_type': 'labor_regular',
-         'dimension_keys': ['wage'], 'title': 't', 'text': 'x',
+         'dimension_keys': ['wage_weekly_rest'], 'title': 't', 'text': 'x',
          'source': 'https://www.law.go.kr/x'},
         {'id': 's-1', 'base_id': 'b', 'contract_type': 'labor_regular',
-         'dimension_keys': ['wage'], 'title': 't', 'text': 'y',
+         'dimension_keys': ['wage_weekly_rest'], 'title': 't', 'text': 'y',
          'source': 'https://www.law.go.kr/y'},
     ])
     with pytest.raises(SeedValidationError, match='duplicate'):
@@ -54,7 +54,7 @@ def test_invalid_source_url_aborts(tmp_path):
     p = tmp_path / 'standard.json'
     write_json(p, [
         {'id': 's-1', 'base_id': 'b', 'contract_type': 'labor_regular',
-         'dimension_keys': ['wage'], 'title': 't', 'text': 'x',
+         'dimension_keys': ['wage_weekly_rest'], 'title': 't', 'text': 'x',
          'source': 'https://example.com/x'},
     ])
     with pytest.raises(SeedValidationError, match='source'):

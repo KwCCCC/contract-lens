@@ -27,10 +27,10 @@ def test_build_indexes_from_standards(tmp_path, monkeypatch):
     from app.domain.seed_schemas import StandardSeed
     rows = [
         StandardSeed(id='s-1', base_id='b-1', contract_type='labor_regular',
-                     dimension_keys=['wage'], title='임금', text='월 200만원',
+                     dimension_keys=['wage_weekly_rest'], title='임금', text='월 200만원',
                      source='https://www.law.go.kr/x'),
         StandardSeed(id='s-2', base_id='b-2', contract_type='labor_regular',
-                     dimension_keys=['overtime'], title='연장', text='연장근로 50%',
+                     dimension_keys=['overtime_premium'], title='연장', text='연장근로 50%',
                      source='https://www.law.go.kr/y'),
     ]
     monkeypatch.setattr('app.domain.bm25._load_standards_for_bm25', lambda: rows)
@@ -43,7 +43,7 @@ def test_base_id_metadata_carried(monkeypatch):
     from app.domain.seed_schemas import StandardSeed
     rows = [
         StandardSeed(id='s-99', base_id='base-special', contract_type='labor_regular',
-                     dimension_keys=['wage'], title='t', text='특수 키워드',
+                     dimension_keys=['wage_weekly_rest'], title='t', text='특수 키워드',
                      source='https://www.law.go.kr/x'),
     ]
     monkeypatch.setattr('app.domain.bm25._load_standards_for_bm25', lambda: rows)
@@ -63,7 +63,7 @@ def test_lifespan_attaches_indexes(monkeypatch):
     # main.py lifespan startup 후 app.state.bm25_indexes 가 채워짐
     from app.domain.seed_schemas import StandardSeed
     rows = [StandardSeed(id='s', base_id='b', contract_type='labor_regular',
-                         dimension_keys=['wage'], title='t', text='x',
+                         dimension_keys=['wage_weekly_rest'], title='t', text='x',
                          source='https://www.law.go.kr/x')]
     monkeypatch.setattr('app.domain.bm25._load_standards_for_bm25', lambda: rows)
     from fastapi.testclient import TestClient

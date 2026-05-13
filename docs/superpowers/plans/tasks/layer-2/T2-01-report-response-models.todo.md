@@ -33,7 +33,7 @@ def test_report_response_minimal_roundtrip():
         risk_summary=RiskSummary(total_clauses=1, red=0, amber=0, green=1, overall="low"),
         cards=[ClauseCard(
             id="c-1", title="제1조", paragraphs=[Paragraph(text="...", marks=[])],
-            metadata=ClauseMetadata(severity="green", comparable=True, dimensions=["wage"]),
+            metadata=ClauseMetadata(severity="green", comparable=True, dimensions=["wage_weekly_rest"]),
             comparisons=Comparisons(standard=None, precedent=None, stat=None),
             summary="...", commentary="...",
         )],
@@ -52,7 +52,7 @@ def test_risk_summary_overall_enum():
     assert rs.overall == "low"
 
 def test_clause_metadata_severity_enum():
-    cm = ClauseMetadata(severity="red", comparable=True, dimensions=["wage"])
+    cm = ClauseMetadata(severity="red", comparable=True, dimensions=["wage_weekly_rest"])
     assert cm.severity == "red"
 
 def test_comparison_cells_optional():

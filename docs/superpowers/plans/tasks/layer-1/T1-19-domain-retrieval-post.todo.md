@@ -23,11 +23,11 @@ from app.domain.retrieval import _post_standards, _post_precedents, _post_stats
 def test_post_standards_base_id_dedup():
     # spec-6 §5.5: base_id 단위 dedup, 같은 base_id 의 여러 row 중 첫 등장만 유지
     raw = [
-        {'id': 's-1#wage', 'metadata': {'base_id': 'b-1', 'dimension_key': 'wage', 'title': 't1'}, 'distance': 0.1},
-        {'id': 's-1#overtime', 'metadata': {'base_id': 'b-1', 'dimension_key': 'overtime', 'title': 't1'}, 'distance': 0.15},
-        {'id': 's-2#wage', 'metadata': {'base_id': 'b-2', 'dimension_key': 'wage', 'title': 't2'}, 'distance': 0.2},
+        {'id': 's-1#wage', 'metadata': {'base_id': 'b-1', 'dimension_key': 'wage_weekly_rest', 'title': 't1'}, 'distance': 0.1},
+        {'id': 's-1#overtime', 'metadata': {'base_id': 'b-1', 'dimension_key': 'overtime_premium', 'title': 't1'}, 'distance': 0.15},
+        {'id': 's-2#wage', 'metadata': {'base_id': 'b-2', 'dimension_key': 'wage_weekly_rest', 'title': 't2'}, 'distance': 0.2},
     ]
-    out = _post_standards(raw, dimension_filter='wage')
+    out = _post_standards(raw, dimension_filter='wage_weekly_rest')
     base_ids = [r['metadata']['base_id'] for r in out]
     assert len(base_ids) == len(set(base_ids))  # base_id unique
     assert 'b-1' in base_ids
@@ -35,11 +35,11 @@ def test_post_standards_base_id_dedup():
 
 def test_post_standards_dimension_filter():
     raw = [
-        {'id': 's-1#wage', 'metadata': {'base_id': 'b-1', 'dimension_key': 'wage'}, 'distance': 0.1},
-        {'id': 's-1#overtime', 'metadata': {'base_id': 'b-1', 'dimension_key': 'overtime'}, 'distance': 0.05},
+        {'id': 's-1#wage', 'metadata': {'base_id': 'b-1', 'dimension_key': 'wage_weekly_rest'}, 'distance': 0.1},
+        {'id': 's-1#overtime', 'metadata': {'base_id': 'b-1', 'dimension_key': 'overtime_premium'}, 'distance': 0.05},
     ]
-    out = _post_standards(raw, dimension_filter='wage')
-    assert all(r['metadata']['dimension_key'] == 'wage' for r in out)
+    out = _post_standards(raw, dimension_filter='wage_weekly_rest')
+    assert all(r['metadata']['dimension_key'] == 'wage_weekly_rest' for r in out)
 
 def test_post_precedents_returns_top_1():
     # spec-6 §5.7: vector top-1 + court/decided_at metadata

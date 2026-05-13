@@ -82,7 +82,7 @@ def test_no_duplicate_base_id_dim_pair():
     "id": "std-labor_regular-wage-001",
     "base_id": "std-labor_regular-wage",
     "contract_type": "labor_regular",
-    "dimension_keys": ["wage"],
+    "dimension_keys": ["wage_weekly_rest"],
     "title": "임금 (정규직 표준계약서)",
     "text": "사용자는 근로자에게 매월 ... 의 임금을 지급한다 (표준계약서 제5조)",
     "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=..."

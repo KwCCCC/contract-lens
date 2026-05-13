@@ -26,23 +26,23 @@ from app.analysis.types import Clause
 
 def test_classify_returns_dim_per_clause(monkeypatch):
     _mock_solar_chat_response(monkeypatch, [
-        {"clause_id": "c-1", "dimensions": ["wage"]},
-        {"clause_id": "c-2", "dimensions": ["termination", "severance"]},
+        {"clause_id": "c-1", "dimensions": ["wage_weekly_rest"]},
+        {"clause_id": "c-2", "dimensions": ["dismissal", "severance_pay"]},
     ])
     clauses = [Clause(id="c-1", text="월급 200만원"), Clause(id="c-2", text="해고 30일 전 통지")]
     result = classify_dimensions(clauses)
     assert len(result) == 2
-    assert result[0].dimension_keys == ["wage"]
-    assert "termination" in result[1].dimension_keys
+    assert result[0].dimension_keys == ["wage_weekly_rest"]
+    assert "dismissal" in result[1].dimension_keys
 
 def test_unknown_dimension_silent_dropped_with_warn(monkeypatch, caplog):
     _mock_solar_chat_response(monkeypatch, [
-        {"clause_id": "c-1", "dimensions": ["wage", "not_a_real_dim"]},
+        {"clause_id": "c-1", "dimensions": ["wage_weekly_rest", "not_a_real_dim"]},
     ])
     clauses = [Clause(id="c-1", text="...")]
     with caplog.at_level("WARNING"):
         result = classify_dimensions(clauses)
-    assert result[0].dimension_keys == ["wage"]
+    assert result[0].dimension_keys == ["wage_weekly_rest"]
     assert "not_a_real_dim" in caplog.text
 
 def test_solar_called_with_temperature_zero(monkeypatch):
@@ -73,6 +73,6 @@ def test_risk_critical_keywords_in_prompt():
 
 - spec-9 D-1: classify_dimensions = Solar 1 batch chat. clause 100 까지 1회 호출 가능
 - spec-9 §7.4: prompt 안전 룰 7 — risk-critical bias = silent miss 시 WARN log
-- output JSON 스키마: `{ "items": [ { "clause_id": "...", "dimensions": ["wage", "termination"] } ] }`
+- output JSON 스키마: `{ "items": [ { "clause_id": "...", "dimensions": ["wage_weekly_rest", "dismissal"] } ] }`
 - `normalized()`: T1-16 DIMENSION_META 의 key set 으로 필터. silent drop + `logger.warning("unknown dimension %s for clause %s", dim, cid)`
 - 호출 = `solar_chat(model="solar-pro-3", messages=[...], temperature=0, response_format={"type": "json_object"})`

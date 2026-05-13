@@ -43,12 +43,12 @@ def test_rrf_min_score_cutoff():
 
 def test_select_priority_dimensions_risk_critical_first():
     # spec-9 §4.5: multi-dim → risk-critical 우선
-    selected = _select_priority_dimensions(["wage", "termination", "renewal"])
-    # termination = risk-critical (T1-16 DIMENSION_META 의 priority="critical")
-    assert selected[0] == "termination"
+    selected = _select_priority_dimensions(["wage_weekly_rest", "dismissal", "contract_period"])
+    # dismissal = risk_critical (T1-16 DIMENSION_META 의 RISK_CRITICAL_KEYS)
+    assert selected[0] == "dismissal"
 
 def test_select_priority_dimensions_single_pass_through():
-    assert _select_priority_dimensions(["wage"]) == ["wage"]
+    assert _select_priority_dimensions(["wage_weekly_rest"]) == ["wage_weekly_rest"]
 
 def test_expand_standards_bm25_returns_chroma_ids(seeded_chroma):
     # T1-22 시드: standard:employment:wage:base 1 → standard:employment:wage:p1, :p2 등 확장
@@ -59,7 +59,7 @@ def test_expand_standards_bm25_returns_chroma_ids(seeded_chroma):
 def test_retrieve_for_card_returns_hits(seeded_chroma, seeded_bm25):
     hits = retrieve_for_card(
         clause_text="월급 200만원, 4대 보험 가입",
-        dimensions=["wage"],
+        dimensions=["wage_weekly_rest"],
         contract_type="employment",
     )
     assert hits.standard is not None or hits.precedent is not None or hits.stat is not None

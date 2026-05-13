@@ -26,7 +26,7 @@ from app.analysis.errors import NoClausesError
 def test_assemble_minimal_report():
     rr = assemble_report(
         clauses=[_clause("c-1", "월급 200만원")],
-        dims={"c-1": ["wage"]},
+        dims={"c-1": ["wage_weekly_rest"]},
         hits_per_card={"c-1": _empty_hits()},
         compare_per_card={"c-1": _ok_compare(severity="green", comparable=True)},
         contract_type="employment",

@@ -26,7 +26,7 @@ from app.optin.restore import (
 )
 
 def test_restore_replaces_party_placeholders_in_paragraphs():
-    clean = '{"contract_type":"employment","parties_count":2,"carded_clauses":1,"risk_summary":{"total_clauses":1,"red":0,"amber":0,"green":1,"overall":"low"},"cards":[{"id":"c-1","title":"제1조","paragraphs":[{"text":"$PARTY_0$ 과 $PARTY_1$ 간","marks":[]}],"metadata":{"severity":"green","comparable":true,"dimensions":["wage"]},"comparisons":{"standard":null,"precedent":null,"stat":null},"summary":"","commentary":""}]}'
+    clean = '{"contract_type":"employment","parties_count":2,"carded_clauses":1,"risk_summary":{"total_clauses":1,"red":0,"amber":0,"green":1,"overall":"low"},"cards":[{"id":"c-1","title":"제1조","paragraphs":[{"text":"$PARTY_0$ 과 $PARTY_1$ 간","marks":[]}],"metadata":{"severity":"green","comparable":true,"dimensions":["wage_weekly_rest"]},"comparisons":{"standard":null,"precedent":null,"stat":null},"summary":"","commentary":""}]}'
     rr = restore_report_for_live(clean, parties=["홍길동", "ACME"])
     text = rr.cards[0].paragraphs[0].text
     assert "홍길동" in text

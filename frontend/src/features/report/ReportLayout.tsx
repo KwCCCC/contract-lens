@@ -38,25 +38,33 @@ function ReportHeader({ report }: { report: ReportResponse }) {
     month: "2-digit",
     day: "2-digit",
   });
+  const s = report.risk_summary;
+  const subLine =
+    s.red_count > 0
+      ? `표준·통계·판례 대비 ${s.red_count + s.amber_count}개 차이가 검출되었습니다.`
+      : s.amber_count > 0
+        ? `위반 의심은 없으나, 표준과 차이가 있는 ${s.amber_count}개 조항을 확인하세요.`
+        : "검출된 차이가 없습니다.";
+
   return (
     <header data-testid="hero-summary" className="pb-8 mb-10">
-      <div className="flex items-center justify-end mb-6">
-        <span className={`inline-flex items-center gap-1.5 font-mono text-[10px] tracking-[0.2em] uppercase ${tier.tone}`}>
-          <span className={`w-1.5 h-1.5 rounded-full ${tier.dot}`} />
-          {tier.text}
-        </span>
-      </div>
-
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
-        <h1 className="text-[32px] sm:text-[40px] font-extrabold leading-[1.1] tracking-[-0.025em] text-ink-900">
+      <div className="flex items-start justify-between gap-6">
+        <h1 className="text-[40px] font-extrabold leading-[1.12] -tracking-[0.028em] text-ink-900">
           {title}
         </h1>
-        <div className="font-mono text-[11px] text-ink-300 tracking-widest">
-          {date.replace(/\./g, "·").replace(/\s/g, "")}
+        <div className="text-right flex-shrink-0 mt-1">
+          <div className={`inline-flex items-center gap-2 text-[13px] font-bold ${tier.tone}`}>
+            <span className={`w-[7px] h-[7px] rounded-full ${tier.dot}`} />
+            {tier.text}
+          </div>
+          <div className="text-ink-400 text-[13px] mt-1.5">{date}</div>
         </div>
       </div>
+      <p className="text-ink-500 text-base mt-2 max-w-[720px]">{subLine}</p>
 
-      <RiskSummaryLine summary={report.risk_summary} />
+      <div className="mt-9">
+        <RiskSummaryLine summary={report.risk_summary} />
+      </div>
     </header>
   );
 }

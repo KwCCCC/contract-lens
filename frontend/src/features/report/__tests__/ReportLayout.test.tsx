@@ -58,10 +58,65 @@ describe("ReportLayout", () => {
     expect(screen.getByTestId("risk-list")).toBeInTheDocument();
   });
 
-  test("RiskSummaryLine 의 '조항 검토' textContent 표시", () => {
-    render(<ReportLayout report={makeReport()} />);
+  test("hero: 위법 의심 텍스트 + 날짜 + sub-line 차이 N개 메시지 (red>0)", () => {
+    render(
+      <ReportLayout
+        report={makeReport({
+          risk_summary: {
+            total_clauses: 35,
+            red_count: 3,
+            amber_count: 2,
+            green_count: 5,
+            score: 0.5,
+            level: "high",
+            lawyer_cta: true,
+          },
+        })}
+      />,
+    );
+    const hero = screen.getByTestId("hero-summary");
+    expect(hero.textContent).toMatch(/위법 의심/);
+    expect(hero.textContent).toMatch(/2026/);
+    expect(hero.textContent).toMatch(/5개 차이/);
+  });
+
+  test("hero sub-line: red=0 && amber>0 → '표준과 차이가 있는 N개 조항' 메시지", () => {
+    render(
+      <ReportLayout
+        report={makeReport({
+          risk_summary: {
+            total_clauses: 12,
+            red_count: 0,
+            amber_count: 4,
+            green_count: 6,
+            score: 0.7,
+            level: "medium",
+            lawyer_cta: false,
+          },
+        })}
+      />,
+    );
+    expect(screen.getByTestId("hero-summary").textContent).toMatch(/4개 조항/);
+  });
+
+  test("hero sub-line: red=0 && amber=0 → '검출된 차이가 없습니다' 메시지", () => {
+    render(
+      <ReportLayout
+        report={makeReport({
+          risk_summary: {
+            total_clauses: 8,
+            red_count: 0,
+            amber_count: 0,
+            green_count: 8,
+            score: 1,
+            level: "low",
+            lawyer_cta: false,
+          },
+        })}
+      />,
+    );
     expect(screen.getByTestId("hero-summary").textContent).toMatch(
-      /조항 검토/,
+      /검출된 차이가 없/,
     );
   });
 

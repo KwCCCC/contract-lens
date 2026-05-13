@@ -691,3 +691,40 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T2-14 (run-pipeline) 진입 시 PipelineDeps 정의 + 본 helper signature refactor (session_factory 인자 → deps 인자)
   - T2-16 (optin-persist) 가 `_fail_stage` alias 패턴 채택
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-37  T2-16 opt-in helper = spec-8 §6.3/§7.4 SSOT 채택. helper 위치/이름 D-35 alias 적용, sync session 내부
+
+- date: 2026-05-13
+- task: T2-16-optin-persist (G-0 spec-sync 적용 시점, T2-22 unblock 직후)
+- spec_refs: [spec-8 §6.3, spec-8 §7.4, spec-4 D-3]
+- 충돌: task body acceptance test ↔ spec-8 §7.4 본문이 다름.
+  - 위치: task body `optin/handler.py` ↔ spec `services/opt_in_handler.py` (services/ 컨벤션 정합)
+  - API: task body `handle_opt_in(job_id, opt_in: bool, session, store) -> OptInResult` ↔ spec helper 2종 (`_commit_opt_in_true(session, entry)`, `_commit_opt_in_false(session, job_id)`) + sweeper module 함수 `_opt_in_sweeper(app)` (D-33 에서 T2-16 으로 분리한 부분)
+  - `jobs.opt_in_status` 컬럼: task body 가 'persisted'/'declined' string 가정 ↔ 실제 모델 `jobs.opt_in: bool | None` (spec §7.4 정합). task body 의 status 컬럼 미존재
+  - Report 필드: spec `Report.report_json` ↔ 실제 모델 `Report.clean_report` (D-35 alias, 의미 동일 — JSON-encoded ReportResponse). rename 안 함
+  - cache_entries 키: spec `INSERT OR IGNORE INTO cache_entries (cache_key, report_id, ...)` ↔ 실제 모델 `CacheEntry.sha256` (PK) + report_id (FK). 의미 동일 (cache 의 join key = 콘텐츠 sha). D-35 alias 적용
+  - store API: task body sync `register/get` ↔ T2-15 done 의 async `put/get/pop`
+  - redact_report: spec §7.4 `masked = redact_report(entry.clean_report)` 명시지만 redact_report 함수 미존재. 본 task 범위 외
+  - sync vs async: 실제 backend 는 sync Session (D-36 정합)
+- 결정: **spec-8 §7.4 본문 SSOT 채택 + D-35 alias + sync session 내부 (D-36 패턴)**. 근거:
+  - spec helper 2종 분리 (`_commit_opt_in_true` / `_commit_opt_in_false`) 가 task body 의 단일 handler 보다 책임 분리 깔끔. POST /opt-in HTTP handler 자체는 L3 router 책임 — 본 task 는 *internal helper* 만
+  - cache_entries.sha256 = spec.cache_key (의미 동일, rename 금지)
+  - Report.clean_report = spec.report_json (의미 동일, rename 금지)
+  - jobs.opt_in: bool | None = spec SSOT. task body 의 opt_in_status string 컬럼 미도입
+  - redact_report 미구현 → 본 task 는 redact 없이 `entry.clean_report.model_dump_json()` 그대로 저장. 후속 redact_report 추가 시 caller (`_commit_opt_in_true` 내부) 가 wire in. redact 누락은 spec §7.4 의 본문 호환성 trade-off (마감 후 처리, Tier 3 격상 후보)
+- 실행 plan (T2-16 본 task 진입 시):
+  - `backend/src/app/services/opt_in_handler.py` 신규
+  - `_commit_opt_in_true(session: Session, entry: PendingOptIn) -> None` (sync). 트랜잭션 = single `session.commit()`. 3-statement:
+    1. `UPDATE jobs SET opt_in=1, report_id=:rid, cache_key=:ck WHERE id=:jid AND opt_in IS NULL`. rowcount=0 → rollback + early return (race lost)
+    2. `session.add(Report(id=:rid, clean_report=:json, sha256=None))`
+    3. `INSERT OR IGNORE INTO cache_entries (sha256, report_id, hit_count, created_at) VALUES (:sha, :rid, 0, CURRENT_TIMESTAMP)` — `sha = entry.cache_key` (cache_entries.sha256 = spec.cache_key alias)
+  - `_commit_opt_in_false(session: Session, job_id: str) -> int` — `UPDATE jobs SET opt_in=0 WHERE id=:jid AND opt_in IS NULL`, rowcount return (first-write-wins idempotency)
+  - `_opt_in_sweeper(app: FastAPI) -> None` (async) — 60s interval. expired_ids 조회 → pop → `_commit_opt_in_false` 호출. CancelledError 시 cleanly exit. `app.state.opt_in_store` + `app.state.session_factory` 의존
+  - new_report_id = `entry.clean_report.id` (ReportResponse.id 이미 uuid hex)
+  - test 7건 (위 6 + atomic rollback verifier)
+  - DoD G-4: D-35 alias 검증 (`Report.clean_report` 저장 + `cache_entries.sha256` 매핑) + jobs.opt_in bool 분기 + sweeper iteration
+- 영향:
+  - L3 POST /opt-in router (T3-*) 가 `_commit_opt_in_true` / `_commit_opt_in_false` 호출 site. store.pop 도 caller 책임
+  - lifespan 이 `app.state.session_factory` + `_opt_in_sweeper` task spawn
+  - redact_report 후속 task 도입 시 본 helper 안에서 `masked_json = redact_report(entry.clean_report).model_dump_json()` 으로 wire in
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Landing scroll-reveal animation pattern</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root {
+    --ink-900: #0F172A;
+    --ink-700: #1E293B;
+    --ink-600: #334155;
+    --ink-500: #475569;
+    --ink-400: #64748B;
+    --ink-300: #94A3B8;
+    --ink-200: #CBD5E1;
+    --ink-150: #DDE3EC;
+    --ink-100: #E2E8F0;
+    --ink-50:  #F1F5F9;
+    --paper:   #FAFBFD;
+    --cta-700: #0369A1;
+    --cta-500: #0284C7;
+    --cta-200: #BAE6FD;
+    --cta-100: #E0F2FE;
+    --cta-50:  #F0F9FF;
+
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--paper);
+    color: var(--ink-900);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "tnum", "ss03";
+  }
+
+  .container { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+  /* ────────────────────────────────────────────────────
+     REVEAL ANIMATION CORE
+     - transform + opacity only (60fps friendly)
+     - default state = hidden, .is-visible = revealed
+     - stagger via inline --d (transition-delay) on children
+     - respects prefers-reduced-motion
+     ──────────────────────────────────────────────────── */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--d, 0ms);
+    will-change: opacity, transform;
+  }
+  [data-reveal].is-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* directional variants */
+  [data-reveal="up"]     { transform: translateY(24px); }
+  [data-reveal="up"].is-visible    { transform: translateY(0); }
+  [data-reveal="fade"]   { transform: none; }
+  [data-reveal="scale"]  { transform: scale(0.96); }
+  [data-reveal="scale"].is-visible { transform: scale(1); }
+
+  /* reduced-motion: skip animations entirely */
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* ── HERO ────────────────────────────────────────── */
+  .hero {
+    padding: 88px 0 64px;
+  }
+  .hero h1 {
+    font-size: 56px;
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    line-height: 1.08;
+    margin: 0 0 22px;
+    word-break: keep-all;
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--ink-400);
+    font-weight: 800;
+  }
+  .hero h1 .accent {
+    position: relative;
+    display: inline-block;
+  }
+  .hero h1 .accent::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 4px;
+    height: 10px;
+    background: var(--cta-100);
+    z-index: -1;
+  }
+  .hero p.lede {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--ink-600);
+    margin: 0 0 36px;
+    max-width: 600px;
+    word-break: keep-all;
+  }
+  .hero p.lede strong { color: var(--ink-900); font-weight: 700; }
+  .hero p.lede u {
+    text-decoration: underline;
+    text-decoration-color: var(--cta-500);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .hero-cta {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+    margin-bottom: 56px;
+  }
+  .btn-primary {
+    background: var(--ink-900);
+    color: #fff;
+    border: none;
+    padding: 14px 22px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px;
+    box-shadow: 0 8px 24px -12px rgba(15,23,42,0.5), inset 0 1px 0 rgba(255,255,255,0.4);
+    transition: background 160ms ease;
+  }
+  .btn-primary:hover { background: var(--ink-700); }
+  .btn-primary svg { width: 16px; height: 16px; }
+  .btn-primary .ext {
+    color: var(--ink-300);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+  .drop-hint {
+    color: var(--ink-400);
+    font-size: 13px;
+  }
+  .drop-hint code {
+    font-family: var(--font);
+    background: var(--ink-50);
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--ink-600);
+    font-size: 11px;
+    margin-left: 6px;
+    letter-spacing: 0.02em;
+  }
+
+  /* product numbers */
+  .num-strip {
+    border-top: 1px solid var(--ink-100);
+    border-bottom: 1px solid var(--ink-100);
+    padding: 28px 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 640px) {
+    .num-strip { grid-template-columns: repeat(2, 1fr); gap: 24px 16px; }
+  }
+  .num-strip .item .v {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--ink-900);
+    letter-spacing: -0.03em;
+    font-feature-settings: "tnum", "ss03";
+    line-height: 1;
+  }
+  .num-strip .item .v .u {
+    font-size: 18px;
+    color: var(--ink-500);
+    font-weight: 700;
+    margin-left: 2px;
+    letter-spacing: -0.015em;
+  }
+  .num-strip .item .lbl {
+    margin-top: 8px;
+    font-size: 12.5px;
+    color: var(--ink-500);
+    font-weight: 500;
+  }
+
+  /* ── MISSION (bento) ─────────────────────────────── */
+  .mission { padding: 96px 0; }
+  .mission .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 12px; font-weight: 700;
+    color: var(--ink-500);
+    letter-spacing: 0.2em; text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .mission .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--ink-400); }
+  .mission .eyebrow .tag { color: var(--ink-900); }
+  .mission h2 {
+    font-size: 34px;
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    line-height: 1.25;
+    margin: 0 0 36px;
+    max-width: 720px;
+    word-break: keep-all;
+  }
+  .mission h2 em { font-style: normal; color: var(--ink-400); font-weight: 800; }
+
+  .bento {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 14px;
+  }
+  @media (max-width: 880px) { .bento { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .bento { grid-template-columns: 1fr; } }
+
+  .tile {
+    padding: 32px 32px 28px;
+    border-radius: 20px;
+    min-height: 220px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    gap: 20px;
+    position: relative;
+  }
+  .tile .num {
+    font-size: 64px;
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-feature-settings: "tnum", "ss03";
+    word-break: keep-all;
+  }
+  .tile .num .unit { font-size: 28px; font-weight: 700; margin-left: 2px; }
+  .tile .num .qual { font-size: 24px; font-weight: 700; margin-right: 6px; opacity: 0.6; }
+  .tile .label { font-size: 14.5px; font-weight: 600; line-height: 1.5; word-break: keep-all; }
+  .tile .idx {
+    position: absolute; top: 20px; right: 22px;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    opacity: 0.5;
+  }
+  .tile.hero { background: var(--ink-900); color: #fff; grid-column: 1 / 2; grid-row: 1 / 2; }
+  .tile.hero .label { color: var(--ink-300); }
+  .tile.hero .idx { color: var(--ink-300); }
+  .tile.b { background: #fff; border: 1px solid var(--ink-100); grid-column: 2 / 3; grid-row: 1 / 2; }
+  .tile.b .label { color: var(--ink-600); }
+  .tile.b .idx { color: var(--ink-400); }
+  .tile.c { background: var(--cta-700); color: #fff; grid-column: 1 / 2; grid-row: 2 / 3; }
+  .tile.c .label { color: rgba(255,255,255,0.78); }
+  .tile.c .idx { color: rgba(255,255,255,0.6); }
+  .tile.d { background: var(--ink-50); grid-column: 2 / 3; grid-row: 2 / 3; }
+  .tile.d .label { color: var(--ink-600); }
+  .tile.d .idx { color: var(--ink-400); }
+  @media (max-width: 880px) {
+    .tile { min-height: 180px; grid-column: auto !important; grid-row: auto !important; }
+    .tile .num { font-size: 48px; }
+    .tile .num .unit { font-size: 22px; }
+    .tile .num .qual { font-size: 18px; }
+  }
+  .closing {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--ink-100);
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .closing p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--ink-700);
+    max-width: 680px;
+    word-break: keep-all;
+  }
+  .closing p strong { color: var(--ink-900); font-weight: 700; }
+  .closing .sources { font-size: 11.5px; color: var(--ink-400); }
+
+  /* ── SAMPLES ─────────────────────────────────────── */
+  .samples { padding: 96px 0; }
+  .samples h2 {
+    font-size: 28px; font-weight: 800;
+    letter-spacing: -0.025em; line-height: 1.3;
+    margin: 0 0 12px; word-break: keep-all;
+  }
+  .samples .sub {
+    font-size: 15px; color: var(--ink-500);
+    margin: 0 0 36px; max-width: 580px; word-break: keep-all;
+  }
+  .sample-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+  @media (max-width: 880px) { .sample-grid { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .sample-grid { grid-template-columns: 1fr; } }
+
+  .sample-card {
+    background: #fff;
+    border: 1px solid var(--ink-100);
+    border-radius: 14px;
+    padding: 24px 22px;
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
+  }
+  .sample-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 32px -16px rgba(15,23,42,0.18);
+    border-color: var(--ink-200);
+  }
+  .sample-card .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--cta-50);
+    color: var(--cta-700);
+    border: 1px solid var(--cta-200);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    margin-bottom: 14px;
+  }
+  .sample-card h3 {
+    font-size: 17px; font-weight: 700;
+    letter-spacing: -0.015em; line-height: 1.4;
+    margin: 0 0 8px;
+    word-break: keep-all;
+  }
+  .sample-card p {
+    font-size: 13px;
+    color: var(--ink-500);
+    line-height: 1.6;
+    margin: 0 0 20px;
+    word-break: keep-all;
+  }
+  .sample-card .meta {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-top: 14px;
+    border-top: 1px solid var(--ink-100);
+    font-size: 12px;
+    color: var(--ink-400);
+  }
+  .sample-card .meta .risk {
+    color: var(--ink-900);
+    font-weight: 700;
+  }
+  .sample-card .meta .risk .pill {
+    background: var(--ink-50);
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-left: 4px;
+  }
+
+  /* ── FOOTER ──────────────────────────────────────── */
+  .footer {
+    padding: 56px 0 80px;
+    border-top: 1px solid var(--ink-100);
+    margin-top: 32px;
+    color: var(--ink-500);
+    font-size: 12.5px;
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .footer .brand { color: var(--ink-900); font-weight: 700; }
+
+  /* ── DEMO HELPER PANEL ───────────────────────────── */
+  .demo-banner {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--ink-900);
+    color: #fff;
+    padding: 10px 0;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: 0.02em;
+  }
+  .demo-banner code {
+    background: rgba(255,255,255,0.1);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-family: var(--font);
+    font-size: 11px;
+  }
+  .demo-banner .replay {
+    margin-left: 16px;
+    background: var(--cta-500);
+    color: #fff;
+    border: none;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  .demo-banner .replay:hover { background: var(--cta-700); }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  스크롤 reveal 데모 · 스크롤하면 각 section / 내부 아이템이 stagger 로 등장
+  <button class="replay" type="button" id="replay">처음부터 다시</button>
+</div>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="container">
+    <h1 data-reveal style="--d: 0ms">
+      내 계약서가
+      <br/>
+      <em>표준과 어디서</em> <span class="accent">다른지</span><em>.</em>
+    </h1>
+    <p class="lede" data-reveal style="--d: 120ms">
+      계약서 PDF 한 장을 올리면 고용노동부·공정위·국토부 표준계약서, 대법원 판례, 업종 통계와 조항별로 맞춰보고 <u><strong>차이가 있는 부분만 추려서</strong></u> 보여드립니다. 위법 여부는 가리지 않습니다 — 우려되는 조항은 변호사 자문으로 이어드립니다.
+    </p>
+    <div class="hero-cta" data-reveal style="--d: 220ms">
+      <button class="btn-primary" type="button">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v14M5 10l7-7 7 7M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        계약서 올려보기
+        <span class="ext">PDF</span>
+      </button>
+      <span class="drop-hint">또는 끌어 놓기 <code>≤ 8MB · 30p</code></span>
+    </div>
+
+    <div class="num-strip">
+      <div class="item" data-reveal style="--d: 0ms">
+        <div class="v">18<span class="u">건</span></div>
+        <div class="lbl">정부 표준계약서 조항</div>
+      </div>
+      <div class="item" data-reveal style="--d: 80ms">
+        <div class="v">55<span class="u">건</span></div>
+        <div class="lbl">대법원·하급심 판례</div>
+      </div>
+      <div class="item" data-reveal style="--d: 160ms">
+        <div class="v">6<span class="u">종</span></div>
+        <div class="lbl">업종별 임금·근로 통계</div>
+      </div>
+      <div class="item" data-reveal style="--d: 240ms">
+        <div class="v">30<span class="u">초</span></div>
+        <div class="lbl">평균 분석 소요</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MISSION ── -->
+<section class="mission">
+  <div class="container">
+    <div data-reveal style="--d: 0ms">
+      <div class="eyebrow">
+        <span class="tag">왜 만들었나</span>
+        <span>Problem</span>
+      </div>
+    </div>
+    <h2 data-reveal style="--d: 80ms">
+      근로계약, 가장 자주 맺지만 <em>가장 무방비합니다.</em>
+    </h2>
+
+    <div class="bento">
+      <article class="tile hero" data-reveal="scale" style="--d: 0ms">
+        <span class="idx">01</span>
+        <div class="num">2조 678<span class="unit">억 원</span></div>
+        <div class="label">2025년 임금체불 신고액 · 3년 연속 사상 최대</div>
+      </article>
+      <article class="tile b" data-reveal="scale" style="--d: 100ms">
+        <span class="idx">02</span>
+        <div class="num">1만 9,577<span class="unit">건</span></div>
+        <div class="label">연간 부당해고 구제신청</div>
+      </article>
+      <article class="tile c" data-reveal="scale" style="--d: 180ms">
+        <span class="idx">03</span>
+        <div class="num">26.9<span class="unit">%</span></div>
+        <div class="label">부당해고 인정률 · 4건 중 1건만 인정</div>
+      </article>
+      <article class="tile d" data-reveal="scale" style="--d: 260ms">
+        <span class="idx">04</span>
+        <div class="num"><span class="qual">매년</span>50<span class="unit">%↑</span></div>
+        <div class="label">5인 미만 사업장 사유로 각하</div>
+      </article>
+    </div>
+
+    <div class="closing" data-reveal style="--d: 200ms">
+      <p><strong>계약서 단계에서 차단합니다.</strong> 표준·통계·판례와 조항별로 맞춰 차이만 추려 드립니다. 위법 여부는 가리지 않습니다.</p>
+      <div class="sources">고용노동부 · 중앙노동위원회</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── SAMPLES ── -->
+<section class="samples">
+  <div class="container">
+    <h2 data-reveal style="--d: 0ms">실제 계약서 3건으로 먼저 보기</h2>
+    <p class="sub" data-reveal style="--d: 80ms">
+      업로드 없이 분석 결과를 바로 확인할 수 있습니다. 정확히 어떤 차이를 어떻게 보여주는지 가늠해보세요.
+    </p>
+
+    <div class="sample-grid">
+      <article class="sample-card" data-reveal style="--d: 0ms">
+        <div class="badge">근로계약</div>
+        <h3>편의점 아르바이트 · 표준대비 5개 차이</h3>
+        <p>주휴수당 명시 없음, 휴게시간 자율 약정, 연장근로 한도 미기재 등.</p>
+        <div class="meta"><span>3페이지</span><span class="risk">위험 <span class="pill">3</span></span></div>
+      </article>
+      <article class="sample-card" data-reveal style="--d: 120ms">
+        <div class="badge">근로계약</div>
+        <h3>스타트업 정규직 · 표준대비 4개 차이</h3>
+        <p>경업금지 2년, 비밀유지 무기한, 성과 미달 시 즉시 해고 조항 등.</p>
+        <div class="meta"><span>4페이지</span><span class="risk">위험 <span class="pill">2</span></span></div>
+      </article>
+      <article class="sample-card" data-reveal style="--d: 240ms">
+        <div class="badge">근로계약</div>
+        <h3>1인 미용실 직원 · 표준대비 6개 차이</h3>
+        <p>4대보험 미가입 합의, 휴일근로 가산 미적용, 위약금 조항 등.</p>
+        <div class="meta"><span>2페이지</span><span class="risk">위험 <span class="pill">4</span></span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer class="footer container">
+  <div data-reveal>
+    <span class="brand">계약돋보기</span> · 연고전 AI 해커톤 Business Track
+  </div>
+  <div data-reveal style="--d: 100ms">
+    위탁 고지 · Upstage AI · 자동 폐기
+  </div>
+</footer>
+
+<script>
+  // ── reveal-on-scroll core ──────────────────────────
+  // ui-ux-pro-max 가이드 준수:
+  //  - transform/opacity 만 (60fps)
+  //  - prefers-reduced-motion → 즉시 visible
+  //  - 한 번 보이면 unobserve (스크롤 back 시 재실행 X)
+  //  - threshold 15% + rootMargin -50px = 자연스러운 트리거 타이밍
+  (function () {
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var targets = document.querySelectorAll('[data-reveal]');
+
+    if (reduced || typeof IntersectionObserver === 'undefined') {
+      targets.forEach(function (el) { el.classList.add('is-visible'); });
+      return;
+    }
+
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, {
+      threshold: 0.15,
+      rootMargin: '0px 0px -50px 0px',
+    });
+
+    targets.forEach(function (el) { io.observe(el); });
+
+    // demo: replay button
+    var replay = document.getElementById('replay');
+    if (replay) {
+      replay.addEventListener('click', function () {
+        targets.forEach(function (el) { el.classList.remove('is-visible'); io.observe(el); });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+  })();
+</script>
+</body>
+</html>

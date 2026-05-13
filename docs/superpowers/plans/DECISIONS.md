@@ -1672,3 +1672,34 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - 변호사 CTA + 9종 code 확장 시각은 T4-33 demo-polish
   - i18n/errors.ts (D-63) 의 errorMessage(e) 는 default 분기 fallback
 
+## D-75  T4-20 analyze-page = spec-12 §3.7 SSOT (features/analyze 영역, 11 status 분기 switch, useBlocker + beforeunload, 종결 화면 6종 inline stub)
+
+- date: 2026-05-13
+- task: T4-20-analyze-page
+- spec_refs: [spec-12 §3.7, spec-12 §5.3, spec-12 §5.4, spec-13 §13.2, spec-13 §13.3, spec-13 §13.6, D-61]
+- 충돌:
+  - (1) 파일 위치: task body = `frontend/src/pages/AnalyzePage.tsx` 별도 영역 / spec-12 §3.7 SSOT = `frontend/src/features/analyze/AnalyzePage.tsx` (이미 stub 존재, router.tsx 가 이미 import). spec 채택 (기존 stub 덮어쓰기)
+  - (2) state.kind / state.status 명: task body = `state.kind === 'tier1_fake_stream'` / state.ts 의 SSOT = `state.status === 'tier1_fake'`. SSOT 채택 (D-19 별칭 회피, state.ts 의 status discriminator)
+  - (3) state 분기 명: task body = 8 분기 (tier1_fake_stream/tier2_running/tier2_done_pending_optin/tier2_done_opted_in/tier2_done_opted_out/tier2_failed/inline_report_error/tier2_cancelled) / state.ts SSOT = 11 status (idle/uploading/tier1_fake/tier1_redirect/streaming/cancel_requested/opt_in_pending/opt_in_redirect/opt_in_declined/cancelled/failed/gone). 의미 동일 + SSOT 채택. mapping: tier1_fake_stream→tier1_fake / tier2_running→streaming / tier2_done_pending_optin→opt_in_pending / tier2_done_opted_in→opt_in_redirect→Navigate / tier2_done_opted_out→opt_in_declined / tier2_failed→failed / inline_report_error→gone or failed / tier2_cancelled→cancelled
+  - (4) idle/uploading 분기: task body = '<UploadModal />' 자동 open / spec-12 §3.7 = `<Navigate to="/" replace />` (idle/uploading 시 AnalyzePage 에 직접 진입은 비정상, Landing 으로 redirect). spec 채택 — UploadModal 은 Landing 책임 (D-67)
+  - (5) opt-in 비공유 클릭 → /report/:id replace navigate: spec-12 §3.7 = `state.status === 'opt_in_redirect' → navigate('/report/:id', {replace: true})` (useEffect). task body 동의. spec 채택
+  - (6) 종결 화면 6종: spec-13 §13.2~§13.6 = ReconnectingSpinner / ReconnectFailScreen / CancelledScreen / ErrorScreen / GoneScreen / NotFoundPage + ReportInlineEphemeral. 미존재 — 본 task 에서 inline stub 으로 함께 작성 (CenterScreen 안 단순 텍스트), 시각 폴리싱은 T4-33 demo-polish. 별도 컴포넌트 파일 분리 X (AnalyzePage.tsx 내부 inline)
+  - (7) useBlocker + beforeunload + catchUpTimedOut: spec-12 §3.7 의 핵심 보정 (Q6/Q7/Q9). 본 task scope 안에 포함 — useBlocker 는 react-router-dom 6.4+ 의 API
+  - (8) UploadModal trigger from AnalyzePage: task body acceptance test '업로드' 클릭 → submit / spec = AnalyzePage 가 UploadModal 미보유 (Landing 의 책임). spec 채택 — test 다시 작성 (state 분기 별 렌더 직접 검증)
+  - (9) test mock 전략: useAnalyze + useTierOneFakeStream + useNavigate + useBlocker 를 모두 mock 하기 어려움 → component composition 검증 위주 (state.status 별 render 결과만 확인). vi.mock('react-router-dom') + useAnalyze 의 partial mock
+- 결정: spec-12 §3.7 SSOT 완전 채택 (D-04 + D-19 + D-61 일관). 파일 = 기존 `frontend/src/features/analyze/AnalyzePage.tsx` 덮어쓰기. 11 status switch + Navigate + useBlocker + beforeunload + catchUpTimedOut. 종결 화면 inline stub.
+- 실행:
+  - `frontend/src/features/analyze/AnalyzePage.tsx` (덮어쓰기) = spec §3.7 본체. useAnalyze(jobId!) + useTierOneFakeStream(state, dispatch) + 3 useEffect (navigation, catchUpTimedOut, beforeunload) + useBlocker + switch(state.status) 분기 렌더. 종결 화면 6종 (CenterScreen 안 inline) + StageProgress + ReportInlineWithOptIn + ReportInlineEphemeral inline stub
+  - 종결 stub 들: ReconnectingSpinner / ReconnectFailScreen / CancelledScreen / ErrorScreen / GoneScreen + ReportInlineEphemeral 모두 AnalyzePage.tsx 내부 inline 함수
+  - `frontend/src/features/analyze/__tests__/AnalyzePage.test.tsx` = 5 test:
+    - (a) status='idle' → Navigate to "/" (location pathname '/')
+    - (b) status='streaming' → stage-progress + cancel button render
+    - (c) status='tier1_fake' → stage-progress + no cancel button (Tier 1 비활성)
+    - (d) status='opt_in_pending' → report-layout + OptInModal render (저장 버튼)
+    - (e) status='cancelled' → '분석이 취소되었습니다' 표시
+  - useAnalyze 는 vi.mock 으로 partial — return { state: ..., dispatch, cancel, optIn, isOptInSubmitting:false }
+- 영향:
+  - 기존 router.tsx 가 이미 import — 변경 불필요
+  - useBlocker 사용 시 createMemoryRouter 가 아닌 BrowserRouter 에서만 동작 → test 는 MemoryRouter wrap 으로 useBlocker 가 noop 처리 가능 (react-router-dom 6 의 useBlocker 는 memory router 에서 동작)
+  - 시각 폴리싱 (CenterScreen 본체 + UpstageBadges + 종결 화면 6종 별 컴포넌트 분리) 은 T4-33 demo-polish
+

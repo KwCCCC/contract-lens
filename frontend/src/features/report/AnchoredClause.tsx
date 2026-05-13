@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, type ReactNode } from "react";
 
 import type { components } from "@/api/openapi";
 import { formatPii } from "@/lib/formatPii";
@@ -62,9 +62,23 @@ type Props = { clause: ClauseCard; activeClauseId: string | null };
 
 export function AnchoredClause({ clause, activeClauseId }: Props) {
   const isActive = activeClauseId === clause.id;
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isActive) return;
+    const root = ref.current;
+    if (!root) return;
+    const marks = root.querySelectorAll("mark");
+    marks.forEach((m) => {
+      m.classList.remove("is-cued");
+      void (m as HTMLElement).offsetWidth;
+      m.classList.add("is-cued");
+    });
+  }, [isActive, clause.id]);
+
   return (
-    <div className="mt-5 first:mt-0">
-      <p className="font-semibold mb-2 text-slate-900">{clauseLabel(clause)}</p>
+    <div ref={ref} className="mt-5 first:mt-0">
+      <p className="font-semibold mb-2 text-ink-900">{clauseLabel(clause)}</p>
       {clause.paragraphs.map((p, i) => (
         <p
           key={i}

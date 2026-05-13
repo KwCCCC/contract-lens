@@ -72,6 +72,22 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 결정: 본 데모 환경에 `shellcheck` 미설치 (`brew install shellcheck` 미실행). T0-18 의 G-3 (`shellcheck scripts/*.sh` clean) 는 skip. 대신 `bash -n` (syntax check) + worktree smoke cycle 통과로 G-1 충족.
 - 영향: 신규 bash script 추가 시 동일 수준 (bash -n + smoke) 으로만 검증. shellcheck warning 은 후속 보강 항목.
 
+## D-07  spec-11 토큰 scale 확장: cta 2단계→5단계, ink 6단계→7단계, primary=cta-500
+
+- date: 2026-05-13
+- task: T0-10-design-tokens
+- spec_refs: [spec-11 §2.2, spec-11 §2.4, spec-11 §7.1]
+- 결정: T0-10 task acceptance test 와 implementation pointer 가 spec-11 §2.2 의 도메인 토큰을 다음과 같이 확장한 형태로 SSOT 로 채택.
+  - cta scale: spec-11 의 `--cta-700` (#0369A1) / `--cta-600` (#0284C7) 2단계 → `--cta-300/400/500/600/700` 5단계
+  - ink scale: spec-11 의 `--ink-950/900/700/500/400/200` 6단계 → `--ink-100/200/300/400/500/700/900` 7단계 (ink-950 제거, ink-100/300 추가)
+  - shadcn semantic mapping 변경: `--primary = var(--cta-500)` (spec-11 은 cta-700), `--ring = var(--cta-400)` (spec-11 은 cta-700), `--border / --input = var(--ink-100)` (spec-11 은 ink-200)
+  - `--primary-foreground = var(--paper)` (spec-11 은 raw white `0 0% 100%`)
+  - `--ink-500: 222 47% 31%` (T0-10 DoD G-4 — spec-11 §7.1 의 `215 19% 35%` 와 다른 HSL 좌표, 둘 다 slate-600 #475569 가리킴. T0-10 의 값 채택)
+- 영향:
+  - spec-11 §2.2 / §2.4 / §7.1 본문은 마감 후 별도 갱신 (Tier 3 격상 후보)
+  - 후속 T0-11 (Pretendard subset) / T0-12 (shadcn primitive) / spec-12·13 의 컴포넌트는 본 토큰 scale (cta 5 / ink 7) 기준 사용
+  - `frontend/tailwind.config.ts` 의 colors extend 도 cta 5단계 / ink 7단계 노출. spec-11 §2.3 의 cta-700/600 2단계 예시는 갱신 필요
+
 ## D-02  LibreOffice 미설치 — HWP 입력 시연 보류
 
 - date: 2026-05-13

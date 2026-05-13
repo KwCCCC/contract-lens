@@ -90,24 +90,33 @@ async def rewrite_judge(
     ver_out: VerifierOut,
     llm_call: Callable,
 ) -> JudgeOut:
+    from app.services.multiagent.loop import _format_tool_schemas
+
+    schema_block = _format_tool_schemas(
+        ["submit_judge"], {}, "submit_judge", JudgeOut,
+    )
     prompt = (
         "다음 본문에 법적 판정 어휘가 포함되어 reject 됐습니다. flags 를 반영해 "
-        "'표준과 차이', '위반 의심' 같은 톤으로 정정해 다시 JSON 으로 출력하세요.\n"
+        "'표준과 차이', '위반 의심' 같은 톤으로 정정해 submit_judge tool 로 다시 출력하세요.\n"
         f"flags: {ver_out.flags}\n"
         f"summary: {judge_out.summary}\n"
         f"recommendation: {judge_out.recommendation}\n"
+        f"\n{schema_block}\n"
     )
     response = await llm_call(
         [{"role": "user", "content": prompt}], ["submit_judge"],
     )
     if response.get("type") == "terminal":
         args = response.get("args") or {}
-        return JudgeOut(
-            consensus=judge_out.consensus,
-            severity=judge_out.severity,
-            summary=args.get("summary", judge_out.summary),
-            recommendation=args.get("recommendation", judge_out.recommendation),
-        )
+        try:
+            return JudgeOut.model_validate({
+                "consensus": args.get("consensus", judge_out.consensus),
+                "severity": args.get("severity", judge_out.severity),
+                "summary": args.get("summary", judge_out.summary),
+                "recommendation": args.get("recommendation", judge_out.recommendation),
+            })
+        except Exception:
+            return judge_out
     return judge_out
 
 

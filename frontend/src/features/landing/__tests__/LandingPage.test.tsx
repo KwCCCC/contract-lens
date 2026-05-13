@@ -14,15 +14,12 @@ vi.mock("@/api/queries", () => ({
   useSamples: () => ({
     data: [
       {
-        sample_id: "s1",
-        filename: "sample-1.pdf",
-        wedge: "labor",
-        verdict_tag: "normal",
+        id: "s1",
         title: "샘플 1",
-        outcome_one_liner: "정상",
-        red_count: 0,
-        amber_count: 0,
-        green_count: 3,
+        industry: "서비스업",
+        description: "표준 샘플",
+        risk_summary: "안내 1건",
+        prebaked_report_id: "r1",
       },
     ],
     isLoading: false,

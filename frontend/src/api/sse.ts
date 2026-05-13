@@ -32,7 +32,9 @@ export function openSseStream(
   onEvent: (e: SseEvent) => void,
   onProblem: (p: ProblemError) => void,
 ): () => void {
-  const url = `${import.meta.env.VITE_API_BASE}/api/v1/jobs/${jobId}/events`;
+  const base =
+    (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://localhost:8000";
+  const url = `${base}/api/v1/jobs/${jobId}/events`;
   const es = new EventSource(url, { withCredentials: false });
 
   let receivedTerminal = false;

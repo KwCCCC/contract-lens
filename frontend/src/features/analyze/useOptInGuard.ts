@@ -16,7 +16,9 @@ export function useOptInGuard({ shouldGuard, jobId }: UseOptInGuardArgs): void {
 
     const pageHide = () => {
       if (!jobId) return;
-      const url = `${import.meta.env.VITE_API_BASE}/api/v1/jobs/${jobId}/opt-in`;
+      const base =
+        (import.meta.env.VITE_API_BASE as string | undefined) ?? "http://localhost:8000";
+      const url = `${base}/api/v1/jobs/${jobId}/opt-in`;
       const blob = new Blob([JSON.stringify({ opt_in: false })], {
         type: "application/json",
       });

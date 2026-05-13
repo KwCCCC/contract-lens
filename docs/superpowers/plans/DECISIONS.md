@@ -1314,3 +1314,27 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - 추가 형식: sendBeacon body = JSON Blob (Content-Type 자동 지정 회피 위해 명시 application/json)
   - 동시 발사 (button click + beforeunload sendBeacon) = server first-write-wins (spec-5 §6.3)
 
+## D-61  T4-06 useAnalyze = spec-12 §3.4 SSOT (jobIdFromUrl 인자, no submit, sseMapper 분리, openSseStream 위임)
+
+- date: 2026-05-13
+- task: T4-06-useanalyze
+- spec_refs: [spec-12 §3.4, spec-12 §3.5, spec-12 §6.3, spec-10 §3]
+- 충돌:
+  - (1) Signature: task body = `useAnalyze()` (no args) + `submit(file)` method 노출 / spec-12 §3.4 SSOT = `useAnalyze(jobIdFromUrl: string)` + return `{state, dispatch, cancel, optIn, isOptInSubmitting}` (submit 없음 — POST /jobs 은 LandingPage 책임, useAnalyze 는 jobId 가 이미 존재한 후의 lifecycle 만)
+  - (2) Tier 1 hit 진입: task body = useAnalyze 내부에서 fetch 응답 분기 → setQueryData / spec-12 §3.4 = LandingPage 가 setQueryData + router state 로 전달, useAnalyze 의 initial state 가 router state + queryClient.getQueryData 로 tier1_fake 복원
+  - (3) Cancel HTTP method: task body = `DELETE /jobs/:id` / spec-10 §3 + spec-12 §3.4 SSOT = `POST /api/v1/jobs/{job_id}/cancel`
+  - (4) AbortController 사용처: task body = submit 의 fetch + unmount abort / spec-12 §3.4 = cancel/optIn 은 server-side effect 라 AbortController 미적용, unmount race 는 `isMountedRef` guard 로 처리
+  - (5) SSE 구독 트리거: task body = caller (AnalyzePage) 가 별도 호출 / spec-12 §3.4 = useAnalyze 내부 useEffect 가 status==='streaming'||'cancel_requested' 일 때 openSseStream 자동 호출 + cleanup
+  - (6) sseMapper 분리: task body 미언급 / spec-12 §3.5 SSOT = `frontend/src/features/analyze/sseMapper.ts` 별도 파일 (event.type 분기 5종 → AnalyzeEvent 매핑). item_id 없는 ProgressEvent → item: null + items_done/total 만
+  - (7) Acceptance test 전부 폐기: task body 4 test (submit dedupe / Tier 1 setQueryData / unmount abort / DELETE cancel) 모두 SSOT 충돌. spec-12 §3.4 기반으로 재작성
+- 결정: spec-12 §3.4 + §3.5 + §6.3 SSOT 완전 채택 (D-04 spec 우선 + D-19 별칭 회피 + D-58 openSseStream 위임 정합). task body 의 submit/setQueryData/DELETE/AbortController 전부 폐기. useAnalyze 는 LandingPage 가 navigate 한 이후 시점부터 책임 시작
+- 실행:
+  - `frontend/src/features/analyze/sseMapper.ts` = spec-12 §3.5 본체 (SseEvent → AnalyzeEvent, 5 case + ErrorEvent.code==='gone' → GONE event 분기)
+  - `frontend/src/features/analyze/useAnalyze.ts` = spec-12 §3.4 본체 (useLocation router state + queryClient.getQueryData 로 initial state 결정, useReducer + useEffect SSE 자동 구독 + cancel(POST) + optIn(POST + GONE 처리) + isMountedRef guard + isOptInSubmitting)
+  - `frontend/src/features/analyze/__tests__/sseMapper.test.ts` = 8 test (stage / progress with item / progress without item / done with report_id / done inline / error normal / cancelled / error code==='gone')
+  - `frontend/src/features/analyze/__tests__/useAnalyze.test.tsx` = 7 test (tier1 router state initial → tier1_fake / no router state initial → streaming + isCatchUpPending / SSE open 시 dispatch / cancel(POST) → CANCEL_CLICKED dispatch + fetch / optIn(true) → OPT_IN_SUBMITTED + isOptInSubmitting / optIn 410 → GONE / isMountedRef guard)
+- 영향:
+  - LandingPage (T4-12) 가 POST /jobs + setQueryData + navigate(state={tier1:true, reportId, fileName}) 책임 명시 필요
+  - AnalyzePage (T4-20) 가 useAnalyze(jobId) + useTierOneFakeStream + useBlocker + useOptInGuard 조합
+  - sseMapper 의 ErrorEvent.code === 'gone' 분기 = events.ts 의 ErrorEvent.code 가 generic Code type 이라 type assertion 필요 (string narrowing)
+

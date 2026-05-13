@@ -44,6 +44,10 @@ class Job(SQLModel, table=True):
     consent_acknowledged_at: datetime = Field(default_factory=utcnow)
     last_error_type: str | None = None
     last_error_detail: str | None = None
+    started_at: datetime | None = None
     completed_at: datetime | None = None
+    last_event_seq: int = Field(default=0, nullable=False)
+    report_id: str | None = Field(default=None, index=True)
+    cache_key: str | None = Field(default=None, index=True)
     created_at: datetime = Field(default_factory=utcnow)
     source_kind: str = Field(default="pdf")

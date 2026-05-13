@@ -42,9 +42,45 @@ def test_jobs_has_required_columns(engine_for) -> None:  # type: ignore[no-untyp
     for col in (
         "id", "sha256", "status", "current_stage", "current_stage_started_at",
         "opt_in", "consent_acknowledged_at", "last_error_type", "last_error_detail",
-        "completed_at", "created_at", "source_kind",
+        "started_at", "completed_at", "last_event_seq", "report_id", "cache_key",
+        "created_at", "source_kind",
     ):
         assert col in cols, f"jobs missing {col}"
+
+
+def test_jobs_new_columns_defaults() -> None:
+    j = Job(sha256="abc")
+    assert j.report_id is None
+    assert j.cache_key is None
+    assert j.last_event_seq == 0
+    assert j.started_at is None
+
+
+def test_jobs_new_columns_accept_values() -> None:
+    now = datetime.now(UTC)
+    j = Job(
+        sha256="abc",
+        report_id="rep-1",
+        cache_key="ck-1",
+        last_event_seq=7,
+        started_at=now,
+    )
+    assert j.report_id == "rep-1"
+    assert j.cache_key == "ck-1"
+    assert j.last_event_seq == 7
+    assert j.started_at == now
+
+
+def test_jobs_existing_error_columns_preserved_not_renamed() -> None:
+    j = Job(
+        sha256="abc",
+        last_error_type="upstage_unavailable",
+        last_error_detail="503 from Solar",
+    )
+    assert j.last_error_type == "upstage_unavailable"
+    assert j.last_error_detail == "503 from Solar"
+    assert not hasattr(j, "error_code")
+    assert not hasattr(j, "error_message")
 
 
 def test_samples_has_risk_summary(engine_for) -> None:  # type: ignore[no-untyped-def]

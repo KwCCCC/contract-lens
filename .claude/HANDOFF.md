@@ -2,34 +2,36 @@
 
 본 문서는 사용자가 옵션 B (단일 hybrid controller-direct) 채택 후 새 Claude Code 세션이 잔여 작업을 인계받기 위한 단일 진실 source. 본 controller (이전 세션) 는 본 인계 후 종료.
 
-## 현재 상태 (2026-05-13 인계 시점)
+## 현재 상태 (2026-05-13 wt-controller 세션 1 인계 시점)
 
-| Layer | done | claimed | todo | 활성 worker | 비고 |
-|---|---:|---:|---:|---|---|
-| L0 | 12 | 1 | 5 | wt-418753 = T0-08 | T0-07 already done |
-| L1 | 4 | 1 | 19 | wt-4256b6 = T1-16 (재발행 본문) | T1-04 done, T1-15 done |
-| L2 | 0 | 0 | 21 | — | claimable 의존 = L1 산출 후 |
-| L3 | 0 | 1 | 22 | wt-427223 = T3-03 | |
-| L4 | 0 | 0 | 34 | — | |
-| **합계** | **16** | **3** | **101** | **3 활성 + 1 stale** | |
+| Layer | done | claimed | todo | 비고 |
+|---|---:|---:|---:|---|
+| L0 | 18 | 0 | 0 | **완료** |
+| L1 | 11 | 0 | 14 | T1-09~T1-13 + T1-17~T1-25 잔여 |
+| L2 | 0 | 0 | 21 | claimable 의존 = L1 산출 일부 후 |
+| L3 | 1 | 0 | 22 | T3-03 done |
+| L4 | 0 | 0 | 34 | |
+| **합계** | **30** | **0** | **91** | |
 
-stale worker = `wt-377912` (T1-16 block 했던 worker, worktree 만 살아있고 claimed 파일 없음, 정리 필요).
+활성 worker 없음. stale 없음. 모든 작업 main 반영 + 모든 worktree 정리됨.
+
+본 세션 (wt-controller, 2026-05-13) 처리: T0-09, T0-13, T0-14, T0-15, T0-16, T1-03, T1-05, T1-06, T1-07, T1-08 = 10 task. Tier 2 결정 4건 추가 (D-12~D-15).
+
+다음 세션 처리 추천 순서:
+1. T1-09-upstage-chat (Solar Pro 3 chat completion, 시그니처 + retry 패턴 = T1-06~T1-08 와 동일, 5분 내 처리 가능)
+2. T1-10-upstage-embed (embedding API, 동일 패턴)
+3. T1-11-upstage-libreoffice (HWP 변환, D-02 LibreOffice 미설치 → block 가능성. acceptance test 가 LibreOffice 의존이면 block, 아니면 stub 만 충족)
+4. T1-12-upstage-hwp (HWP 분기)
+5. T1-13-upstage-cost (cost 후크 — T1-04 의 `_COST_HOOK` 와 정합)
+6. T1-17~T1-25 (도메인 + seed 데이터)
 
 ## 새 세션 진입 절차
 
 ### 1. 인계 단계 (5분)
 
-본 문서 + `docs/superpowers/plans/INDEX.md` + `docs/superpowers/plans/DECISIONS.md` (D-01~D-10) + `CLAUDE.md` §10 (Worker mode 가이드) 로드.
+본 문서 + `docs/superpowers/plans/INDEX.md` + `docs/superpowers/plans/DECISIONS.md` (D-01~D-15) + `CLAUDE.md` §10 (Worker mode 가이드) 로드.
 
-### 2. 기존 worker 정리 (10-30분, 자율)
-
-옵션 (a): **자율 finish 대기** — 활성 3 worker (wt-418753, wt-4256b6, wt-427223) 가 chain mode 라 finish-task 시 worktree 자동 정리. 새 세션은 그동안 기존 worker 가 안 잡은 task 만 골라 진행 (cross-layer next-task). stale worker (wt-377912) 만 강제 정리.
-
-옵션 (b): **즉시 강제 정리** — 사용자 동의 후 `git worktree remove --force` 모두. 정리되는 worker 의 commit 은 wt-XXX/T-XX branch 에 보존되니 후에 cherry-pick 가능. claimed task 는 unclaim 처리 (`git mv claimed.md → todo.md`).
-
-권장: **(a)** — 진행 중 작업 손실 없음.
-
-### 3. 진행 모드 = hybrid controller-direct
+### 2. 진행 모드 = hybrid controller-direct
 
 새 세션은 **단일 controller** 로서 모든 잔여 task 처리. worker dispatch 안 함. 흐름:
 
@@ -45,11 +47,11 @@ loop:
 
 본 controller (이전 세션) 가 T0-01~06, 17, 18 처리한 흐름과 동일.
 
-### 4. spec 정합 사전 patch (옵션 B 의 핵심 가치)
+### 3. spec 정합 사전 patch (옵션 B 의 핵심 가치)
 
 worker block 사례 (D-08 PRAGMA / D-09 SSOT) 가 plan-step-2 task 본문의 정확성 부족에서 옴. 새 세션은 task 잡기 전에 spec_refs 미리 grep + 본문 정합 확인 후 implement. 불일치 발견 시 **그 자리에서 task 본문 patch + DECISIONS.md D-NN 추가 후 implement** (worker 처럼 block 안 함).
 
-### 5. 컨텍스트 폭주 시 인계
+### 4. 컨텍스트 폭주 시 인계
 
 새 세션도 ~10-15 task 후 토큰 부담. 인계 시점:
 - 본 `HANDOFF.md` 갱신 (진행 상태 + 마지막 task 번호)
@@ -63,7 +65,7 @@ worker block 사례 (D-08 PRAGMA / D-09 SSOT) 가 plan-step-2 task 본문의 정
 - `backend/.env` = 4 키 (UPSTAGE_API_KEY=up_CVJsDk2kC7rAEECqOPY2oItlzw3Qd 등) 이미 배치
 - `data/seeds/samples/sources/sample-{1,2,3}-{normal,warn,violation}.pdf` 3건 배치 (HTML→Chrome headless 변환)
 
-### Tier 2 결정 누적 (D-01~D-10, `DECISIONS.md`)
+### Tier 2 결정 누적 (D-01~D-15, `DECISIONS.md`)
 - D-01 sample 매핑 (정규직/단시간/외주위장)
 - D-02 LibreOffice 미설치 (HWP 시연 보류)
 - D-03 shellcheck 미설치
@@ -74,6 +76,11 @@ worker block 사례 (D-08 PRAGMA / D-09 SSOT) 가 plan-step-2 task 본문의 정
 - D-08 T0-07 PRAGMA foreign_keys 게이트 제외 (connection-scoped)
 - D-09 T0-06 JobStage 보정 + T1-16/T3-04 재발행 (spec-15 §4 / spec-10 §5.1.1 SSOT)
 - D-10 Pretendard subset 원본 = pretendard-std (KS X 1001 2350 음절)
+- D-11 T3-03 CORS allow_headers/expose_headers task body 우선
+- D-12 T0-09 GET /config 4 필드 = task body (allowed_extensions + api_base_prefix)
+- D-13 Alembic 0001 jobstage enum patch (D-09 후속) + backend/data 경로 root 화
+- D-14 T0-14 playwright baseURL = 4173 (vite preview 정합)
+- D-15 T0-15 ci.yml = 5 base job (openapi-drift/e2e 는 후속 task)
 
 ### DoD 4 게이트
 - G-1 acceptance (task 의 Acceptance test 직접 실행)

@@ -1,0 +1,216 @@
+# 2026-05-14 — Multi-agent Analyze UI (Comparing Stage Deluxe View)
+
+`comparing` stage 가 active 일 때 사용자에게 노출되는 *multi-agent live 분석 화면* 의 컴포넌트 구조 · 데이터 흐름 · 기존 `StageProgress.tsx` 와의 결합 방식. 본 spec 가 닫는 범위:
+
+- 9-stage rail 의 압축 (9 → 6 stages + "준비 완료" prep chip)
+- deluxe panel 구조: topology SVG (단일 좌표계) + cell pager + chat stream + subtrail drilldown + foot
+- 각 컴포넌트의 props · state shape · SSE event 소비 mapping
+- topology SVG 의 좌표 SOT (`NODES` / `EDGES` const) + viewBox 안 단일 좌표계 룰
+- Tier 1 (cache hit) 흐름에서의 deluxe panel skip 동작
+- Pretendard 단일 폰트 적용 (이미 `tailwind.config.ts` 에 반영됨)
+
+위임 (본 spec 가 닫지 않는 범위):
+- backend orchestration · SSE event 발송 시점 · agent 호출 sequence → `2026-05-14-multiagent-harness-design.md`
+- 판례 fixture · `lookup_case_law` → `2026-05-14-case-law-fixture-design.md`
+- 분석 종료 후 ReportPage / RiskCard 표시 → spec-13 (UI interactions) 기존 컴포넌트 유지
+- 스크롤 reveal 애니메이션 → `2026-05-14-scroll-reveal-design.md` (analyze 페이지에는 *미적용* — 분석 중 화면은 reveal 미적용)
+
+SSOT:
+- 시각 = mockup `_mockup-multiagent-integrated-v3.html`
+- 좌표계 검증 = mockup `_mockup-multiagent-integrated-v2.html` 의 width stress test 4개 (320 / 480 / 720 / 100%) 의 desync 0 결과
+
+---
+
+## 1. Decision log
+
+| ID | 결정 | 채택 안 |
+|---|---|---|
+| U-1 | stage rail = 9 → 6 + prep chip | `queued` · `format_conversion` · `validate_post_conversion` 는 순간 끝나는 prep 이라 dot rail 에서 제외, "준비 완료 · 1.2s" emerald chip 으로 통합. dot rail = `parsing` · `extracting` · `classifying` · `retrieving` · `comparing` · `assembling` 6개. progress 표시 `7/9 comparing` → `5/6 comparing` |
+| U-2 | deluxe panel 구조 | 4 영역 vertical: (a) topology header (단일 SVG, agent 4 node + 3 edge) · (b) cell pager (chip strip 5칸 — 현 cell 수만큼) · (c) chat stream (subtrail + bubble × 4 agent) · (d) foot (4 agent · elapsed · tool calls · upstage 위탁 고지). 기존 `comparing` stage 의 progress bar 를 *치환* |
+| U-3 | topology = 단일 SVG 좌표계 | `viewBox="0 0 800 220"`, `preserveAspectRatio` 기본값 (`xMidYMid meet`) 유지 — `"none"` 강제 스트레치 사용 금지. 노드 (halo · disc · icon · label) 와 edge 모두 SVG element 로 한 좌표계 안 배치. HTML `%` + SVG `px` 혼용 금지 (mockup v1 의 desync 사고 재발 방지) |
+| U-4 | 좌표 SOT | TypeScript const `TOPOLOGY = { nodes: {...}, edges: [...] }` 단일 정의. node `(x,y)` 좌표 = `a (140,70)` · `b (140,150)` · `judge (400,110)` · `verifier (660,110)`. edge path 도 같은 상수 참조해 생성. agent state 별 className 분기만으로 시각 토글 |
+| U-5 | chat bubble 구조 | (1) head: avatar + 이름 + role + ts. (2) **subtrail** (`.subtrail` ul, slate-50 박스): 완료 항목 = emerald check + 작업명 + 소요 ms / 진행 중 = spinner + 작업명 + `current/total`. (3) body: 최종 message text (Judge 는 navy-900 bubble). 기존 retrieve stage 의 `ItemDrilldown` 패턴 이식 |
+| U-6 | cell pager | chip strip — done / active / pending 3 상태. cell 수는 retrieve 종료 시 결정된 cell 총개수 (SSE `item_started` 누적 count). 라이브 분석 중 cell 바뀌면 chat reset, topology 의 agent 상태도 reset → 새 cell 분석 시작 |
+| U-7 | Tier 1 skip deluxe | `useTierOneFakeStream` 진입 케이스 (cache hit) 에선 deluxe panel 미진입, 기존 fake stream + 바로 ReportPage. 라이브 토론 = *진짜 분석할 때만* |
+| U-8 | font = Pretendard 단일 | mockup v3 결정. `tailwind.config.ts` 이미 `font-sans` 기본 = Pretendard. 모노스페이스 분위기 (eyebrow / stage rail title / 숫자) 는 letter-spacing + uppercase + `tnum` (`font-variant-numeric: tabular-nums`) 로 재현. JetBrains Mono · IBM Plex Mono · Noto Serif KR 본 화면 미사용 |
+| U-9 | reveal 애니메이션 미적용 | 본 deluxe panel 안 요소는 IntersectionObserver reveal 미적용 — 분석 중 화면은 정보 우선, 시각 효과는 agent halo pulse / edge dash flow / spinner 등 *기능 신호* 만. landing 의 `useReveal` 미호출 |
+
+---
+
+## 2. 컴포넌트 트리
+
+```
+AnalyzePage
+└─ when state.status in (streaming, cancel_requested):
+   ├─ <StageProgress />           // 기존 — U-1 압축 적용
+   └─ when state.stage === "comparing":
+      └─ <ComparingDeluxe />      // 신규 — U-2 panel
+         ├─ <Topology />          // 단일 SVG, U-3/U-4
+         ├─ <CellPager />         // U-6
+         ├─ <ChatStream />        // U-5
+         │  └─ <AgentBubble />×N  // agent 별 + subtrail
+         └─ <DeluxeFoot />        // elapsed / tool calls / upstage
+```
+
+신규 파일:
+- `frontend/src/features/analyze/ComparingDeluxe.tsx` — panel 조립
+- `frontend/src/features/analyze/Topology.tsx` — 단일 SVG
+- `frontend/src/features/analyze/AgentBubble.tsx` — chat bubble + subtrail
+- `frontend/src/features/analyze/CellPager.tsx` — chip strip
+- `frontend/src/features/analyze/agentState.ts` — agent state shape + reducer 확장 helpers
+
+기존 파일 수정:
+- `frontend/src/features/analyze/StageProgress.tsx` — U-1 prep chip + 9→6 압축
+- `frontend/src/features/analyze/state.ts` — agent state 부분 추가 (cell 별 4 agent status + subtask list + 가장 최근 message)
+- `frontend/src/features/analyze/sseMapper.ts` — `agent_*` 6 event 매핑 추가
+- `frontend/src/features/analyze/AnalyzePage.tsx` — `comparing` stage 시 `<ComparingDeluxe>` 렌더
+
+---
+
+## 3. State shape
+
+`AnalyzeState` 의 `streaming` variant 안 신규 sub-state (cell 단위 agent 진행 추적):
+
+```ts
+type AgentId = "a" | "b" | "judge" | "verifier";
+
+interface Subtask {
+  id: string;
+  label: string;
+  status: "running" | "done";
+  current?: number;     // progress 가능 시
+  total?: number;
+  duration_ms?: number;
+}
+
+interface AgentSlice {
+  status: "pending" | "running" | "done" | "failed";
+  started_at?: number;
+  ended_at?: number;
+  duration_ms?: number;
+  subtasks: Subtask[];
+  message?: AgentMessageBody;   // agent_message payload
+}
+
+interface CellSlice {
+  cell_id: string;
+  cell_index: number;   // 0-based
+  title: string;        // 조항 제목 (예: "주 52시간 초과 — 연장근로 한도 미기재")
+  clause_ref: string;   // "§6 · 근로시간"
+  status: "pending" | "running" | "done";
+  agents: Record<AgentId, AgentSlice>;
+}
+
+// 기존 streaming state 확장
+interface StreamingState {
+  ...
+  cells: CellSlice[];
+  active_cell_index: number | null;
+}
+```
+
+reducer action (sseMapper 가 dispatch):
+- `AGENT_STARTED { cell_id, agent_id, started_at }`
+- `AGENT_SUBTASK_STARTED { cell_id, agent_id, subtask_id, label, total? }`
+- `AGENT_SUBTASK_PROGRESS { cell_id, agent_id, subtask_id, current, total }`
+- `AGENT_SUBTASK_DONE { cell_id, agent_id, subtask_id, duration_ms }`
+- `AGENT_MESSAGE { cell_id, agent_id, body, ts }`
+- `AGENT_DONE { cell_id, agent_id, duration_ms, status }`
+- `CELL_STARTED { cell_id, cell_index, title, clause_ref }` (기존 `item_started` 의 enriched 변형)
+- `CELL_DONE { cell_id }` (기존 `item_done`)
+
+`active_cell_index` 는 마지막 `CELL_STARTED` event 의 index 로 갱신.
+
+---
+
+## 4. Topology component
+
+```tsx
+const TOPOLOGY = {
+  nodes: {
+    a:        { x: 140, y: 70,  icon: "ic-a", label: "Analyzer A", role: "법무 × 표준" },
+    b:        { x: 140, y: 150, icon: "ic-b", label: "Analyzer B", role: "실무 × 통계+판례" },
+    judge:    { x: 400, y: 110, icon: "ic-j", label: "Judge",      role: "종합 판단" },
+    verifier: { x: 660, y: 110, icon: "ic-v", label: "Verifier",   role: "법적 해석 검사" },
+  },
+  edges: [
+    { from: "a",     to: "judge",    pathHint: "curve-down" },
+    { from: "b",     to: "judge",    pathHint: "curve-up"   },
+    { from: "judge", to: "verifier", pathHint: "straight"   },
+  ],
+} as const;
+```
+
+edge style = state-based: `from` 노드 done + `to` 노드 active → `inflight` (blue dashed + dashoffset animate). 둘 다 done → `done` (emerald solid). 둘 다 pending → `pending` (slate dim).
+
+agent state CSS class on `<g class="node ${state}">`:
+- `pending` = slate disc
+- `active` = navy disc + halo pulse (2 ring)
+- `done` = emerald border + check badge (top-right)
+- `judge.done` = navy fill (signature) + check badge
+
+좌표 단일 SOT (`TOPOLOGY.nodes[id].x`, `.y`) 가 SVG path 생성 함수에 그대로 주입 → desync 발생 *컴파일 타임에 불가능*. mockup v2 width stress test (320 / 480 / 720 / 100%) 통과 결과를 본 컴포넌트 acceptance test 로 포팅 (실제 viewport resize 시뮬레이트).
+
+---
+
+## 5. Stage rail 압축 (9 → 6)
+
+기존 `STAGE_ORDER` 9개를 displayed 6개로 줄임:
+
+```ts
+const PREP_STAGES = ["queued", "format_conversion", "validate_post_conversion"] as const;
+const DISPLAYED_STAGES: JobStage[] = [
+  "parsing", "extracting", "classifying", "retrieving", "comparing", "assembling",
+];
+```
+
+prep chip 표시 룰:
+- `state.stage` 가 `DISPLAYED_STAGES` 안에 있으면 prep chip 은 항상 `done` 표시 + 누적 소요 시간 (`prep_duration_ms`)
+- `state.stage` 가 `PREP_STAGES` 안에 있는 동안은 prep chip 이 `running` (spinner). dot rail 의 첫 6 dot 은 모두 pending
+
+`StageProgress.tsx` 의 progress 카운터 표기 변경: `7 / 9 · comparing` → `5 / 6 · comparing` (DISPLAYED_STAGES 기준).
+
+기존 e2e (`StageProgress.test.tsx` 107 줄) 의 `data-testid="stage-row-*"` 식별자 보존. prep stages 의 row 는 *DOM 미렌더* (sr-only 1줄로 prep 상태 노출 — a11y).
+
+---
+
+## 6. SSE event mapping (sseMapper.ts 확장)
+
+기존 event 매퍼에 신규 6 event 추가. backend `agent_*` payload → frontend action 1:1:
+
+| SSE event | frontend action |
+|---|---|
+| `item_started` | `CELL_STARTED { cell_id, cell_index, title, clause_ref }` (기존 enriched) |
+| `item_done` | `CELL_DONE { cell_id }` (기존) |
+| `agent_started` | `AGENT_STARTED` |
+| `agent_subtask_started` | `AGENT_SUBTASK_STARTED` |
+| `agent_subtask_progress` | `AGENT_SUBTASK_PROGRESS` |
+| `agent_subtask_done` | `AGENT_SUBTASK_DONE` |
+| `agent_message` | `AGENT_MESSAGE` |
+| `agent_done` | `AGENT_DONE` |
+
+Zod schema (`events.zod.ts`) 자동 생성 — backend spec-10 확장 후 `pnpm gen` 1회 (spec-12 D-4 pipeline).
+
+---
+
+## 7. Acceptance criteria
+
+- `comparing` stage active 시 deluxe panel 이 progress bar 자리에 등장
+- topology SVG 가 컨테이너 폭 320 · 480 · 720 · 1080 4종에서 화살표·노드 desync 0건 (width stress test)
+- agent state 변화 (`pending → active → done`) 가 className 토글만으로 시각 반영 (CSS-driven, JS DOM 추가 0)
+- AgentBubble 의 subtrail 이 SSE subtask event 도착에 맞춰 행 추가 + 완료 표시
+- cell pager chip 이 `CELL_STARTED` event 받을 때마다 active 갱신
+- Tier 1 (cache hit) 케이스에서 deluxe panel 절대 렌더 안 됨 (`useTierOneFakeStream` 흐름 유지)
+- prep stages (queued / format_conversion / validate_post_conversion) 가 dot rail 에서 사라짐 + prep chip 으로 통합
+- 기존 `data-testid="stage-row-comparing"` · `data-testid="stage-cancel-button"` 식별자 보존 (e2e 무영향)
+- 모든 텍스트가 Pretendard 사용 — JetBrains Mono / Noto Serif KR / IBM Plex Mono 본 화면 reference 0
+
+---
+
+## 8. Out of scope
+
+- backend agent 호출 sequence · SSE 발송 시점 → multiagent-harness spec
+- fixture 데이터 형식 · `lookup_case_law` → case-law-fixture spec
+- 판례 trace UI (chip 클릭 시 drawer 등) → Q6 스킵
+- 분석 종료 후 ReportPage 의 RiskCard / ComparisonGrid 표시 → spec-13 기존
+- 스크롤 reveal 애니메이션 → scroll-reveal spec (분석 화면 미적용 결정 U-9)

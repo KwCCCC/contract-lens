@@ -21,6 +21,7 @@ from app.db import engine
 from app.logging import configure_logging, get_logger
 from app.services.opt_in_handler import _opt_in_sweeper
 from app.services.opt_in_store import OptInStore
+from app.services.multiagent.law_index import load_law_index
 from app.services.retrieval.bm25_index import build_bm25_indexes
 from app.services.task_manager import TaskManager
 from app.sse import stage_labels  # noqa: F401 — init-time invariant assert
@@ -44,6 +45,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     verify_collections(settings.chroma_path)
     app.state.chroma = load_chroma_collections(settings.chroma_path)
     app.state.bm25_indexes = build_bm25_indexes()
+
+    law_path = Path(settings.multi_agent_law_articles_path)
+    if law_path.exists():
+        app.state.law_index = load_law_index(law_path)
+    else:
+        app.state.law_index = None
+
     app.state.started_at = datetime.now(UTC)
 
     sweeper_task = asyncio.create_task(_opt_in_sweeper(app))

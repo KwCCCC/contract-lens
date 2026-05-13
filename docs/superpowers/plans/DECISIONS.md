@@ -30,6 +30,17 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - Layer 1 의 T1-25 (sample HTML narrative 본문) 작성 시 본 매핑 그대로 채택
   - prebake (Layer 2) 의 sample 3건 입력 PDF 도 본 매핑 그대로 채택
 
+## D-04  Upstage cap 환경변수 이름 = `_CAP` (T0-04) > `_CONCURRENCY` (spec-1 §8)
+
+- date: 2026-05-13
+- task: T0-04-settings
+- spec_refs: [spec-1 §8, T0-04 acceptance]
+- 결정: T0-04 의 acceptance test 가 `s.upstage_parse_cap == 1` 등 `_CAP` 변수명을 검증함. spec-1 §8 표는 `UPSTAGE_PARSE_CONCURRENCY` 등 `_CONCURRENCY` 명. 두 이름 충돌 시 task acceptance test 가 단일 진실. Settings field = `upstage_*_cap`, .env.example = `UPSTAGE_*_CAP`.
+- 영향:
+  - spec-1 §8 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+  - spec-7 §4.2 의 cap 표기도 동일하게 `_CAP` 으로 통일
+  - 후속 task 의 ratelimiter / asyncio.Semaphore 호출은 `settings.upstage_*_cap` 로 참조
+
 ## D-03  shellcheck 미설치 — bash 스크립트 정적 분석 skip
 
 - date: 2026-05-13

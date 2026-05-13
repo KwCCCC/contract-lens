@@ -53,21 +53,13 @@ def _is_likely_korean_name(token: str) -> bool:
     return bool(token) and token[0] in _KOREAN_SURNAMES
 
 
-def pre_mask_for_external(text: str) -> tuple[str, dict[str, str]]:
-    """10 PII regex 를 length-DESC / specific-first 순서로 적용.
-
-    placeholder = `<{CATEGORY}_{n}>` (n = 카테고리별 1-based 일련번호).
-    동일 원본 값은 동일 placeholder 재사용 (inverse lookup dedup).
-    NAME 은 한국 흔한 성씨 화이트리스트로 false positive (`계약`/`입니다` 등) 차단.
-
-    반환:
-        (masked_text, {placeholder: 원본값}) — mapping 으로 복원 시 원본 동일.
-    """
-    mapping: dict[str, str] = {}
-    inverse: dict[tuple[str, str], str] = {}
-    counters: dict[str, int] = {}
+def _mask_one(
+    text: str,
+    mapping: dict[str, str],
+    inverse: dict[tuple[str, str], str],
+    counters: dict[str, int],
+) -> str:
     masked = text
-
     for category, pattern in _ORDERED:
         def _replace(match: re.Match[str], _cat: str = category) -> str:
             raw = match.group(0)
@@ -83,5 +75,39 @@ def pre_mask_for_external(text: str) -> tuple[str, dict[str, str]]:
             return placeholder
 
         masked = pattern.sub(_replace, masked)
+    return masked
 
+
+def pre_mask_for_external(text: str) -> tuple[str, dict[str, str]]:
+    """10 PII regex 를 length-DESC / specific-first 순서로 적용.
+
+    placeholder = `<{CATEGORY}_{n}>` (n = 카테고리별 1-based 일련번호).
+    동일 원본 값은 동일 placeholder 재사용 (inverse lookup dedup).
+    NAME 은 한국 흔한 성씨 화이트리스트로 false positive (`계약`/`입니다` 등) 차단.
+
+    반환:
+        (masked_text, {placeholder: 원본값}) — mapping 으로 복원 시 원본 동일.
+    """
+    mapping: dict[str, str] = {}
+    inverse: dict[tuple[str, str], str] = {}
+    counters: dict[str, int] = {}
+    masked = _mask_one(text, mapping, inverse, counters)
     return masked, mapping
+
+
+def pre_mask_for_external_many(
+    texts: list[str],
+) -> tuple[list[str], dict[str, str]]:
+    """list 입력 overload — counter/inverse 누적 공유.
+
+    placeholder index 는 입력 list 전체에 걸쳐 연속. 동일 원본 값 (다른 text 에 등장해도)
+    동일 placeholder 재사용. caller 가 list 별 mapping 합치는 책임 회피.
+
+    반환:
+        (masked_texts, {placeholder: 원본값}) — mapping 1개로 전체 복원 가능.
+    """
+    mapping: dict[str, str] = {}
+    inverse: dict[tuple[str, str], str] = {}
+    counters: dict[str, int] = {}
+    masked_list = [_mask_one(t, mapping, inverse, counters) for t in texts]
+    return masked_list, mapping

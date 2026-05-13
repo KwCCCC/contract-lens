@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from sqlalchemy import Index
 from sqlmodel import Field, SQLModel
 
 from app.models._base import utcnow
@@ -7,6 +8,7 @@ from app.models._base import utcnow
 
 class Sample(SQLModel, table=True):
     __tablename__ = "samples"
+    __table_args__ = (Index("idx_samples_prebaked_report", "prebaked_report_id"),)
 
     id: str = Field(primary_key=True)
     title: str

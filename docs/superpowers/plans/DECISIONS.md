@@ -98,3 +98,14 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - HWP/HWPX 변환 어댑터 task 는 acceptance test 에서 LibreOffice 의존 부분만 skip 또는 `.blocked.md` 처리
   - 데모 시연에서 HWP 업로드 시나리오 제외, PDF 3건만 사용
   - spec-7 본문 갱신은 마감 후 별도 처리 (Tier 3 격상 가능성)
+
+## D-07  T0-07 acceptance test 의 `sqlite3 ... "PRAGMA foreign_keys;" → 1` 게이트 제외
+
+- date: 2026-05-13
+- task: T0-07-alembic-init
+- spec_refs: [spec-3 §3.7]
+- 결정: T0-07 task body 의 acceptance test 중 `sqlite3 data/contract.db "PRAGMA foreign_keys;"` 가 `1` 을 반환하길 기대하는 라인은 SQLite semantics 와 호환 불가 (PRAGMA foreign_keys 는 connection-scoped 라 매 connection 마다 0 으로 초기화 — spec-3 §3.7 본문도 명시). DB 파일 자체에는 영구 저장 안 됨. runtime FK 강제 검증은 Python `tests/test_models.py::test_db_module_pragmas` (이미 통과) 가 단일 게이트.
+- 영향:
+  - T0-07 의 G-1 게이트는 위 한 라인을 제외한 나머지 (테이블 9개, WAL, 인덱스 2종, `alembic check`) 로 평가
+  - 후속 task 가 FK enforcement 가정을 깬다면 즉시 발견되도록 G-2 (`tests/test_migrations.py`) + `test_db_module_pragmas` 가 CI 게이트
+  - spec-3 §3.7 본문 갱신은 불필요 (이미 connection-scoped 명시)

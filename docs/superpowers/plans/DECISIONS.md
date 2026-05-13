@@ -424,3 +424,37 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - 후속 T2-13/14 (stage-events-wrapper, run-pipeline) + T3-* (publisher / SSE GET endpoint) 가 spec schema import 정합
   - frontend `gen:sse` script (spec-10 §5.4) 가 spec schema 로 TS 자동 생성 가능
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-28  T2-03 TaskManager = spec-8 §4.1 SSOT 채택 (`services/` 위치 + `register(coro)` signature + `shutdown(timeout=)`), task body 폐기
+
+- date: 2026-05-13
+- task: T2-03-task-manager (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-8 §4.1, spec-8 §4.4, spec-8 D-3]
+- 충돌: task body acceptance test ↔ spec-8 §4.1 의 정식 TaskManager 표면이 다름.
+  - 위치: task body `backend/src/app/pipeline/task_manager.py` ↔ spec `backend/src/app/services/task_manager.py`
+  - `register` signature: task body `register(job_id, task: asyncio.Task) -> None` ↔ spec `register(job_id, coro: Coroutine) -> asyncio.Task` (안에서 `asyncio.create_task(coro, name=f"pipeline:{job_id}")`)
+  - `shutdown` argument 명: task body `shutdown(grace_seconds: float)` ↔ spec `shutdown(timeout: float = 5.0)`
+  - `_on_done` 안전망: spec 에 `task.exception()` logger.exception 안전망 명시 ↔ task body 미명시
+  - task body 의 `spec_refs: [spec-8 D-3, spec-14 D-3]` 에서 spec-14 D-3 는 admin 대시보드 — TaskManager 와 무관 (잘못된 인용). 본 task 는 spec-8 D-3 + §4.1 + §4.4 만 참조.
+- 결정: **spec-8 §4.1 채택**. 근거:
+  - spec-8 §4.2 의 `task_manager.register(job.id, run_pipeline(job.id, tmp_path, cache_key, deps))` 호출 site 가 coro 직접 전달 — task body 의 task 전달 signature 와 비호환
+  - spec-8 §4.4 lifespan 의 `app.state.task_manager.shutdown(timeout=5.0)` 호출 site 가 `timeout=` keyword — task body 의 `grace_seconds=` 와 비호환
+  - `services/` 디렉토리는 코드베이스에 미존재 → 신규 생성. `pipeline/` 도 미존재. spec-8 §2 의 `pipeline/` 와 `services/` 는 별개 layer (spec-8 §4.1 의 위치 명시 우선)
+  - D-04 / D-19 / D-26 / D-27 정신 (SSOT 우선)
+- 실행 plan (T2-03 진입 시):
+  - `backend/src/app/services/__init__.py` + `backend/src/app/services/task_manager.py` 신규
+  - `register(job_id: str, coro: Coroutine[Any, Any, Any]) -> asyncio.Task[Any]` — 안에서 `asyncio.create_task(coro, name=f"pipeline:{job_id}")` + done callback (`_on_done`)
+  - `_on_done(job_id, task)`: dict pop + `task.cancelled()` 시 return + else `task.exception()` 시 logger.exception 안전망
+  - `cancel(job_id) -> bool` — task.cancel() return
+  - `size() -> int`
+  - `shutdown(timeout: float = 5.0) -> None` — cancel + asyncio.wait(timeout)
+  - test 5건 rewrite (의도 보존):
+    - `test_register_returns_task_and_done_callback_removes`: `tm.register("j-1", noop())` 결과 task 반환 + task 완료 시 size=0
+    - `test_cancel_running_task`: spec signature 그대로 (`cancel("j-2") is True`)
+    - `test_cancel_unknown_returns_false`: 그대로
+    - `test_shutdown_grace_period`: argument 명 `timeout=5.0` (`grace_seconds` 폐기)
+    - `test_shutdown_force_cancels_after_grace`: `timeout=0.1`
+  - DoD G-4 변경: `grep -c "^class TaskManager" services/task_manager.py == 1` + `_on_done` 안전망 logger.exception 존재 확인 (`grep "logger.exception" services/task_manager.py`)
+- 영향:
+  - 후속 T2-* (run_pipeline / cancel endpoint / lifespan) 의 호출 site 가 spec signature 정합
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

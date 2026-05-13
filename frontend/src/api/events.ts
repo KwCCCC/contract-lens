@@ -89,7 +89,6 @@ export type Id1 = string;
 export type OriginalFilename = string | null;
 export type AmberCount = number;
 export type GreenCount = number;
-export type LawyerCta = boolean;
 export type Level = "low" | "medium" | "high";
 export type RedCount = number;
 export type Score = number;
@@ -238,7 +237,6 @@ export interface Mark {
 export interface RiskSummary {
   amber_count: AmberCount;
   green_count: GreenCount;
-  lawyer_cta: LawyerCta;
   level: Level;
   red_count: RedCount;
   score: Score;

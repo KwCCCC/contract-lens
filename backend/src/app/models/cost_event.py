@@ -11,6 +11,7 @@ class CostEvent(SQLModel, table=True):
     __table_args__ = (
         Index("idx_cost_events_created_api", "created_at", "api"),
         Index("idx_cost_events_created_stage", "created_at", "stage"),
+        Index("idx_cost_events_package_id", "package_id"),
     )
 
     id: int | None = Field(default=None, primary_key=True)
@@ -23,4 +24,5 @@ class CostEvent(SQLModel, table=True):
     output_tokens: int = Field(default=0)
     cost_usd: float = Field(default=0.0)
     latency_ms: int = Field(default=0)
+    package_id: str | None = Field(default=None)
     created_at: datetime = Field(default_factory=utcnow)

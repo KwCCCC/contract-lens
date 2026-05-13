@@ -562,8 +562,6 @@ export interface components {
             amber_count: number;
             /** Green Count */
             green_count: number;
-            /** Lawyer Cta */
-            lawyer_cta: boolean;
             /**
              * Level
              * @enum {string}

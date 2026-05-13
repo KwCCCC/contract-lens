@@ -141,6 +141,62 @@ async def test_unknown_tool_name_triggers_corrective_retry():
     assert calls["n"] == 2
 
 
+def test_format_tool_schemas_exposes_enum_for_literal():
+    """JudgeOut 의 consensus / severity Literal 이 enum 값 그대로 노출."""
+    from app.services.multiagent.schemas import JudgeOut
+
+    block = _format_tool_schemas(
+        ["submit_judge"], {}, "submit_judge", JudgeOut,
+    )
+    assert "agree" in block and "partial" in block and "conflict" in block
+    assert "red" in block and "amber" in block and "green" in block
+
+
+def test_format_tool_schemas_exposes_nested_array_shape():
+    """AnalyzerBOut 의 cited_cases: list[CaseLawCite] 가 [{case_no, relevance}] 로 표기."""
+    from app.services.multiagent.schemas import AnalyzerBOut
+
+    block = _format_tool_schemas(
+        ["submit_b"], {}, "submit_b", AnalyzerBOut,
+    )
+    assert "case_no" in block
+    assert "relevance" in block
+
+
+@pytest.mark.asyncio
+async def test_general_exception_in_tool_does_not_skip_subtask_done():
+    """tool 이 generic Exception 던져도 agent_subtask_done 발행 + corrective retry."""
+    pub_events = []
+
+    class _Pub:
+        async def publish(self, jid, e):
+            pub_events.append(e)
+
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j", seq_factory=_async_seq())
+
+    async def failing_tool(query: str) -> str:
+        raise RuntimeError("network down")
+
+    calls = {"n": 0}
+
+    async def llm(messages, tools):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return {"type": "tool", "name": "failing_tool", "args": {"query": "x"}}
+        return {"type": "terminal", "name": "submit", "args": {"value": "ok"}}
+
+    phases = [Phase(id="p", label="p", tools=["failing_tool", "submit"], max_turns=3)]
+    res = await run_phase_loop(
+        agent_id="a", phases=phases, seed_messages=[],
+        tool_registry={"failing_tool": failing_tool}, terminal_tool_name="submit",
+        terminal_schema=_Result, llm_call=llm, broadcaster=bc, cell_id="c1",
+    )
+    assert res.value == "ok"
+    types = [e.type for e in pub_events]
+    assert "agent_subtask_started" in types
+    assert "agent_subtask_done" in types
+
+
 @pytest.mark.asyncio
 async def test_schema_block_appended_to_messages_each_turn():
     """llm_call 에 전달되는 messages 의 마지막이 항상 schema system 메시지인지 확인."""

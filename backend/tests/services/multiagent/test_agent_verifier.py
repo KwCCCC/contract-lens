@@ -59,3 +59,25 @@ async def test_verifier_rejects_legal_terms_and_rewrite_path():
     )
     assert out.verdict == "rewrite"
     assert "legal_term" in out.flags
+
+
+@pytest.mark.asyncio
+async def test_rewrite_judge_includes_schema_in_prompt():
+    """rewrite_judge 의 llm_call 메시지에 JudgeOut schema 가 포함."""
+    captured = {}
+
+    async def llm(messages, tools):
+        captured["messages"] = messages
+        captured["tools"] = tools
+        return {"type": "terminal", "name": "submit_judge", "args": {
+            "consensus": "agree", "severity": "amber", "summary": "수정", "recommendation": "권장",
+        }}
+
+    judge = JudgeOut(consensus="agree", severity="amber", summary="원본", recommendation="원본")
+    ver = VerifierOut(verdict="rewrite", flags=["legal_term"], rewritten=None)
+
+    out = await rewrite_judge(judge_out=judge, ver_out=ver, llm_call=llm)
+    assert out.summary == "수정"
+    prompt = captured["messages"][0]["content"]
+    assert "submit_judge" in prompt
+    assert "agree" in prompt or "consensus" in prompt

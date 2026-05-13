@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any, Literal, Protocol
 
 from app.sse.events import (
@@ -25,7 +25,7 @@ class MultiAgentBroadcaster:
 
     async def agent_started(self, *, cell_id: str, agent_id: AgentId) -> None:
         await self._pub.publish(self._job_id, AgentStartedEvent(
-            seq=await self._seq(), cell_id=cell_id, agent_id=agent_id, started_at=datetime.utcnow(),
+            seq=await self._seq(), cell_id=cell_id, agent_id=agent_id, started_at=datetime.now(UTC),
         ))
 
     async def agent_subtask_started(self, *, cell_id: str, agent_id: AgentId, subtask_id: str, label: str, total: int | None = None) -> None:
@@ -49,7 +49,7 @@ class MultiAgentBroadcaster:
     async def agent_message(self, *, cell_id: str, agent_id: AgentId, body: dict[str, Any]) -> None:
         await self._pub.publish(self._job_id, AgentMessageEvent(
             seq=await self._seq(), cell_id=cell_id, agent_id=agent_id,
-            body=body, ts=datetime.utcnow(),
+            body=body, ts=datetime.now(UTC),
         ))
 
     async def agent_done(self, *, cell_id: str, agent_id: AgentId, duration_ms: int, status: Literal["ok", "failed"]) -> None:

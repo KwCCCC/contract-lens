@@ -28,6 +28,13 @@ from app.services.task_manager import TaskManager
 from app.sse import stage_labels  # noqa: F401 — init-time invariant assert
 from app.sse.pubsub import SsePublisher
 
+BACKEND_ROOT = Path(__file__).resolve().parent.parent.parent  # backend/
+
+
+def _resolve_seed_path(p: str) -> Path:
+    path = Path(p)
+    return path if path.is_absolute() else BACKEND_ROOT / path
+
 
 def _make_session_factory(db_engine: object) -> object:
     def _factory() -> Session:
@@ -47,17 +54,19 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.chroma = load_chroma_collections(settings.chroma_path)
     app.state.bm25_indexes = build_bm25_indexes()
 
-    law_path = Path(settings.multi_agent_law_articles_path)
+    law_path = _resolve_seed_path(settings.multi_agent_law_articles_path)
     if law_path.exists():
         app.state.law_index = load_law_index(law_path)
     else:
+        log.warning("law_articles_missing", path=str(law_path))
         app.state.law_index = None
 
-    prec_path = Path(settings.seeds_dir) / "precedents.json"
+    prec_path = _resolve_seed_path(settings.seeds_dir) / "precedents.json"
     if prec_path.exists():
         raw = json.loads(prec_path.read_text(encoding="utf-8"))
         app.state.case_no_set = frozenset(r["case_no"] for r in raw if "case_no" in r)
     else:
+        log.warning("precedents_missing", path=str(prec_path))
         app.state.case_no_set = frozenset()
 
     app.state.started_at = datetime.now(UTC)

@@ -761,3 +761,23 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - L3 cancel router (T3-*) = helper 호출 + status → HTTP code 매핑 + problem details
   - task body 의 위치 `pipeline/runner.py` 는 `services/pipeline.py` 로 정정 (D-31~36 정합)
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-39  Cluster B 진입 — spec-9 §3/§4 본문 SSOT 채택 + D-35 alias (UpstageClients wrapper 미도입, 기존 chat() 함수 보존)
+
+- date: 2026-05-13
+- task: Cluster B (T2-08~12) 일괄 결정
+- spec_refs: [spec-9 §3, spec-9 §4, spec-7 §2.2]
+- 결정: **spec-9 §3/§4 본문 코드 그대로 채택**. 단 D-35 룰 (의미 동일 식별자 rename 금지) 5종 적용:
+  1. **UpstageClients wrapper 미도입**: spec 본문은 `clients: UpstageClients` 인자 받지만 실제 코드는 module-level async function (`chat()`, `extract()`, `embed()`, ...). wrapper class 없이 모듈 함수 직접 호출. 의미 동일 — wrapper 는 단순 grouping. caller 코드 길이 영향 없음. spec 본문의 `clients` 인자 제거
+  2. **`chat.chat_json` → `chat()`**: spec 의 `chat_json` 신규 함수 미도입. 실제 `chat(messages, response_format, seed, model)` 사용 + `json.loads(response.content)` parsing. response_format 인자로 json_object 강제 충분
+  3. **temperature 인자 제거**: 실제 `chat()` 미지원. spec 의 `temperature=0` 강제는 결정성 의도 — `response_format={"type": "json_object"}` + `seed` 인자로 동등 효과
+  4. **cost log 인자 제거**: spec `stage / mode / job_id` 인자 (cost recorder 용). 본 cluster 범위 외 (T3-18 cost-recorder 가 별도). 미적용
+  5. **데이터 타입은 spec 본문 신규 정의**: `ExtractedClause`, `ClassifiedClause`, `RetrievedHits`, `CollectionHit`, `ComparisonResult` 등 — spec 본문이 SSOT, 신규
+- 근거:
+  - spec §3/§4 본문 코드가 명세 완성형 — chain 구조 + 데이터 흐름 그대로 채택이 가장 정확
+  - D-35 룰 적용으로 의미 동일 모듈 함수 (`chat()`) 보존 + wrapper 도입 비용 회피
+  - 데이터 타입 (ClassifiedClause 등) 은 기존 코드에 *없음* → 신규 정의 = rename 아님 — spec 본문 SSOT
+- 영향:
+  - T2-09 진입 부터 `services/classify.py`, `services/retrieval/__init__.py`, `services/comparison.py`, `services/assemble.py` 신규 (spec 본문 위치 + 컨벤션 정합)
+  - T2-14 (run_pipeline) 진입 시 PipelineDeps 정의 — `clients: UpstageClients` 대신 단일 grouping 미사용. 필요한 모듈만 import
+  - 본 cluster 후속 task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 일괄)

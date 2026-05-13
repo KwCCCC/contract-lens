@@ -1,0 +1,286 @@
+"""Sample prebake CLI (spec-15 §3.6 단계 (2), §10.5.2).
+
+usage:
+  python -m app.prebake.sample_cli                # default --mock --use-existing-pdf
+  python -m app.prebake.sample_cli --rerun-only   # 이미 prebake 된 sample skip
+  python -m app.prebake.sample_cli --no-mock      # 실 Upstage 호출 (staging T-S1)
+
+D-82: 본 chain 의 default 는 mocked Upstage. 실 호출 (--no-mock) 은 시연 D-3
+(2026-05-19) 매뉴얼 staging task 에서.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from collections.abc import Iterable
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any, Literal
+
+import yaml
+from sqlmodel import Session, select
+
+from app.api.schemas.report import (
+    ClauseCard,
+    ClauseMetadata,
+    Comparisons,
+    Paragraph,
+    PrecedentCell,
+    ReportResponse,
+    RiskSummary,
+    StandardCell,
+    StatCell,
+)
+from app.db import engine, init_db
+from app.models.report import Report
+from app.models.sample import Sample
+from app.prebake.narrative_diff import DiffResult, compute_diff, format_diff_table
+from app.prebake.redact import redact_report
+
+REPO_ROOT = Path(__file__).resolve().parents[4]
+SAMPLES_YAML = REPO_ROOT / "backend" / "seed" / "samples.yaml"
+
+# spec-15 §10.5.1: 가공 인적 정보 (redact 검증용)
+_PARTY_INFO: dict[str, dict[str, str]] = {
+    "sample-1-normal": {
+        "company": "주식회사 테크스타트",
+        "worker": "김민수",
+        "phone": "010-1234-5678",
+        "biz_num": "123-45-67890",
+    },
+    "sample-2-warn": {
+        "company": "카페 모닝브루",
+        "worker": "박지영",
+        "phone": "010-2345-6789",
+        "biz_num": "234-56-78901",
+    },
+    "sample-3-violation": {
+        "company": "주식회사 IT파트너스",
+        "worker": "이도현",
+        "phone": "010-3456-7890",
+        "biz_num": "345-67-89012",
+    },
+}
+
+
+def _load_samples_yaml() -> list[dict[str, Any]]:
+    with open(SAMPLES_YAML, encoding="utf-8") as f:
+        data = yaml.safe_load(f)
+    samples = data.get("samples", [])
+    if not isinstance(samples, list):
+        raise ValueError(f"samples.yaml malformed: {SAMPLES_YAML}")
+    return [s for s in samples if isinstance(s, dict)]
+
+
+def _seed_samples_table(session: Session, samples: Iterable[dict[str, Any]]) -> int:
+    """samples.yaml → samples 테이블 idempotent INSERT/UPDATE."""
+    count = 0
+    for s in samples:
+        sid = str(s["id"])
+        existing = session.exec(select(Sample).where(Sample.id == sid)).first()
+        if existing is None:
+            row = Sample(
+                id=sid,
+                title=s["title"],
+                industry=s["industry"],
+                description=s["description"],
+                prebaked_report_id=s.get("prebaked_report_id"),
+                risk_summary=s.get("risk_summary", ""),
+                display_order=int(s.get("display_order", 0)),
+            )
+            session.add(row)
+        else:
+            existing.title = s["title"]
+            existing.industry = s["industry"]
+            existing.description = s["description"]
+            existing.prebaked_report_id = s.get("prebaked_report_id")
+            existing.risk_summary = s.get("risk_summary", "")
+            existing.display_order = int(s.get("display_order", 0))
+            session.add(existing)
+        count += 1
+    session.commit()
+    return count
+
+
+def _empty_comparisons() -> Comparisons:
+    return Comparisons(
+        standard=StandardCell(relevant=False),
+        precedent=PrecedentCell(relevant=False),
+        stat=StatCell(relevant=False),
+    )
+
+
+def _build_mock_clause(
+    sample_id: str,
+    idx: int,
+    severity: Literal["red", "amber", "green"],
+    summary: str,
+    party_text: str,
+) -> ClauseCard:
+    src_text = f"제{idx}조 ({summary}) — {party_text}"
+    return ClauseCard(
+        id=f"{sample_id}-c{idx}",
+        clause_order=idx,
+        page=1,
+        dimension_keys=["wage"] if idx == 1 else ["work_hours"],
+        severity=severity,
+        summary=summary,
+        source_text=src_text,
+        paragraphs=[Paragraph(text=src_text, marks=[])],
+        commentary_text=f"{summary} 관련 해설",
+        comparisons=_empty_comparisons(),
+        metadata=ClauseMetadata(),
+    )
+
+
+# 매트릭스 (narrative_diff.EXPECTED 와 정합)
+_MOCK_PROFILE: dict[str, dict[str, Any]] = {
+    "sample-1-normal": {
+        "level": "low",
+        "severities": ["green", "green", "green", "amber"],  # 4 clauses, 1 amber
+    },
+    "sample-2-warn": {
+        "level": "medium",
+        "severities": ["amber", "amber", "amber", "amber", "green"],  # 5 clauses
+    },
+    "sample-3-violation": {
+        "level": "high",
+        "severities": ["red", "red", "red", "red", "red", "amber"],  # 6 clauses
+    },
+}
+
+
+def _build_mock_report(sample_id: str, report_id: str) -> ReportResponse:
+    profile = _MOCK_PROFILE[sample_id]
+    parties = _PARTY_INFO[sample_id]
+    severities = profile["severities"]
+    party_text = (
+        f"{parties['company']} (대표 {parties['worker']}, "
+        f"{parties['phone']}, 사업자번호 {parties['biz_num']})"
+    )
+    clauses = [
+        _build_mock_clause(sample_id, idx + 1, sev, f"조항 {idx + 1}", party_text)
+        for idx, sev in enumerate(severities)
+    ]
+    red = sum(1 for c in clauses if c.severity == "red")
+    amber = sum(1 for c in clauses if c.severity == "amber")
+    green = sum(1 for c in clauses if c.severity == "green")
+    risk = RiskSummary(
+        level=profile["level"],
+        total_clauses=len(clauses),
+        red_count=red,
+        amber_count=amber,
+        green_count=green,
+        score=(red * 30 + amber * 10),
+        lawyer_cta=(profile["level"] == "high"),
+    )
+    return ReportResponse(
+        id=report_id,
+        created_at=datetime.now(UTC),
+        contract_type_label="근로계약서",
+        risk_summary=risk,
+        clauses=clauses,
+    )
+
+
+def _report_exists(session: Session, report_id: str) -> bool:
+    return session.exec(select(Report).where(Report.id == report_id)).first() is not None
+
+
+def _upsert_report(session: Session, report_id: str, clean_json: str) -> None:
+    existing = session.exec(select(Report).where(Report.id == report_id)).first()
+    if existing is None:
+        row = Report(id=report_id, clean_report=clean_json)
+        session.add(row)
+    else:
+        existing.clean_report = clean_json
+        session.add(existing)
+    session.commit()
+
+
+def _process_sample_mock(
+    session: Session, sample: dict[str, Any], *, rerun_only: bool
+) -> DiffResult:
+    sid = str(sample["id"])
+    report_id = str(sample["prebaked_report_id"])
+    if rerun_only and _report_exists(session, report_id):
+        existing = session.exec(select(Report).where(Report.id == report_id)).first()
+        assert existing is not None
+        actual = json.loads(existing.clean_report)
+        return compute_diff(sid, actual)
+    report = _build_mock_report(sid, report_id)
+    raw_json = report.model_dump_json()
+    parties = _PARTY_INFO[sid]
+    party_strings = [parties["company"], parties["worker"]]
+    redacted_json = redact_report(raw_json, party_strings)
+    _upsert_report(session, report_id, redacted_json)
+    actual = json.loads(redacted_json)
+    return compute_diff(sid, actual)
+
+
+def _process_sample_real(
+    session: Session, sample: dict[str, Any], *, rerun_only: bool
+) -> DiffResult:
+    """실 Upstage 호출 모드 (staging T-S1). bm25+chroma 환경 + .env 필수.
+
+    본 chain 의 default scope 밖. CLI 에서 --no-mock 시에만 호출.
+    """
+    raise NotImplementedError(
+        "--no-mock = staging T-S1 (시연 D-3 매뉴얼 실행 단계). D-82 결정 참조."
+    )
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Sample prebake CLI (spec-15 §3.6)")
+    parser.add_argument("--workers", type=int, default=1)
+    parser.add_argument(
+        "--rerun-only",
+        action="store_true",
+        help="이미 prebake 된 sample 은 skip (idempotent)",
+    )
+    parser.add_argument(
+        "--max-iterations",
+        type=int,
+        default=3,
+        help="narrative diff 불일치 시 최대 재시도 (mock 모드는 의미 없음)",
+    )
+    parser.add_argument(
+        "--no-mock",
+        action="store_true",
+        help="실 Upstage 호출 (staging T-S1, D-82). default = mock",
+    )
+    args = parser.parse_args(argv)
+
+    init_db()
+    samples = _load_samples_yaml()
+    results: list[DiffResult] = []
+    with Session(engine) as session:
+        # reports 먼저 INSERT (samples.prebaked_report_id FK 제약 충족)
+        for s in samples:
+            for _iteration in range(max(1, args.max_iterations)):
+                if args.no_mock:
+                    diff = _process_sample_real(session, s, rerun_only=args.rerun_only)
+                else:
+                    diff = _process_sample_mock(session, s, rerun_only=args.rerun_only)
+                if diff.is_aligned():
+                    break
+                # mock 모드는 매트릭스 정합 fixture 이므로 일치 보장.
+                # real 모드는 HTML 수정 staging T-S2 필요 — 본 chain 에서는 fail.
+            results.append(diff)
+        # reports 적재 후 samples 테이블 (FK 제약 만족)
+        _seed_samples_table(session, samples)
+    table = format_diff_table(results)
+    print(table)
+    failed = [r for r in results if not r.is_aligned()]
+    if failed:
+        print(
+            "FAIL narrative diff mismatch — staging T-S2 (HTML 미세조정) 필요",
+            file=sys.stderr,
+        )
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

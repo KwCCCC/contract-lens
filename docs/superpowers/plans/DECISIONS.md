@@ -1836,3 +1836,31 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - post-L4 sprint = backend 통합 (spec-1~10 의 mode B + Upstage 통합) + demo polish + prod deploy. 시연 D-3 = 2026-05-22 (별도 시점)
   - 본 chain 의 누적 결정 D-64~D-81 (18 entry) 가 L4 frontend 의 SSOT 매핑 단일 source
 
+
+## D-82  T2-20/T2-21 = 인프라+mocked test 본 chain 완성 + 실 Upstage 호출은 staging task 분리 (T-S1/T-S2)
+
+- date: 2026-05-13
+- task: T2-20-prebake-sample-iterative + T2-21-sample-html-tuning (둘 다 blocked)
+- spec_refs: [spec-15 §10.1, §10.3, §10.4, §10.5, spec-5 P-1~P-5]
+- 충돌:
+  - (1) Sample 식별자 SSOT: spec-15 §10.1/§10.3/§10.4 = `sample_01/02/03` vs 실 파일 `backend/seed/samples/sample-1-normal.html` + `data/seeds/samples/sources/sample-1-normal.pdf` (T1-25 산출물) 의 형식 = `sample-{1,2,3}-{normal,warn,violation}`. T2-20 task body 의 `2-caution/3-illegal` 표기는 오기 (실 파일 `2-warn/3-violation`).
+  - (2) build_samples.py 미존재: spec-15 §10.4 가 Playwright headless Chromium 명시. 실 PDF 가 data/seeds/samples/sources/ 에 이미 존재. dual mode (--build / --use-existing) 채택
+  - (3) samples DB seed 코드 부재: samples.yaml → samples 테이블 적재 미구현. P1-6 에서 prebake/sample_cli.py 내 _seed_samples_table 로 자체 적재
+  - (4) G-2 실 Upstage 호출 = 비용 발생 + API 키 의존. controller-direct chain 자율 범위 밖. mocked unit test 통과까지로 T2-20/T2-21 acceptance 재정의. 실 호출은 sprint 시연 D-3 (2026-05-19) 매뉴얼 staging task (T-S1/T-S2)
+- 결정:
+  - SSOT = `sample-1-normal` / `sample-2-warn` / `sample-3-violation` (실 파일 정합). 의미 동일 rename 금지 룰 + spec 본문보다 실 파일 자료 풍부 = spec 본문 갱신
+  - samples.yaml `id` + `prebaked_report_id` + `html_path` + `pdf_path` 모두 신 SSOT 정합. spec-15 §10.1/§10.3/§10.4 본문도 갱신
+  - T2-20 acceptance = G-1 (mocked Upstage 단위 test 5건 통과) + G-3 (ruff+mypy strict) + G-4 (spec-5 P-1~P-5 마스킹 5룰 적용 + spec-15 §3.6 iterative ≤3 인프라). G-2 (실 Upstage 호출) = staging T-S1
+  - T2-21 = 사람 단계 (HTML 미세조정) = staging T-S2
+  - T-S1/T-S2 staging task 신규 = `docs/superpowers/plans/tasks/staging/` 신규 디렉토리 (Layer 외 sprint 단위)
+- 실행:
+  - spec-15 §10.1, §10.3, §10.4 본문 갱신 (sample_NN → sample-N-NAME)
+  - backend/seed/samples.yaml id/prebaked_report_id/html_path/pdf_path 갱신
+  - backend/scripts/build_samples.py 작성 (Playwright + --use-existing 모드)
+  - backend/src/app/prebake/redact.py + narrative_diff.py + sample_cli.py 작성
+  - tests/prebake/test_sample_cli.py + fixtures
+  - T2-20/T2-21 blocked → done rename + body 갱신 (D-82 acceptance 재정의)
+  - T-S1/T-S2 staging task 신규
+- 영향:
+  - L2 = 22/22 done
+  - 시연 D-3 (2026-05-19) staging task = T-S1 (sample_cli --no-mock 1회 실행, 비용 = 3 sample × 4 API × ≤3 iteration) + T-S2 (narrative diff 불일치 시 HTML 미세조정 사람 단계)

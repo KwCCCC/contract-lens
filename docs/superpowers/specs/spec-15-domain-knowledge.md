@@ -373,13 +373,17 @@ dimension 별 1-2 row (연도별 분기 가능). 총 ≈14-20 row. 미가용 dim
 
 ```
 backend/seed/sample_pdfs/
-├── sample_01.pdf           # 정상 IT 신입
-├── sample_02.pdf           # 주의 카페 단시간
-├── sample_03.pdf           # 위법 의심 IT 외주
-└── samples.yaml             # 메타
+├── sample-1-normal.pdf       # 정상 IT 신입
+├── sample-2-warn.pdf         # 주의 카페 단시간
+├── sample-3-violation.pdf    # 위법 의심 IT 외주
+backend/seed/samples.yaml      # 메타
+backend/seed/samples/
+├── sample-1-normal.html      # HTML 원본 (build_samples 입력)
+├── sample-2-warn.html
+└── sample-3-violation.html
 ```
 
-id 는 단순 식별자 (`sample_01` / `sample_02` / `sample_03`). risk tier·narrative 는 `samples.yaml` 의 별도 필드로.
+id 는 risk profile 친화 식별자 (`sample-1-normal` / `sample-2-warn` / `sample-3-violation`). risk tier·narrative 는 `samples.yaml` 의 별도 필드로 (id 와 무관).
 
 ### 10.2 narrative (목표 risk profile)
 
@@ -397,28 +401,28 @@ id 는 단순 식별자 (`sample_01` / `sample_02` / `sample_03`). risk tier·na
 
 ```yaml
 samples:
-  - id: sample_01
+  - id: sample-1-normal
     title: "스타트업 백엔드 정규직 (정상)"
     industry: "IT"
     contract_type: "regular"
     description: "표준에 부합하는 정규직 계약서 예시"
-    prebaked_report_id: "rpt_sample_01"
+    prebaked_report_id: "rpt_sample-1-normal"
     risk_tier: "low"
 
-  - id: sample_02
+  - id: sample-2-warn
     title: "카페 단시간 (주의)"
     industry: "외식"
     contract_type: "part_time"
     description: "수습·주휴·연차 등 표준과 차이가 있는 사례"
-    prebaked_report_id: "rpt_sample_02"
+    prebaked_report_id: "rpt_sample-2-warn"
     risk_tier: "medium"
 
-  - id: sample_03
+  - id: sample-3-violation
     title: "IT 외주 (위법 의심)"
     industry: "IT"
     contract_type: "fixed_term"
     description: "경업금지·위약 등 법령 위반 의심 조항 포함 사례"
-    prebaked_report_id: "rpt_sample_03"
+    prebaked_report_id: "rpt_sample-3-violation"
     risk_tier: "high"
 ```
 
@@ -430,8 +434,8 @@ samples:
 
 절차:
 
-1. `scripts/sample_html/sample_01.html` ~ `sample_03.html` 에 sample 3건 HTML 작성 (Tailwind / 단순 CSS)
-2. `scripts/build_samples.py` 가 Playwright headless Chromium 실행 → 각 HTML → PDF
+1. `backend/seed/samples/sample-{1-normal,2-warn,3-violation}.html` 에 sample 3건 HTML 작성 (Tailwind / 단순 CSS)
+2. `backend/scripts/build_samples.py` 가 Playwright headless Chromium 실행 → 각 HTML → PDF. dual mode: `--build` (Playwright 실 빌드) / `--use-existing` (기존 PDF 위치에서 복사). default = `--use-existing`
 3. PDF 가 Document Parse 가 안정 처리하는 *정형 구조* 인지 사람이 검토 (헤딩·표 보존)
 4. 검토 통과 시 `backend/seed/sample_pdfs/` commit
 

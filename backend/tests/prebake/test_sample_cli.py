@@ -1,0 +1,132 @@
+"""Sample prebake CLI 단위 test (D-82 acceptance 재정의).
+
+mock 모드만 cover. 실 Upstage 호출 (--no-mock) = staging T-S1.
+"""
+from __future__ import annotations
+
+import json
+
+import pytest
+from sqlalchemy.engine import Engine
+from sqlmodel import Session, select
+
+from app.models.report import Report
+from app.models.sample import Sample
+from app.prebake import narrative_diff, sample_cli
+from app.prebake.narrative_diff import EXPECTED, ExpectedProfile, compute_diff
+from app.prebake.redact import redact_report
+
+
+@pytest.fixture
+def _patch_engine(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> Engine:
+    monkeypatch.setattr(sample_cli, "engine", engine)
+
+    def _init_noop() -> None:
+        # 이미 fixture 에서 create_all 완료
+        return None
+
+    monkeypatch.setattr(sample_cli, "init_db", _init_noop)
+    return engine
+
+
+def test_cli_run_inserts_3_reports(_patch_engine: Engine) -> None:
+    rc = sample_cli.main([])
+    assert rc == 0
+    with Session(_patch_engine) as s:
+        cnt = len(s.exec(select(Report)).all())
+        sample_cnt = len(s.exec(select(Sample)).all())
+    assert cnt == 3
+    assert sample_cnt == 3
+
+
+def test_rerun_only_idempotent(_patch_engine: Engine) -> None:
+    assert sample_cli.main([]) == 0
+    assert sample_cli.main(["--rerun-only"]) == 0
+    with Session(_patch_engine) as s:
+        cnt = len(s.exec(select(Report)).all())
+    assert cnt == 3
+
+
+def test_narrative_diff_pass_for_aligned_sample(_patch_engine: Engine) -> None:
+    assert sample_cli.main([]) == 0
+    with Session(_patch_engine) as s:
+        row = s.exec(select(Report).where(Report.id == "rpt_sample-1-normal")).first()
+        assert row is not None
+        actual = json.loads(row.clean_report)
+    diff = compute_diff("sample-1-normal", actual)
+    assert diff.is_aligned(), diff.mismatches
+
+
+def test_redact_p1_to_p5() -> None:
+    raw = json.dumps(
+        {
+            "cards": [
+                {
+                    "paragraphs": [
+                        {
+                            "text": (
+                                "홍길동 010-1234-5678 123-45-67890 "
+                                "신한은행 110-123-456789 4123-4567-8901-2345"
+                            )
+                        }
+                    ]
+                }
+            ]
+        },
+        ensure_ascii=False,
+    )
+    redacted = redact_report(raw, parties=["홍길동"])
+    # P-1 이름 + P-2 전화 + P-3 사업자/주민번호 + P-4 카드 + P-5 계좌
+    assert "홍길동" not in redacted
+    assert "010-1234-5678" not in redacted
+    assert "123-45-67890" not in redacted
+    assert "4123-4567-8901-2345" not in redacted
+    # 신한은행 의 11자리 숫자열 패턴 시도 — 일부 mask 가능. 적어도 placeholder 존재
+    assert "<" in redacted and "_" in redacted
+
+
+def test_max_3_iterations_then_fail(
+    _patch_engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # mock 매트릭스를 의도적으로 불일치 — sample-1-normal 의 red_max=0 인데
+    # mock_profile severities 가 'red' 만 한 개 들도록 변조하면 fail
+    fake_profile = dict(sample_cli._MOCK_PROFILE)
+    fake_profile["sample-1-normal"] = {
+        "level": "low",
+        "severities": ["red", "green"],  # red_count=1 > red_max=0 + carded<3 = fail
+    }
+    monkeypatch.setattr(sample_cli, "_MOCK_PROFILE", fake_profile)
+    rc = sample_cli.main(["--max-iterations=3"])
+    assert rc != 0
+
+
+def test_expected_matrix_alignment_with_mock_profile() -> None:
+    """spec-15 §10.2 매트릭스 vs sample_cli mock fixture 의 정합 (회귀 가드)."""
+    for sid, profile in sample_cli._MOCK_PROFILE.items():
+        severities = profile["severities"]
+        red = sum(1 for s in severities if s == "red")
+        amber = sum(1 for s in severities if s == "amber")
+        exp: ExpectedProfile = EXPECTED[sid]
+        assert exp.red_count_min <= red <= exp.red_count_max, sid
+        assert exp.amber_count_min <= amber <= exp.amber_count_max, sid
+        assert len(severities) >= exp.carded_clauses_min, sid
+
+
+def test_narrative_diff_format_table() -> None:
+    """format_diff_table 가 PASS/FAIL 행 + mismatch 출력."""
+    aligned = compute_diff(
+        "sample-1-normal",
+        {
+            "risk_summary": {"level": "low"},
+            "clauses": [
+                {"severity": "green"},
+                {"severity": "green"},
+                {"severity": "green"},
+            ],
+        },
+    )
+    out = narrative_diff.format_diff_table([aligned])
+    assert "PASS" in out
+    assert "sample-1-normal" in out

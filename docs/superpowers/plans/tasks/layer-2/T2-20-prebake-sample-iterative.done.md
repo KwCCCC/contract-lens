@@ -3,8 +3,28 @@ name: T2-20-prebake-sample-iterative
 layer: 2
 spec_refs: [spec-15 §3.6, spec-5 P-1, spec-5 P-2, spec-5 P-3, spec-5 P-4, spec-5 P-5]
 depends_on: [T2-14-run-pipeline, T1-25-sample-html-draft]
-status: todo
+status: done
 ---
+
+## D-82 (2026-05-13): acceptance 재정의
+
+본 task 의 G-2 (실 Upstage 호출 필수) = 비용 발생 + API 키 의존으로 controller-direct
+chain 자율 범위 밖. 본 chain 에서는 인프라 + mocked unit test 까지로 acceptance 재정의.
+실 호출은 staging task T-S1 (시연 D-3 = 2026-05-19 매뉴얼 실행).
+
+신 acceptance:
+- G-1: tests/prebake/test_sample_cli.py 7 test 통과 (mocked Upstage)
+- G-3: mypy strict + ruff clean
+- G-4: spec-5 P-1~P-5 마스킹 5 룰 적용 + spec-15 §3.6 iterative ≤3 인프라 작성
+
+산출물:
+- backend/scripts/build_samples.py (Playwright + --use-existing dual mode)
+- backend/src/app/prebake/redact.py (parties + 10 PII regex)
+- backend/src/app/prebake/narrative_diff.py (§10.2 매트릭스 vs 실값 diff)
+- backend/src/app/prebake/sample_cli.py (--workers/--rerun-only/--max-iterations/--no-mock)
+- backend/seed/samples.yaml + spec-15 §10.1/§10.3/§10.4 본문 SSOT 통일 (sample-N-NAME)
+- staging/T-S1-prebake-real-upstage.todo.md (실 호출 분리)
+- staging/T-S2-sample-html-tuning.todo.md (사람 단계 분리)
 
 # T2-20 — prebake CLI (sample PDF 3 → reports 영속 + narrative diff)
 

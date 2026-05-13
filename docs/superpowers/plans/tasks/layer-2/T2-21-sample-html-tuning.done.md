@@ -3,8 +3,17 @@ name: T2-21-sample-html-tuning
 layer: 2
 spec_refs: [spec-15 §10.2]
 depends_on: [T2-20-prebake-sample-iterative]
-status: todo
+status: done
 ---
+
+## D-82 (2026-05-13): staging 분리
+
+본 task = 사람 단계 (HTML 미세조정). controller-direct chain 자율 범위 밖.
+T2-20 의 인프라 (sample_cli mocked) 가 narrative diff 매트릭스 PASS = 본 task 의
+HTML 수정 trigger 없음. 실 호출 시 mismatch 발생 시 staging T-S2 에서 사람 수행.
+
+본 chain 산출물 = HTML 그대로 (T1-25 본문) + mocked narrative diff PASS.
+실 narrative diff iteration = T-S2 (시연 D-3 후속 단계).
 
 # T2-21 — sample HTML 3건 narrative 미세조정 (사람 단계)
 

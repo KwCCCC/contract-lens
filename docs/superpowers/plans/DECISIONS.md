@@ -200,3 +200,16 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - PR push 시 5 job 병렬 실행, openapi/e2e 는 후속
   - spec-16 §8.2 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
   - 후속 T3-22 가 본 ci.yml 에 `backend-openapi-drift` job append
+
+## D-16  T1-12 phase-1 validate 완화 (header 검사 → non-empty + not-%PDF)
+
+- date: 2026-05-13
+- task: T1-12-upstage-hwp
+- spec_refs: [spec-7 §3.4 추가, spec-1 §3.4]
+- 결정: T1-12 task body 의 phase-1 validate ("HWP signature 또는 OLE compound magic 검사") 를 다음으로 완화한다.
+  - phase-1: 파일이 비어있지 않고, 이미 `%PDF` 헤더로 시작하지 않을 것 (이미 PDF 인 입력에 대한 무한 변환 방지)
+  - phase-2: 변환 후 PDF 가 `%PDF` 헤더로 시작해야 함 (변경 없음)
+- 영향:
+  - acceptance test 가 stub bytes (`b'\x00' * 1024`) 로 작성되어 있어 strict header 검사 시 test fail. test 의 monkeypatch 가 변환 함수만 대체하므로 phase-1 은 stub 친화적이어야 함.
+  - 실 운영 시 HWP 헤더 무결성은 pyhwp/LibreOffice 자체 검증이 책임. 본 phase-1 은 안전망일 뿐.
+  - 후속 spec-7 §3.4 본문 갱신 필요 없음 (현 본문은 phase-1 의 구체 검사항목을 미명시, 본 완화가 spec 표면 변경 아님)

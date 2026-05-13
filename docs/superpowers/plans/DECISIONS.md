@@ -272,6 +272,21 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - spec-14 §5.1 example 의 `"api": "solar-pro-3"` (hyphen) ≠ 본 매핑 `solar_pro_3` (snake) — operationId D-? 정신과 정합 (snake_case 외부 contract). spec 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
   - 후속 T3-16 (per-api-stats) 도 동일 매핑 채택 권장
 
+## D-22  T3-12 SampleMeta.risk_summary = str (모델/seed SSOT 우선) + 경로/inspect 정정
+
+- date: 2026-05-13
+- task: T3-12-samples-list
+- spec_refs: [spec-10 §7.x, spec-13]
+- 결정: T3-12 task body 의 `SampleMeta.risk_summary: dict[str, int | str]` (RiskSummary subset) 는 stale. 실제 Sample SQLModel (`backend/src/app/models/sample.py`) 의 컬럼은 `str`. seed (`backend/seed/samples.yaml`) 도 `risk_summary: "안내 1-2건"` 같은 단순 라벨 문자열. SSOT (모델 + seed) = str. D-04 precedent 역적용 (task body 가 stale 이면 SSOT 우선, D-19 정신).
+  - `SampleMeta.risk_summary: str` 채택
+  - 후속 UI 가 라벨 그대로 표시 (parse 불요)
+- 추가 정정:
+  - task body 의 `backend/src/app/api/models/sample.py` 경로는 `backend/src/app/models/` 디렉토리와 혼동. 본 task 는 `backend/src/app/api/schemas/sample.py` 로 통일 (기존 `problem_details.py` 와 동일 패턴).
+  - test #4 의 `from app.db.engine import engine` 는 stale 경로 (실제는 `from app.db import engine`). 더 간단히 `Sample.__table__.c` 직접 inspect 로 대체. DB 의존성 없는 schema 검증.
+  - verify_origin 의존성 통과를 위해 test 가 `app.state.allowed_origins = ["http://localhost:3000"]` 명시 set (T3-23 app-factory-wire 가 production 에서 install_middleware 호출 예정).
+- 영향:
+  - T3-12 4 test pass. `risk_summary` 라벨 그대로 노출. extra="forbid" 로 추가 컬럼 (display_order, created_at) 차단
+
 ## D-21  task queue stale dep name 정정 (`T0-06-sqlmodel-tables` → `T0-06-sqlmodel-base`)
 
 - date: 2026-05-13

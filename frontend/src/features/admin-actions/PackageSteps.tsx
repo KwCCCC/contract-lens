@@ -1,10 +1,27 @@
 import { useState } from "react";
+import { FileDown } from "lucide-react";
 
-const STEPS = [
+interface FormFile {
+  label: string;
+  filename: string;
+  ext: string;
+}
+
+const STEPS: {
+  id: string;
+  title: string;
+  duration: string;
+  forms?: FormFile[];
+  items: readonly string[];
+}[] = [
   {
     id: "step1",
     title: "내용증명 발송",
     duration: "1~2일",
+    forms: [
+      { label: "내용증명 표준 양식", filename: "content_certification.hwp", ext: "HWP" },
+      { label: "내용증명 표준 양식", filename: "content_certification.pdf", ext: "PDF" },
+    ],
     items: [
       "양식 다운로드 · 발신/수신 정보 입력",
       "체불 항목·기간·금액 작성",
@@ -26,6 +43,10 @@ const STEPS = [
     id: "step3",
     title: "고용노동부 진정 접수",
     duration: "1~2일",
+    forms: [
+      { label: "고용노동부 진정서 양식", filename: "labor_grievance_complaint.hwp", ext: "HWP" },
+      { label: "고용노동부 진정서 양식", filename: "labor_grievance_complaint.pdf", ext: "PDF" },
+    ],
     items: [
       "관할 지방고용노동청 확인",
       "진정서 양식 다운로드 + 본문 작성",
@@ -43,7 +64,7 @@ const STEPS = [
       "간이대지급금 신청 검토 (필요 시)",
     ],
   },
-] as const;
+];
 
 function useStepChecks(token: string) {
   const [checks, setChecks] = useState<Record<string, boolean>>(() => {
@@ -94,6 +115,22 @@ export function PackageSteps({ token }: PackageStepsProps) {
             </div>
           </summary>
           <div className="bg-white border border-t-0 border-slate-200 rounded-b-lg px-5 pb-5 pt-4">
+            {step.forms && (
+              <div className="flex flex-wrap gap-2 mb-4">
+                {step.forms.map(f => (
+                  <a
+                    key={f.filename}
+                    href={`/forms/${f.filename}`}
+                    download
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-slate-300 rounded-md text-xs font-medium text-slate-700 hover:bg-slate-50 hover:border-cta-500 transition-colors"
+                  >
+                    <FileDown className="h-3.5 w-3.5" />
+                    <span>{f.label}</span>
+                    <span className="font-mono text-[10px] text-slate-500 uppercase tracking-wider">{f.ext}</span>
+                  </a>
+                ))}
+              </div>
+            )}
             <ul className="space-y-3">
               {step.items.map((item, ii) => {
                 const mapKey = `${step.id}.${ii}`;

@@ -27,3 +27,18 @@ test("restores checked state from localStorage on remount", () => {
   const [checkbox] = screen.getAllByRole("checkbox") as [HTMLElement];
   expect(checkbox).toBeChecked();
 });
+
+test("download chip href points to forms path", () => {
+  render(<PackageSteps token="abc" />);
+  const chips = screen.getAllByText(/내용증명 표준 양식/);
+  const link = (chips[0] as HTMLElement).closest("a")!;
+  expect(link.getAttribute("href")).toBe("/forms/content_certification.hwp");
+  expect(link.hasAttribute("download")).toBe(true);
+});
+
+test("step3 has 진정서 download chip", () => {
+  render(<PackageSteps token="abc" />);
+  const summary = screen.getByText(/고용노동부 진정 접수/).closest("summary");
+  fireEvent.click(summary!);
+  expect(screen.getAllByText(/고용노동부 진정서 양식/).length).toBeGreaterThan(0);
+});

@@ -14,10 +14,11 @@ _TOOL_CALL_SYSTEM_SUFFIX = (
     "\n\n## 응답 형식\n"
     "당신은 매 turn 에서 다음 형식의 JSON 객체 하나만 출력합니다:\n"
     '{"type": "tool" | "terminal", "name": <tool_name>, "args": {<key>: <value>}}\n'
-    "- type='tool' : 정보 수집 tool 호출 (해당 turn 의 사용 가능 tool 목록에서 선택)\n"
+    "- type='tool' : 정보 수집 tool 호출 (이번 turn 의 호출 가능 tool 시그니처 목록에서 정확한 이름·인자명 사용)\n"
     "- type='terminal' : 결론 제출 (terminal tool name 호출)\n"
     "- args 는 tool 의 입력 인자 (없으면 {})\n"
     "JSON 외 다른 텍스트 출력 금지. chain-of-thought 노출 금지.\n"
+    "tool 호출 시 시그니처에 적힌 정확한 인자명 사용. 임의로 만든 인자명 사용 금지.\n"
 )
 
 
@@ -25,15 +26,14 @@ def make_solar_chat_caller(timeout_sec: float) -> Callable:
     """messages, tools -> {"type": "tool|terminal", "name": str, "args": dict}"""
 
     async def llm_call(messages: list[dict[str, Any]], tools: list[str]) -> dict[str, Any]:
-        tool_hint = "\n사용 가능 tool: " + ", ".join(tools)
         augmented = list(messages)
         if augmented and augmented[0].get("role") == "system":
             augmented[0] = {
                 **augmented[0],
-                "content": augmented[0]["content"] + _TOOL_CALL_SYSTEM_SUFFIX + tool_hint,
+                "content": augmented[0]["content"] + _TOOL_CALL_SYSTEM_SUFFIX,
             }
         else:
-            augmented.insert(0, {"role": "system", "content": _TOOL_CALL_SYSTEM_SUFFIX + tool_hint})
+            augmented.insert(0, {"role": "system", "content": _TOOL_CALL_SYSTEM_SUFFIX})
 
         try:
             response = await asyncio.wait_for(

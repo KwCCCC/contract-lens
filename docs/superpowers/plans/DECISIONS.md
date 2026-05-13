@@ -1016,3 +1016,54 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T3-23 wiring 시 lifespan 에서 `app.state.session_factory`, `app.state.task_manager`, `app.state.opt_in_store`, `app.state.sse_publisher`, `app.state.chroma`, `app.state.upload_tmp_dir` set. 기존 bm25_indexes 와 동일 패턴
   - T3-08/09/10 router 가 동일 deps 재사용 (get_session_factory 등)
   - task body 본문 갱신 필요 (Tier 3, 마감 후 일괄)
+
+## D-46  T3-08 POST /jobs/{id}/cancel = spec-10 §6.2 + spec-8 §4.3 SSOT, cancel_job helper 활용, 202 빈 body
+
+- date: 2026-05-13
+- task: T3-08-cancel
+- spec_refs: [spec-10 §6.2, spec-8 §4.3]
+- 충돌:
+  - helper API: task body = `mark_cancelled(job_id, session) -> Literal["cancelled","already_terminal","not_found"]` / 실제 = `cancel_job(session_factory, task_manager, job_id) -> CancelResult` (D-38, CancelResult.status: Literal["not_found","cancelled","conflict"])
+  - error code: task body = `job_not_found` / `job_already_terminal` / spec-10 §6.2 + 본 repo ErrorCode = `not_found` / `conflict` (NOT_FOUND / CONFLICT 멤버 신규)
+  - status code: task body = 200 with body / spec-10 §6.2 + spec-8 §4.3 = 202 with empty body (`Response(status_code=202)`)
+  - test 스타일: task body create_app() + 미존재 fixture / 본 chain 룰 = router-level + app.state direct set
+- 결정: spec-10 §6.2 SSOT 채택. `cancel_job` helper 호출 + CancelResult.status 분기. 200 with body 폐기, 202 empty body 채택. ErrorCode 에 NOT_FOUND/CONFLICT 추가
+- 실행:
+  - `api/endpoints/jobs.py` 에 `cancel_job` (router handler) 추가
+  - `app/upstage/errors.py`: ErrorCode 에 NOT_FOUND="not_found" + CONFLICT="conflict" 추가 + _TITLES
+  - tests/api/test_cancel.py 신규 (router-level, app.state pattern)
+- 영향: T3-09/10/11 router 들이 동일 NOT_FOUND/CONFLICT 코드 재사용
+
+## D-47  T3-09 POST /jobs/{id}/opt-in = spec-10 §6.3 SSOT, _commit_opt_in_true/false + store.pop
+
+- date: 2026-05-13
+- task: T3-09-opt-in
+- spec_refs: [spec-10 §6.3, spec-8 §7.3, spec-5 §10]
+- 결정: spec-10 §6.3 본문 SSOT 채택. `OptInBody{opt_in: bool}` Pydantic body. 4 분기:
+  - unknown job → 404 not_found
+  - opt_in=true + store entry None → 410 gone (detail: jobs.status + completed_at)
+  - opt_in=true + store entry exists → `_commit_opt_in_true(session, entry)` + store.pop → 200 empty
+  - opt_in=false → `_commit_opt_in_false(session, job_id)` + store.pop → 200 empty
+- ErrorCode GONE="gone" 추가
+- 영향: lifespan teardown 시 sweeper task 추가 (T3-23 wiring)
+
+## D-48  T3-10 GET /jobs/{id}/result = spec-10 §6.1 + spec-8 §7.5 SSOT, 9 status 매트릭스 분기
+
+- date: 2026-05-13
+- task: T3-10-get-result
+- spec_refs: [spec-10 §6.1, spec-8 §7.5, spec-5 §6.3]
+- 결정: spec-10 §6.1 매트릭스 9 case 그대로 채택. ErrorCode TOO_EARLY="too_early" 추가
+  1. unknown → 404 not_found
+  2. queued/running → 425 too_early
+  3. failed/cancelled → 410 gone (detail: last_error_type/stage)
+  4. done + report_id NOT NULL → 200 ReportResponse from Report.clean_report (Tier 1 or opt_in=true)
+  5. done + opt_in_store entry exists → 200 restore_report_for_live(entry.clean_report, entry.parties)
+  6. done + opt_in_store None + report_id NULL → 410 gone (opt_in=false or timeout)
+- 영향: GET /reports/{id} (T3-11) 가 별도 endpoint — sample 의 prebake report ID 조회
+
+## D-49  T3-11 GET /reports/{id} = spec-10 §7.1 SSOT
+
+- date: 2026-05-13
+- task: T3-11-get-reports
+- spec_refs: [spec-10 §7.1]
+- 결정: spec-10 §7.1 본문 SSOT. `session.get(Report, report_id)` → None 404 / 200 ReportResponse.model_validate_json(row.clean_report)

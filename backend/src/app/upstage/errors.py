@@ -14,6 +14,10 @@ class ErrorCode(StrEnum):
     ANALYSIS_NO_CLAUSES = "analysis_no_clauses"
     VALIDATION_ERROR = "validation_error"
     UNSUPPORTED_FORMAT = "unsupported_format"
+    NOT_FOUND = "not_found"
+    CONFLICT = "conflict"
+    GONE = "gone"
+    TOO_EARLY = "too_early"
     INTERNAL_ERROR = "internal_error"
 
 
@@ -29,6 +33,10 @@ _TITLES: dict[ErrorCode, str] = {
     ErrorCode.ANALYSIS_NO_CLAUSES: "분석 가능한 조항을 찾지 못했습니다",
     ErrorCode.VALIDATION_ERROR: "요청이 올바르지 않습니다",
     ErrorCode.UNSUPPORTED_FORMAT: "지원하지 않는 파일 형식입니다",
+    ErrorCode.NOT_FOUND: "찾을 수 없습니다",
+    ErrorCode.CONFLICT: "이미 종료된 분석입니다",
+    ErrorCode.GONE: "분석 결과가 없습니다",
+    ErrorCode.TOO_EARLY: "분석이 진행 중입니다",
     ErrorCode.INTERNAL_ERROR: "내부 오류",
 }
 

@@ -99,7 +99,7 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - 데모 시연에서 HWP 업로드 시나리오 제외, PDF 3건만 사용
   - spec-7 본문 갱신은 마감 후 별도 처리 (Tier 3 격상 가능성)
 
-## D-07  T0-07 acceptance test 의 `sqlite3 ... "PRAGMA foreign_keys;" → 1` 게이트 제외
+## D-08  T0-07 acceptance test 의 `sqlite3 ... "PRAGMA foreign_keys;" → 1` 게이트 제외
 
 - date: 2026-05-13
 - task: T0-07-alembic-init

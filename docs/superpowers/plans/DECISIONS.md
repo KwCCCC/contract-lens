@@ -1264,3 +1264,28 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-09 stage-progress 가 catchUpPending 5초 timeout 책임 (reducer state 또는 별도 hook)
   - generated events.zod.ts 의 z.any() degenerate 는 별도 후속 task 또는 codegen 개선으로 처리 (현재는 sse_malformed 가 JSON.parse 실패 시에만 발동)
 
+## D-59  T4-04 tier1-fake = spec-13 §10 SSOT (state-driven hook, 10 stage STAGE_PROPORTION, TIER1_FAKE_TICK/DONE events)
+
+- date: 2026-05-13
+- task: T4-04-tier1-fake
+- spec_refs: [spec-13 §10, spec-13 D-4-ε, spec-12 §3.6, spec-10 §5.1.1]
+- 충돌:
+  - (1) Hook signature: task body = `useTierOneFakeStream({ clauses, totalMs, dispatch })` props 객체 / spec-13 §10 SSOT = `useTierOneFakeStream(state: AnalyzeState, dispatch)` 두 positional 인자 (status 가드 + state.reportInline.clauses 직접 사용)
+  - (2) Stage proportion 집합: task body = 6 stage (parsing 0.22 / extracting 0.08 / classifying 0.12 / retrieving 0.35 / comparing 0.18 / finalizing 0.05) / spec-13 §10 = 10 stage (queued 0.025 / format_conversion 0.04 / validate_post_conversion 0.02 / parsing 0.22 / extracting 0.15 / classifying 0.06 / retrieving 0.35 / comparing 0.12 / assembling 0.015 / done 0)
+  - (3) 별도 timing module: task body = `tier1FakeTiming.ts` + `STAGE_RATIO` / `computeStageTimings` 분리 / spec-13 §10 = 단일 파일 inline `STAGE_PROPORTION` + `computeCumulative()` private
+  - (4) dispatch 형식: task body = `{ type: 'fake_clause', clause }` / spec-13 §10 = `{ type: 'TIER1_FAKE_TICK', stage, stageLabel, item?, itemsDone?, itemsTotal? }` + 종료 `{ type: 'TIER1_FAKE_DONE' }`
+  - (5) Sort 기준: task body = `clause_order asc` / spec-13 §10 = `page asc + naturalCompare(id) asc`
+  - (6) TICK_INTERVAL_MS: task body 미정의 / spec-13 §10 = 100ms setInterval (setTimeout chain 아님)
+  - (7) Item label source: ClauseCard 에 `label` field 부재 (spec-10 §5.4 schema) / spec-13 §10 핵심 보장 "(clause_order source) 제13조 같은 의미 라벨" = `label = '제{clause_order}조'` 합성
+  - (8) STAGE_LABEL_FALLBACK import path: spec-13 §10 = `@/i18n/stage-labels` (미존재) / spec-10 §5.1.1 = backend `STAGE_LABELS` 9종. 본 task 가 frontend mirror 생성
+  - (9) `naturalCompare` 정의 부재: spec-13 §10 가 호출 / 본 task 가 `a.localeCompare(b, undefined, {numeric:true})` 로 박제
+- 결정: spec-13 §10 SSOT 완전 채택 (D-04 spec-우선 + D-19 별칭 회피). task body 의 6 stage / fake_clause / clause_order sort 모두 폐기. 부수 산출물 `src/i18n/stage-labels.ts` 신규 (spec-10 §5.1.1 mirror)
+- 실행:
+  - `frontend/src/i18n/stage-labels.ts` = `STAGE_LABEL_FALLBACK: Record<JobStage, string>` (9 stage 한국어 라벨, spec-10 §5.1.1 mirror)
+  - `frontend/src/features/analyze/useTierOneFakeStream.ts` = spec-13 §10 본체 (10-stage STAGE_PROPORTION, computeCumulative, stageAtMs, naturalCompare, TICK_INTERVAL_MS=100, setInterval, TIER1_FAKE_TICK/DONE dispatch, page asc + naturalCompare(id) sort, label = "제{clause_order}조")
+  - `frontend/src/features/analyze/__tests__/useTierOneFakeStream.test.tsx` = 7 시나리오 (status != tier1_fake → no-op, STAGE_PROPORTION 합 = 1.0, ticking 후 stage 진행 검증, retrieving 단계 item dispatch, page asc 정렬, totalMs 도달 시 TIER1_FAKE_DONE, unmount 시 clearInterval)
+- 영향:
+  - T4-09 stage-progress 가 STAGE_LABEL_FALLBACK 동일 mirror import
+  - ClauseCard schema 에 label 미존재 = useTierOneFakeStream 가 clause_order 기반 합성. T4-21 (report-page) 가 동일 합성 규칙 채택 권장 (별도 task 에서 결정)
+  - tier1FakeTiming.ts 별도 파일 = 폐기 (단일 파일 inline)
+

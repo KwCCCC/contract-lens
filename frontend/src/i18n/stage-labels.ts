@@ -1,0 +1,14 @@
+import type { JobStage } from "@/features/analyze/state";
+
+export const STAGE_LABEL_FALLBACK: Record<JobStage, string> = {
+  queued: "분석 요청 접수",
+  format_conversion: "문서 형식 변환 중",
+  validate_post_conversion: "변환 무결성 검증 중",
+  parsing: "표·조항 구조 인식 중",
+  extracting: "근로 조건 항목 추출 중",
+  classifying: "조항 토픽 분류 중",
+  retrieving: "표준조항·판례·업종 통계 매칭 중",
+  comparing: "표준·판례 대비 차이 해석 중",
+  assembling: "분석 리포트 정리 중",
+  done: "분석 완료",
+};

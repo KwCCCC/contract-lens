@@ -1588,3 +1588,32 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-18 report-layout = ComparisonGrid 가 RiskCard AccordionContent 안에서 자동 mount (별도 wiring 불필요)
   - allowlist 함수 = `isAllowedSourceHost(url): boolean` (suffix .go.kr / .or.kr). ALLOWED_HOSTS 명시적 list 미사용 — suffix match 가 더 안전 (D-19 별칭 회피, ALLOWED_HOSTS = `.go.kr`/`.or.kr` suffix rule)
 
+## D-72  T4-17 risk-summary-line = spec-13 §15 SSOT (RiskSummary.lawyer_cta gating, 변협 anchor hardcode, RiskSummaryLine '개 조항 검토' 포맷)
+
+- date: 2026-05-13
+- task: T4-17-risk-summary-line
+- spec_refs: [spec-13 §15.1, spec-13 §15.2, spec-9 §7.1, spec-12 §3.7 LawyerLinkCta]
+- 충돌:
+  - (1) RiskSummaryLine 텍스트 포맷: task body = "총 12 조항 검토 · 위반 3 · 부합 9" / spec-13 §15.1 SSOT = "12개 조항 검토 · 위반 3 (red 1 · amber 2) · 부합 9" — "총 N 조항" vs "N개 조항" + red/amber 세부 표시. 의미 동일 + spec 본문이 더 informative. spec 채택. test 매칭은 raw 텍스트 ("12" / "조항 검토" / "위반 3" / "부합 9") 부분 매칭
+  - (2) Props 이름: task body = `riskSummary` (양쪽) / spec-13 = RiskSummaryLine `summary` + LawyerCTAPanel `riskSummary`. spec 채택 (실제 spec 본문의 prop 이름 그대로)
+  - (3) LawyerCTAPanel render 조건: task body = `red_count + amber_count === 0` → null / spec-13 §15.2 SSOT = `if (!riskSummary.lawyer_cta) return null` (backend gating). lawyer_cta 는 RiskSummary 의 boolean 필드 (openapi SSOT 확인). spec 채택 — backend 가 권장 여부 결정
+  - (4) 클릭 → window.open vs a tag: task body acceptance test = `window.open(URL, '_blank', 'noopener')` spy / spec-13 §15.2 = `<a href="https://www.koreanbar.or.kr/" target="_blank" rel="noreferrer">변협 변호사 검색</a>` (a 태그). spec 채택 — 직접 anchor 가 접근성 + simplicity 강점, window.open spy 는 spec SSOT 와 모순. test 의 검증은 `getByRole('link', { name: /변호사|변협/ })` + `href` 검증으로 변경
+  - (5) 변호사 URL: task body = env `VITE_LAWYER_PARTNER_URL` / spec-13 §15.2 = "https://www.koreanbar.or.kr/" hardcode. spec 채택 (.or.kr 도메인 → D-71 의 isAllowedSourceHost 와 일관)
+  - (6) HeroSummary 통합: spec-13 §15.1 = HeroSummary 가 RiskSummaryLine + UpstageBadges 포함. 본 task scope = RiskSummaryLine + LawyerCTAPanel 만. HeroSummary 자체는 T4-18 report-layout 의 책임 (ReportLayout 안에서 mount). 채택 = spec 그대로, HeroSummary 미생성
+  - (7) UpstageBadges: spec-13 §15.1 의 sub-component. 본 task scope 외 — T4-18 또는 T4-33 demo-polish 에서 추가
+  - (8) RiskSummary 의 total_clauses / green_count / lawyer_cta 등 필드는 openapi SSOT — Clauses 의 red/amber 만 시각 노출되지만 RiskSummary 가 green_count 포함 (옵션 Q 일관)
+- 결정: spec-13 §15.1 + §15.2 SSOT 완전 채택 (D-04 + D-19 + D-71 일관). RiskSummaryLine.props.summary (RiskSummary 객체) / LawyerCTAPanel.props.riskSummary (RiskSummary 객체) + lawyer_cta boolean gating + a 태그 변협 hardcode (.or.kr).
+- 실행:
+  - `frontend/src/features/report/RiskSummaryLine.tsx` = spec §15.1 본체. violation = red_count + amber_count. violation>0 시 raw "(red N · amber M)" 세부 inline, violation=0 시 "위반 0" 단순 표시
+  - `frontend/src/features/report/LawyerCTAPanel.tsx` = spec §15.2 본체. `if (!riskSummary.lawyer_cta) return null`. anchor 'https://www.koreanbar.or.kr/' target=_blank rel=noopener noreferrer. testid 'lawyer-cta-panel' (T4-16 의 LawyerLinkCta 의 'lawyer-cta' 와 구분 — 한 페이지에 둘 다 mount 시 충돌 회피)
+  - `frontend/src/features/report/__tests__/RiskSummaryLine.test.tsx` = 5 test:
+    - (a) total_clauses=12 / red=1 / amber=2 / green=9 → "12" "조항 검토" "위반 3" "부합 9" 표시
+    - (b) red+amber=0 → "위반 0" 표시
+    - (c) lawyer_cta=true → anchor '변협' / href .or.kr 표시 + target=_blank + rel=noopener noreferrer
+    - (d) lawyer_cta=false → CTA 미렌더 (container.firstChild=null)
+    - (e) red+amber=0 + lawyer_cta=true → anchor 표시 (gating 은 lawyer_cta 만으로)
+- 영향:
+  - T4-18 report-layout = HeroSummary + RiskSummaryLine + LawyerCTAPanel 합성. RiskSummaryLine 위에 contract_type_label 제목
+  - T4-21 report-page = ReportLayout (T4-18) 마운트
+  - T4-16 의 LawyerLinkCta (clause 단위 변호사 CTA) 와 T4-17 의 LawyerCTAPanel (report 단위 변호사 CTA) 둘 다 존재 — 한 페이지에 동시 표시 가능 (clause-단위 + report-단위), testid 분리 ('lawyer-cta' vs 'lawyer-cta-panel')
+

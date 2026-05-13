@@ -115,15 +115,20 @@ WORKER. chain mode. CLAUDE.md §10 따라 자율 진행.
 
 1. **task 파일 로드** — claim 파일 `docs/superpowers/plans/tasks/layer-N/<task>.claimed.<worker>.md`. frontmatter `spec_refs` + Goal/Files/Acceptance test/DoD/Implementation pointer 정독
 2. **spec_refs 읽기** — `docs/superpowers/specs/spec-N-*.md` 의 인용 § 만 Read
-3. **TDD** — failing acceptance test 작성 → 구현 → 통과
-4. **DoD 4 게이트** — task 의 Acceptance test + G-1~4 직접 실행 (uv run pytest, ruff, mypy --strict / pnpm test, lint, typecheck)
-5. **commit** (worktree branch 안에서) — `feat(<task>): <한 줄>`. Co-Authored-By/이모지/Generated with Claude Code 절대 금지
-6. **task 파일 rename** — worktree 안에서 `git mv <claim> <done>` + commit `chore(<task>): done`
-7. **다음 task 결정**:
+3. **G-0 spec-sync (claim-time pre-check)** — spec_refs 인용 § 의 핵심 컨트랙트 (class 명·field·signature·discriminator 등) vs task body 의 Acceptance test/Implementation pointer 가 1:1 인지 diff. 불일치 시:
+   - SSOT = spec (task body 폐기) 채택. 근거 = D-04 (스펙 우선) / D-19 (별칭 회피) 정신
+   - `docs/superpowers/plans/DECISIONS.md` 에 D-NN entry 추가 (충돌 list + 결정 + 실행 plan + 영향) → Tier 2 자율 진행
+   - spec 본문 갱신 필요 (Tier 3) 면 즉시 block 처리
+   - 일치하면 entry 미작성, 그대로 4번으로
+4. **TDD** — failing acceptance test 작성 → 구현 → 통과 (test 명은 G-0 채택 결정의 SSOT schema 기준)
+5. **DoD 5 게이트** — task 의 Acceptance test + G-0~4 직접 실행 (G-0 spec-sync 결정 반영 / G-1 test / G-2 / G-3 ruff+mypy --strict / G-4 task body 명시 metric. uv run pytest, ruff, mypy --strict / pnpm test, lint, typecheck)
+6. **commit** (worktree branch 안에서) — `feat(<task>): <한 줄>`. Co-Authored-By/이모지/Generated with Claude Code 절대 금지
+7. **task 파일 rename** — worktree 안에서 `git mv <claim> <done>` + commit `chore(<task>): done`
+8. **다음 task 결정**:
    - `bash <main-repo>/scripts/next-task.sh` 호출 (cwd = worktree 라도 main repo 의 todo 상태 조회). exit 0 + task 출력 = 다음 있음 / exit 1 = 없음
    - 다음 있으면: `git mv <next>.todo.md <next>.claimed.<worker>.md` + commit + 1번으로 돌아감
-   - 다음 없거나 worker 가 stop 결정 (5-8 task 처리 후, 또는 다른 module 진입 시 양보) → 8번으로
-8. **chain 종료** — `bash <main-repo>/scripts/finish-task.sh <첫-task> <worker> done`. main rebase + ff merge + worktree 정리. main 에 multi-task commit 일괄 반영.
+   - 다음 없거나 worker 가 stop 결정 (5-8 task 처리 후, 또는 다른 module 진입 시 양보) → 9번으로
+9. **chain 종료** — `bash <main-repo>/scripts/finish-task.sh <첫-task> <worker> done`. main rebase + ff merge + worktree 정리. main 에 multi-task commit 일괄 반영.
 
 ### chain stop 판단 (worker Tier 1 자율)
 

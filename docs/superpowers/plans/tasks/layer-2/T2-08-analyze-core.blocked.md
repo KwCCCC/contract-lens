@@ -70,3 +70,20 @@ def test_analysis_result_parties_extracted(monkeypatch, tmp_path):
 ## Block reason (worker=controller-direct, 2026-05-13T07:24:58Z)
 
 spec-8 §2.2 SSOT 시그니처 (async, clients: UpstageClients, parties: dict[str,str]) 충돌 + T2-09~12 helper (_classify_dimensions, _run_retrieving, _run_comparing, assemble_report) 가 본 task 호출 site 의 의존. depends_on 순서 잘못 (T2-08 이 T2-09~12 후에 진입해야). Tier 3 block — T2-09~12 완료 후 T2-08 재진입 권장. 사용자 결정 대기.
+
+## Block reason 추가 (controller-direct, 2026-05-13 Cluster B 마무리)
+
+T2-09/10/11/12 done (D-39 cluster B 본문 채택). T2-08 재진입에 필요한 결정 4건:
+
+1. **ParsedDocument → list[ExtractedClause] 변환** — `ParsedDocument.pages[*].paragraphs[]` 를 ExtractedClause (id/clause_text/clause_order/page) 로 펼치는 helper 없음. 위치 후보:
+   - `services/clauses.py` (신규, services/ 컨벤션 정합)
+   - `services/analyze.py` 내부 helper (T2-08 본문)
+   D-39 정신은 spec 본문 SSOT 인데, spec-9 §8 의 `analyze_to_clean_report` 가 `extract_result.clauses` 가정 — 현재 Upstage extract 응답 `ExtractedFields` 는 flat fields 만 갖고 clauses 미보유. 변환 위치/시그니처 결정 필요.
+
+2. **PII pre_mask_for_external 호출 단위** — spec-5 §5.4 가 (text -> masked, mapping) 단일 호출 형태. spec-9 §8 의 `pre_mask_for_external(raw_extract.clauses)` 는 list 입력 가정 (mapping 누적). 두 시그니처 중 어느 쪽 채택할지 결정 필요 (per-clause 호출 + mapping merge vs API 변경).
+
+3. **AnalysisResult.parties 타입** — task body `list[str]` ↔ spec-9 §8 `dict[str, str]` (placeholder ↔ 실제값 매핑). D-39 정신은 spec 본문 → `dict[str, str]` 채택, task body 폐기. 명시 결정 필요.
+
+4. **ContractType classify 호출 site** — spec-9 §8 는 contract_type 결정 후 `build_extract_schema(contract_type)` 로 IE 호출. `app.upstage.classify.classify(file_path)` 와 `app.upstage.schemas.build_extract_schema()` 둘 다 존재 — 호출 순서 = parse → classify → extract.
+
+위 4건 + ParsedDocument 의 paragraph 구조 (content/text/bbox 등) 가 실제 Upstage Document Parse 응답 shape 와 매칭하는지 plan 단계 확인 필요. Tier 3 block 유지. 사용자 결정 후 재진입.

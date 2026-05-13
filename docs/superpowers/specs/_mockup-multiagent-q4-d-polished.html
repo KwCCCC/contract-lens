@@ -1,0 +1,1082 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Q4-D polished — multi-agent system</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=Noto+Serif+KR:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-950: #0B1220;
+    --navy-900: #0F172A;
+    --navy-800: #15203A;
+    --navy-700: #1E293B;
+    --navy-500: #334155;
+    --slate-600: #475569;
+    --slate-500: #64748B;
+    --slate-400: #94A3B8;
+    --slate-300: #CBD5E1;
+    --slate-200: #E2E8F0;
+    --slate-150: #EAEFF5;
+    --slate-100: #F1F5F9;
+    --slate-50:  #F8FAFC;
+    --paper:     #FAFBFD;
+    --blue-800:  #075985;
+    --blue-700:  #0369A1;
+    --blue-600:  #0284C7;
+    --blue-200:  #BAE6FD;
+    --blue-100:  #E0F2FE;
+    --blue-50:   #F0F9FF;
+    --red-700:   #B91C1C;
+    --red-100:   #FEE2E2;
+    --red-50:    #FEF2F2;
+    --amber-700: #A16207;
+    --amber-100: #FEF3C7;
+    --amber-50:  #FEFCE8;
+    --emerald-700:#047857;
+    --emerald-100:#D1FAE5;
+    --emerald-50:#ECFDF5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--paper);
+    color: var(--navy-900);
+    line-height: 1.55;
+    font-feature-settings: "ss01", "tnum";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    position: relative;
+    overflow-x: hidden;
+  }
+  /* film grain */
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse at top, rgba(15,23,42,0.04), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(3,105,161,0.025), transparent 50%);
+    z-index: 0;
+  }
+  body::after {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    opacity: 0.4;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.05  0 0 0 0 0.09  0 0 0 0 0.16  0 0 0 0.05 0'/></filter><rect width='200' height='200' filter='url(%23n)'/></svg>");
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 88px 40px 120px;
+  }
+
+  /* ── HERO ───────────────────────────────────────────── */
+  .hero {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 64px;
+    align-items: center;
+    margin-bottom: 88px;
+    padding-bottom: 56px;
+    border-bottom: 1px solid var(--slate-200);
+  }
+  @media (max-width: 980px) { .hero { grid-template-columns: 1fr; gap: 40px; } }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 26px; height: 1px;
+    background: var(--slate-400);
+  }
+  .eyebrow .serial {
+    color: var(--navy-700);
+    font-weight: 500;
+  }
+
+  .hero h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-weight: 700;
+    font-size: 52px;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin: 0 0 24px;
+    color: var(--navy-900);
+  }
+  .hero h1 em {
+    font-style: normal;
+    color: var(--blue-700);
+    font-weight: 700;
+    position: relative;
+  }
+  .hero h1 em::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 4px;
+    height: 8px;
+    background: var(--blue-100);
+    z-index: -1;
+  }
+  .hero p {
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--slate-600);
+    margin: 0 0 32px;
+    max-width: 480px;
+  }
+
+  .hero-meta {
+    display: flex; gap: 32px;
+    padding-top: 24px;
+    border-top: 1px solid var(--slate-200);
+  }
+  .hero-meta .item .k {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    margin-bottom: 4px;
+  }
+  .hero-meta .item .v {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 22px;
+    color: var(--navy-900);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .hero-meta .item .v small {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--slate-500);
+    margin-left: 4px;
+    font-weight: 400;
+  }
+
+  /* ── NETWORK DIAGRAM ────────────────────────────────── */
+  .network {
+    position: relative;
+    aspect-ratio: 1 / 0.78;
+    padding: 28px;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(2,132,199,0.04) 0%, transparent 60%),
+      linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+    border: 1px solid var(--slate-200);
+    border-radius: 16px;
+    box-shadow:
+      0 1px 0 rgba(15,23,42,0.04),
+      0 24px 48px -16px rgba(15,23,42,0.08);
+  }
+  .network-label {
+    position: absolute;
+    top: 18px; left: 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .network-label .live-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    box-shadow: 0 0 0 0 rgba(2,132,199,0.4);
+    animation: livepulse 1.6s ease-out infinite;
+  }
+  @keyframes livepulse {
+    0% { box-shadow: 0 0 0 0 rgba(2,132,199,0.5); }
+    100% { box-shadow: 0 0 0 10px rgba(2,132,199,0); }
+  }
+
+  .network svg { width: 100%; height: 100%; display: block; }
+
+  .node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+  }
+  .node-halo {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .h-1 { width: 84px; height: 84px; background: rgba(15,23,42,0.04); }
+  .h-2 { width: 64px; height: 64px; background: rgba(15,23,42,0.07); }
+  .h-3 { width: 48px; height: 48px; background: rgba(15,23,42,0.10); }
+
+  .node.judge .h-1 { background: rgba(2,132,199,0.06); width: 110px; height: 110px; animation: hpulse 2.4s ease-in-out infinite; }
+  .node.judge .h-2 { background: rgba(2,132,199,0.1); width: 80px; height: 80px; animation: hpulse 2.4s ease-in-out infinite 0.3s; }
+  .node.judge .h-3 { background: rgba(2,132,199,0.16); width: 56px; height: 56px; }
+  @keyframes hpulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+
+  .node-disc {
+    position: relative;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid var(--navy-900);
+    display: grid; place-items: center;
+    z-index: 2;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.12);
+  }
+  .node-disc svg { width: 18px; height: 18px; color: var(--navy-900); }
+  .node.judge .node-disc {
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+  }
+  .node.judge .node-disc svg { color: #fff; }
+
+  .node-tag {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    top: calc(50% + 60px);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    white-space: nowrap;
+  }
+  .node-tag strong {
+    color: var(--navy-900);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12px;
+    text-transform: none;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ── MAIN FLOW ──────────────────────────────────────── */
+  .main-flow {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    gap: 0;
+    align-items: stretch;
+    margin-bottom: 56px;
+  }
+  @media (max-width: 1100px) { .main-flow { grid-template-columns: 1fr; }
+    .flow-arrow { display: none; }
+  }
+
+  .col-header {
+    display: flex; align-items: center; gap: 14px;
+    margin-bottom: 18px;
+  }
+  .step-num {
+    width: 26px; height: 26px;
+    background: var(--navy-900); color: #fff;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; font-weight: 600;
+    flex: 0 0 auto;
+  }
+  .col-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--navy-900);
+  }
+  .col-sub {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-left: auto;
+  }
+
+  /* LIVE STAGE */
+  .stage {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 14px;
+    box-shadow:
+      0 1px 0 rgba(15,23,42,0.04),
+      0 12px 32px -12px rgba(15,23,42,0.1);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .stage-bar {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--slate-200);
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+  }
+  .clause-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--navy-700);
+    background: var(--slate-100);
+    border: 1px solid var(--slate-200);
+    border-radius: 999px;
+    padding: 4px 12px;
+    letter-spacing: 0.02em;
+  }
+  .clause-chip .dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--red-700);
+  }
+  .stage-title {
+    font-size: 13.5px; font-weight: 600;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+  }
+  .progress-cap {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-500);
+  }
+  .progress-cap .ring {
+    width: 14px; height: 14px;
+    border: 1.5px solid var(--slate-200);
+    border-top-color: var(--blue-600);
+    border-radius: 50%;
+    animation: spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .chat {
+    padding: 26px 22px 24px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(15,23,42,0.045) 1px, transparent 0) 0 0 / 20px 20px,
+      linear-gradient(180deg, var(--slate-50) 0%, #fff 100%);
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 480px;
+  }
+  /* connection thread */
+  .thread {
+    position: absolute;
+    left: 37px;
+    top: 40px; bottom: 40px;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--slate-300) 12%, var(--slate-300) 88%, transparent);
+    z-index: 0;
+  }
+
+  .sys-line {
+    text-align: center;
+    margin: 0 0 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+  .sys-line::before, .sys-line::after {
+    content: ""; display: inline-block; vertical-align: middle;
+    width: 52px; height: 1px; background: var(--slate-300);
+    margin: 0 14px;
+  }
+
+  .msg-row {
+    display: flex; gap: 14px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* AVATAR WITH HALO */
+  .avatar-wrap {
+    position: relative;
+    flex: 0 0 38px;
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+  }
+  .avatar-halo {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .avatar-halo.ring1 { width: 60px; height: 60px; }
+  .avatar-halo.ring2 { width: 48px; height: 48px; }
+
+  .avatar {
+    position: relative;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: #fff;
+    border: 1.5px solid var(--navy-900);
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  .avatar svg { width: 16px; height: 16px; }
+
+  .avatar-wrap.a .avatar { border-color: var(--amber-700); color: var(--amber-700); background: #FFFBEB; }
+  .avatar-wrap.a .ring1 { background: var(--amber-100); opacity: 0.35; }
+  .avatar-wrap.a .ring2 { background: var(--amber-100); opacity: 0.55; }
+
+  .avatar-wrap.b .avatar { border-color: var(--blue-700); color: var(--blue-700); background: var(--blue-50); }
+  .avatar-wrap.b .ring1 { background: var(--blue-200); opacity: 0.3; }
+  .avatar-wrap.b .ring2 { background: var(--blue-200); opacity: 0.5; }
+
+  .avatar-wrap.j .avatar { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+  .avatar-wrap.j .ring1 { background: rgba(15,23,42,0.06); }
+  .avatar-wrap.j .ring2 { background: rgba(15,23,42,0.1); }
+
+  .avatar-wrap.v .avatar { border-color: var(--emerald-700); color: var(--emerald-700); background: var(--emerald-50); }
+  .avatar-wrap.v .ring1 { background: var(--emerald-100); opacity: 0.4; }
+  .avatar-wrap.v .ring2 { background: var(--emerald-100); opacity: 0.6; }
+
+  .avatar-wrap.active .ring1 { animation: pulse-ring 1.8s ease-out infinite; }
+  .avatar-wrap.active .ring2 { animation: pulse-ring 1.8s ease-out infinite 0.3s; }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.85); opacity: 0.8; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+
+  .bubble { flex: 1 1 auto; min-width: 0; }
+  .bubble-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .bubble-name {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 13.5px; font-weight: 600;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+  }
+  .bubble-role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .bubble-ts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--slate-400);
+    margin-left: auto;
+    letter-spacing: 0.04em;
+  }
+  .bubble-body {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 4px 14px 14px 14px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--navy-700);
+    line-height: 1.65;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03), 0 2px 8px rgba(15,23,42,0.025);
+  }
+  .bubble-body.judge {
+    background: var(--navy-900);
+    color: #F1F5F9;
+    border-color: var(--navy-900);
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03), 0 8px 24px -8px rgba(15,23,42,0.4);
+  }
+  .ref-d {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--slate-100);
+    padding: 1px 7px;
+    border-radius: 4px;
+    color: var(--navy-700);
+    border: 1px solid var(--slate-200);
+    letter-spacing: 0.01em;
+  }
+  .bubble-body.judge .ref-d {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.12);
+    color: var(--blue-200);
+  }
+  .bubble-body strong { color: var(--navy-900); font-weight: 700; }
+  .bubble-body.judge strong { color: #fff; }
+
+  .tool-call {
+    margin: 8px 0 0;
+    padding: 10px 14px;
+    background: var(--slate-50);
+    border: 1px dashed var(--slate-300);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--slate-600);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tool-call .icn {
+    width: 14px; height: 14px;
+    color: var(--blue-700);
+    flex: 0 0 auto;
+  }
+  .tool-call .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    animation: minipulse 1.2s ease-in-out infinite;
+    margin-left: auto;
+  }
+  @keyframes minipulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .typing-dots {
+    display: inline-flex; gap: 5px; padding: 4px 2px;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--slate-400);
+    animation: bounce 1.3s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* FLOW ARROW */
+  .flow-arrow {
+    display: flex; align-items: center; justify-content: center;
+    color: var(--slate-300);
+    position: relative;
+  }
+  .flow-arrow svg { width: 40px; height: 40px; }
+  .flow-arrow .pulse-dot {
+    position: absolute;
+    width: 6px; height: 6px;
+    background: var(--blue-600); border-radius: 50%;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    animation: travel 2.4s linear infinite;
+  }
+  @keyframes travel {
+    0% { transform: translate(-40px, -50%); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translate(40px, -50%); opacity: 0; }
+  }
+
+  /* RESULT CARD */
+  .card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 14px;
+    box-shadow:
+      0 1px 0 rgba(15,23,42,0.04),
+      0 12px 32px -12px rgba(15,23,42,0.1);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .card-note {
+    padding: 12px 22px;
+    background: var(--blue-50);
+    border-bottom: 1px solid var(--blue-200);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--blue-800);
+    letter-spacing: 0.04em;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .card-note .info {
+    width: 16px; height: 16px;
+    border: 1.5px solid var(--blue-700);
+    border-radius: 50%;
+    display: inline-grid; place-items: center;
+    font-weight: 700; font-size: 10px;
+    color: var(--blue-700);
+    flex: 0 0 auto;
+    font-family: 'Noto Serif KR', serif;
+    line-height: 1;
+  }
+
+  .card-head {
+    padding: 24px 24px 18px;
+    position: relative;
+    display: flex; align-items: flex-start; gap: 18px;
+  }
+  .card-head::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 24px; bottom: 24px;
+    width: 4px;
+    background: linear-gradient(180deg, var(--red-700), #DC2626);
+    border-radius: 0 2px 2px 0;
+  }
+
+  .sev-badge {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--red-50);
+    color: var(--red-700);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1px solid var(--red-100);
+  }
+  .sev-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-700); }
+
+  .head-text { flex: 1 1 auto; }
+  .head-text h2 {
+    margin: 0 0 6px;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 21px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+    color: var(--navy-900);
+  }
+  .head-text .clause-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-500);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .clause-quote {
+    margin: 0 24px 18px;
+    padding: 16px 20px;
+    background:
+      linear-gradient(180deg, var(--slate-50) 0%, #fff 100%);
+    border: 1px solid var(--slate-200);
+    border-left: 3px solid var(--slate-400);
+    border-radius: 0 8px 8px 0;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14.5px;
+    line-height: 1.65;
+    color: var(--navy-700);
+    position: relative;
+  }
+  .clause-quote::before {
+    content: "“";
+    font-family: 'Noto Serif KR', serif;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 0;
+    vertical-align: -16px;
+    color: var(--slate-300);
+    margin-right: 6px;
+  }
+
+  .judge-final {
+    padding: 4px 24px 20px;
+    font-size: 14.5px;
+    line-height: 1.7;
+    color: var(--navy-700);
+  }
+  .judge-final strong { color: var(--navy-900); font-weight: 600; }
+  .judge-final em {
+    font-style: normal;
+    font-weight: 600;
+    background: linear-gradient(180deg, transparent 60%, var(--amber-100) 60%);
+    padding: 0 2px;
+  }
+
+  .data-strip {
+    margin: 0 24px 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--slate-150);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .data-strip .cell {
+    display: flex; flex-direction: column; gap: 4px;
+  }
+  .data-strip .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+  }
+  .data-strip .val {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+  }
+  .data-strip .val small {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    margin-left: 3px;
+    font-weight: 400;
+  }
+
+  .card-foot {
+    border-top: 1px solid var(--slate-200);
+    background: linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+    padding: 14px 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: auto;
+  }
+  .replay-btn {
+    background: var(--navy-900);
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    letter-spacing: -0.005em;
+    transition: background 160ms ease;
+  }
+  .replay-btn:hover { background: var(--navy-800); }
+  .replay-btn svg { width: 12px; height: 12px; }
+
+  .meta-trace {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    letter-spacing: 0.04em;
+  }
+  .meta-trace span + span::before {
+    content: "/";
+    margin: 0 8px;
+    color: var(--slate-300);
+  }
+  .meta-trace strong { color: var(--navy-900); font-weight: 600; }
+
+  /* footer caption */
+  .caption {
+    margin-top: 64px;
+    padding-top: 28px;
+    border-top: 1px solid var(--slate-200);
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .caption strong {
+    color: var(--navy-900);
+    font-weight: 600;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 13px;
+    text-transform: none;
+    letter-spacing: -0.01em;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div>
+      <div class="eyebrow">
+        <span>Q4 · Option D</span>
+        <span class="serial">No. 04 / Polished</span>
+      </div>
+      <h1>네 명의 AI 가<br/><em>한 조항을 두고 토론합니다.</em></h1>
+      <p>법무 시각과 실무 시각을 각각 분석한 뒤, Judge 가 두 의견을 합의하고 Verifier 가 법적 해석 침범을 검사합니다. 사용자는 결정 과정을 처음부터 끝까지 따라볼 수 있습니다.</p>
+      <div class="hero-meta">
+        <div class="item">
+          <div class="k">Agents</div>
+          <div class="v">4 <small>per cell</small></div>
+        </div>
+        <div class="item">
+          <div class="k">Avg latency</div>
+          <div class="v">23.4 <small>s</small></div>
+        </div>
+        <div class="item">
+          <div class="k">Tool calls</div>
+          <div class="v">2 <small>web · stat</small></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NETWORK DIAGRAM -->
+    <div class="network">
+      <div class="network-label">
+        <span class="live-dot"></span>
+        Multi-agent topology · live
+      </div>
+      <svg viewBox="0 0 600 460" preserveAspectRatio="none" style="position:absolute; inset:28px; width:calc(100% - 56px); height:calc(100% - 56px);">
+        <defs>
+          <marker id="arrowdot" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+            <path d="M0,0 L8,5 L0,10 z" fill="#94A3B8"/>
+          </marker>
+          <marker id="arrowdotblue" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+            <path d="M0,0 L8,5 L0,10 z" fill="#0369A1"/>
+          </marker>
+        </defs>
+        <!-- A → Judge -->
+        <path d="M 100 160 Q 200 200 280 230" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 4" fill="none" marker-end="url(#arrowdot)"/>
+        <!-- B → Judge -->
+        <path d="M 100 350 Q 200 320 280 280" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="3 4" fill="none" marker-end="url(#arrowdot)"/>
+        <!-- Judge → Verifier -->
+        <path d="M 350 250 Q 430 250 500 250" stroke="#0369A1" stroke-width="1.4" fill="none" marker-end="url(#arrowdotblue)"/>
+      </svg>
+
+      <!-- Nodes -->
+      <div class="node" style="top: 35%; left: 17%;">
+        <div class="node-halo h-1"></div>
+        <div class="node-halo h-2"></div>
+        <div class="node-halo h-3"></div>
+        <div class="node-disc">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="node-tag"><strong>Analyzer A</strong>법무 × 표준</div>
+      </div>
+
+      <div class="node" style="top: 76%; left: 17%;">
+        <div class="node-halo h-1"></div>
+        <div class="node-halo h-2"></div>
+        <div class="node-halo h-3"></div>
+        <div class="node-disc">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="node-tag"><strong>Analyzer B</strong>실무 × 통계+판례</div>
+      </div>
+
+      <div class="node judge" style="top: 55%; left: 50%;">
+        <div class="node-halo h-1"></div>
+        <div class="node-halo h-2"></div>
+        <div class="node-halo h-3"></div>
+        <div class="node-disc">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="node-tag"><strong>Judge</strong>종합 판단</div>
+      </div>
+
+      <div class="node" style="top: 55%; left: 84%;">
+        <div class="node-halo h-1"></div>
+        <div class="node-halo h-2"></div>
+        <div class="node-halo h-3"></div>
+        <div class="node-disc">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="node-tag"><strong>Verifier</strong>법적 해석 검사</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN FLOW -->
+  <section class="main-flow">
+
+    <!-- LEFT: LIVE -->
+    <div>
+      <div class="col-header">
+        <div class="step-num">1</div>
+        <div class="col-title">최초 분석 — 라이브 토론</div>
+        <div class="col-sub">stream · sse</div>
+      </div>
+
+      <div class="stage">
+        <div class="stage-bar">
+          <div class="clause-chip"><span class="dot"></span> §6 · 주 52시간 초과</div>
+          <div class="stage-title">분석 중</div>
+          <div class="progress-cap"><span class="ring"></span> 3 / 4 · 18.1s</div>
+        </div>
+
+        <div class="chat">
+          <div class="thread"></div>
+
+          <div class="sys-line">분석 시작 · 14:23:04</div>
+
+          <!-- Analyzer A -->
+          <div class="msg-row">
+            <div class="avatar-wrap a">
+              <div class="avatar-halo ring1"></div>
+              <div class="avatar-halo ring2"></div>
+              <div class="avatar">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="bubble">
+              <div class="bubble-head">
+                <span class="bubble-name">Analyzer A</span>
+                <span class="bubble-role">법무 × 표준</span>
+                <span class="bubble-ts">+04.2s</span>
+              </div>
+              <div class="bubble-body">
+                표준 근로계약서 <span class="ref-d">§6 ②</span> 는 "근로자 동의 시 <strong>1주 12시간 한도</strong> 내 연장근로 가능" 명시. 본 조항은 한도 표기가 누락되어 표준과 차이.
+              </div>
+            </div>
+          </div>
+
+          <!-- Analyzer B with tool call -->
+          <div class="msg-row">
+            <div class="avatar-wrap b">
+              <div class="avatar-halo ring1"></div>
+              <div class="avatar-halo ring2"></div>
+              <div class="avatar">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="bubble">
+              <div class="bubble-head">
+                <span class="bubble-name">Analyzer B</span>
+                <span class="bubble-role">실무 × 통계+판례</span>
+                <span class="bubble-ts">+12.9s</span>
+              </div>
+              <div class="bubble-body">
+                50인 미만 사업장 표본 <span class="ref-d">n=124</span> 중 한도 미기재 = <strong>19%</strong>. 유사 분쟁 판례 1건 확인.
+              </div>
+              <div class="tool-call">
+                <svg class="icn" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                tool · search_case_law("연장근로 한도 미기재", limit=5)
+                <span class="dot"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Judge -->
+          <div class="msg-row">
+            <div class="avatar-wrap j">
+              <div class="avatar-halo ring1"></div>
+              <div class="avatar-halo ring2"></div>
+              <div class="avatar">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="bubble">
+              <div class="bubble-head">
+                <span class="bubble-name">Judge</span>
+                <span class="bubble-role">종합 판단</span>
+                <span class="bubble-ts">+18.1s</span>
+              </div>
+              <div class="bubble-body judge">
+                A 의 표준 차이 + B 의 통계 (실무에서도 드뭄, 19%) <strong>합의</strong>. severity = <strong>red</strong>. 한도 명시 권장.
+              </div>
+            </div>
+          </div>
+
+          <!-- Verifier typing -->
+          <div class="msg-row">
+            <div class="avatar-wrap v active">
+              <div class="avatar-halo ring1"></div>
+              <div class="avatar-halo ring2"></div>
+              <div class="avatar">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+            <div class="bubble">
+              <div class="bubble-head">
+                <span class="bubble-name">Verifier</span>
+                <span class="bubble-role">법적 해석 검사 중</span>
+                <span class="bubble-ts">…</span>
+              </div>
+              <div class="bubble-body">
+                <span class="typing-dots"><span></span><span></span><span></span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="flow-arrow">
+      <svg viewBox="0 0 40 40" fill="none">
+        <path d="M6 20h28M26 12l8 8-8 8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="pulse-dot"></span>
+    </div>
+
+    <!-- RIGHT: RESULT -->
+    <div>
+      <div class="col-header">
+        <div class="step-num">2</div>
+        <div class="col-title">분석 종료 — 정리된 카드</div>
+        <div class="col-sub">cached · share-ready</div>
+      </div>
+
+      <div class="card">
+        <div class="card-note">
+          <span class="info">i</span>
+          재방문 · 캐시 진입 시 이 상태로 바로 시작 (라이브 skip)
+        </div>
+
+        <div class="card-head">
+          <div class="sev-badge"><span class="sev-dot"></span> 위험</div>
+          <div class="head-text">
+            <h2>주 52시간 초과 — 연장근로 한도 미기재</h2>
+            <div class="clause-ref">§6 / 근로시간</div>
+          </div>
+        </div>
+
+        <div class="clause-quote">
+          근로자는 회사의 요청에 따라 주 52시간을 초과하여 근로할 수 있으며, 이에 동의한다.
+        </div>
+
+        <div class="judge-final">
+          <strong>표준계약서와 차이가 있습니다.</strong> 표준 근로계약서는 연장근로 동의 시 <em>1주 12시간 한도</em> 명시를 요구하나, 본 조항은 한도 표기가 누락되어 있습니다. 실무 표본에서도 한도 미기재는 드문 편입니다.
+        </div>
+
+        <div class="data-strip">
+          <div class="cell">
+            <div class="lbl">표준 차이</div>
+            <div class="val">한도 누락</div>
+          </div>
+          <div class="cell">
+            <div class="lbl">실무 표본</div>
+            <div class="val">19<small>% / n=124</small></div>
+          </div>
+          <div class="cell">
+            <div class="lbl">유사 판례</div>
+            <div class="val">1<small>건</small></div>
+          </div>
+        </div>
+
+        <div class="card-foot">
+          <button class="replay-btn">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 4v6h6M20 20v-6h-6M5 14a8 8 0 0014.5-3M19 10A8 8 0 004.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            분석 과정 다시 보기
+          </button>
+          <div class="meta-trace">
+            <span>4 agent</span>
+            <span><strong>23.4s</strong></span>
+            <span>verifier PASS</span>
+            <span>v1</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- footer caption -->
+  <div class="caption">
+    <span>Trust &amp; Authority · multi-agent harness</span>
+    <strong>계약돋보기 — 분석은 보여줄 수 있어야 신뢰됩니다.</strong>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Mission section v2 — bento, 핵심만</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root {
+    --ink-900: #0F172A;
+    --ink-800: #15203A;
+    --ink-700: #1E293B;
+    --ink-600: #334155;
+    --ink-500: #475569;
+    --ink-400: #64748B;
+    --ink-300: #94A3B8;
+    --ink-200: #CBD5E1;
+    --ink-150: #DDE3EC;
+    --ink-100: #E2E8F0;
+    --ink-50:  #F1F5F9;
+    --paper:   #FAFBFD;
+    --cta-700: #0369A1;
+    --cta-500: #0284C7;
+    --cta-200: #BAE6FD;
+    --cta-100: #E0F2FE;
+    --cta-50:  #F0F9FF;
+
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--paper);
+    color: var(--ink-900);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "tnum", "ss03";
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 96px 32px 96px;
+  }
+
+  .frame-note {
+    margin: 0 auto 0;
+    max-width: 1080px;
+    padding: 10px 16px;
+    background: var(--cta-100);
+    border: 1px dashed var(--cta-700);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--cta-700);
+    letter-spacing: 0.01em;
+    margin-top: 24px;
+  }
+
+  /* HEAD */
+  .head {
+    margin-bottom: 36px;
+  }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 12px; font-weight: 700;
+    color: var(--ink-500);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .eyebrow::before {
+    content: ""; width: 28px; height: 1px;
+    background: var(--ink-400);
+  }
+  .eyebrow .tag {
+    color: var(--ink-900);
+  }
+  h2 {
+    font-weight: 800;
+    font-size: 34px;
+    line-height: 1.25;
+    letter-spacing: -0.028em;
+    margin: 0;
+    color: var(--ink-900);
+    word-break: keep-all;
+    max-width: 720px;
+  }
+  h2 em {
+    font-style: normal;
+    color: var(--ink-400);
+    font-weight: 800;
+  }
+
+  /* BENTO */
+  .bento {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 14px;
+  }
+  @media (max-width: 880px) {
+    .bento { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 520px) {
+    .bento { grid-template-columns: 1fr; }
+  }
+
+  .tile {
+    padding: 32px 32px 28px;
+    border-radius: 20px;
+    min-height: 220px;
+    display: flex; flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+  .tile .num {
+    font-size: 64px;
+    line-height: 0.95;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-feature-settings: "tnum", "ss03";
+    word-break: keep-all;
+  }
+  .tile .num .unit {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-left: 2px;
+  }
+  .tile .num .qual {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    margin-right: 6px;
+    opacity: 0.6;
+  }
+  .tile .label {
+    font-size: 14.5px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+  }
+
+  /* tile variants */
+  .tile.hero {
+    background: var(--ink-900);
+    color: #fff;
+    grid-column: 1 / 2;
+    grid-row: 1 / 2;
+  }
+  .tile.hero .num { color: #fff; }
+  .tile.hero .label { color: var(--ink-300); }
+
+  .tile.b {
+    background: #fff;
+    border: 1px solid var(--ink-100);
+    color: var(--ink-900);
+    grid-column: 2 / 3;
+    grid-row: 1 / 2;
+  }
+  .tile.b .num { color: var(--ink-900); }
+  .tile.b .label { color: var(--ink-600); }
+
+  .tile.c {
+    background: var(--cta-700);
+    color: #fff;
+    grid-column: 1 / 2;
+    grid-row: 2 / 3;
+  }
+  .tile.c .num { color: #fff; }
+  .tile.c .label { color: rgba(255,255,255,0.78); }
+
+  .tile.d {
+    background: var(--ink-50);
+    color: var(--ink-900);
+    grid-column: 2 / 3;
+    grid-row: 2 / 3;
+  }
+  .tile.d .num { color: var(--ink-900); }
+  .tile.d .label { color: var(--ink-600); }
+
+  /* On smaller screens reset asymmetry */
+  @media (max-width: 880px) {
+    .tile.hero, .tile.b, .tile.c, .tile.d {
+      grid-column: auto; grid-row: auto;
+    }
+    .tile { min-height: 180px; }
+    .tile .num { font-size: 48px; }
+    .tile .num .unit { font-size: 22px; }
+    .tile .num .qual { font-size: 18px; }
+  }
+
+  /* tiny corner index (subtle, optional) */
+  .tile .idx {
+    position: absolute;
+    top: 20px; right: 22px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    opacity: 0.5;
+  }
+  .tile.hero .idx { color: var(--ink-300); }
+  .tile.b .idx { color: var(--ink-400); }
+  .tile.c .idx { color: rgba(255,255,255,0.6); }
+  .tile.d .idx { color: var(--ink-400); }
+
+  /* CLOSING LINE */
+  .closing {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--ink-100);
+    display: flex; justify-content: space-between; align-items: baseline;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .closing p {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--ink-700);
+    letter-spacing: -0.005em;
+    max-width: 680px;
+    word-break: keep-all;
+  }
+  .closing p strong { color: var(--ink-900); font-weight: 700; }
+  .closing .sources {
+    font-size: 11.5px;
+    color: var(--ink-400);
+    letter-spacing: 0.01em;
+    flex-shrink: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="frame-note">
+  v2 · 핵심만 — 헤드라인 + 4 bento tile + 1 line closing. 한계/목표 axis 제거.
+</div>
+
+<main>
+  <section class="container" aria-labelledby="mission-title">
+
+    <header class="head">
+      <div class="eyebrow">
+        <span class="tag">왜 만들었나</span>
+        <span>Problem</span>
+      </div>
+      <h2 id="mission-title">
+        근로계약, 가장 자주 맺지만 <em>가장 무방비합니다.</em>
+      </h2>
+    </header>
+
+    <div class="bento" aria-label="피해 규모">
+
+      <article class="tile hero" aria-labelledby="stat-1">
+        <span class="idx">01</span>
+        <div class="num">2조 678<span class="unit">억 원</span></div>
+        <div class="label" id="stat-1">2025년 임금체불 신고액 · 3년 연속 사상 최대</div>
+      </article>
+
+      <article class="tile b" aria-labelledby="stat-2">
+        <span class="idx">02</span>
+        <div class="num">1만 9,577<span class="unit">건</span></div>
+        <div class="label" id="stat-2">연간 부당해고 구제신청</div>
+      </article>
+
+      <article class="tile c" aria-labelledby="stat-3">
+        <span class="idx">03</span>
+        <div class="num">26.9<span class="unit">%</span></div>
+        <div class="label" id="stat-3">부당해고 인정률 · 4건 중 1건만 인정</div>
+      </article>
+
+      <article class="tile d" aria-labelledby="stat-4">
+        <span class="idx">04</span>
+        <div class="num"><span class="qual">매년</span>50<span class="unit">%↑</span></div>
+        <div class="label" id="stat-4">5인 미만 사업장 사유로 각하</div>
+      </article>
+
+    </div>
+
+    <div class="closing">
+      <p>
+        <strong>계약서 단계에서 차단합니다.</strong> 표준·통계·판례와 조항별로 맞춰 차이만 추려 드립니다. 위법 여부는 가리지 않습니다.
+      </p>
+      <div class="sources">고용노동부 · 중앙노동위원회</div>
+    </div>
+
+  </section>
+</main>
+
+</body>
+</html>

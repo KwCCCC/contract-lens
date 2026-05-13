@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Topology α — transition duration 비교</title>
+<style>
+  :root {
+    --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1;
+    --slate-400:#94a3b8; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155;
+    --slate-900:#0f172a;
+    --emerald-50:#ecfdf5; --emerald-100:#d1fae5; --emerald-500:#10b981; --emerald-600:#059669; --emerald-700:#047857;
+    --navy-700:#1e3a8a; --navy-800:#1e293b; --navy-900:#0f172a;
+    --blue-50:#eff6ff; --blue-100:#dbeafe; --blue-500:#3b82f6; --blue-600:#2563eb;
+    --amber-500:#f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f8fafc; color: #0f172a;
+    padding: 28px; margin: 0;
+  }
+  h1 { font-size: 19px; margin: 0 0 6px; font-weight: 700; }
+  .sub { color: var(--slate-500); font-size: 12.5px; margin-bottom: 20px; line-height: 1.5; }
+
+  .controls {
+    display: flex; gap: 12px; align-items: center;
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 18px;
+  }
+  button.action {
+    background: var(--navy-900); color: #fff;
+    border: 0; border-radius: 8px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 9px 16px; cursor: pointer;
+  }
+  button.action:hover { background: var(--navy-800); }
+  button.action.secondary {
+    background: #fff; color: var(--slate-700); border: 1px solid var(--slate-300);
+  }
+  .state-badge {
+    margin-left: auto; font-size: 12px; color: var(--slate-500);
+    font-variant-numeric: tabular-nums;
+  }
+  .state-badge strong { color: var(--navy-900); font-weight: 700; }
+
+  .grid {
+    display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px;
+  }
+  .panel {
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 14px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  }
+  .panel-head {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--slate-100);
+  }
+  .panel-tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--amber-500);
+  }
+  .panel-tag.recommend { color: var(--emerald-600); }
+  .panel-title {
+    font-size: 13px; font-weight: 700; color: var(--slate-900);
+    font-variant-numeric: tabular-nums;
+  }
+  .panel-desc {
+    font-size: 11px; color: var(--slate-500); margin-left: auto;
+  }
+  .recommend-badge {
+    background: var(--emerald-50); color: var(--emerald-700);
+    font-size: 10px; font-weight: 700; padding: 2px 7px;
+    border-radius: 4px; letter-spacing: 0.04em;
+    margin-left: 6px;
+  }
+
+  .topology-box {
+    background: var(--slate-50); border: 1px solid var(--slate-200);
+    border-radius: 8px; padding: 8px;
+  }
+  .topology-box svg {
+    width: 100%; height: auto; display: block;
+  }
+
+  /* Node base — transition duration 은 패널별 CSS variable 로 주입 */
+  .node .halo {
+    fill: rgba(15, 23, 42, 0.06);
+    opacity: 0;
+    transition: opacity var(--dur, 250ms) ease;
+  }
+  .node.active .halo {
+    opacity: 1;
+    animation: haloPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes haloPulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+  .node .disc {
+    fill: #fff;
+    stroke: var(--slate-300);
+    stroke-width: 1.6;
+    transition: fill var(--dur, 250ms) ease, stroke var(--dur, 250ms) ease;
+  }
+  .node.active .disc { fill: var(--navy-900); stroke: var(--navy-900); }
+  .node.done .disc { fill: var(--emerald-600); stroke: var(--emerald-600); }
+  .node.done.judge .disc { fill: var(--navy-900); stroke: var(--navy-900); }
+  .node .icon-letter {
+    font-size: 11px; font-weight: 700;
+    fill: var(--slate-500);
+    transition: fill var(--dur, 250ms) ease;
+    font-family: Pretendard, monospace;
+  }
+  .node.active .icon-letter,
+  .node.done .icon-letter { fill: #fff; }
+  .node .label {
+    font-size: 10px; fill: var(--slate-600);
+    text-anchor: middle; font-weight: 600;
+    transition: fill var(--dur, 250ms) ease;
+  }
+  .node.active .label,
+  .node.done .label { fill: var(--slate-900); }
+  .node .check-badge {
+    opacity: 0;
+    transition: opacity var(--dur, 250ms) ease;
+  }
+  .node.done .check-badge { opacity: 1; }
+  .edge {
+    stroke: var(--slate-300);
+    stroke-width: 1.6;
+    fill: none;
+    stroke-dasharray: 4 4;
+    transition: stroke var(--dur, 250ms) ease;
+  }
+  .edge.inflight {
+    stroke: var(--blue-500);
+    stroke-dasharray: 6 4;
+    animation: dashFlow 1.5s linear infinite;
+  }
+  .edge.done {
+    stroke: var(--emerald-600);
+    stroke-dasharray: 0;
+  }
+  @keyframes dashFlow {
+    from { stroke-dashoffset: 10; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* per-panel duration */
+  #panel-150 svg { --dur: 150ms; }
+  #panel-250 svg { --dur: 250ms; }
+  #panel-400 svg { --dur: 400ms; }
+  #panel-600 svg { --dur: 600ms; }
+
+  .cell-info {
+    margin-top: 8px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; color: var(--slate-500);
+  }
+  .cell-info strong { color: var(--navy-900); font-weight: 700; }
+  .cell-info .marker {
+    display: inline-block; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--blue-500);
+  }
+
+  .note {
+    margin-top: 22px;
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 14px 18px;
+    font-size: 12.5px; color: var(--slate-700); line-height: 1.7;
+  }
+  .note strong { color: var(--navy-900); }
+  .key {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; background: var(--slate-100); color: var(--slate-700);
+  }
+</style>
+</head>
+<body>
+
+<h1>Topology α (className 토글) — duration 4종 비교</h1>
+<div class="sub">
+  모두 동일 step 입력. 패널별 transition duration 만 다름. cell 1 의 6 step 완료 후 cell 2 진입 시 done → pending 역재생 속도를 비교.
+  <strong>cell 경계 (step 7)</strong> 에서 차이가 가장 극적.
+</div>
+
+<div class="controls">
+  <button class="action" onclick="nextStep()">다음 step</button>
+  <button class="action secondary" onclick="resetSim()">처음부터</button>
+  <button class="action secondary" onclick="autoRun()">자동 진행 (1.2s 간격)</button>
+  <span class="state-badge">cell <strong id="cell-num">1</strong> · step <strong id="step-num">0</strong> / 6</span>
+</div>
+
+<div class="grid">
+
+  <div class="panel" id="panel-150">
+    <div class="panel-head">
+      <span class="panel-tag">duration</span>
+      <span class="panel-title">150ms</span>
+      <span class="panel-desc">snappy</span>
+    </div>
+    <div class="topology-box">
+      <svg viewBox="0 0 800 220" id="svg-150"></svg>
+    </div>
+    <div class="cell-info">
+      <span class="marker"></span>
+      <span>cell <strong id="cell-label-150">1</strong></span>
+      <span style="margin-left:auto;color:var(--slate-400);font-size:10.5px;">거의 즉시 — cue 약함</span>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-250">
+    <div class="panel-head">
+      <span class="panel-tag recommend">duration</span>
+      <span class="panel-title">250ms</span>
+      <span class="recommend-badge">권장</span>
+    </div>
+    <div class="topology-box">
+      <svg viewBox="0 0 800 220" id="svg-250"></svg>
+    </div>
+    <div class="cell-info">
+      <span class="marker"></span>
+      <span>cell <strong id="cell-label-250">1</strong></span>
+      <span style="margin-left:auto;color:var(--slate-400);font-size:10.5px;">UI 표준 — cue 충분, 거짓말 인상 최소</span>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-400">
+    <div class="panel-head">
+      <span class="panel-tag">duration</span>
+      <span class="panel-title">400ms</span>
+      <span class="panel-desc">soft</span>
+    </div>
+    <div class="topology-box">
+      <svg viewBox="0 0 800 220" id="svg-400"></svg>
+    </div>
+    <div class="cell-info">
+      <span class="marker"></span>
+      <span>cell <strong id="cell-label-400">1</strong></span>
+      <span style="margin-left:auto;color:var(--slate-400);font-size:10.5px;">살짝 늘어짐</span>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-600">
+    <div class="panel-head">
+      <span class="panel-tag">duration</span>
+      <span class="panel-title">600ms</span>
+      <span class="panel-desc">sim 기본</span>
+    </div>
+    <div class="topology-box">
+      <svg viewBox="0 0 800 220" id="svg-600"></svg>
+    </div>
+    <div class="cell-info">
+      <span class="marker"></span>
+      <span>cell <strong id="cell-label-600">1</strong></span>
+      <span style="margin-left:auto;color:var(--slate-400);font-size:10.5px;">"되돌아가기" 인상 강함</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <strong>가이드</strong> · 150ms 는 깜빡임에 가깝고 cell 경계 cue 약함. 600ms 는 명백한 reverse-replay 로 거짓말 인상.
+  <strong>250ms</strong> = Material/Tailwind 의 표준 transition (<span class="key">duration-200</span>~<span class="key">duration-300</span>) 사이로,
+  cell 경계 신호는 인지되면서 "되돌아가기" 인상은 최소. 400ms 는 두 인상 사이.<br/>
+  <strong>cell 내부 forward transition</strong> (pending → active → done) 은 별도 — backend event 가 빠르게 연달아 도착할 수 있어 더 짧게 권장 (150ms).
+</div>
+
+<script>
+  const DURS = [150, 250, 400, 600];
+  const SVG_TEMPLATE = `
+    <path class="edge" id="__P__-edge-a" d="M 175 70 Q 280 70 380 105" />
+    <path class="edge" id="__P__-edge-b" d="M 175 150 Q 280 150 380 115" />
+    <path class="edge" id="__P__-edge-j" d="M 425 110 L 635 110" />
+    <g class="node" id="__P__-a" transform="translate(140 70)">
+      <circle class="halo" r="28" />
+      <circle class="disc" r="20" />
+      <text class="icon-letter" text-anchor="middle" dominant-baseline="central">A</text>
+      <g class="check-badge" transform="translate(15 -15)">
+        <circle r="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+        <path d="M -3 0 L -1 2 L 3 -2" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text class="label" y="40">Analyzer A</text>
+    </g>
+    <g class="node" id="__P__-b" transform="translate(140 150)">
+      <circle class="halo" r="28" />
+      <circle class="disc" r="20" />
+      <text class="icon-letter" text-anchor="middle" dominant-baseline="central">B</text>
+      <g class="check-badge" transform="translate(15 -15)">
+        <circle r="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+        <path d="M -3 0 L -1 2 L 3 -2" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text class="label" y="40">Analyzer B</text>
+    </g>
+    <g class="node judge" id="__P__-j" transform="translate(400 110)">
+      <circle class="halo" r="28" />
+      <circle class="disc" r="22" />
+      <text class="icon-letter" text-anchor="middle" dominant-baseline="central">J</text>
+      <g class="check-badge" transform="translate(15 -15)">
+        <circle r="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+        <path d="M -3 0 L -1 2 L 3 -2" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text class="label" y="42">Judge</text>
+    </g>
+    <g class="node" id="__P__-v" transform="translate(660 110)">
+      <circle class="halo" r="28" />
+      <circle class="disc" r="20" />
+      <text class="icon-letter" text-anchor="middle" dominant-baseline="central">V</text>
+      <g class="check-badge" transform="translate(15 -15)">
+        <circle r="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+        <path d="M -3 0 L -1 2 L 3 -2" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <text class="label" y="40">Verifier</text>
+    </g>
+  `;
+
+  function mountSvg(dur) {
+    const svg = document.getElementById(`svg-${dur}`);
+    svg.innerHTML = SVG_TEMPLATE.replace(/__P__/g, `p${dur}`);
+  }
+
+  function applyState(dur, step) {
+    const prefix = `p${dur}`;
+    ["a","b","j","v"].forEach(s => {
+      const el = document.getElementById(`${prefix}-${s}`);
+      if (el) el.classList.remove("active","done");
+    });
+    ["a","b","j"].forEach(s => {
+      const el = document.getElementById(`${prefix}-edge-${s}`);
+      if (el) el.classList.remove("inflight","done");
+    });
+    if (step >= 1) {
+      document.getElementById(`${prefix}-a`).classList.add(step >= 2 ? "done" : "active");
+      document.getElementById(`${prefix}-b`).classList.add(step >= 2 ? "done" : "active");
+      document.getElementById(`${prefix}-edge-a`).classList.add(step >= 2 ? "done" : "inflight");
+      document.getElementById(`${prefix}-edge-b`).classList.add(step >= 2 ? "done" : "inflight");
+    }
+    if (step >= 3) {
+      document.getElementById(`${prefix}-j`).classList.add(step >= 4 ? "done" : "active");
+      document.getElementById(`${prefix}-edge-j`).classList.add(step >= 4 ? "done" : "inflight");
+    }
+    if (step >= 5) {
+      document.getElementById(`${prefix}-v`).classList.add(step >= 6 ? "done" : "active");
+    }
+  }
+
+  let cellIdx = 1;
+  let stepIdx = 0;
+  let autoTimer = null;
+
+  function render() {
+    document.getElementById("cell-num").textContent = cellIdx;
+    document.getElementById("step-num").textContent = stepIdx;
+    DURS.forEach(d => {
+      document.getElementById(`cell-label-${d}`).textContent = cellIdx;
+      applyState(d, stepIdx);
+    });
+  }
+
+  function nextStep() {
+    if (stepIdx < 6) {
+      stepIdx++;
+    } else {
+      cellIdx++;
+      stepIdx = 0;
+    }
+    render();
+  }
+
+  function resetSim() {
+    if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+    cellIdx = 1; stepIdx = 0;
+    render();
+  }
+
+  function autoRun() {
+    if (autoTimer) {
+      clearInterval(autoTimer); autoTimer = null;
+      return;
+    }
+    autoTimer = setInterval(nextStep, 1200);
+  }
+
+  DURS.forEach(mountSvg);
+  render();
+</script>
+
+</body>
+</html>

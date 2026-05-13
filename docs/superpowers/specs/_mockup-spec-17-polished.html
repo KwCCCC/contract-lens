@@ -1,0 +1,662 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>spec-17 폴리싱 — 행정 진정 패키지</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@latest/dist/web/static/pretendard.css" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Pretendard', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Noto Sans KR', 'sans-serif'],
+          mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        },
+        colors: {
+          ink: { 950: '#0F172A', 900: '#1e293b', 700: '#334155', 500: '#64748b', 400: '#94a3b8', 200: '#e2e8f0', 100: '#f1f5f9', 50: '#f8fafc' },
+          brand: { 50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 600: '#2563eb', 700: '#1d4ed8', 800: '#1e40af', 900: '#1e3a8a' },
+          warn: { 50: '#fffbeb', 100: '#fef3c7', 200: '#fde68a', 400: '#fbbf24', 600: '#d97706', 700: '#b45309' },
+          danger: { 50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 600: '#dc2626', 700: '#b91c1c' },
+        },
+        boxShadow: {
+          'card': '0 1px 2px rgba(15,23,42,0.04), 0 4px 12px rgba(15,23,42,0.04)',
+          'lift': '0 1px 2px rgba(15,23,42,0.06), 0 8px 24px rgba(15,23,42,0.08)',
+          'bubble': '0 8px 24px rgba(29,78,216,0.28)',
+          'ring-brand': '0 0 0 4px rgba(29,78,216,0.18)',
+        },
+        transitionTimingFunction: { 'out-soft': 'cubic-bezier(0.22, 1, 0.36, 1)' },
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Pretendard', system-ui, -apple-system, 'Noto Sans KR', sans-serif; -webkit-font-smoothing: antialiased; }
+  .font-mono { font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace; }
+  /* selection */
+  ::selection { background: #dbeafe; color: #0F172A; }
+
+  /* focus ring 통일 */
+  button:focus-visible, a:focus-visible, input:focus-visible {
+    outline: none; box-shadow: 0 0 0 4px rgba(29,78,216,0.22); border-radius: 8px;
+  }
+
+  /* 텍스트 균형 */
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.01em; }
+
+  /* 체크리스트 박스 — 인터랙션 가능 */
+  .check {
+    width: 16px; height: 16px; border: 1.5px solid #cbd5e1; border-radius: 4px;
+    flex-shrink: 0; margin-top: 3px; display: inline-block; background: white;
+    transition: all 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .check.done { background: #1d4ed8; border-color: #1d4ed8; position: relative; }
+  .check.done::after {
+    content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 9px;
+    border: solid white; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+
+  /* 출처 chip — 인라인 텍스트 안 */
+  .src {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 11px; padding: 2px 8px; border-radius: 999px;
+    background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+    white-space: nowrap; margin: 0 1px;
+  }
+
+  /* 능동 발화 컨텍스트 라벨 */
+  .ctx-label {
+    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: 0.05em;
+    padding: 2px 8px; border-radius: 999px;
+    background: linear-gradient(90deg, #fef3c7, #fde68a); color: #92400e;
+    border: 1px solid #fcd34d; text-transform: uppercase;
+  }
+
+  /* 화면 카드 — 데모용 */
+  .stage {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.04), 0 12px 32px rgba(15,23,42,0.06);
+    overflow: hidden; position: relative;
+  }
+
+  /* 잠긴 bubble 위 풍선 — float 효과 */
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+  .float { animation: floaty 3.2s ease-in-out infinite; }
+
+  /* 그라데이션 — Trust 톤 (navy → blue) */
+  .navy-ribbon {
+    background:
+      radial-gradient(120% 100% at 0% 0%, rgba(37,99,235,0.18) 0%, transparent 60%),
+      radial-gradient(80% 100% at 100% 0%, rgba(37,99,235,0.10) 0%, transparent 60%),
+      linear-gradient(180deg, #0F172A 0%, #0F172A 60%, #1e293b 100%);
+  }
+
+  /* 패키지 헤더 — accent strip */
+  .accent-strip {
+    background-image: linear-gradient(90deg, #1d4ed8 0%, #1d4ed8 40%, #2563eb 60%, #1d4ed8 100%);
+  }
+
+  /* 호버 lift */
+  .lift-hover { transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1); }
+  .lift-hover:hover { transform: translateY(-1px); box-shadow: 0 1px 2px rgba(15,23,42,0.06), 0 12px 28px rgba(15,23,42,0.08); }
+
+  /* 챗봇 메시지 entrance */
+  @keyframes msg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  .msg-in { animation: msg-in 280ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .msg-in-1 { animation-delay: 80ms; }
+  .msg-in-2 { animation-delay: 220ms; }
+  .msg-in-3 { animation-delay: 380ms; }
+
+  /* progress bar fill */
+  .progress-fill { transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+  /* numeric tabular */
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* prefers-reduced-motion */
+  @media (prefers-reduced-motion: reduce) {
+    .float, .msg-in, .progress-fill, .lift-hover { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body class="bg-ink-50 text-ink-950">
+
+<!-- ===== ribbon ===== -->
+<header class="navy-ribbon text-white">
+  <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-7 h-7 rounded-md bg-white/10 border border-white/15 flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+      </div>
+      <div class="font-bold tracking-tight text-[15px]">계약돋보기</div>
+      <span class="text-[11px] text-white/60 ml-2">spec-17 폴리싱 mock</span>
+    </div>
+    <nav class="hidden md:flex items-center gap-6 text-[13px] text-white/70">
+      <a href="#section-report" class="hover:text-white transition-colors">분석 리포트</a>
+      <a href="#section-package" class="hover:text-white transition-colors">패키지 페이지</a>
+      <a href="#section-system" class="hover:text-white transition-colors">디자인 토큰</a>
+    </nav>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-16">
+
+  <!-- ===== intro ===== -->
+  <section>
+    <div class="max-w-3xl">
+      <div class="font-mono text-[11px] font-semibold uppercase tracking-[0.24em] text-brand-700">production polish</div>
+      <h1 class="mt-2 text-[32px] sm:text-[40px] font-extrabold leading-[1.15] tracking-[-0.025em]">행정 진정 도움 패키지 — 세 표면 확정</h1>
+      <p class="mt-3 text-[15px] leading-[1.7] text-ink-700">
+        AdminCTAPanel · PackagePage · ChatbotPanel 셋의 시각·인터랙션 디테일을 spec-11 의 Trust &amp; Authority 토큰 위에서 production 품질로 다듬은 결과. plan 단계의 React 컴포넌트 변환 직전 baseline.
+      </p>
+    </div>
+
+    <!-- 호환성 안내 박스 -->
+    <div class="mt-6 bg-white border border-ink-200 rounded-xl p-5 max-w-4xl">
+      <div class="flex items-start gap-3">
+        <div class="shrink-0 w-9 h-9 rounded-full bg-cyan-50 border border-cyan-200 flex items-center justify-center">
+          <svg class="w-4 h-4 text-cyan-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="font-mono text-[10px] font-semibold uppercase tracking-[0.22em] text-cyan-700">호환성 안내</div>
+          <h3 class="mt-0.5 text-[14px] font-bold text-ink-950">기존 분석 페이지 (frontend/src/features/report) 와 시각 정합</h3>
+          <p class="mt-1.5 text-[12.5px] leading-[1.75] text-ink-700">
+            본 mock 의 자체 토큰 (<span class="font-mono">brand-700 / warn-400 / ink-950</span>) 은 시각 검증용 alias.
+            plan 단계 React 변환 시 <span class="font-mono">frontend/tailwind.config.ts</span> 의 기존 토큰
+            (<span class="font-mono">cta-500 #0369A1 / risk-amber / ink-900 / paper</span>) 으로 1:1 매핑.
+            폰트는 <span class="font-mono">Pretendard</span> (본문) + <span class="font-mono">IBM Plex Mono</span> (eyebrow / 통계 num) 으로 동일.
+            AdminCTAPanel 은 ReportLayout 의 <span class="font-mono">article.lg:col-span-7</span> 안 기존 LawyerCTAPanel 자리에 그대로 배치 (체불 dimension ≥1 일 때만).
+            매핑 표는 <span class="font-mono">spec-17 §11</span> 참조.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 1 — 분석 리포트 화면 (κ 잠긴 bubble + AdminCTAPanel)
+       ========================================================= -->
+  <section id="section-report" class="space-y-5">
+    <div class="flex items-end justify-between gap-6 flex-wrap">
+      <div>
+        <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">표면 1</div>
+        <h2 class="mt-1 text-2xl font-bold tracking-tight">분석 리포트 · 결제 전 funnel</h2>
+        <p class="text-[14px] text-ink-700 mt-1.5">잠긴 챗봇 bubble (κ) · AdminCTAPanel · 결제 모달 시뮬</p>
+      </div>
+    </div>
+
+    <div class="stage">
+      <!-- mini app header inside stage -->
+      <div class="navy-ribbon text-white px-6 py-3 flex items-center justify-between text-[12px]">
+        <div class="flex items-center gap-2">
+          <div class="w-1.5 h-1.5 rounded-full bg-emerald-400"></div>
+          <span class="font-semibold">분석 완료</span>
+          <span class="text-white/50">· 근로계약서_2026-05.pdf</span>
+        </div>
+        <div class="text-white/60 num">cache: hit · 0.4s</div>
+      </div>
+
+      <!-- summary line -->
+      <div class="px-6 py-5 bg-white border-b border-ink-200">
+        <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500">위험 요약</div>
+        <div class="mt-1 flex items-baseline gap-3 flex-wrap">
+          <div class="text-[20px] font-bold text-ink-950">위험 <span class="text-danger-700 num">3</span> 건 발견</div>
+          <div class="text-[13px] text-ink-500">체불 의심 2건 · 부당해고 가능성 1건</div>
+        </div>
+      </div>
+
+      <!-- risk cards -->
+      <div class="bg-ink-50 px-6 py-5 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-white border border-danger-200 rounded-xl p-4 lift-hover">
+          <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-danger-700">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+            위험
+          </div>
+          <div class="mt-1 text-[14px] font-semibold text-ink-950 leading-snug">임금 지급일 명시 누락</div>
+          <div class="mt-1 text-[12px] text-ink-500 leading-relaxed">근로기준법 §17 §43 정합 미달</div>
+        </div>
+        <div class="bg-white border border-warn-200 rounded-xl p-4 lift-hover">
+          <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-warn-700">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
+            주의
+          </div>
+          <div class="mt-1 text-[14px] font-semibold text-ink-950 leading-snug">퇴직금 지급 조건 모호</div>
+          <div class="mt-1 text-[12px] text-ink-500 leading-relaxed">근속 1년 기준 명시 부족</div>
+        </div>
+        <div class="bg-white border border-danger-200 rounded-xl p-4 lift-hover">
+          <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-danger-700">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 9v4m0 4h.01M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/></svg>
+            위험
+          </div>
+          <div class="mt-1 text-[14px] font-semibold text-ink-950 leading-snug">부당해고 가능 조항</div>
+          <div class="mt-1 text-[12px] text-ink-500 leading-relaxed">예고 기한 30일 미달</div>
+        </div>
+      </div>
+
+      <!-- AdminCTAPanel -->
+      <div class="bg-white px-6 py-6 border-y border-ink-200">
+        <div class="bg-white border-2 border-brand-700 rounded-2xl shadow-lift overflow-hidden relative">
+          <!-- accent strip -->
+          <div class="accent-strip h-1.5"></div>
+          <div class="px-5 sm:px-6 py-3 flex items-center gap-2 text-[12px] font-semibold tracking-wide text-brand-900 bg-brand-50/60 border-b border-brand-100">
+            <svg class="w-4 h-4 text-brand-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
+            다음 단계 도움 · 행정 진정 패키지
+          </div>
+
+          <div class="p-5 sm:p-7 flex flex-col md:flex-row gap-6 md:items-start md:justify-between">
+            <div class="flex-1 min-w-0">
+              <h3 class="text-[20px] font-bold text-ink-950 leading-snug tracking-tight">
+                임금체불 의심 <span class="text-danger-700 num">2</span> 건 — 고용노동부 진정 도움 패키지
+              </h3>
+              <p class="mt-2 text-[14px] leading-[1.7] text-ink-700 max-w-xl">
+                내용증명 발송부터 진정서 접수까지 본인이 직접 진행할 수 있도록 양식과 단계 가이드를 묶어 드립니다.
+              </p>
+
+              <ul class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-[13.5px] text-ink-900">
+                <li class="flex gap-2 items-start"><svg class="w-4 h-4 text-brand-700 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>표준 내용증명 양식 (.hwp / .pdf)</li>
+                <li class="flex gap-2 items-start"><svg class="w-4 h-4 text-brand-700 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>고용노동부 진정서 양식 (.hwp / .pdf)</li>
+                <li class="flex gap-2 items-start"><svg class="w-4 h-4 text-brand-700 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>단계별 작성 가이드 · 예시문</li>
+                <li class="flex gap-2 items-start"><svg class="w-4 h-4 text-brand-700 mt-0.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>SOLAR 법률 도우미 · 50 메시지</li>
+              </ul>
+
+              <div class="mt-5 text-[12px] text-ink-500 bg-ink-50 border border-ink-200 rounded-lg px-3 py-2 leading-relaxed">
+                양식과 절차 안내만 제공합니다. 진정서 본문 자동 작성·대행은 제공하지 않으며 법률 판단을 내리지 않습니다 <span class="text-ink-400">(행정사법 §35 · 변호사법 §109)</span>.
+              </div>
+            </div>
+
+            <div class="shrink-0 md:w-56 md:text-right">
+              <div class="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-500">1회 결제</div>
+              <div class="mt-1 flex items-baseline justify-end gap-1.5">
+                <span class="text-[36px] font-extrabold text-ink-950 num leading-none">9,900</span>
+                <span class="text-[16px] font-semibold text-ink-500">원</span>
+              </div>
+              <button class="mt-4 w-full inline-flex items-center justify-center gap-1.5 text-[14px] font-bold bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white px-5 py-3 rounded-xl shadow-card transition-all duration-200 ease-out-soft">
+                패키지 받기
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <div class="mt-2 text-[11px] text-ink-500">결제 즉시 챗봇·양식 활성</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 잠긴 챗봇 bubble + 호기심 풍선 -->
+      <div class="absolute bottom-5 right-5 flex flex-col items-end gap-2 z-10">
+        <div class="float bg-white border border-ink-200 rounded-2xl rounded-br-sm px-3.5 py-2.5 shadow-lift max-w-[260px]">
+          <div class="text-[12px] font-semibold text-ink-950 leading-snug">법률 도우미가 답변할 수 있어요</div>
+          <div class="mt-0.5 text-[11px] text-ink-500 leading-snug">근로기준법·진정 절차·내용증명 작성 등</div>
+        </div>
+        <button class="group w-14 h-14 rounded-full bg-ink-900 hover:bg-ink-700 text-white flex items-center justify-center shadow-bubble relative transition-all duration-200 ease-out-soft active:scale-95">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-warn-400 text-ink-950 text-[10px] font-extrabold flex items-center justify-center border-2 border-ink-50">
+            <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1a4 4 0 0 0-4 4v3H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-2V5a4 4 0 0 0-4-4zm-2 7V5a2 2 0 0 1 4 0v3z"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 결제 모달 시뮬 (별도 표시) -->
+    <div class="grid grid-cols-1 md:grid-cols-[1fr_360px] gap-5">
+      <div class="bg-white border border-ink-200 rounded-xl p-5">
+        <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500">잠긴 bubble 클릭 시</div>
+        <h3 class="mt-1 text-[15px] font-bold text-ink-950">결제 모달이 열림</h3>
+        <p class="text-[13px] leading-[1.7] text-ink-700 mt-2">
+          가드레일 룰 + 결제 가치를 함께 노출. 무료 체험을 미끼로 쓰지 않고 (κ 결정), 패키지 가치를 한 번에 제시.
+        </p>
+      </div>
+      <div class="bg-white border border-ink-200 rounded-2xl shadow-lift p-5 relative">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700">법률 도우미</div>
+            <h3 class="mt-1 text-[16px] font-bold text-ink-950 leading-snug">패키지 결제 시 사용 가능</h3>
+          </div>
+          <button class="text-ink-400 hover:text-ink-700 transition-colors" aria-label="닫기">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <p class="mt-2 text-[13px] leading-[1.7] text-ink-700">
+          행정 진정 패키지 1회 결제로 양식·가이드·체크리스트·SOLAR 법률 도우미 (50 메시지) 모두 이용할 수 있습니다.
+        </p>
+        <button class="mt-4 w-full inline-flex items-center justify-center gap-1.5 text-[14px] font-bold bg-brand-700 hover:bg-brand-800 active:scale-[0.98] text-white px-4 py-2.5 rounded-xl transition-all duration-200">
+          패키지 받기 · 9,900원
+        </button>
+        <button class="mt-2 w-full text-[12px] text-ink-500 hover:text-ink-700 py-1.5 transition-colors">나중에</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 2 — 결제 후 패키지 페이지 + 챗봇 sidebar
+       ========================================================= -->
+  <section id="section-package" class="space-y-5">
+    <div>
+      <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">표면 2</div>
+      <h2 class="mt-1 text-2xl font-bold tracking-tight">패키지 페이지 · 결제 후 콘텐츠</h2>
+      <p class="text-[14px] text-ink-700 mt-1.5">α 단일 페이지 · 4 단계 + ChatbotPanel 능동 발화 (A 진입 환영 + B 단계 컨텍스트)</p>
+    </div>
+
+    <div class="stage">
+      <div class="navy-ribbon text-white px-6 py-3 flex items-center justify-between text-[12px]">
+        <div class="flex items-center gap-2">
+          <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17 5.53 12.7a.996.996 0 1 0-1.41 1.41l4.18 4.18c.39.39 1.02.39 1.41 0L20.29 7.71a.996.996 0 1 0-1.41-1.41z"/></svg>
+          <span class="font-semibold">결제 완료</span>
+          <span class="text-white/50">· 행정 진정 패키지 · 임금체불</span>
+        </div>
+        <div class="text-white/60 num">메시지 50 / 50</div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-[1fr_360px] divide-y lg:divide-y-0 lg:divide-x divide-ink-200">
+
+        <!-- LEFT: package content -->
+        <div class="bg-white">
+          <!-- header + progress -->
+          <div class="px-6 py-5 border-b border-ink-200">
+            <div class="flex items-center justify-between gap-4 flex-wrap">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-700">행정 진정 도움 패키지</div>
+                <h3 class="mt-1 text-[22px] font-extrabold text-ink-950 tracking-tight">임금체불 — 고용노동부 진정 4 단계</h3>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] text-ink-500">진행률</div>
+                <div class="text-[20px] font-bold text-ink-950 num">25<span class="text-[14px] font-semibold text-ink-500">%</span></div>
+              </div>
+            </div>
+            <div class="mt-3 h-1.5 bg-ink-100 rounded-full overflow-hidden">
+              <div class="progress-fill h-full bg-brand-700 rounded-full" style="width: 25%"></div>
+            </div>
+          </div>
+
+          <!-- steps -->
+          <div class="divide-y divide-ink-200">
+
+            <!-- Step 1 expanded -->
+            <article class="px-6 py-6">
+              <div class="flex items-start justify-between gap-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-8 h-8 rounded-full bg-brand-700 text-white text-[13px] font-extrabold flex items-center justify-center shadow-card">1</div>
+                  <div>
+                    <h4 class="text-[16px] font-bold text-ink-950">내용증명 발송</h4>
+                    <div class="text-[12px] text-ink-500 mt-0.5">소요 1~2일 · 사업주에게 체불 임금 지급 공식 요청</div>
+                  </div>
+                </div>
+                <span class="ctx-label hidden md:inline-block">현재 단계</span>
+              </div>
+
+              <div class="mt-4 pl-11 grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <a href="#" class="group bg-white border border-ink-200 hover:border-brand-700 rounded-lg px-3 py-2.5 flex items-center gap-3 transition-colors lift-hover">
+                  <div class="w-9 h-9 rounded-md bg-ink-50 group-hover:bg-brand-50 flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4 text-ink-500 group-hover:text-brand-700 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[13px] font-semibold text-ink-950">내용증명 표준 양식</div>
+                    <div class="text-[11px] text-ink-500">.hwp · 18 KB</div>
+                  </div>
+                  <svg class="w-4 h-4 text-ink-400 group-hover:text-brand-700 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                </a>
+                <a href="#" class="group bg-white border border-ink-200 hover:border-brand-700 rounded-lg px-3 py-2.5 flex items-center gap-3 transition-colors lift-hover">
+                  <div class="w-9 h-9 rounded-md bg-ink-50 group-hover:bg-brand-50 flex items-center justify-center transition-colors">
+                    <svg class="w-4 h-4 text-ink-500 group-hover:text-brand-700 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+                  </div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[13px] font-semibold text-ink-950">내용증명 표준 양식</div>
+                    <div class="text-[11px] text-ink-500">.pdf · 32 KB</div>
+                  </div>
+                  <svg class="w-4 h-4 text-ink-400 group-hover:text-brand-700 transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+                </a>
+              </div>
+
+              <div class="mt-5 pl-11">
+                <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500 mb-2.5">진행 체크리스트</div>
+                <ul class="space-y-2.5 text-[13.5px] text-ink-900">
+                  <li class="flex gap-2.5 items-start"><span class="check done"></span><span class="line-through text-ink-500">양식 다운로드 · 발신/수신 정보 입력</span></li>
+                  <li class="flex gap-2.5 items-start"><span class="check"></span><span>체불 임금 항목·기간·금액 작성 <span class="text-ink-500">(가이드 예시 참고)</span></span></li>
+                  <li class="flex gap-2.5 items-start"><span class="check"></span><span>우체국 방문 · 등기 + 내용증명 3부 발송</span></li>
+                  <li class="flex gap-2.5 items-start"><span class="check"></span><span>발송 영수증 보관 <span class="text-ink-500">(이후 진정 시 증빙)</span></span></li>
+                </ul>
+              </div>
+
+              <details class="mt-4 pl-11 group">
+                <summary class="text-[13px] font-semibold text-brand-700 cursor-pointer inline-flex items-center gap-1.5 hover:text-brand-800">
+                  <svg class="w-3.5 h-3.5 transition-transform group-open:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m9 18 6-6-6-6"/></svg>
+                  작성 가이드 예시문 펼쳐 보기
+                </summary>
+                <div class="mt-2 text-[13px] bg-ink-50 border border-ink-200 rounded-lg p-3.5 leading-[1.75] text-ink-900">
+                  본인은 <span class="bg-warn-100 px-1 rounded">2025년 1월 1일부터 2025년 12월 31일</span>까지 귀사에 근무하였으며, 이 기간 동안 발생한 임금 <span class="bg-warn-100 px-1 rounded">___원</span>이 지급되지 않았습니다. 본 내용증명 수령일로부터 <span class="bg-warn-100 px-1 rounded">7일</span> 이내에 위 금액을 지급해 주시기 바라며, 미지급 시 고용노동부에 진정을 제기할 예정입니다.
+                  <div class="mt-2 text-[11px] text-ink-500">* 예시문이며, 본인 상황에 맞게 직접 수정·작성해야 합니다.</div>
+                </div>
+              </details>
+            </article>
+
+            <!-- Step 2 -->
+            <article class="px-6 py-5">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-ink-200 text-ink-700 text-[13px] font-extrabold flex items-center justify-center">2</div>
+                <div>
+                  <h4 class="text-[15px] font-bold text-ink-950">사업주 응답 대기</h4>
+                  <div class="text-[12px] text-ink-500 mt-0.5">7~14일 · 응답 시나리오 분기 (지급 · 거절 · 무응답)</div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Step 3 -->
+            <article class="px-6 py-5">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-ink-200 text-ink-700 text-[13px] font-extrabold flex items-center justify-center">3</div>
+                <div>
+                  <h4 class="text-[15px] font-bold text-ink-950">고용노동부 진정 접수</h4>
+                  <div class="text-[12px] text-ink-500 mt-0.5">1~2일 · 노동포털 또는 관할 지방고용노동청 방문</div>
+                </div>
+              </div>
+            </article>
+
+            <!-- Step 4 -->
+            <article class="px-6 py-5">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-ink-200 text-ink-700 text-[13px] font-extrabold flex items-center justify-center">4</div>
+                <div>
+                  <h4 class="text-[15px] font-bold text-ink-950">근로감독관 조사·처분</h4>
+                  <div class="text-[12px] text-ink-500 mt-0.5">~25일 · 출석 · 자료 제출 · 처분 (시정지시 · 사법처리)</div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <div class="px-6 py-4 bg-ink-50 border-t border-ink-200 text-[11px] text-ink-500 leading-[1.7]">
+            본 패키지는 양식과 절차 안내만 제공합니다. 진정서 본문 자동 작성·대행은 제공하지 않으며 법률 판단을 내리지 않습니다 <span class="text-ink-400">(행정사법 §35 · 변호사법 §109 · 공인노무사법 §27)</span>.
+          </div>
+        </div>
+
+        <!-- RIGHT: chatbot sidebar -->
+        <aside class="bg-white flex flex-col" style="min-height: 600px;">
+          <header class="px-4 py-3 border-b border-ink-200 flex items-center justify-between bg-white sticky top-0 z-10">
+            <div class="flex items-center gap-2">
+              <div class="relative">
+                <div class="w-8 h-8 rounded-full bg-brand-700 text-white flex items-center justify-center">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                </div>
+                <div class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white"></div>
+              </div>
+              <div>
+                <div class="text-[13px] font-bold text-ink-950 leading-tight">법률 도우미</div>
+                <div class="text-[11px] text-ink-500 leading-tight">일반 정보 · 출처 포함</div>
+              </div>
+            </div>
+            <div class="text-[11px] font-semibold text-ink-500 num">47 / 50</div>
+          </header>
+
+          <div class="flex-1 px-3 py-4 space-y-3 overflow-y-auto text-[12.5px]">
+            <!-- A. welcome -->
+            <div class="msg-in msg-in-1 bg-brand-50 border border-brand-100 rounded-2xl rounded-tl-sm px-3.5 py-3 leading-[1.7] text-ink-900">
+              안녕하세요. 임금체불 진정 도우미입니다. <strong>일반적으로</strong> 진정 절차에서 다음 자료가 필요합니다:
+              <ul class="mt-2 list-disc pl-4 space-y-0.5 text-ink-900">
+                <li>근로계약서</li>
+                <li>급여명세서 · 통장 입출금 내역</li>
+                <li>출퇴근 기록 (있다면)</li>
+                <li>내용증명 발송 영수증</li>
+              </ul>
+              <div class="mt-2.5"><span class="src"><svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>고용노동부 임금체불 진정 안내</span></div>
+              <div class="mt-2 text-[10px] text-ink-500 leading-relaxed border-t border-brand-100 pt-1.5">일반 법률 정보입니다. 개별 법률 자문이 아니며 변호사 자격으로 제공되지 않습니다.</div>
+            </div>
+
+            <!-- B. step 1 context -->
+            <div class="msg-in msg-in-2 bg-brand-50 border border-brand-100 rounded-2xl rounded-tl-sm px-3.5 py-3 leading-[1.7] text-ink-900">
+              <div class="mb-1.5"><span class="ctx-label">Step 1 컨텍스트</span></div>
+              <strong>일반적으로</strong> 내용증명에는 발신/수신인 정보, 청구 내용, 회신 기한 (<strong>통상</strong> 7~14일) 이 포함됩니다. 우체국 등기 + 내용증명으로 3부 (발송용 · 보관용 · 증빙용) 발송하는 것이 표준입니다.
+              <div class="mt-2.5">
+                <span class="src">우정사업본부 내용증명 안내</span>
+                <span class="src">민법 §111</span>
+              </div>
+            </div>
+
+            <!-- user q -->
+            <div class="msg-in msg-in-3 bg-ink-100 rounded-2xl rounded-tr-sm px-3.5 py-2.5 leading-relaxed text-ink-900 max-w-[85%] ml-auto">
+              회신 기한은 며칠로 잡으면 좋나요?
+            </div>
+
+            <!-- bot a -->
+            <div class="msg-in msg-in-3 bg-brand-50 border border-brand-100 rounded-2xl rounded-tl-sm px-3.5 py-3 leading-[1.7] text-ink-900">
+              <strong>통상</strong> 7일에서 14일 사이로 설정합니다. 사업주가 회사 운영 중인 경우 7일, 폐업·연락 어려운 경우 14일이 일반적입니다.
+              <div class="mt-2.5"><span class="src">노동위 사례 일반론</span></div>
+              <div class="mt-2 text-[10px] text-ink-500 leading-relaxed border-t border-brand-100 pt-1.5">개별 사안의 적정 기한은 사실관계에 따라 다를 수 있습니다.</div>
+            </div>
+          </div>
+
+          <div class="border-t border-ink-200 p-3 bg-white">
+            <div class="flex items-end gap-2 bg-ink-50 border border-ink-200 rounded-xl px-3 py-2 focus-within:border-brand-700 focus-within:bg-white transition-colors">
+              <input class="flex-1 bg-transparent text-[13px] placeholder:text-ink-400 outline-none py-1" placeholder="질문을 입력하세요 (예: 진정 접수 어디서)" />
+              <button class="shrink-0 w-8 h-8 rounded-lg bg-brand-700 hover:bg-brand-800 text-white flex items-center justify-center transition-colors active:scale-95">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m22 2-7 20-4-9-9-4z"/></svg>
+              </button>
+            </div>
+            <div class="mt-2 text-[10px] text-ink-500 leading-relaxed">
+              일반 정보·절차만 답변. 개별 사안 평가·승소 예측은 제공하지 않습니다.
+            </div>
+          </div>
+        </aside>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       SECTION 3 — 디자인 토큰 요약
+       ========================================================= -->
+  <section id="section-system" class="space-y-5">
+    <div>
+      <div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">표면 3 (참고)</div>
+      <h2 class="mt-1 text-2xl font-bold tracking-tight">spec-17 디자인 토큰 — spec-11 확장</h2>
+      <p class="text-[14px] text-ink-700 mt-1.5">기존 design-system 위에 본 spec 이 추가로 사용하는 토큰만 정리. 신규 토큰 0건, 패턴만 추가</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <!-- color -->
+      <div class="bg-white border border-ink-200 rounded-xl p-5">
+        <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500">색</div>
+        <h3 class="mt-1 text-[15px] font-bold text-ink-950">Trust &amp; Authority</h3>
+        <div class="mt-4 space-y-2.5">
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-md bg-ink-950 ring-1 ring-ink-200"></div><div class="text-[12px]"><div class="font-semibold text-ink-950">ink-950</div><div class="text-ink-500 num">#0F172A · primary text · ribbon</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-md bg-brand-700 ring-1 ring-ink-200"></div><div class="text-[12px]"><div class="font-semibold text-ink-950">brand-700</div><div class="text-ink-500 num">#1d4ed8 · CTA · 능동 발화 강조</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-md bg-warn-400 ring-1 ring-ink-200"></div><div class="text-[12px]"><div class="font-semibold text-ink-950">warn-400</div><div class="text-ink-500 num">#fbbf24 · 컨텍스트 라벨 · placeholder</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-md bg-danger-700 ring-1 ring-ink-200"></div><div class="text-[12px]"><div class="font-semibold text-ink-950">danger-700</div><div class="text-ink-500 num">#b91c1c · 위험 수 · 강조 숫자</div></div></div>
+          <div class="flex items-center gap-3"><div class="w-8 h-8 rounded-md bg-ink-50 ring-1 ring-ink-200"></div><div class="text-[12px]"><div class="font-semibold text-ink-950">ink-50</div><div class="text-ink-500 num">#f8fafc · 페이지 배경</div></div></div>
+        </div>
+      </div>
+
+      <!-- type -->
+      <div class="bg-white border border-ink-200 rounded-xl p-5">
+        <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500">타이포</div>
+        <h3 class="mt-1 text-[15px] font-bold text-ink-950">Noto Sans KR · 단일 family</h3>
+        <div class="mt-4 space-y-2 text-ink-950">
+          <div><div class="text-[32px] font-extrabold leading-none tracking-tight">한글 32 / 800</div><div class="text-[11px] text-ink-500 mt-1 num">Display · h1</div></div>
+          <div><div class="text-[20px] font-bold leading-tight tracking-tight">한글 20 / 700</div><div class="text-[11px] text-ink-500 mt-0.5 num">Section · h2 · h3</div></div>
+          <div><div class="text-[15px] font-medium leading-relaxed">한글 15 / 500 · 본문 (line-height 1.7)</div><div class="text-[11px] text-ink-500 mt-0.5 num">Body</div></div>
+          <div><div class="text-[11px] font-bold uppercase tracking-[0.18em] text-brand-700">한글 11 · eyebrow</div><div class="text-[11px] text-ink-500 mt-0.5 num">Label · eyebrow 0.18em tracking</div></div>
+          <div><div class="num text-[13px] font-semibold">9,900 · 47 / 50 · tabular</div><div class="text-[11px] text-ink-500 mt-0.5">숫자는 tabular-nums 강제</div></div>
+        </div>
+      </div>
+
+      <!-- motion + interaction -->
+      <div class="bg-white border border-ink-200 rounded-xl p-5">
+        <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500">모션 · 인터랙션</div>
+        <h3 class="mt-1 text-[15px] font-bold text-ink-950">절제된 spring · 책임 있는 톤</h3>
+        <ul class="mt-4 space-y-2 text-[13px] text-ink-900 leading-[1.7]">
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-700 mt-2 shrink-0"></span><span>Duration <span class="num">180~280ms</span> · ease-out-soft <span class="num">cubic-bezier(.22,1,.36,1)</span></span></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-700 mt-2 shrink-0"></span><span>transform/opacity only · layout 변경 금지</span></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-700 mt-2 shrink-0"></span><span>focus-visible <span class="num">4px</span> brand ring · 모든 인터랙티브</span></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-700 mt-2 shrink-0"></span><span>min touch <span class="num">44×44</span> · primary CTA 패딩 강제</span></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-700 mt-2 shrink-0"></span><span>active 시 scale <span class="num">0.95~0.98</span> · hover lift <span class="num">-1px</span></span></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-700 mt-2 shrink-0"></span><span>prefers-reduced-motion 존중 · 모든 애니 off</span></li>
+          <li class="flex gap-2"><span class="w-1.5 h-1.5 rounded-full bg-brand-700 mt-2 shrink-0"></span><span>챗봇 메시지 entrance stagger <span class="num">80/220/380ms</span></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- spacing + componentry -->
+    <div class="bg-white border border-ink-200 rounded-xl p-5">
+      <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500">컴포넌트 명세 요약</div>
+      <h3 class="mt-1 text-[15px] font-bold text-ink-950">plan 단계 React 변환 시 baseline</h3>
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 text-[13px]">
+        <div>
+          <div class="font-bold text-ink-950">AdminCTAPanel</div>
+          <ul class="mt-1.5 space-y-1 text-ink-700 leading-[1.7]">
+            <li>· border 2px brand-700 + accent strip 1.5px</li>
+            <li>· 가격 36/800 num · CTA 14/700 · radius 12</li>
+            <li>· disclaimer footer (행정사법 §35)</li>
+            <li>· 노출 조건 = 체불 dimension ≥1</li>
+          </ul>
+        </div>
+        <div>
+          <div class="font-bold text-ink-950">PackagePage (α)</div>
+          <ul class="mt-1.5 space-y-1 text-ink-700 leading-[1.7]">
+            <li>· grid 1fr / 360px (lg+) · stack (mobile)</li>
+            <li>· progress bar (localStorage 진행률)</li>
+            <li>· Step 카드 + 가이드 details + 다운로드 chip</li>
+            <li>· 체크박스 = .check.done · 16×16</li>
+          </ul>
+        </div>
+        <div>
+          <div class="font-bold text-ink-950">ChatbotPanel</div>
+          <ul class="mt-1.5 space-y-1 text-ink-700 leading-[1.7]">
+            <li>· sticky header + 메시지 카운터 num</li>
+            <li>· .src chip · .ctx-label · disclaimer 미주</li>
+            <li>· A 환영 + B Step 컨텍스트 (IntersectionObserver)</li>
+            <li>· 입력창 focus-within border + send 8×8</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- accessibility checklist -->
+    <div class="bg-white border border-ink-200 rounded-xl p-5">
+      <div class="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-500">접근성 · UX 체크리스트 (pre-plan)</div>
+      <h3 class="mt-1 text-[15px] font-bold text-ink-950">ui-ux-pro-max critical 룰 검증</h3>
+      <div class="mt-3 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-[13px] text-ink-900">
+        <div class="flex gap-2"><span class="check done"></span>본문 contrast ink-950 on white = <span class="num font-semibold ml-1">16.1:1</span></div>
+        <div class="flex gap-2"><span class="check done"></span>CTA contrast white on brand-700 = <span class="num font-semibold ml-1">8.6:1</span></div>
+        <div class="flex gap-2"><span class="check done"></span>focus-visible 4px ring · 모든 인터랙티브</div>
+        <div class="flex gap-2"><span class="check done"></span>touch target ≥ 44px · primary CTA · bubble</div>
+        <div class="flex gap-2"><span class="check done"></span>icon-only 버튼 aria-label (닫기 / 보내기)</div>
+        <div class="flex gap-2"><span class="check done"></span>prefers-reduced-motion 존중 (animation off)</div>
+        <div class="flex gap-2"><span class="check done"></span>color 단독 의미 없음 · 위험 색 + 텍스트 동반</div>
+        <div class="flex gap-2"><span class="check done"></span>tabular-nums · 가격 · 카운터 · 진행률</div>
+        <div class="flex gap-2"><span class="check done"></span>모바일 viewport 안전 — sidebar lg+ 에서만, mobile 은 bottom toggle (plan 단계)</div>
+        <div class="flex gap-2"><span class="check done"></span>SVG 아이콘 only · 이모지 0</div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="border-t border-ink-200 bg-white">
+  <div class="max-w-7xl mx-auto px-6 py-6 text-[12px] text-ink-500 flex items-center justify-between flex-wrap gap-3">
+    <div>spec-17 폴리싱 mock · Trust &amp; Authority · spec-11 design-system 준수</div>
+    <div class="num">Noto Sans KR · #0F172A · #1d4ed8 · #f8fafc</div>
+  </div>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Topology — cell 전환 시 className 토글 vs key remount</title>
+<style>
+  :root {
+    --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1;
+    --slate-400:#94a3b8; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155;
+    --slate-900:#0f172a;
+    --emerald-50:#ecfdf5; --emerald-100:#d1fae5; --emerald-500:#10b981; --emerald-600:#059669; --emerald-700:#047857;
+    --navy-700:#1e3a8a; --navy-800:#1e293b; --navy-900:#0f172a;
+    --blue-50:#eff6ff; --blue-100:#dbeafe; --blue-500:#3b82f6; --blue-600:#2563eb;
+    --amber-500:#f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f8fafc; color: #0f172a;
+    padding: 32px; margin: 0;
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; font-weight: 700; }
+  .sub { color: var(--slate-500); font-size: 13px; margin-bottom: 24px; line-height: 1.5; }
+
+  .controls {
+    display: flex; gap: 12px; align-items: center;
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 14px 18px; margin-bottom: 24px;
+  }
+  .ctrl-label { font-size: 12px; color: var(--slate-500); margin-right: 8px; }
+  button.action {
+    background: var(--navy-900); color: #fff;
+    border: 0; border-radius: 8px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 9px 16px; cursor: pointer;
+  }
+  button.action:hover { background: var(--navy-800); }
+  button.action.secondary {
+    background: #fff; color: var(--slate-700); border: 1px solid var(--slate-300);
+  }
+  .state-badge {
+    margin-left: auto; font-size: 12px; color: var(--slate-500);
+    font-variant-numeric: tabular-nums;
+  }
+  .state-badge strong { color: var(--navy-900); font-weight: 700; }
+
+  .compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  .panel {
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 14px; padding: 18px 20px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  }
+  .panel-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 12px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--slate-100);
+  }
+  .panel-tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .panel-tag.alpha { color: var(--amber-500); }
+  .panel-tag.beta { color: var(--emerald-600); }
+  .panel-title { font-size: 14px; font-weight: 700; color: var(--slate-900); }
+  .panel-desc {
+    font-size: 11px; color: var(--slate-500); margin-left: auto;
+  }
+
+  .topology-box {
+    background: var(--slate-50); border: 1px solid var(--slate-200);
+    border-radius: 10px; padding: 12px;
+  }
+  .topology-box svg {
+    width: 100%; height: auto; display: block;
+  }
+
+  /* Node base */
+  .node .halo {
+    fill: rgba(15, 23, 42, 0.06);
+    opacity: 0;
+    transition: opacity 600ms ease;   /* alpha 에서 보이는 reverse-replay */
+  }
+  .node.active .halo {
+    opacity: 1;
+    animation: haloPulse 1.6s ease-in-out infinite;
+  }
+  @keyframes haloPulse {
+    0%, 100% { transform: scale(1); opacity: 0.6; }
+    50% { transform: scale(1.15); opacity: 1; }
+  }
+
+  .node .disc {
+    fill: #fff;
+    stroke: var(--slate-300);
+    stroke-width: 1.6;
+    transition: fill 600ms ease, stroke 600ms ease;
+  }
+  .node.active .disc {
+    fill: var(--navy-900);
+    stroke: var(--navy-900);
+  }
+  .node.done .disc {
+    fill: var(--emerald-600);
+    stroke: var(--emerald-600);
+  }
+  .node.done.judge .disc {
+    fill: var(--navy-900);   /* signature node */
+    stroke: var(--navy-900);
+  }
+
+  .node .icon-letter {
+    font-size: 11px; font-weight: 700;
+    fill: var(--slate-500);
+    transition: fill 600ms ease;
+    font-family: Pretendard, monospace;
+  }
+  .node.active .icon-letter,
+  .node.done .icon-letter { fill: #fff; }
+
+  .node .label {
+    font-size: 10px; fill: var(--slate-600);
+    text-anchor: middle; font-weight: 600;
+    transition: fill 600ms ease;
+  }
+  .node.active .label,
+  .node.done .label { fill: var(--slate-900); }
+
+  .node .check-badge {
+    opacity: 0;
+    transform-origin: center;
+    transition: opacity 600ms ease, transform 600ms ease;
+  }
+  .node.done .check-badge { opacity: 1; }
+
+  /* Edge */
+  .edge {
+    stroke: var(--slate-300);
+    stroke-width: 1.6;
+    fill: none;
+    stroke-dasharray: 4 4;
+    transition: stroke 600ms ease, stroke-dasharray 600ms ease, opacity 600ms ease;
+  }
+  .edge.inflight {
+    stroke: var(--blue-500);
+    stroke-dasharray: 6 4;
+    animation: dashFlow 1.5s linear infinite;
+  }
+  .edge.done {
+    stroke: var(--emerald-600);
+    stroke-dasharray: 0;
+  }
+  @keyframes dashFlow {
+    from { stroke-dashoffset: 10; }
+    to { stroke-dashoffset: 0; }
+  }
+
+  /* Cell label below */
+  .cell-info {
+    margin-top: 10px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11.5px; color: var(--slate-500);
+  }
+  .cell-info strong { color: var(--navy-900); font-weight: 700; }
+  .cell-info .marker {
+    display: inline-block; width: 7px; height: 7px;
+    border-radius: 50%; background: var(--blue-500);
+  }
+
+  .note {
+    margin-top: 12px;
+    font-size: 11.5px; color: var(--slate-600);
+    background: var(--slate-50);
+    border-left: 3px solid var(--slate-300);
+    padding: 8px 12px; border-radius: 4px;
+    line-height: 1.5;
+  }
+  .note.alpha-note { border-left-color: var(--amber-500); }
+  .note.beta-note { border-left-color: var(--emerald-600); }
+
+  .legend {
+    margin-top: 28px;
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 16px 20px;
+    font-size: 12.5px; color: var(--slate-700); line-height: 1.7;
+  }
+  .legend strong { color: var(--navy-900); }
+  .legend .key {
+    display: inline-block; padding: 2px 8px; border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; background: var(--slate-100); color: var(--slate-700);
+  }
+</style>
+</head>
+<body>
+
+<h1>Topology — cell 전환 시 className 토글 (α) vs key remount (β)</h1>
+<div class="sub">
+  좌: 동일 SVG instance, agent state 만 reset (className 토글) — <strong style="color:var(--amber-500);">600ms reverse-replay 발생</strong><br/>
+  우: <span class="key">key={cellId}</span> 로 SVG 자체 unmount + remount — <strong style="color:var(--emerald-600);">즉시 pending fresh start</strong><br/>
+  같은 step button 을 누르면 두 패널이 동시에 진행. cell 1 finish → cell 2 시작 전환의 시각 차이를 비교.
+</div>
+
+<div class="controls">
+  <span class="ctrl-label">시뮬레이션</span>
+  <button class="action" id="btn-step" onclick="nextStep()">다음 step</button>
+  <button class="action secondary" onclick="resetSim()">처음부터</button>
+  <span class="state-badge">cell <strong id="cell-num">1</strong> · step <strong id="step-num">0</strong> / 6</span>
+</div>
+
+<div class="compare">
+
+  <!-- ALPHA — className toggle -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-tag alpha">옵션 α</span>
+      <span class="panel-title">className 토글 (동일 instance)</span>
+      <span class="panel-desc">cell 전환 시 done → pending 역재생</span>
+    </div>
+    <div class="topology-box">
+      <svg viewBox="0 0 800 220" id="svg-alpha">
+        <!-- edges -->
+        <path class="edge" id="alpha-edge-a" d="M 175 70 Q 280 70 380 105" />
+        <path class="edge" id="alpha-edge-b" d="M 175 150 Q 280 150 380 115" />
+        <path class="edge" id="alpha-edge-j" d="M 425 110 L 635 110" />
+
+        <!-- Analyzer A -->
+        <g class="node" id="alpha-a" data-id="a" transform="translate(140 70)">
+          <circle class="halo" r="28" />
+          <circle class="disc" r="20" />
+          <text class="icon-letter" text-anchor="middle" dominant-baseline="central">A</text>
+          <g class="check-badge" transform="translate(15 -15)">
+            <circle r="8" fill="#fff" stroke="var(--emerald-600)" stroke-width="1.5"/>
+            <path d="M -3 0 L -1 2 L 3 -2" stroke="var(--emerald-600)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="label" y="40">Analyzer A</text>
+        </g>
+
+        <!-- Analyzer B -->
+        <g class="node" id="alpha-b" data-id="b" transform="translate(140 150)">
+          <circle class="halo" r="28" />
+          <circle class="disc" r="20" />
+          <text class="icon-letter" text-anchor="middle" dominant-baseline="central">B</text>
+          <g class="check-badge" transform="translate(15 -15)">
+            <circle r="8" fill="#fff" stroke="var(--emerald-600)" stroke-width="1.5"/>
+            <path d="M -3 0 L -1 2 L 3 -2" stroke="var(--emerald-600)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="label" y="40">Analyzer B</text>
+        </g>
+
+        <!-- Judge -->
+        <g class="node judge" id="alpha-j" data-id="judge" transform="translate(400 110)">
+          <circle class="halo" r="28" />
+          <circle class="disc" r="22" />
+          <text class="icon-letter" text-anchor="middle" dominant-baseline="central">J</text>
+          <g class="check-badge" transform="translate(15 -15)">
+            <circle r="8" fill="#fff" stroke="var(--emerald-600)" stroke-width="1.5"/>
+            <path d="M -3 0 L -1 2 L 3 -2" stroke="var(--emerald-600)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="label" y="42">Judge</text>
+        </g>
+
+        <!-- Verifier -->
+        <g class="node" id="alpha-v" data-id="verifier" transform="translate(660 110)">
+          <circle class="halo" r="28" />
+          <circle class="disc" r="20" />
+          <text class="icon-letter" text-anchor="middle" dominant-baseline="central">V</text>
+          <g class="check-badge" transform="translate(15 -15)">
+            <circle r="8" fill="#fff" stroke="var(--emerald-600)" stroke-width="1.5"/>
+            <path d="M -3 0 L -1 2 L 3 -2" stroke="var(--emerald-600)" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="label" y="40">Verifier</text>
+        </g>
+      </svg>
+    </div>
+    <div class="cell-info">
+      <span class="marker"></span>
+      <span>현재 cell · <strong id="alpha-cell-label">cell 1</strong></span>
+      <span style="margin-left:auto;color:var(--slate-400);">동일 React instance 유지</span>
+    </div>
+    <div class="note alpha-note">
+      cell 1 → cell 2 전환 시 모든 노드가 <strong>emerald (done) → slate (pending)</strong> 으로 600ms 역재생. 사용자 입장에서 "왜 다 됐던 게 사라지지?" 인지 부담. halo/edge dash 도 fade out 의 잔상이 보임.
+    </div>
+  </div>
+
+  <!-- BETA — key remount -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-tag beta">옵션 β</span>
+      <span class="panel-title">key={cellId} remount</span>
+      <span class="panel-desc">cell 전환 시 unmount + 새 SVG fresh start</span>
+    </div>
+    <div class="topology-box" id="beta-mount">
+      <!-- SVG 가 cell 마다 새로 그려짐 -->
+    </div>
+    <div class="cell-info">
+      <span class="marker"></span>
+      <span>현재 cell · <strong id="beta-cell-label">cell 1</strong></span>
+      <span style="margin-left:auto;color:var(--slate-400);">cell 마다 React unmount + remount</span>
+    </div>
+    <div class="note beta-note">
+      cell 1 → cell 2 전환 시 SVG 자체가 <strong>한 frame 안에 교체</strong>. 직전 cell 의 final state 가 잔상 없이 사라지고 모든 노드 pending 으로 즉시 시작. "다음 cell 시작" 의 visual cue 가 명확.
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <strong>simulation 시퀀스</strong> (한 cell = 6 step)<br/>
+  <span class="key">step 0</span> 진입 — 모두 pending ·
+  <span class="key">step 1</span> A·B active (halo + navy) · edges a→j, b→j inflight ·
+  <span class="key">step 2</span> A·B done (emerald + check) ·
+  <span class="key">step 3</span> Judge active · edge j→v inflight ·
+  <span class="key">step 4</span> Judge done ·
+  <span class="key">step 5</span> Verifier active ·
+  <span class="key">step 6</span> Verifier done → 다음 cell 진입.<br/>
+  <strong>핵심</strong>: step 6 → 다음 cell 의 step 0 전환 시 α 와 β 의 시각 차이가 가장 극적.
+</div>
+
+<script>
+  // Simulation state
+  let cellIdx = 1;
+  let stepIdx = 0;
+  const TOTAL_STEPS = 6;
+
+  function applyStateToNodes(prefix, step) {
+    const ids = ["a","b","j","v"];
+    ids.forEach(s => {
+      const el = document.getElementById(`${prefix}-${s}`);
+      if (!el) return;
+      el.classList.remove("active","done");
+    });
+    const edges = ["a","b","j"];
+    edges.forEach(s => {
+      const el = document.getElementById(`${prefix}-edge-${s}`);
+      if (!el) return;
+      el.classList.remove("inflight","done");
+    });
+
+    if (step >= 1) {
+      document.getElementById(`${prefix}-a`).classList.add(step >= 2 ? "done" : "active");
+      document.getElementById(`${prefix}-b`).classList.add(step >= 2 ? "done" : "active");
+      document.getElementById(`${prefix}-edge-a`).classList.add(step >= 2 ? "done" : "inflight");
+      document.getElementById(`${prefix}-edge-b`).classList.add(step >= 2 ? "done" : "inflight");
+    }
+    if (step >= 3) {
+      document.getElementById(`${prefix}-j`).classList.add(step >= 4 ? "done" : "active");
+      document.getElementById(`${prefix}-edge-j`).classList.add(step >= 4 ? "done" : "inflight");
+    }
+    if (step >= 5) {
+      document.getElementById(`${prefix}-v`).classList.add(step >= 6 ? "done" : "active");
+    }
+  }
+
+  function renderBetaSvg() {
+    // β: cell 바뀔 때 SVG 자체를 새로 만들어 mount
+    const mount = document.getElementById("beta-mount");
+    mount.innerHTML = `
+      <svg viewBox="0 0 800 220">
+        <path class="edge" id="beta-edge-a" d="M 175 70 Q 280 70 380 105" />
+        <path class="edge" id="beta-edge-b" d="M 175 150 Q 280 150 380 115" />
+        <path class="edge" id="beta-edge-j" d="M 425 110 L 635 110" />
+        <g class="node" id="beta-a" data-id="a" transform="translate(140 70)">
+          <circle class="halo" r="28" />
+          <circle class="disc" r="20" />
+          <text class="icon-letter" text-anchor="middle" dominant-baseline="central">A</text>
+          <g class="check-badge" transform="translate(15 -15)">
+            <circle r="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+            <path d="M -3 0 L -1 2 L 3 -2" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="label" y="40">Analyzer A</text>
+        </g>
+        <g class="node" id="beta-b" data-id="b" transform="translate(140 150)">
+          <circle class="halo" r="28" />
+          <circle class="disc" r="20" />
+          <text class="icon-letter" text-anchor="middle" dominant-baseline="central">B</text>
+          <g class="check-badge" transform="translate(15 -15)">
+            <circle r="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+            <path d="M -3 0 L -1 2 L 3 -2" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="label" y="40">Analyzer B</text>
+        </g>
+        <g class="node judge" id="beta-j" data-id="judge" transform="translate(400 110)">
+          <circle class="halo" r="28" />
+          <circle class="disc" r="22" />
+          <text class="icon-letter" text-anchor="middle" dominant-baseline="central">J</text>
+          <g class="check-badge" transform="translate(15 -15)">
+            <circle r="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+            <path d="M -3 0 L -1 2 L 3 -2" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="label" y="42">Judge</text>
+        </g>
+        <g class="node" id="beta-v" data-id="verifier" transform="translate(660 110)">
+          <circle class="halo" r="28" />
+          <circle class="disc" r="20" />
+          <text class="icon-letter" text-anchor="middle" dominant-baseline="central">V</text>
+          <g class="check-badge" transform="translate(15 -15)">
+            <circle r="8" fill="#fff" stroke="#059669" stroke-width="1.5"/>
+            <path d="M -3 0 L -1 2 L 3 -2" stroke="#059669" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <text class="label" y="40">Verifier</text>
+        </g>
+      </svg>
+    `;
+  }
+
+  function render() {
+    document.getElementById("cell-num").textContent = cellIdx;
+    document.getElementById("step-num").textContent = stepIdx;
+    document.getElementById("alpha-cell-label").textContent = `cell ${cellIdx}`;
+    document.getElementById("beta-cell-label").textContent = `cell ${cellIdx}`;
+    applyStateToNodes("alpha", stepIdx);
+    applyStateToNodes("beta", stepIdx);
+  }
+
+  function nextStep() {
+    if (stepIdx < TOTAL_STEPS) {
+      stepIdx++;
+      render();
+      return;
+    }
+    // step === TOTAL_STEPS → 다음 cell 진입
+    cellIdx++;
+    stepIdx = 0;
+    // α: SVG 유지, classList 만 reset (transition 600ms 발생)
+    // β: SVG 자체를 새로 mount (transition 없이 즉시 pending)
+    renderBetaSvg();
+    render();
+  }
+
+  function resetSim() {
+    cellIdx = 1;
+    stepIdx = 0;
+    renderBetaSvg();
+    render();
+  }
+
+  // initial mount
+  renderBetaSvg();
+  render();
+</script>
+
+</body>
+</html>

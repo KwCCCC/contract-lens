@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Q4-B — 4-track timeline (always shown)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-900: #0F172A;
+    --navy-700: #1E293B;
+    --navy-500: #334155;
+    --slate-500: #64748B;
+    --slate-400: #94A3B8;
+    --slate-300: #CBD5E1;
+    --slate-200: #E2E8F0;
+    --slate-100: #F1F5F9;
+    --slate-50:  #F8FAFC;
+    --blue-700: #0369A1;
+    --blue-600: #0284C7;
+    --blue-50:  #F0F9FF;
+    --red-700:  #B91C1C;
+    --red-50:   #FEF2F2;
+    --amber-700:#A16207;
+    --amber-50: #FEFCE8;
+    --emerald-700:#047857;
+    --emerald-50:#ECFDF5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--slate-50);
+    color: var(--navy-900);
+    line-height: 1.55;
+    padding: 48px 32px 96px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .label-top {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .lede { color: var(--slate-500); font-size: 14px; margin: 0 0 32px; }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.04), 0 4px 14px rgba(15,23,42,0.04);
+    overflow: hidden;
+  }
+
+  .card-head {
+    padding: 20px 24px 18px;
+    border-left: 4px solid var(--red-700);
+    display: flex; align-items: flex-start; gap: 16px;
+  }
+  .sev-badge {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--red-50);
+    color: var(--red-700);
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .sev-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-700); }
+  .head-text { flex: 1 1 auto; }
+  .head-text h2 { margin: 0 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .clause-ref { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--slate-500); }
+
+  .clause-quote {
+    margin: 4px 24px 18px;
+    padding: 14px 18px;
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 6px;
+    font-size: 14px; color: var(--navy-700);
+  }
+  .clause-quote::before {
+    content: "“";
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 900; font-size: 26px;
+    line-height: 0; vertical-align: -6px;
+    color: var(--slate-400);
+    margin-right: 4px;
+  }
+
+  /* TIMELINE */
+  .timeline {
+    margin: 0 24px 6px;
+    padding-bottom: 4px;
+    position: relative;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 21px; top: 14px; bottom: 14px;
+    width: 1px;
+    background: var(--slate-200);
+  }
+  .track {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    gap: 14px;
+    padding: 10px 0;
+    position: relative;
+  }
+  .track .node {
+    width: 44px; height: 44px;
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    display: grid; place-items: center;
+    z-index: 1;
+    position: relative;
+  }
+  .track .node svg { width: 20px; height: 20px; }
+  .track[data-agent="a"] .node { background: #FEF7E6; border-color: #FDE68A; color: #A16207; }
+  .track[data-agent="b"] .node { background: var(--blue-50); border-color: #BAE6FD; color: var(--blue-700); }
+  .track[data-agent="j"] .node { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+  .track[data-agent="v"] .node { background: var(--emerald-50); border-color: #A7F3D0; color: var(--emerald-700); }
+
+  .track .body {
+    padding-top: 2px;
+  }
+  .track .name-row {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 4px;
+  }
+  .track .name {
+    font-size: 13px; font-weight: 700; color: var(--navy-900);
+    letter-spacing: -0.01em;
+  }
+  .track .role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--slate-500);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .track .ts {
+    margin-left: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: var(--slate-400);
+  }
+  .track .msg {
+    font-size: 13.5px;
+    color: var(--navy-700);
+    line-height: 1.6;
+  }
+  .ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--slate-100);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--navy-700);
+  }
+  .verifier-pass {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--emerald-700);
+    font-weight: 700;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+    background: var(--emerald-50);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .conflict-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--amber-700); background: var(--amber-50);
+    padding: 1px 6px; border-radius: 3px;
+    margin-left: 8px;
+  }
+
+  .judge-final {
+    margin: 14px 24px 18px;
+    padding: 14px 18px;
+    background: var(--navy-900);
+    color: #fff;
+    border-radius: 6px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .judge-final strong { font-weight: 700; }
+  .judge-final em { font-style: normal; color: #FCA5A5; font-weight: 600; }
+
+  .card-foot {
+    border-top: 1px solid var(--slate-200);
+    background: var(--slate-50);
+    padding: 12px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-500);
+  }
+  .card-foot span + span::before { content: "·"; margin: 0 8px; color: var(--slate-300); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="label-top">Q4 · Option B</div>
+  <h1>4-track timeline (항상 노출)</h1>
+  <p class="lede">risk 카드 안에 처음부터 A / B / Judge / Verifier 4 row 표시. 회의록 느낌. 신뢰 narrative 가 가장 강하지만 정보 밀도 높음.</p>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="sev-badge"><span class="sev-dot"></span>위험</div>
+      <div class="head-text">
+        <h2>주 52시간 초과 가능 — 연장근로 한도 미기재</h2>
+        <div class="clause-ref">계약서 §6 (근로시간)</div>
+      </div>
+    </div>
+    <div class="clause-quote">근로자는 회사의 요청에 따라 주 52시간을 초과하여 근로할 수 있으며, 이에 동의한다.</div>
+
+    <div class="timeline">
+      <div class="track" data-agent="a">
+        <div class="node">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="body">
+          <div class="name-row">
+            <span class="name">Analyzer A</span>
+            <span class="role">법무 × 표준</span>
+            <span class="ts">+04.2s</span>
+          </div>
+          <div class="msg">표준 근로계약서 <span class="ref">§6 ②</span>는 "1주 12시간 한도" 명시 요구. 본 조항은 한도 표기가 누락되어 표준과 차이가 있음.</div>
+        </div>
+      </div>
+
+      <div class="track" data-agent="b">
+        <div class="node">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="body">
+          <div class="name-row">
+            <span class="name">Analyzer B</span>
+            <span class="role">실무 × 통계+판례</span>
+            <span class="ts">+04.8s</span>
+          </div>
+          <div class="msg">50인 미만 사업장 표본 <span class="ref">n=124</span> 중 한도 미기재 = 19%. 유사 분쟁 판례 <span class="ref">2023고합1234</span> 1건.</div>
+        </div>
+      </div>
+
+      <div class="track" data-agent="j">
+        <div class="node">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="body">
+          <div class="name-row">
+            <span class="name">Judge</span>
+            <span class="role">종합 판단</span>
+            <span class="ts">+18.1s</span>
+          </div>
+          <div class="msg">A 의 표준 차이 + B 의 통계 일치. <strong>두 시각 합의</strong> → severity red. 한도 명시 권장.</div>
+        </div>
+      </div>
+
+      <div class="track" data-agent="v">
+        <div class="node">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="body">
+          <div class="name-row">
+            <span class="name">Verifier</span>
+            <span class="role">법적 해석 검사</span>
+            <span class="ts">+23.4s</span>
+          </div>
+          <div class="msg"><span class="verifier-pass">PASS</span> &nbsp; 위법/무효 단어 없음 · 비교 사실 외 단정 없음 · 출처 인용 검증됨</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="judge-final">
+      <strong>표준계약서와 차이가 있습니다.</strong> 표준 근로계약서는 연장근로 동의 시 <em>1주 12시간 한도</em> 명시를 요구하나, 본 조항은 한도 표기가 누락되어 있습니다. 실무에서도 한도 누락은 드문 편입니다.
+    </div>
+
+    <div class="card-foot">
+      <div><span>4 agent</span><span>합의</span><span>23.4s</span></div>
+      <div><span>v1</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

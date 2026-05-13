@@ -950,3 +950,69 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T3-06~10 router 들이 `from app.api.exceptions import problem` import 후 도메인별 raise (404 NOT_FOUND, 410 GONE, 409 CONFLICT 등) — 본 task 가 selectable pattern 제공
   - main.py 가 `register_exception_handlers(app)` 호출 (T3-23 wiring)
   - task body 본문 갱신 필요 (Tier 3, 마감 후 일괄)
+
+## D-45  T3-06 POST /jobs = spec-10 §3 + spec-8 §4.2 SSOT, router-level test (dependency override), services/source._stream_and_hash 채택
+
+- date: 2026-05-13
+- task: T3-06-post-jobs (G-0 spec-sync 적용)
+- spec_refs: [spec-10 §3, spec-8 §4.2, spec-4 D-3, spec-5 §9.5]
+- 충돌:
+  - test 경로: task body = `from app.cache.lookup.lookup_by_sha256` (디렉토리 미존재). 실제 = `app.cache.repository.lookup_cache(session, sha=...) -> Report | None` (D-39 정합)
+  - consent_acknowledged 필드: task body 의 acceptance test 4건 모두 누락 / spec-10 §3.1 + §3.3 명시 필수 (422 validation_error). SSOT = spec
+  - integration vs router-level: task body = `from app.main import create_app` 직접 호출 + `seeded_db / prebaked_sample_pdf / unique_pdf_bytes` 미존재 fixture / lifespan 이 opt_in_store/task_manager/publisher 미연결 (T3-23 책임). SSOT = router-level + dependency override (사용자 결정)
+  - `_stream_and_hash` 위치: 두 helper 존재. `app.cache.sha256_stream` (final_path=sha rename, cache 파일 lookup용) vs `app.services.source` (random uuid tmp, spec-8 §4.2 정합). SSOT = services/source 채택
+  - status code 분기 패턴: Tier 1 hit=200 / Tier 2 miss=202 (spec-10 §3.3). 단일 router decorator 의 default + `response.status_code` 분기
+  - magic byte / payload size / origin verification: spec-10 §3.3 매트릭스에 명시되나 본 task acceptance test 미커버. Tier 3 (T3-23 wiring) 또는 후속 보강
+  - dependency getter 부재: get_session_factory / get_task_manager / get_opt_in_store / get_publisher / get_bm25 / get_chroma / get_upload_tmp_dir 미존재 (`app/api/deps.py` 에 신규 추가)
+- 결정: **spec-10 §3 본문 SSOT + spec-8 §4.2 try/finally tmp lifecycle + router-level test (dependency override)**. 7 세부:
+  1. **위치**: `backend/src/app/api/endpoints/jobs.py` 신규 (`POST /jobs`). `api_v1.include_router` 등록
+  2. **CreateJobResponse 모델**: `backend/src/app/api/schemas/jobs.py` 신규. `job_id: str`, `status: Literal["queued","done"]`, `report_id: str | None`, `report: ReportResponse | None`. ConfigDict extra=forbid
+  3. **handler signature**: `async def create_job(file: UploadFile = File(...), consent_acknowledged: bool = Form(...), response: Response, session_factory=Depends, task_manager=Depends, opt_in_store=Depends, publisher=Depends, bm25=Depends, chroma=Depends, upload_tmp_dir=Depends) -> CreateJobResponse`
+  4. **사전 검증**:
+     - `consent_acknowledged=False` → `problem(422, code=ErrorCode.VALIDATION_ERROR, title="...", detail="consent_acknowledged 필수")` raise
+     - `_detect_source_kind(file.filename or "") == UNKNOWN` → `problem(422, code=ErrorCode.UNSUPPORTED_FORMAT, title="지원하지 않는 형식")`. `UNSUPPORTED_FORMAT` 멤버 신규 (D-44 정합)
+  5. **흐름**:
+     ```python
+     tmp_path: Path | None = None
+     try:
+         tmp_path, sha = await _stream_and_hash(file, upload_tmp_dir)
+         with session_factory() as session:
+             report = lookup_cache(session, sha=sha)
+         if report is not None:
+             with session_factory() as session:
+                 job = Job(sha256=sha, status=DONE, current_stage=DONE, completed_at=utcnow(), report_id=report.id, cache_key=sha, opt_in=True, source_kind=kind.value)
+                 session.add(job); session.commit(); session.refresh(job)
+                 increment_hit_count(session, sha=sha); session.commit()
+             tmp_path.unlink(missing_ok=True); tmp_path = None
+             report_resp = ReportResponse.model_validate_json(report.clean_report)
+             response.status_code = 200
+             return CreateJobResponse(job_id=job.id, status="done", report_id=report.id, report=report_resp)
+         with session_factory() as session:
+             job = Job(sha256=sha, source_kind=kind.value)
+             session.add(job); session.commit(); session.refresh(job)
+         task_manager.register(job.id, run_pipeline(job.id, tmp_path, sha, session_factory=session_factory, publisher=publisher, opt_in_store=opt_in_store, bm25=bm25, chroma=chroma))
+         tmp_path = None
+         response.status_code = 202
+         return CreateJobResponse(job_id=job.id, status="queued", report_id=None, report=None)
+     finally:
+         if tmp_path is not None:
+             tmp_path.unlink(missing_ok=True)
+     ```
+  6. **dependency getter 신규** (`app/api/deps.py`): `get_session_factory / get_task_manager / get_opt_in_store / get_publisher / get_bm25 / get_chroma / get_upload_tmp_dir`. 각 `request.app.state.*` 반환. T3-23 wiring 이 lifespan 에서 set
+  7. **test 위치**: `backend/tests/api/test_post_jobs.py` 신규. 각 test 가 in-line `FastAPI()` 인스턴스 생성 + `register_exception_handlers` + `app.include_router(jobs.router)` + `app.state.*` set + `dependency_overrides` 미사용 (state-driven 패턴, deps 가 state 읽음). run_pipeline 은 monkeypatch 로 무한 sleep stub
+- 근거:
+  - spec-10 §3 본문 = consent_acknowledged 필수. 누락 시 422 validation_error 가 spec §3.3 명시
+  - services/source._stream_and_hash 가 spec-8 §4.2 정합 (random uuid tmp, except BaseException cleanup). cache/sha256_stream 은 별도 cache 파일 lookup pattern (final_path=sha rename)
+  - dependency override 보다 `app.state.*` direct set 이 prod lifespan 패턴 일치 + future-proof — T3-23 wiring 시 변경 없이 그대로 통합
+  - tmp_path 소유권 transfer 패턴 (= None 후 finally skip) 이 spec-8 §4.2 본문과 동일
+- 실행 plan:
+  - `app/upstage/errors.py`: ErrorCode 에 `UNSUPPORTED_FORMAT = "unsupported_format"` 추가 + _TITLES
+  - `app/api/deps.py`: 7 getter 함수 추가 (request.app.state 반환). 기존 verify_origin/verify_admin_token 보존
+  - `app/api/schemas/jobs.py` 신규: `CreateJobResponse` Pydantic 모델
+  - `app/api/endpoints/jobs.py` 신규: POST /jobs handler (위 흐름)
+  - `app/api/router.py`: `from app.api.endpoints import jobs` + `api_v1.include_router(jobs.router)`
+  - `tests/api/test_post_jobs.py` 신규: 5 test
+- 영향:
+  - T3-23 wiring 시 lifespan 에서 `app.state.session_factory`, `app.state.task_manager`, `app.state.opt_in_store`, `app.state.sse_publisher`, `app.state.chroma`, `app.state.upload_tmp_dir` set. 기존 bm25_indexes 와 동일 패턴
+  - T3-08/09/10 router 가 동일 deps 재사용 (get_session_factory 등)
+  - task body 본문 갱신 필요 (Tier 3, 마감 후 일괄)

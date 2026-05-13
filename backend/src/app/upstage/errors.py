@@ -13,6 +13,7 @@ class ErrorCode(StrEnum):
     CREDIT_EXHAUSTED = "upstage_credit_exhausted"
     ANALYSIS_NO_CLAUSES = "analysis_no_clauses"
     VALIDATION_ERROR = "validation_error"
+    UNSUPPORTED_FORMAT = "unsupported_format"
     INTERNAL_ERROR = "internal_error"
 
 
@@ -27,6 +28,7 @@ _TITLES: dict[ErrorCode, str] = {
     ErrorCode.CREDIT_EXHAUSTED: "Upstage 크레딧 소진",
     ErrorCode.ANALYSIS_NO_CLAUSES: "분석 가능한 조항을 찾지 못했습니다",
     ErrorCode.VALIDATION_ERROR: "요청이 올바르지 않습니다",
+    ErrorCode.UNSUPPORTED_FORMAT: "지원하지 않는 파일 형식입니다",
     ErrorCode.INTERNAL_ERROR: "내부 오류",
 }
 

@@ -1507,3 +1507,22 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-15 risk-list = RiskCard 펼침 시 activeClauseId set + onPageChange 호출 (sync controller)
   - T4-18 report-layout = ClauseViewer + RiskList + ComparisonGrid 3-column 합성
 
+## D-69  T4-14 page-nav = T4-13 + T4-18 흡수 (spec-13 §4.3 inline PageNavBar + §6.3 lazy initializer SSOT)
+
+- date: 2026-05-13
+- task: T4-14-page-nav
+- spec_refs: [spec-13 §4.3, spec-13 §6.3, spec-13 §13.5 Q7]
+- 충돌:
+  - (1) PageNavBar 위치: task body = `src/features/report/PageNavBar.tsx` 별도 파일 + 자체 currentPage state / spec-13 §4.3 + D-68 = ClauseViewer 안 inline 함수 (currentPage state 미보유, prop 으로 부모에서 받음). 채택 = spec — PageNavBar 가 자체 state 를 보유하면 ClauseViewer-RiskList sync (D-3) 가 깨짐 (currentPage 가 양 컴포넌트 공유 source 여야)
+  - (2) currentPage source: task body = PageNavBar 자체 state (lazy initializer) / spec-13 §6.3 SSOT = ReportLayout 의 `useState(() => report.clauses[0]?.page ?? 1)` + onPageChange = setCurrentPage. T4-18 의 책임. 채택 = spec
+  - (3) clauses=[] empty guard: task body = PageNavBar 가 null 반환 / spec-13 §6.3 = ReportLayout 의 totalPageCount = `Math.max(1, ...clauses.map(c => c.page))` (clauses 빈 배열 시 1), currentPage = 1, ClauseViewer 가 visible.length=0 렌더. PageNavBar 자체는 항상 표시 (currentPage / totalPageCount 라벨). 채택 = spec — 빈 배열 시 PageNavBar 는 1/1 표시 후 prev/next 둘 다 disabled (T4-13 의 D-68 구현 그대로 동작)
+  - (4) 새 PageNavBar 의 acceptance test 가 검증하는 것: unique pages 만 jump, lazy initializer, clauses=[] null, last page no-op. 이 4 의도 모두 spec SSOT 의 (T4-13 의 ClauseViewer.test 의 unique pages + scrollTo + T4-18 의 ReportLayout.test 의 lazy initializer) 로 흡수 가능
+- 결정: spec-13 §4.3 + §6.3 SSOT 채택 (D-04 + D-68 일관). 별도 PageNavBar.tsx 파일 미생성. T4-14 = T4-13 (inline PageNavBar) + T4-18 (ReportLayout lazy initializer + totalPageCount derive) 에 흡수.
+- 실행:
+  - 신규 파일 생성 없음. T4-13 의 ClauseViewer.tsx 안 PageNavBar (Lines 17-65) + T4-18 의 ReportLayout currentPage state lazy initializer (별도 task) 이 본 task 흡수
+  - T4-13 의 ClauseViewer.test 가 이미 PageNavBar 의 visible filtering + page indicator 텍스트 간접 보강 (6 test 통과)
+  - clauses=[] 안전성 + last page no-op 은 T4-18 의 ReportLayout.test 에서 명시 보강 예정
+- 영향:
+  - T4-18 report-layout 의 책임 확장 — currentPage lazy initializer + totalPageCount derive + 빈 clauses 안전성 test 포함
+  - 후속 task 추가 영향 없음
+

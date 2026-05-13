@@ -96,7 +96,7 @@ export function ReportLayout({ report }: { report: ReportResponse }) {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-x-8 gap-y-8">
         <aside className="lg:col-span-5">
           <div className="sticky top-20" data-testid="clause-viewer-sticky">
-            <SectionHeader title="계약서 원본">
+            <SectionHeader title="계약서 원본 (발췌)">
               <PageNav
                 currentPage={currentPage}
                 prevPage={pageRange(report.clauses, currentPage).prev}

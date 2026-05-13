@@ -23,5 +23,7 @@ build/
 
 frontend/.next/
 frontend/.vite/
+frontend/.tsbuild/
+*.tsbuildinfo
 
 # T0-01 §spec-1 §1: frontend/src/types/ 는 generated 이지만 *git 추적* 한다 (gen drift 게이트). ignore 하지 않음.

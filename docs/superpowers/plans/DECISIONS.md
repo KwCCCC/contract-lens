@@ -30,6 +30,14 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - Layer 1 의 T1-25 (sample HTML narrative 본문) 작성 시 본 매핑 그대로 채택
   - prebake (Layer 2) 의 sample 3건 입력 PDF 도 본 매핑 그대로 채택
 
+## D-03  shellcheck 미설치 — bash 스크립트 정적 분석 skip
+
+- date: 2026-05-13
+- task: T0-18-scripts-helper
+- spec_refs: [T0-18 G-3]
+- 결정: 본 데모 환경에 `shellcheck` 미설치 (`brew install shellcheck` 미실행). T0-18 의 G-3 (`shellcheck scripts/*.sh` clean) 는 skip. 대신 `bash -n` (syntax check) + worktree smoke cycle 통과로 G-1 충족.
+- 영향: 신규 bash script 추가 시 동일 수준 (bash -n + smoke) 으로만 검증. shellcheck warning 은 후속 보강 항목.
+
 ## D-02  LibreOffice 미설치 — HWP 입력 시연 보류
 
 - date: 2026-05-13

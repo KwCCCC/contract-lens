@@ -91,3 +91,7 @@ def test_stage_labels_korean():
   - failed: "실패"
 - `DimensionMeta(TypedDict)`: label_ko: str, risk_critical: bool, description: str (optional)
 - `RISK_CRITICAL_KEYS: frozenset[str]` — Layer 2 retrieval 점수 계산에서 가중치로 사용
+
+## Block reason (worker=wt-377912, 2026-05-13T00:57:54Z)
+
+T1-16 acceptance test 가 SSOT spec 과 충돌. (1) DIMENSION_META keys: task 는 working_hours/wage/weekly_holiday/overtime/termination_notice 명시, spec-15 §4 표는 wage_weekly_rest/contract_period/overtime_premium/social_insurance/severance_pay 정의 — 5 key 불일치. (2) STAGE_LABELS: task 는 9 stage (uploading/composing/failed 포함), spec-10 §5.1.1 은 10 stage (format_conversion/validate_post_conversion/retrieving/assembling 포함, failed/uploading/composing 없음). (3) 파일 경로: task=domain/constants.py 단일, spec-10 §5.1.1=backend/src/app/sse/stage_labels.py 별도. (4) spec_refs 의 spec-10 §6 은 job sub-resource endpoint 섹션으로 stage 와 무관. plan task 정의를 spec-15 §4 + spec-10 §5.1.1 기준으로 갱신 필요.

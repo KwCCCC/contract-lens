@@ -53,3 +53,7 @@ SQL
 - 수정 가이드: `summary` 키워드가 매트릭스의 row 와 일치하도록 조항 문구 보강. 예) sample-3-illegal 이 `overall="high"` 가 안 나오면 위법 키워드 (최저시급 미달, 무단 해고, 손해배상 과다) 추가
 - iteration ≤3: 3회 시도 후도 미달이면 운영자 호출 (담당자 검토 필요) — `.blocked.md` body 에 매트릭스 vs 실값 표 첨부
 - 본 task 의 산출물은 코드가 아닌 HTML 콘텐츠 — git diff 에 .html 파일만 나타남
+
+## Block reason (worker=controller-direct, 2026-05-13T12:00:52Z)
+
+전제 task T2-20 block. T2-21 본문에 '본 task = 운영자 (사람) 단계. 자율 워크트리 실행 중 narrative diff 가 불일치 시 → .blocked.md 발행' 명시 = 자율 진행 불가 task. T2-20 unblock + prebake 실행 후 narrative diff 결과를 사람이 확인하여 HTML 미세조정해야 함.

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "stat-probation-2024",
+    "dimension_key": "probation",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "average_days": 90,
+      "median_days": 90,
+      "sample_size": 12000
+    },
+    "source": "https://kosis.go.kr/statHtml/statHtml.do?orgId=118"
+  },
+  {
+    "id": "stat-annual_leave-2024",
+    "dimension_key": "annual_leave",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "average_used_days": 11.6,
+      "average_granted_days": 16.2,
+      "sample_size": 32000
+    },
+    "source": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20240800001"
+  },
+  {
+    "id": "stat-wage_weekly_rest-2024",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "monthly_average_krw": 4030000,
+      "median_krw": 3450000,
+      "sample_size": 28000
+    },
+    "source": "https://kosis.go.kr/statHtml/statHtml.do?orgId=101"
+  },
+  {
+    "id": "stat-overtime_premium-2023",
+    "dimension_key": "overtime_premium",
+    "industry": "제조업",
+    "year": 2023,
+    "value": {
+      "average_monthly_hours": 12.4,
+      "share_with_premium_pct": 78.5,
+      "sample_size": 9800
+    },
+    "source": "https://kosis.go.kr/statHtml/statHtml.do?orgId=118"
+  },
+  {
+    "id": "stat-severance_pay-2023",
+    "dimension_key": "severance_pay",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "average_months_per_year": 1.05,
+      "share_db_plan_pct": 53.2,
+      "share_dc_plan_pct": 46.8
+    },
+    "source": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20231100002"
+  },
+  {
+    "id": "stat-dismissal-2023",
+    "dimension_key": "dismissal",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "average_notice_days": 31.2,
+      "share_with_30day_notice_pct": 71.0,
+      "sample_size": 8400
+    },
+    "source": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20231200003"
+  }
+]

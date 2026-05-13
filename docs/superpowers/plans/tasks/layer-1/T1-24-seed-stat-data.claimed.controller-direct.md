@@ -8,21 +8,21 @@ status: todo
 
 # T1-24 — stat.json ≥5 통계 (수습 평균 / 연차 등, year DESC, industry 일관)
 
-**Goal:** `data/seeds/stat.json` 에 ≥5 통계 row 실데이터. 수습 평균기간 / 연차 평균 / 임금 분포 등. year DESC, industry 라벨 일관. 출처 = `.go.kr` (KOSIS, 통계청, 고용부).
+**Goal:** `seed/stat.json` 에 ≥5 통계 row 실데이터. 수습 평균기간 / 연차 평균 / 임금 분포 등. year DESC, industry 라벨 일관. 출처 = `.go.kr` (KOSIS, 통계청, 고용부).
 
 ## Files
 
-- Create: `data/seeds/stat.json`
+- Create: `seed/stat.json`
 
 ## Acceptance test
 
 ```bash
-test -f data/seeds/stat.json
-jq 'length' data/seeds/stat.json | awk '$1 >= 5'
-jq -r '.[].source' data/seeds/stat.json | grep -v -E '\.go\.kr|\.or\.kr' && exit 1 || true
-jq -r '.[].id' data/seeds/stat.json | sort | uniq -d | wc -l | awk '$1 == 0'
+test -f seed/stat.json
+jq 'length' seed/stat.json | awk '$1 >= 5'
+jq -r '.[].source' seed/stat.json | grep -v -E '\.go\.kr|\.or\.kr' && exit 1 || true
+jq -r '.[].id' seed/stat.json | sort | uniq -d | wc -l | awk '$1 == 0'
 # year 는 4자리 정수
-jq -r '.[].year' data/seeds/stat.json | grep -v -E '^(19|20)[0-9]{2}$' && exit 1 || true
+jq -r '.[].year' seed/stat.json | grep -v -E '^(19|20)[0-9]{2}$' && exit 1 || true
 ```
 
 ```python
@@ -31,25 +31,25 @@ from pathlib import Path
 from app.domain.seed_loader import load_stats
 
 def test_stat_seed_loadable():
-    rows = load_stats(Path('data/seeds/stat.json'))
+    rows = load_stats(Path('seed/stat.json'))
     assert len(rows) >= 5
 
 def test_year_is_int():
-    rows = load_stats(Path('data/seeds/stat.json'))
+    rows = load_stats(Path('seed/stat.json'))
     for r in rows:
         assert isinstance(r.year, int)
         assert 2000 <= r.year <= 2030
 
 def test_industry_label_consistent():
     # 같은 industry 키가 동일한 표기로 반복되어야 함 (예: '제조업' 과 '제조' 혼용 금지)
-    rows = load_stats(Path('data/seeds/stat.json'))
+    rows = load_stats(Path('seed/stat.json'))
     industries = {r.industry for r in rows}
     # 단순 set 사이즈 검증 — 의미적 일관성은 수동 검증
     assert all(isinstance(i, str) and len(i) > 0 for i in industries)
 
 def test_dimension_key_in_meta():
     from app.domain.constants import DIMENSION_META
-    rows = load_stats(Path('data/seeds/stat.json'))
+    rows = load_stats(Path('seed/stat.json'))
     for r in rows:
         assert r.dimension_key in DIMENSION_META
 ```

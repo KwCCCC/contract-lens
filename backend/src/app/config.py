@@ -37,8 +37,12 @@ class Settings(BaseSettings):
     upstage_parse_cap: int = 1
     upstage_extract_cap: int = 2
     upstage_classify_cap: int = 2
-    upstage_chat_cap: int = 5
+    upstage_chat_cap: int = 8
     upstage_embed_cap: int = 1
+
+    # multi-agent harness
+    multi_agent_cell_inflight: int = 2
+    multi_agent_law_articles_path: str = "seed/law_articles.json"
 
     rrf_k: int = 60
     rrf_min_score: float = 0.01

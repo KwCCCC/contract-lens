@@ -25,7 +25,7 @@ def test_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert s.upstage_parse_cap == 1
     assert s.upstage_extract_cap == 2
     assert s.upstage_classify_cap == 2
-    assert s.upstage_chat_cap == 5
+    assert s.upstage_chat_cap == 8
     assert s.upstage_embed_cap == 1
     assert s.rrf_k == 60
     assert s.rrf_min_score == pytest.approx(0.01)

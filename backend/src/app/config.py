@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     max_upload_mb: int = 30
     max_pages: int = 100
+    allowed_extensions: list[str] = [".pdf", ".png", ".jpg", ".jpeg", ".tiff"]
 
     libreoffice_concurrency: int = 2
     libreoffice_timeout_sec: int = 60

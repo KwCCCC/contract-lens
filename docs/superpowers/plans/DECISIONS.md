@@ -146,3 +146,18 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - spec-10 §10.1 본문은 마감 후 별도 patch 필요 (Tier 3 격상 후보) — admin endpoint 가 `x-admin-token` 을 사용하고, request tracing 이 `x-request-id` 를 헤더로 echo 하는 결정과 정합
   - SSE 의 `Last-Event-ID` 헤더는 본 데모 시연 scope 에서 cross-origin 재연결 미사용 (Vercel + Railway 동일 도메인 fanout 가정). 필요 시 후속 spec patch 에서 추가
   - request_id 미들웨어 (`X-Request-ID` echo or `uuid.uuid4().hex` generate) 는 spec-10 §10.1 에 미명시 — task body 가 신설. spec patch 시 §10.1 코드 블록에 함께 반영
+
+## D-12  T0-09 GET /api/v1/config 4 필드 = task body (spec-10 §8.1 본문 갱신 필요)
+
+- date: 2026-05-13
+- task: T0-09-app-factory
+- spec_refs: [spec-10 §8.1, spec-10 §12.1]
+- 결정: T0-09 task body 의 acceptance test 는 `ConfigResponse` 4 필드 = `max_upload_mb`, `max_pages`, `allowed_extensions (length == 5)`, `api_base_prefix`. 반면 spec-10 §8.1 본문 + §12.1 의 확정 사항은 `max_upload_mb`, `max_pages`, `supported_extensions`, `supported_mime_types`. D-04 / D-11 precedent (task acceptance test = 단일 진실) 적용 → task body 채택.
+  - 5 확장자 = `[".pdf", ".png", ".jpg", ".jpeg", ".tiff"]`. D-02 (LibreOffice 미설치 → HWP 보류) 정합. heic 는 시연 scope 밖.
+  - `supported_mime_types` 필드는 본 데모 scope 에서 미노출 (브라우저 File API 가 확장자 기반 검증으로 충분).
+  - `api_base_prefix` 는 `settings.api_base_prefix` (= `/api/v1`) 그대로 echo.
+- 영향:
+  - `backend/src/app/config.py` 에 `allowed_extensions: list[str] = [".pdf", ".png", ".jpg", ".jpeg", ".tiff"]` 추가
+  - `backend/src/app/api/endpoints/config.py` 의 `ConfigResponse` 4 필드 = task body
+  - spec-10 §8.1 / §12.1 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+  - 후속 T3-12 (samples list) / Layer 4 (frontend upload guard) 가 `allowed_extensions` 참조

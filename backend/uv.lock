@@ -328,7 +328,7 @@ wheels = [
 [[package]]
 name = "contract-magnifier-backend"
 version = "0.0.1"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "alembic" },
     { name = "chromadb" },

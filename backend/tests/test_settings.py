@@ -34,6 +34,7 @@ def test_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     assert s.log_level == "INFO"
     assert s.max_upload_mb == 30
     assert s.max_pages == 100
+    assert s.allowed_extensions == [".pdf", ".png", ".jpg", ".jpeg", ".tiff"]
     assert s.libreoffice_warmup is True
     assert s.solar_seed_supported is False
 

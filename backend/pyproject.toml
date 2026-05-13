@@ -31,7 +31,7 @@ dev = [
 ]
 
 [tool.uv]
-package = false
+package = true
 
 [tool.uv.sources]
 

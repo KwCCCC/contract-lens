@@ -145,6 +145,7 @@ async def classify_dimensions(
         seed=seed,
         model="solar-pro2",
         max_tokens=16384,
+        stage="classifying",
     )
     payload = json.loads(response.content)
     by_id = parse_classify_output(payload)

@@ -21,6 +21,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/health-snapshot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Health Snapshot */
+        get: operations["admin_get_health_snapshot"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/per-api-stats": {
         parameters: {
             query?: never;
@@ -366,6 +383,60 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HealthPerApiStat */
+        HealthPerApiStat: {
+            /** Api */
+            api: string;
+            /** Avg Cost Usd */
+            avg_cost_usd: number;
+            /** Avg Latency Ms */
+            avg_latency_ms: number;
+            /** Avg Tokens In */
+            avg_tokens_in: number;
+            /** Avg Tokens Out */
+            avg_tokens_out: number;
+            /** Calls */
+            calls: number;
+            /** Max Latency Ms */
+            max_latency_ms: number;
+            /** Stage */
+            stage: string;
+            /** Total Cost Usd */
+            total_cost_usd: number;
+        };
+        /** HealthRecentError */
+        HealthRecentError: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Error Type */
+            error_type: string;
+            /** Job Id */
+            job_id: string;
+            /** Mode */
+            mode: string;
+            /** Stage */
+            stage: string;
+        };
+        /** HealthSnapshotResponse */
+        HealthSnapshotResponse: {
+            /** Cost Per Analysis Usd */
+            cost_per_analysis_usd: number;
+            /** Done Jobs */
+            done_jobs: number;
+            /** Per Api Stats */
+            per_api_stats: components["schemas"]["HealthPerApiStat"][];
+            /** Recent Errors */
+            recent_errors: components["schemas"]["HealthRecentError"][];
+            /** Running Jobs */
+            running_jobs: number;
+            /** Total Cost Usd */
+            total_cost_usd: number;
+            /** Uptime Sec */
+            uptime_sec: number;
+        };
         /** Mark */
         Mark: {
             /** Reason */
@@ -632,6 +703,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CostDistributionResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_get_health_snapshot: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthSnapshotResponse"];
                 };
             };
             /** @description Validation Error */

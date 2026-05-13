@@ -268,6 +268,142 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "HealthPerApiStat": {
+        "properties": {
+          "api": {
+            "title": "Api",
+            "type": "string"
+          },
+          "avg_cost_usd": {
+            "title": "Avg Cost Usd",
+            "type": "number"
+          },
+          "avg_latency_ms": {
+            "title": "Avg Latency Ms",
+            "type": "number"
+          },
+          "avg_tokens_in": {
+            "title": "Avg Tokens In",
+            "type": "number"
+          },
+          "avg_tokens_out": {
+            "title": "Avg Tokens Out",
+            "type": "number"
+          },
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "max_latency_ms": {
+            "title": "Max Latency Ms",
+            "type": "number"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          },
+          "total_cost_usd": {
+            "title": "Total Cost Usd",
+            "type": "number"
+          }
+        },
+        "required": [
+          "api",
+          "stage",
+          "calls",
+          "avg_latency_ms",
+          "max_latency_ms",
+          "avg_tokens_in",
+          "avg_tokens_out",
+          "avg_cost_usd",
+          "total_cost_usd"
+        ],
+        "title": "HealthPerApiStat",
+        "type": "object"
+      },
+      "HealthRecentError": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error_type": {
+            "title": "Error Type",
+            "type": "string"
+          },
+          "job_id": {
+            "title": "Job Id",
+            "type": "string"
+          },
+          "mode": {
+            "title": "Mode",
+            "type": "string"
+          },
+          "stage": {
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "created_at",
+          "error_type",
+          "job_id",
+          "mode",
+          "stage"
+        ],
+        "title": "HealthRecentError",
+        "type": "object"
+      },
+      "HealthSnapshotResponse": {
+        "properties": {
+          "cost_per_analysis_usd": {
+            "title": "Cost Per Analysis Usd",
+            "type": "number"
+          },
+          "done_jobs": {
+            "title": "Done Jobs",
+            "type": "integer"
+          },
+          "per_api_stats": {
+            "items": {
+              "$ref": "#/components/schemas/HealthPerApiStat"
+            },
+            "title": "Per Api Stats",
+            "type": "array"
+          },
+          "recent_errors": {
+            "items": {
+              "$ref": "#/components/schemas/HealthRecentError"
+            },
+            "title": "Recent Errors",
+            "type": "array"
+          },
+          "running_jobs": {
+            "title": "Running Jobs",
+            "type": "integer"
+          },
+          "total_cost_usd": {
+            "title": "Total Cost Usd",
+            "type": "number"
+          },
+          "uptime_sec": {
+            "title": "Uptime Sec",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uptime_sec",
+          "running_jobs",
+          "total_cost_usd",
+          "done_jobs",
+          "cost_per_analysis_usd",
+          "recent_errors",
+          "per_api_stats"
+        ],
+        "title": "HealthSnapshotResponse",
+        "type": "object"
+      },
       "Mark": {
         "additionalProperties": false,
         "properties": {
@@ -951,6 +1087,55 @@
           }
         },
         "summary": "Get Cost Distribution",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/api/v1/admin/health-snapshot": {
+      "get": {
+        "operationId": "admin_get_health_snapshot",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Admin-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthSnapshotResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Health Snapshot",
         "tags": [
           "admin"
         ]

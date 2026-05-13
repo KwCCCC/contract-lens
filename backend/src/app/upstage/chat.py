@@ -1,10 +1,12 @@
 import asyncio
+import time
 from typing import Any
 
 import httpx
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
+from app.upstage import pricing
 from app.upstage.client import SEMAPHORE_TABLE, UPSTAGE_API_BASE
 from app.upstage.errors import UpstageSchemaMismatch
 
@@ -57,6 +59,7 @@ async def chat(
     seed: int | None = None,
     model: str | None = None,
     max_tokens: int | None = None,
+    stage: str = "classifying",
 ) -> ChatResponse:
     settings = get_settings()
     sem = SEMAPHORE_TABLE["chat"]
@@ -87,6 +90,7 @@ async def chat(
         ) as client,
     ):
         for attempt in range(1, _MAX_ATTEMPTS + 1):
+            started = time.monotonic()
             response = await client.post(_CHAT_URL, json=body)
             if response.status_code == 429 or response.status_code >= 500:
                 try:
@@ -98,7 +102,16 @@ async def chat(
                     await asyncio.sleep(_RATE_LIMIT_BACKOFF_BASE_SEC * (2 ** (attempt - 1)))
                     continue
             response.raise_for_status()
-            return _parse_response(response.json())
+            payload = response.json()
+            latency_ms = int((time.monotonic() - started) * 1000)
+            await pricing.record_cost(
+                "chat",
+                stage=stage,
+                response_json=payload,
+                latency_ms=latency_ms,
+                model=body["model"],
+            )
+            return _parse_response(payload)
 
     assert last_error is not None
     raise last_error

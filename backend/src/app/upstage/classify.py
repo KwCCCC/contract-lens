@@ -1,11 +1,13 @@
 import asyncio
 import base64
+import time
 from pathlib import Path
 from typing import Any
 
 import httpx
 
 from app.config import get_settings
+from app.upstage import pricing
 from app.upstage.client import SEMAPHORE_TABLE, UPSTAGE_API_BASE
 from app.upstage.errors import UpstageSchemaMismatch
 from app.upstage.schemas import ContractType
@@ -99,6 +101,7 @@ async def classify(file_path: Path) -> ContractType:
         ) as client,
     ):
         for attempt in range(1, _MAX_ATTEMPTS + 1):
+            started = time.monotonic()
             response = await client.post(_CLASSIFY_URL, json=body)
             if response.status_code == 429 or response.status_code >= 500:
                 try:
@@ -111,6 +114,14 @@ async def classify(file_path: Path) -> ContractType:
                     continue
             response.raise_for_status()
             payload = response.json()
+            latency_ms = int((time.monotonic() - started) * 1000)
+            await pricing.record_cost(
+                "classify",
+                stage="classifying",
+                response_json=payload,
+                latency_ms=latency_ms,
+                model=_MODEL,
+            )
             label = _extract_label(payload)
             return _resolve_label(label)
 

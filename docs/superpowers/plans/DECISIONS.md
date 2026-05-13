@@ -1242,3 +1242,25 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - 기존 `App.tsx` 의 smoke.test.tsx 가 깨질 수 있음 ("계약돋보기" 텍스트 + Pretendard fontFamily). LandingPage placeholder 에 "계약돋보기" 텍스트 + AppShell wrapping 으로 main fontFamily 보존 — smoke test 호환 유지 (T4-12 가 LandingPage 본문 작성 시 갱신)
   - admin route 미포함 = T4-22 (admin-auth) 가 router children 에 admin route 추가하는 step 명시 필요
 
+## D-58  T4-03 sse-hook = spec-12 §6.3 SSOT (api/sse.ts, openSseStream 평탄 함수, no-retry, no-catchUpTimeout)
+
+- date: 2026-05-13
+- task: T4-03-sse-hook
+- spec_refs: [spec-12 §6.3, spec-12 §3.4, spec-10 §5.4]
+- 충돌:
+  - (1) 파일 경로 + 형태: task body = `features/analyze/useSseSubscription.ts` (React hook 형태, useRef 사용) / spec-12 §6.3 SSOT = `frontend/src/api/sse.ts` (평탄 함수 `openSseStream(jobId, onEvent, onProblem): () => void`, closure 로 receivedTerminal/manuallyClosed 보관)
+  - (2) URL 구성: task body = caller 가 `url` 직접 전달 / spec-12 §6.3 = jobId 만 받고 함수 내부 `${VITE_API_BASE}/api/v1/jobs/${jobId}/events` 구성
+  - (3) Retry 정책: task body = `maxRetries=3` 명시 + `retrySpy` 검증 / spec-12 §6.3 = 명시적 retry 없음 (EventSource native auto-reconnect 만, 주석에 "native 가 자동 재연결 시도 중 — 무시" 명시)
+  - (4) catchUpTimeout: task body = `onCatchUpTimeout?` + 5초 setTimeout / spec-12 §6.3 = 미정의. spec-12 §3.4 reducer initial state 의 `isCatchUpPending: true` + spec-12 §5.4 UI side 5초 ReconnectingSpinner = caller (AnalyzePage / 별도 UI hook) 가 책임
+  - (5) Terminal event 집합: task body 미정의 / spec-12 §6.3 = `done` / `cancelled` / `error` 3종 (progress / stage 는 비-terminal)
+  - (6) onProblem 전달: task body = `onEvent` 에 (실 SseEvent 와 retry 신호 혼재) / spec-12 §6.3 = `onProblem(p: ProblemError)` 별도 콜백 (sse_malformed / network_error)
+- 결정: spec-12 §6.3 SSOT 완전 채택 (D-04 spec-우선). hook 형태 + retry + catchUpTimeout 전부 폐기. caller (useAnalyze / AnalyzePage) 가 retry / catchUpTimeout / reconnect UI 를 담당
+- 실행:
+  - `frontend/src/api/sse.ts` = spec-12 §6.3 코드 그대로 (`openSseStream(jobId, onEvent, onProblem)` + receivedTerminal + manuallyClosed + onerror = readyState===CLOSED 시 network_error problem)
+  - `frontend/src/api/__tests__/sse.test.ts` = mock EventSource (vi.stubGlobal) + 6 시나리오 (done → close, cancelled → close, error → close, malformed → onProblem, network_error → onProblem, cleanup → manuallyClosed silent)
+  - 기존 generated `events.zod.ts` 의 default export 사용 (T3-20 의 zod 가 z.any() 로 degenerate 상태이나 integration point 는 유지, 본 task 의 책임 밖)
+- 영향:
+  - T4-06 useAnalyze 가 `openSseStream` 호출하는 기존 spec-12 §3.4 코드 그대로 사용
+  - T4-09 stage-progress 가 catchUpPending 5초 timeout 책임 (reducer state 또는 별도 hook)
+  - generated events.zod.ts 의 z.any() degenerate 는 별도 후속 task 또는 codegen 개선으로 처리 (현재는 sse_malformed 가 JSON.parse 실패 시에만 발동)
+

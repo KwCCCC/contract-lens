@@ -2,28 +2,30 @@
 
 본 문서는 사용자가 옵션 B (단일 hybrid controller-direct) 채택 후 새 Claude Code 세션이 잔여 작업을 인계받기 위한 단일 진실 source. 본 controller (이전 세션) 는 본 인계 후 종료.
 
-## 현재 상태 (2026-05-13 wt-controller 세션 1 인계 시점)
+## 현재 상태 (2026-05-13 wt-controller 세션 2 인계 시점)
 
 | Layer | done | claimed | todo | 비고 |
 |---|---:|---:|---:|---|
 | L0 | 18 | 0 | 0 | **완료** |
-| L1 | 11 | 0 | 14 | T1-09~T1-13 + T1-17~T1-25 잔여 |
+| L1 | 17 | 0 | 8 | T1-18~T1-25 잔여 |
 | L2 | 0 | 0 | 21 | claimable 의존 = L1 산출 일부 후 |
 | L3 | 1 | 0 | 22 | T3-03 done |
 | L4 | 0 | 0 | 34 | |
-| **합계** | **30** | **0** | **91** | |
+| **합계** | **36** | **0** | **85** | |
 
 활성 worker 없음. stale 없음. 모든 작업 main 반영 + 모든 worktree 정리됨.
 
-본 세션 (wt-controller, 2026-05-13) 처리: T0-09, T0-13, T0-14, T0-15, T0-16, T1-03, T1-05, T1-06, T1-07, T1-08 = 10 task. Tier 2 결정 4건 추가 (D-12~D-15).
+본 세션 (wt-controller 세션 2, 2026-05-13) 처리: T1-09, T1-10, T1-11, T1-12, T1-13, T1-17 = 6 task. Tier 2 결정 2건 추가 (D-16 T1-12 phase-1 완화, D-17 T1-17 dimension alias `wage`→`wage_weekly_rest`).
 
 다음 세션 처리 추천 순서:
-1. T1-09-upstage-chat (Solar Pro 3 chat completion, 시그니처 + retry 패턴 = T1-06~T1-08 와 동일, 5분 내 처리 가능)
-2. T1-10-upstage-embed (embedding API, 동일 패턴)
-3. T1-11-upstage-libreoffice (HWP 변환, D-02 LibreOffice 미설치 → block 가능성. acceptance test 가 LibreOffice 의존이면 block, 아니면 stub 만 충족)
-4. T1-12-upstage-hwp (HWP 분기)
-5. T1-13-upstage-cost (cost 후크 — T1-04 의 `_COST_HOOK` 와 정합)
-6. T1-17~T1-25 (도메인 + seed 데이터)
+1. T1-18-domain-indexer (chromadb PersistentClient, standard row dimension 복제 + base_id metadata 운반, 3 collection). 주의: acceptance test 가 `dimension_keys=['wage', 'overtime']` 사용 — D-17 의 alias 에 `'overtime' -> 'overtime_premium'` 추가 필요 (D-18 격).
+2. T1-19-domain-retrieval-post (post-filter / RRF — spec-9 §1.2 참조)
+3. T1-20-bm25-lifespan (BM25 lifespan + warmup)
+4. T1-21-prebake-cli-stub
+5. T1-22~T1-24 (seed 실데이터 standards/cases/stats JSON)
+6. T1-25-sample-html-draft (narrative 본문 — D-01 매핑)
+
+L1 done 시점 = L2 claimable. L2 = pipeline + comparison core, 21 task.
 
 ## 새 세션 진입 절차
 
@@ -81,6 +83,8 @@ worker block 사례 (D-08 PRAGMA / D-09 SSOT) 가 plan-step-2 task 본문의 정
 - D-13 Alembic 0001 jobstage enum patch (D-09 후속) + backend/data 경로 root 화
 - D-14 T0-14 playwright baseURL = 4173 (vite preview 정합)
 - D-15 T0-15 ci.yml = 5 base job (openapi-drift/e2e 는 후속 task)
+- D-16 T1-12 phase-1 validate 완화 (header 검사 → non-empty + not-%PDF, stub bytes 친화)
+- D-17 T1-17 dimension_keys alias `wage`→`wage_weekly_rest` 도입 (T1-18 에서 `overtime` 추가 예상)
 
 ### DoD 4 게이트
 - G-1 acceptance (task 의 Acceptance test 직접 실행)

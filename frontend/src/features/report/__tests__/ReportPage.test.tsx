@@ -67,7 +67,6 @@ function makeReport(overrides: Partial<ReportResponse> = {}): ReportResponse {
       green_count: 0,
       score: 0.5,
       level: "medium",
-      lawyer_cta: false,
     },
     ...overrides,
   } as ReportResponse;

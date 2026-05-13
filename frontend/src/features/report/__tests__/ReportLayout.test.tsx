@@ -44,7 +44,6 @@ function makeReport(overrides: Partial<ReportResponse> = {}): ReportResponse {
       green_count: 9,
       score: 0.7,
       level: "medium",
-      lawyer_cta: true,
     },
     ...overrides,
   } as ReportResponse;
@@ -69,7 +68,6 @@ describe("ReportLayout", () => {
             green_count: 5,
             score: 0.5,
             level: "high",
-            lawyer_cta: true,
           },
         })}
       />,
@@ -91,7 +89,6 @@ describe("ReportLayout", () => {
             green_count: 6,
             score: 0.7,
             level: "medium",
-            lawyer_cta: false,
           },
         })}
       />,
@@ -110,7 +107,6 @@ describe("ReportLayout", () => {
             green_count: 8,
             score: 1,
             level: "low",
-            lawyer_cta: false,
           },
         })}
       />,

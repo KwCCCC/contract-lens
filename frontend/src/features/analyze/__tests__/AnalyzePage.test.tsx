@@ -69,7 +69,6 @@ function dummyReport(): unknown {
       green_count: 0,
       score: 0,
       level: "low",
-      lawyer_cta: false,
     },
   };
 }

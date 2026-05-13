@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import type { components } from "@/api/openapi";
 
 import { ClauseViewer } from "./ClauseViewer";
-import { LawyerCTAPanel } from "./LawyerCTAPanel";
 import { PageNav } from "./PageNav";
 import { pageRange } from "./pageRange";
 import { RiskList } from "./RiskList";
@@ -124,7 +123,6 @@ export function ReportLayout({ report }: { report: ReportResponse }) {
             onActiveClauseChange={setActiveClauseId}
             onPageJump={setCurrentPage}
           />
-          <LawyerCTAPanel riskSummary={report.risk_summary} />
         </article>
       </section>
     </div>

@@ -58,7 +58,12 @@
   html,
   body {
     @apply bg-paper text-ink-900 antialiased;
-    font-family: "Pretendard", system-ui, -apple-system, "Noto Sans KR", sans-serif;
+    font-family:
+      "Pretendard",
+      system-ui,
+      -apple-system,
+      "Noto Sans KR",
+      sans-serif;
   }
 }
 

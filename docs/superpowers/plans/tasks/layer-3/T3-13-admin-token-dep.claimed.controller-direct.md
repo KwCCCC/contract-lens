@@ -53,7 +53,9 @@ async def test_correct_token_200(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_env_unset_fail_closed(monkeypatch):
-    monkeypatch.delenv("ADMIN_TOKEN", raising=False)
+    monkeypatch.setenv("ADMIN_TOKEN", "")
+    from app.config import get_settings
+    get_settings.cache_clear()
     async with AsyncClient(transport=ASGITransport(app=make_app()), base_url="http://t") as c:
         r = await c.get("/admin/ping", headers={"x-admin-token": "anything"})
     assert r.status_code == 401

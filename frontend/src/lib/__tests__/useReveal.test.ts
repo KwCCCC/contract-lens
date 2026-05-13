@@ -97,24 +97,24 @@ describe("useReveal", () => {
     expect(result.current["data-reveal"]).toBe("scale");
   });
 
-  it("creates an IntersectionObserver with threshold [0.15, 0.5]", () => {
+  it("threshold 단일화 (0.15) — mockup 1:1", () => {
     renderHook(() => useReveal());
     expect(lastObserver()).not.toBeNull();
-    expect(lastObserver()?.thresholds).toEqual([0.15, 0.5]);
+    expect(lastObserver()?.thresholds).toEqual([0.15]);
     expect(lastObserver()?.rootMargin).toBe("0px 0px -50px 0px");
   });
 
-  it("sets is-visible (no is-instant) when ratio < 0.5", () => {
+  it("intersectionRatio < 0.5 시 is-visible 적용", () => {
     const { result } = renderHook(() => useReveal());
     act(() => fireIntersect(0.2));
     expect(result.current.className).toBe("reveal is-visible");
     expect(lastObserver()?.disconnect).toHaveBeenCalled();
   });
 
-  it("sets is-visible + is-instant when ratio >= 0.5 (fast scroll)", () => {
+  it("intersectionRatio >= 0.5 시에도 is-instant 없음 (mockup 1:1)", () => {
     const { result } = renderHook(() => useReveal());
-    act(() => fireIntersect(0.7));
-    expect(result.current.className).toBe("reveal is-visible is-instant");
+    act(() => fireIntersect(0.8));
+    expect(result.current.className).toBe("reveal is-visible");
     expect(lastObserver()?.disconnect).toHaveBeenCalled();
   });
 

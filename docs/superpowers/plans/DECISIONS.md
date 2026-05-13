@@ -629,3 +629,24 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T2-18 (pipeline-complete-optin) 가 `restore_report_for_live(analysis.report, analysis.parties)` 호출 site (spec §7.1)
   - Layer 3 GET /result endpoint (T3-*) 가 `is_expired_for_live(job)` 분기로 410 trigger
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-35  Cluster A jobs schema = 합집합 채택 (신규 컬럼 4개만 추가, 의미 동일 기존 컬럼 rename 금지)
+
+- date: 2026-05-13
+- task: T2-22-jobs-schema-patch (신설) → T2-05/T2-16 unblock
+- spec_refs: [spec-3 §3.1, spec-8 §2.5, spec-8 §7.4]
+- 결정: jobs 모델에 신규 컬럼 4개만 추가. 의미 동일 기존 컬럼은 rename 안 함.
+  - 신규 추가 (4): `report_id: str | None` (indexed), `cache_key: str | None` (indexed), `last_event_seq: int` (default=0, not null), `started_at: datetime | None`
+  - 보존 (rename 금지): `last_error_type` = spec-8 의 `error_code` (의미 동일), `last_error_detail` = spec-8 의 `error_message` (의미 동일). spec helper 의 인자명은 `error_code/error_message` 그대로 받되 모델 write 시 `last_error_type=error_code` / `last_error_detail=error_message` 매핑 — alias 만, rename 없음
+  - 보존 (기존 비-spec 컬럼): `current_stage_started_at` (stage transition timing, 현재 T2-03 활용), `consent_acknowledged_at` (L1 consent), `source_kind` (T0-06)
+- 근거:
+  - 사용자 룰 (feedback): 의미 동일 식별자 rename 금지. T3-18 cost-recorder + 기타 site 의 `last_error_type/detail` 보존, 마이그레이션 0
+  - 신규 4 컬럼은 실제 spec 코드 의존 — `_commit_opt_in_true` (report_id/cache_key), SSE pub/sub seq (last_event_seq), job 전체 elapsed baseline (started_at)
+  - 해커톤 timeframe + 기존 작업 보존이 spec 본문 미니멀리즘보다 우선
+- 실행 plan:
+  - T2-22-jobs-schema-patch 신설 (layer-2, depends_on T0-06-sqlmodel-base). Job 모델 patch + Alembic migration 0002 + 회귀 test
+  - T2-05.blocked / T2-16.blocked → .todo 복귀 + depends_on 에 T2-22 추가
+  - spec-3 §3.1 본문에 합집합 노트 1줄 추가 (별도 Tier 3 spec 갱신은 T2-22 안에서 처리)
+- 영향:
+  - D-30 일부 해소 (T2-05). D-30 의 PipelineDeps + 7 async helper + 분석 chain 의존은 Cluster B 별도 결정
+  - T2-16 unblock (D-23 cost-recorder 영향 없음 — last_error_type/detail 그대로)

@@ -1,3 +1,4 @@
+import asyncio
 from pathlib import Path
 from typing import Any
 
@@ -11,7 +12,8 @@ _transport: httpx.AsyncBaseTransport | None = None
 
 _PARSE_URL = "/v1/document-digitization"
 _TIMEOUT_SEC = 30.0
-_MAX_ATTEMPTS = 2
+_MAX_ATTEMPTS = 4
+_RATE_LIMIT_BACKOFF_BASE_SEC = 2.0
 
 
 class Page(BaseModel):
@@ -107,13 +109,14 @@ async def parse(file_path: Path) -> ParsedDocument:
                     "output_formats": '["text"]',
                 },
             )
-            if response.status_code >= 500:
+            if response.status_code == 429 or response.status_code >= 500:
                 try:
                     response.raise_for_status()
                 except httpx.HTTPStatusError as e:
                     last_error = e
                     if attempt >= _MAX_ATTEMPTS:
                         raise
+                    await asyncio.sleep(_RATE_LIMIT_BACKOFF_BASE_SEC * (2 ** (attempt - 1)))
                     continue
             response.raise_for_status()
             return _build_doc(response.json())

@@ -21,6 +21,13 @@ class SolarComparisonCell(BaseModel):
     diff_text: str | None = None
     reason: str | None = None
 
+    @field_validator("relevant", mode="before")
+    @classmethod
+    def _coerce_null_relevant(cls, value: Any) -> Any:
+        if value is None:
+            return False
+        return value
+
 
 class SolarHighlight(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -66,11 +73,16 @@ class SolarComparisonOutput(BaseModel):
     def _fill_missing(cls, data: Any) -> Any:
         if not isinstance(data, dict):
             return data
-        data.setdefault("comparable", False)
-        data.setdefault("severity", "green")
-        data.setdefault("summary", "")
-        data.setdefault("commentary", "")
-        data.setdefault("highlights", [])
+        if data.get("comparable") is None:
+            data["comparable"] = False
+        if data.get("severity") is None:
+            data["severity"] = "green"
+        if data.get("summary") is None:
+            data["summary"] = ""
+        if data.get("commentary") is None:
+            data["commentary"] = ""
+        if data.get("highlights") is None:
+            data["highlights"] = []
         comparisons = data.get("comparisons")
         if comparisons is None or not isinstance(comparisons, dict):
             data["comparisons"] = {

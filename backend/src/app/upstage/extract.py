@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 from pathlib import Path
@@ -14,7 +15,8 @@ _transport: httpx.AsyncBaseTransport | None = None
 
 _EXTRACT_URL = "/v1/information-extraction"
 _TIMEOUT_SEC = 120.0
-_MAX_ATTEMPTS = 2
+_MAX_ATTEMPTS = 4
+_RATE_LIMIT_BACKOFF_BASE_SEC = 2.0
 _MODEL = "information-extract"
 
 
@@ -91,13 +93,14 @@ async def extract(file_path: Path, schema: dict[str, Any]) -> ExtractedFields:
     ):
         for attempt in range(1, _MAX_ATTEMPTS + 1):
             response = await client.post(_EXTRACT_URL, json=body)
-            if response.status_code >= 500:
+            if response.status_code == 429 or response.status_code >= 500:
                 try:
                     response.raise_for_status()
                 except httpx.HTTPStatusError as e:
                     last_error = e
                     if attempt >= _MAX_ATTEMPTS:
                         raise
+                    await asyncio.sleep(_RATE_LIMIT_BACKOFF_BASE_SEC * (2 ** (attempt - 1)))
                     continue
             response.raise_for_status()
             return _parse_response(response.json())

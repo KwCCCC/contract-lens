@@ -85,7 +85,8 @@ async def test_extract_retries_on_5xx(
         return httpx.Response(500, text="boom")
 
     monkeypatch.setattr(extract_module, "_transport", httpx.MockTransport(handler))
+    monkeypatch.setattr(extract_module, "_RATE_LIMIT_BACKOFF_BASE_SEC", 0.0)
     schema = build_extract_schema(ContractType.LABOR_REGULAR)
     with pytest.raises(httpx.HTTPStatusError):
         await extract(sample, schema)
-    assert count == 2
+    assert count == 4

@@ -52,9 +52,10 @@ async def test_parse_retries_on_5xx(
         return httpx.Response(500, text="boom")
 
     monkeypatch.setattr(parse_module, "_transport", httpx.MockTransport(handler))
+    monkeypatch.setattr(parse_module, "_RATE_LIMIT_BACKOFF_BASE_SEC", 0.0)
     with pytest.raises(httpx.HTTPStatusError):
         await parse(sample)
-    assert count == 2
+    assert count == 4
 
 
 async def test_parse_4xx_does_not_retry(

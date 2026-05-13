@@ -100,6 +100,7 @@ async def test_chat_retries_on_5xx(monkeypatch: pytest.MonkeyPatch) -> None:
         return httpx.Response(500, text="boom")
 
     monkeypatch.setattr(chat_module, "_transport", httpx.MockTransport(handler))
+    monkeypatch.setattr(chat_module, "_RATE_LIMIT_BACKOFF_BASE_SEC", 0.0)
     with pytest.raises(httpx.HTTPStatusError):
         await chat(messages=[{"role": "user", "content": "x"}])
-    assert count == 2
+    assert count == 4

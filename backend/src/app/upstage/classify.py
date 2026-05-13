@@ -1,3 +1,4 @@
+import asyncio
 import base64
 from pathlib import Path
 from typing import Any
@@ -13,7 +14,8 @@ _transport: httpx.AsyncBaseTransport | None = None
 
 _CLASSIFY_URL = "/v1/document-classification"
 _TIMEOUT_SEC = 60.0
-_MAX_ATTEMPTS = 2
+_MAX_ATTEMPTS = 4
+_RATE_LIMIT_BACKOFF_BASE_SEC = 2.0
 _MODEL = "document-classify"
 
 _CATEGORY_DESCRIPTIONS: dict[ContractType, str] = {
@@ -98,13 +100,14 @@ async def classify(file_path: Path) -> ContractType:
     ):
         for attempt in range(1, _MAX_ATTEMPTS + 1):
             response = await client.post(_CLASSIFY_URL, json=body)
-            if response.status_code >= 500:
+            if response.status_code == 429 or response.status_code >= 500:
                 try:
                     response.raise_for_status()
                 except httpx.HTTPStatusError as e:
                     last_error = e
                     if attempt >= _MAX_ATTEMPTS:
                         raise
+                    await asyncio.sleep(_RATE_LIMIT_BACKOFF_BASE_SEC * (2 ** (attempt - 1)))
                     continue
             response.raise_for_status()
             payload = response.json()

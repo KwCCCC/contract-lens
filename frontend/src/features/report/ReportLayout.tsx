@@ -113,30 +113,14 @@ export function ReportLayout({ report }: { report: ReportResponse }) {
           </div>
         </aside>
         <article className="lg:col-span-7 space-y-8">
-          <div>
-            <SectionLabel left="§02" right="차이 카드" />
-            <RiskList
-              clauses={report.clauses}
-              onActiveClauseChange={setActiveClauseId}
-              onPageJump={setCurrentPage}
-            />
-          </div>
+          <RiskList
+            clauses={report.clauses}
+            onActiveClauseChange={setActiveClauseId}
+            onPageJump={setCurrentPage}
+          />
           <LawyerCTAPanel riskSummary={report.risk_summary} />
         </article>
       </section>
-    </div>
-  );
-}
-
-function SectionLabel({ left, right }: { left: string; right: string }) {
-  return (
-    <div className="flex items-baseline gap-2 mb-4">
-      <span className="text-[13px] font-semibold text-ink-900 tracking-[-0.005em]">
-        {right}
-      </span>
-      <span className="font-mono text-[10px] tracking-[0.24em] text-ink-300 uppercase">
-        {left}
-      </span>
     </div>
   );
 }

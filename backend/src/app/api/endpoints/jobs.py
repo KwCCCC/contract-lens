@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, Form, Response, UploadFile
+from fastapi.responses import JSONResponse
 
 from app.api.deps import (
     get_bm25,
@@ -188,7 +189,15 @@ async def opt_in(
                 detail=f"job 의 마지막 상태: {job.status.value} ({completed})",
             )
         with session_factory() as session:
-            _commit_opt_in_true(session, entry)
+            report_id = _commit_opt_in_true(session, entry)
+        if report_id is None:
+            raise problem(
+                410,
+                code=ErrorCode.GONE,
+                title="분석 결과가 만료되었습니다",
+                detail=f"job_id={job_id}",
+            )
+        return JSONResponse(status_code=200, content={"report_id": report_id})
     else:
         with session_factory() as session:
             _commit_opt_in_false(session, job_id)

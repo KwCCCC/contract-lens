@@ -13,8 +13,8 @@ engine = create_engine(
     _settings.database_url,
     echo=False,
     connect_args={"check_same_thread": False},
-    pool_size=1,
-    max_overflow=0,
+    pool_size=16,
+    max_overflow=16,
 )
 
 

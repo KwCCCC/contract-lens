@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 _SWEEPER_INTERVAL_S = 60.0
 
 
-def _commit_opt_in_true(session: Session, entry: PendingOptIn) -> None:
+def _commit_opt_in_true(session: Session, entry: PendingOptIn) -> str | None:
     new_report_id = entry.clean_report.id
     clean_json = entry.clean_report.model_dump_json()
     result = cast(
@@ -35,8 +35,9 @@ def _commit_opt_in_true(session: Session, entry: PendingOptIn) -> None:
     if result.rowcount == 0:
         session.rollback()
         logger.info("opt_in race lost to sweeper", extra={"job_id": entry.job_id})
-        return
+        return None
     session.add(Report(id=new_report_id, clean_report=clean_json, sha256=entry.cache_key))
+    session.flush()
     session.execute(
         text(
             "INSERT OR IGNORE INTO cache_entries "
@@ -46,6 +47,7 @@ def _commit_opt_in_true(session: Session, entry: PendingOptIn) -> None:
         {"sha": entry.cache_key, "rid": new_report_id},
     )
     session.commit()
+    return new_report_id
 
 
 def _commit_opt_in_false(session: Session, job_id: str) -> int:

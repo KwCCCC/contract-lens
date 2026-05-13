@@ -185,3 +185,18 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - acceptance test 의 `pnpm exec playwright test --reporter=list` 가 webServer 자동 기동 (port 4173) + baseURL 4173 으로 정상 통과
   - spec-16 §6 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
   - dev 시 vite dev 5173 사용 케이스는 `PLAYWRIGHT_BASE_URL=http://localhost:5173 pnpm exec playwright test` 로 명시 override
+
+## D-15  T0-15 ci.yml = 5 base job (task body 우선) + openapi-drift/e2e 후속 task 로 분리
+
+- date: 2026-05-13
+- task: T0-15-github-actions
+- spec_refs: [spec-16 §8.2]
+- 결정: spec-16 §8.2 의 `ci.yml` 본문은 6 job (backend-lint + backend-openapi-drift + backend-test + frontend-lint + frontend-test + e2e). task body 는 5 base job 명시 (backend-lint / backend-typecheck / backend-unit / frontend-lint / frontend-unit) + "ai-drift CI job 은 Layer 3 (T3-22) 에서 추가 — 본 task 는 5 base job 만". D-04 precedent 적용 → task body 채택.
+  - backend lint와 typecheck 를 분리 (job 빠른 fail 우선). spec-16 §8.2 의 backend-lint 안에 mypy 포함은 통합 안 함.
+  - backend-test → backend-unit (이름 정렬).
+  - frontend-test → frontend-unit (이름 정렬).
+  - e2e job 은 T3-22 또는 별도 후속 task 에서 추가 (cassette proxy + libreoffice container 등 spec-16 §8.2 의 복잡 step 은 본 task scope 외).
+- 영향:
+  - PR push 시 5 job 병렬 실행, openapi/e2e 는 후속
+  - spec-16 §8.2 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+  - 후속 T3-22 가 본 ci.yml 에 `backend-openapi-drift` job append

@@ -1,7 +1,9 @@
 import { useState } from "react";
 
 import { useConfig, useSamples } from "@/api/queries";
+import { useReveal } from "@/lib/useReveal";
 
+import { MissionSection } from "./MissionSection";
 import { SamplesSection } from "./SamplesSection";
 import { UploadModal } from "./UploadModal";
 
@@ -20,6 +22,7 @@ export function LandingPage() {
           maxPages={config.max_pages}
           extLabel={config.allowed_extensions.join(", ")}
         />
+        <MissionSection />
         <SamplesSection samples={samples ?? []} isLoading={isSamplesLoading} />
         <Footnote />
       </div>
@@ -65,9 +68,18 @@ function Hero({
   maxPages: number;
   extLabel: string;
 }) {
+  const h1Reveal = useReveal<HTMLHeadingElement>({ delay: 0 });
+  const ledeReveal = useReveal<HTMLParagraphElement>({ delay: 120 });
+  const ctaReveal = useReveal<HTMLDivElement>({ delay: 220 });
+
   return (
     <section className="relative">
-      <h1 className="text-[40px] sm:text-[60px] leading-[1.08] font-extrabold text-ink-900 tracking-[-0.025em] mb-7 break-keep">
+      <h1
+        ref={h1Reveal.ref}
+        className={`${h1Reveal.className} text-[40px] sm:text-[60px] leading-[1.08] font-extrabold text-ink-900 tracking-[-0.025em] mb-7 break-keep`}
+        style={h1Reveal.style}
+        data-reveal={h1Reveal["data-reveal"]}
+      >
         내 계약서가
         <br />
         <span className="text-ink-400 font-bold">표준과 어디서</span>{" "}
@@ -91,7 +103,12 @@ function Hero({
         <span className="text-ink-400 font-bold">.</span>
       </h1>
 
-      <p className="text-[16px] sm:text-[17px] leading-[1.75] text-ink-700 max-w-[40rem] mb-12 break-keep">
+      <p
+        ref={ledeReveal.ref}
+        className={`${ledeReveal.className} text-[16px] sm:text-[17px] leading-[1.75] text-ink-700 max-w-[40rem] mb-12 break-keep`}
+        style={ledeReveal.style}
+        data-reveal={ledeReveal["data-reveal"]}
+      >
         계약서 PDF 한 장을 올리면 고용노동부·공정위·국토부 표준계약서, 대법원
         판례, 업종 통계와 조항별로 맞춰보고{" "}
         <span className="font-semibold text-ink-900 underline decoration-cta-500 decoration-2 underline-offset-4">
@@ -101,7 +118,12 @@ function Hero({
         자문으로 이어드립니다.
       </p>
 
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-16">
+      <div
+        ref={ctaReveal.ref}
+        className={`${ctaReveal.className} flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-16`}
+        style={ctaReveal.style}
+        data-reveal={ctaReveal["data-reveal"]}
+      >
         <button
           type="button"
           onClick={onUploadClick}
@@ -140,33 +162,49 @@ function Hero({
   );
 }
 
+type NumberItemData = {
+  value: string;
+  suffix: string;
+  label: string;
+  delay: number;
+};
+
 function Numbers() {
-  const items: { value: string; suffix: string; label: string }[] = [
-    { value: "18", suffix: "건", label: "정부 표준계약서 조항" },
-    { value: "55", suffix: "건", label: "대법원·하급심 판례" },
-    { value: "6", suffix: "종", label: "업종별 임금·근로 통계" },
-    { value: "30", suffix: "초", label: "평균 분석 소요" },
+  const items: NumberItemData[] = [
+    { value: "18", suffix: "건", label: "정부 표준계약서 조항", delay: 0 },
+    { value: "55", suffix: "건", label: "대법원·하급심 판례", delay: 80 },
+    { value: "6", suffix: "종", label: "업종별 임금·근로 통계", delay: 160 },
+    { value: "30", suffix: "초", label: "평균 분석 소요", delay: 240 },
   ];
   return (
     <div className="border-t border-b border-ink-100 py-8 grid grid-cols-2 sm:grid-cols-4 gap-y-7 gap-x-4">
       {items.map((it, i) => (
-        <div
-          key={it.label}
-          className={`text-left ${
-            i > 0 ? "sm:border-l sm:border-ink-100 sm:pl-6" : "sm:pl-0"
-          }`}
-        >
-          <div className="text-[36px] sm:text-[40px] leading-none font-extrabold text-ink-900 tracking-[-0.03em] tabular-nums">
-            {it.value}
-            <span className="text-[15px] font-medium text-ink-400 ml-0.5 tracking-normal">
-              {it.suffix}
-            </span>
-          </div>
-          <div className="text-[11px] font-medium text-ink-400 mt-2.5 tracking-wide">
-            {it.label}
-          </div>
-        </div>
+        <NumberItem key={it.label} item={it} index={i} />
       ))}
+    </div>
+  );
+}
+
+function NumberItem({ item, index }: { item: NumberItemData; index: number }) {
+  const r = useReveal<HTMLDivElement>({ delay: item.delay });
+  return (
+    <div
+      ref={r.ref}
+      className={`${r.className} text-left ${
+        index > 0 ? "sm:border-l sm:border-ink-100 sm:pl-6" : "sm:pl-0"
+      }`}
+      style={r.style}
+      data-reveal={r["data-reveal"]}
+    >
+      <div className="text-[36px] sm:text-[40px] leading-none font-extrabold text-ink-900 tracking-[-0.03em] tabular-nums">
+        {item.value}
+        <span className="text-[15px] font-medium text-ink-400 ml-0.5 tracking-normal">
+          {item.suffix}
+        </span>
+      </div>
+      <div className="text-[11px] font-medium text-ink-400 mt-2.5 tracking-wide">
+        {item.label}
+      </div>
     </div>
   );
 }
@@ -192,10 +230,36 @@ function UploadIcon({ className }: { className?: string }) {
 }
 
 function Footnote() {
+  const l1 = useReveal<HTMLDivElement>({ delay: 0 });
+  const l2 = useReveal<HTMLDivElement>({ delay: 100 });
+  const l3 = useReveal<HTMLParagraphElement>({ delay: 180 });
   return (
-    <p className="text-[11px] font-mono leading-relaxed text-ink-300 mt-16 max-w-md break-keep">
-      ※ 본 서비스는 비교 사실만 제공합니다. 위법 여부 판단은 변호사법 §109 에
-      따라 하지 않으며, 구체적 사안은 변호사 자문이 필요합니다.
-    </p>
+    <footer className="mt-8 border-t border-ink-100 pt-14 pb-20 text-[12.5px] text-ink-500 flex flex-col gap-2">
+      <div
+        ref={l1.ref}
+        className={l1.className}
+        style={l1.style}
+        data-reveal={l1["data-reveal"]}
+      >
+        <strong className="text-ink-900 font-bold">계약돋보기</strong> · 연고전 AI 해커톤 Business Track
+      </div>
+      <div
+        ref={l2.ref}
+        className={l2.className}
+        style={l2.style}
+        data-reveal={l2["data-reveal"]}
+      >
+        위탁 고지 · Upstage AI · 자동 폐기
+      </div>
+      <p
+        ref={l3.ref}
+        className={`${l3.className} text-[11px] font-mono leading-relaxed text-ink-300 max-w-md break-keep mt-2`}
+        style={l3.style}
+        data-reveal={l3["data-reveal"]}
+      >
+        ※ 본 서비스는 비교 사실만 제공합니다. 위법 여부 판단은 변호사법 §109 에
+        따라 하지 않으며, 구체적 사안은 변호사 자문이 필요합니다.
+      </p>
+    </footer>
   );
 }

@@ -33,7 +33,7 @@ SSOT:
 | M-2 | 섹션 형식 = bento 4-tile (mockup v2) | mockup v1 의 한계/목표 axis · target chip · lede paragraph · goal bullet list 전면 폐기. v2 = eyebrow + h2 1줄 + 4 tile + closing 1줄. 사용자 피드백 "구구절절 → 핵심만" 반영 |
 | M-3 | tile 콘텐츠 4 stat 확정 | tile 01 = **2조 678억 원** / "2025년 임금체불 신고액 · 3년 연속 사상 최대". tile 02 = **1만 9,577건** / "연간 부당해고 구제신청". tile 03 = **26.9%** / "부당해고 인정률 · 4건 중 1건만 인정". tile 04 = **매년 50%↑** / "5인 미만 사업장 사유로 각하" |
 | M-4 | 헤더 카피 | eyebrow = `왜 만들었나 · Problem` (좌측 28px ink-400 horizontal rule + tag span). h2 = "근로계약, 가장 자주 맺지만 *가장 무방비합니다.*" (후반 em = ink-400 800w). lede paragraph 미사용 |
-| M-5 | tile 톤 mapping | 01 좌상 hero `bg-ink-900 text-white` (1.55fr 와이드) · 02 우상 `bg-white border-ink-100` (1fr) · 03 좌하 `bg-cta-700 text-white` (1fr accent) · 04 우하 `bg-ink-50` (1fr soft). 가장 strike 한 숫자가 가장 큰 자리 + 강조 tile 1개 (cta-700) 로 rhythm. 색 톤 mapping = bento 조형 리듬 (디자인 ID) only, 데이터 위계 함의 X — 4 stat 모두 동등 정보 가치 |
+| M-5 | tile 톤 mapping | 01 좌상 hero `bg-ink-900 text-white` (1.55fr 와이드) · 02 우상 `bg-white border-ink-100 text-ink-900` (1fr) · 03 좌하 `bg-cta-700 text-white` (1fr accent) · 04 우하 `bg-ink-50 text-ink-900` (1fr soft). 가장 strike 한 숫자가 가장 큰 자리 + 강조 tile 1개 (cta-700) 로 rhythm. 색 톤 mapping = bento 조형 리듬 (디자인 ID) only, 데이터 위계 함의 X — 4 stat 모두 동등 정보 가치 |
 | M-6 | tile 모서리 index | `01 / 02 / 03 / 04` index 각 tile 우상 모서리. `text-[11px] font-semibold tracking-[0.14em] uppercase opacity-50`. 편집 디자인 톤 — 기능 X, 시각 리듬 |
 | M-7 | 반응형 grid | ≥880px = 1.55fr / 1fr 비대칭 (좌상 hero 와이드). 880~520px = `grid-cols-2` 균등 (tile 비율 깸). <520px = 1col stack. num typography 도 단계별 축소 (64 → 48px). 880px 이하 hero 시각 위계 약화 = 의도 (bento 반응형 표준, 좁은 viewport 일수록 위계 자연 약화). 880/520 = mission 전용 bento 분기, 페이지 다른 컴포넌트의 Tailwind 기본 sm (640) / md (768) 과 의도적으로 분리 — 시연 viewport ≥1280 기준 활성 |
 | M-8 | closing row | "**계약서가 있다면 차이부터 확인하세요.** 표준·통계·판례와 조항별로 맞춰 차이만 추려 드립니다. 위법 여부는 가리지 않습니다." 우측에 출처 칩 `고용노동부 · 중앙노동위원회`. 상단 `border-t border-ink-100 pt-[22px] mt-7`. 카피 = 서명 전/후 모두 cover (시제 중립) + §109 행동 약속 톤 약화 |
@@ -53,10 +53,12 @@ SSOT:
 
 | # | grid 위치 | 톤 | num | unit | label |
 |---|---|---|---|---|---|
-| 01 | 좌상 (1.55fr) | `bg-ink-900 text-white` | `2조 678` | `억 원` | `2025년 임금체불 신고액 · 3년 연속 사상 최대` |
-| 02 | 우상 (1fr) | `bg-white border-ink-100` | `1만 9,577` | `건` | `연간 부당해고 구제신청` |
-| 03 | 좌하 (1fr) | `bg-cta-700 text-white` | `26.9` | `%` | `부당해고 인정률 · 4건 중 1건만 인정` |
-| 04 | 우하 (1fr) | `bg-ink-50` | `50` | `%↑` | `매년 5인 미만 사업장 사유로 각하 증가` |
+| 01 | 좌상 | `bg-ink-900 text-white` | `2조 678` | `억 원` | `2025년 임금체불 신고액 · 3년 연속 사상 최대` |
+| 02 | 우상 | `bg-white border-ink-100 text-ink-900` | `1만 9,577` | `건` | `연간 부당해고 구제신청` |
+| 03 | 좌하 | `bg-cta-700 text-white` | `26.9` | `%` | `부당해고 인정률 · 4건 중 1건만 인정` |
+| 04 | 우하 | `bg-ink-50 text-ink-900` | `50` | `%↑` | `매년 5인 미만 사업장 사유로 각하 증가` |
+
+grid template (mockup v2): `grid-template-columns: 1.55fr 1fr` × `grid-template-rows: auto auto` × 2x2. **컬럼** 폭 = 좌측 1.55fr (01/03 공유) / 우측 1fr (02/04 공유). 4 tile 의 *시각 차별* = bg/fg 톤 mapping only (M-5), 폭 차별 X.
 
 tile 공통:
 - container = `rounded-[20px] p-8 min-h-[220px] flex flex-col justify-between`
@@ -91,21 +93,21 @@ export function MissionSection(): JSX.Element;
 
 ```
 <section className="py-24">
-  <div className="container max-w-5xl mx-auto px-6">
-    <div>  {/* eyebrow */}
-      <span>왜 만들었나 · Problem</span>
-    </div>
-    <h2>근로계약, 가장 자주 맺지만 <em>가장 무방비합니다.</em></h2>
-    <div className="bento grid">
-      <article className="tile hero">…</article>
-      <article className="tile b">…</article>
-      <article className="tile c">…</article>
-      <article className="tile d">…</article>
-    </div>
-    <div className="closing">…</div>
+  <div>  {/* eyebrow */}
+    <span>왜 만들었나 · Problem</span>
   </div>
+  <h2>근로계약, 가장 자주 맺지만 <em>가장 무방비합니다.</em></h2>
+  <div className="bento grid">
+    <article className="tile hero">…</article>
+    <article className="tile b">…</article>
+    <article className="tile c">…</article>
+    <article className="tile d">…</article>
+  </div>
+  <div className="closing">…</div>
 </section>
 ```
+
+container wrapper (`max-w-5xl mx-auto px-6`) = LandingPage 부모 `<div>` 가 이미 제공 — MissionSection 자체에 미포함 (Hero/SamplesSection 도 동일 패턴, 이중 wrapper 회피).
 
 className 은 Tailwind utility 1차, 복합 stat tile 4종은 globals.css 의 utility class (`.tile`, `.bento`) 또는 inline arbitrary-value Tailwind. *구현 시 선택* — 본 spec 미특정 (둘 다 acceptance criteria 통과 가능).
 
@@ -134,6 +136,8 @@ className 은 Tailwind utility 1차, 복합 stat tile 4종은 globals.css 의 ut
 - `<Hero/>` 내부 (h1 / lede / CTA / Numbers) — 카피 · 식별자 보존
 - `<SamplesSection/>` · `<SampleCard/>` · `<UploadModal/>` — 변경 없음
 - `data-testid="page-landing"` / `"hero-cta"` / `"upload-zone"` — 보존 (e2e 무영향)
+
+> 단, landing-mockup-fidelity plan (2026-05-14) 으로 mockup 1:1 정합 시 Hero / SamplesSection / SampleCard / Footnote 의 카피·디자인·reveal wrap 변경 발생. 본 mission-section spec 의 책임 = Mission 섹션 콘텐츠·시각만.
 
 ### 5.3 reveal 애니메이션 결합
 

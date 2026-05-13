@@ -25,8 +25,8 @@ SSOT:
 
 | ID | 결정 | 채택 안 |
 |---|---|---|
-| R-1 | reveal 트리거 모델 = **IntersectionObserver 1-shot** | threshold `[0.15, 0.5]` + rootMargin `'0px 0px -50px 0px'`. 한 번 보이면 즉시 `unobserve` — 위로 스크롤 back 시 재실행 없음 (어지러움 방지 + 성능). 첫 트리거 시점에 `entry.intersectionRatio >= 0.5` 면 stagger / transition 건너뛰고 즉시 visible (`.is-instant`) — fast-scroll 시 이전 섹션 transition 진행 중에 다음 섹션 동시 reveal 로 인한 시각 충돌 방지. rootMargin scope = 시연 디바이스 (laptop 1440px+ / 외부 모니터) 기준, 모바일 landscape (height < 500px) 미수용. `view-timeline` (CSS native scroll-driven) · scroll event polyfill · MutationObserver 미채택. Framer Motion · `tailwindcss-animate` 의 scroll variant 미채택 (이미 의존성 있어도 직접 hook 이 가볍고 명시적). observer pool 미채택 — 20개 native 인스턴스 frame budget 영향 0 가정, 측정 후 frame drop 발견 시 pool 화는 본 spec 범위 밖 |
-| R-2 | reveal 시각 효과 = **transform + opacity 만** | 기본 `opacity: 0; translateY(16px)` → `opacity: 1; translateY(0)`. 400ms `cubic-bezier(0.22, 1, 0.36, 1)` (entrance 전용 ease-out). entrance 권장 범위 (150-300ms) 상단 채택 — 단축 사유 = stagger 표 최대 delay 260ms 와 합쳐 섹션당 전체 reveal < 700ms, fast-scroll 시 다음 섹션과 시각 충돌 윈도우 축소. width / height / top / left / margin 변경 0 → CLS 0 보장. ui-ux-pro-max §3 `image-dimension` · §7 `transform-performance` 준수 |
+| R-1 | reveal 트리거 모델 = **IntersectionObserver 1-shot** | threshold `[0.15, 0.5]` + rootMargin `'0px 0px -50px 0px'`. 한 번 보이면 즉시 `unobserve` — 위로 스크롤 back 시 재실행 없음 (어지러움 방지 + 성능). 첫 트리거 시점에 `entry.intersectionRatio >= 0.5` 면 stagger / transition 건너뛰고 즉시 visible (`.is-instant`) — fast-scroll 시 이전 섹션 transition 진행 중에 다음 섹션 동시 reveal 로 인한 시각 충돌 방지. rootMargin scope = 시연 디바이스 (laptop 1440px+ / 외부 모니터) 기준, 모바일 landscape (height < 500px) 미수용. `view-timeline` (CSS native scroll-driven) · scroll event polyfill · MutationObserver 미채택. Framer Motion · `tailwindcss-animate` 의 scroll variant 미채택 (이미 의존성 있어도 직접 hook 이 가볍고 명시적). observer pool 미채택 — 20개 native 인스턴스 frame budget 영향 0 가정, 측정 후 frame drop 발견 시 pool 화는 본 spec 범위 밖. **Patch (mockup 1:1):** `.is-instant` 분기 폐기, threshold 단일화 (`0.15`) — fast-scroll 시 다음 섹션과 시각 충돌 발생 가능성 인정 (mockup 가 그대로 작동, 시연 디바이스 ≥1280) |
+| R-2 | reveal 시각 효과 = **transform + opacity 만** | 기본 `opacity: 0; translateY(16px)` → `opacity: 1; translateY(0)`. 400ms `cubic-bezier(0.22, 1, 0.36, 1)` (entrance 전용 ease-out). entrance 권장 범위 (150-300ms) 상단 채택 — 단축 사유 = stagger 표 최대 delay 260ms 와 합쳐 섹션당 전체 reveal < 700ms, fast-scroll 시 다음 섹션과 시각 충돌 윈도우 축소. width / height / top / left / margin 변경 0 → CLS 0 보장. ui-ux-pro-max §3 `image-dimension` · §7 `transform-performance` 준수. **Patch (mockup 1:1):** 400ms → **700ms** (R-1 patch 와 일관, fast-scroll 충돌 윈도우 명분 폐기) |
 | R-3 | variant 2종 | `up` (기본, translateY 16px) · `scale` (scale 0.96 → 1, Mission tile 전용). variant 추가는 본 spec 갱신 후 가능, ad-hoc 금지. 미사용 variant 사전 정의 금지 — 필요 시 spec patch 로 재추가 |
 | R-4 | stagger 모델 = **inline CSS 변수 `--reveal-delay`** | 자식별 `style={{ "--reveal-delay": "120ms" }}` inline 주입 → CSS `transition-delay: var(--reveal-delay, 0ms)` 가 소비. `:nth-child` selector 기반 stagger 미채택 (조건부 렌더 시 깨짐). 60–120ms 간격이 표준, 한 부모 안 자식 4개 기준 0/100/200/300ms (가속 X) |
 | R-5 | reduced-motion 대응 = **이중 안전망** | (a) JS = mount 시 `matchMedia('(prefers-reduced-motion: reduce)').matches` 매치 시 IntersectionObserver 생성 자체 skip · 즉시 `setVisible(true)`. (b) CSS = `@media (prefers-reduced-motion: reduce)` 룰이 모든 `.reveal` variant 에 `opacity: 1 !important; transform: none !important; transition: none !important` 강제. 기존 `globals.css` 의 `animation-duration: 0.01ms !important` (115~117) 도 그대로 유지 (다른 라이브러리 애니 안전망). `.reveal` element 의 다른 transition / transform (hover scale, transition-colors 등) 도 reduced-motion 시 같이 꺼짐 — 의도된 동작 (WCAG 2.3.3 / Apple HIG motion-safe 표준) |
@@ -166,7 +166,9 @@ return 의 `style` = `{ "--reveal-delay": "${delay}ms" } as CSSProperties` 형�
 | Samples | sample card 1 | 0 | up |
 | Samples | sample card 2 | 120 | up |
 | Samples | sample card 3 | 240 | up |
-| Footnote | `<p>` | 0 | up |
+| Footer | line 1 (brand) | 0 | up |
+| Footer | line 2 (Upstage 위탁고지) | 100 | up |
+| Footer | line 3 (§109 disclaimer) | 180 | up |
 
 순서·delay 변경은 본 spec patch 후 가능. ad-hoc 미허용.
 

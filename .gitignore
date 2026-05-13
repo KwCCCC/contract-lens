@@ -1,4 +1,5 @@
 .superpowers/
+.claude/worktrees/
 .env
 *.log
 __pycache__/

@@ -2,46 +2,73 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <title>계약돋보기 샘플 리포트 - 정상</title>
+  <title>근로계약서 - 스타트업 백엔드 정규직</title>
+  <style>
+    body { font-family: "Nanum Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 12pt; line-height: 1.6; margin: 40px; }
+    h1.title { text-align: center; font-size: 22pt; margin-bottom: 24px; }
+    h2.article { font-size: 14pt; margin-top: 18px; margin-bottom: 6px; }
+    table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+    th, td { border: 1px solid #333; padding: 6px 10px; text-align: left; }
+    ol { padding-left: 24px; }
+    p { margin: 4px 0; }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>계약돋보기 분석 리포트</h1>
-    <p class="subtitle">정규직 근로계약서 (정상 사례)</p>
-  </header>
+  <h1 class="title">근로계약서</h1>
+  <p>사용자 주식회사 테크스타트(이하 "갑")와(과) 근로자 김민수(이하 "을")는 아래와 같이 근로계약을 체결한다.</p>
 
-  <section class="summary">
-    <h2>요약 (Summary)</h2>
-    <p>총 12 조항 검토 · 위반 0 · 주의 0 · 부합 12</p>
-    <p>본 계약서는 고용노동부 표준 정규직 근로계약서 12개 조항과 모두 부합합니다.</p>
-  </section>
+  <h2 class="article">제1조 (근로계약기간)</h2>
+  <p>근로계약기간은 2026년 6월 1일부터 기간의 정함이 없는 것으로 한다.</p>
 
-  <section class="risk-list">
-    <h2>위험 조항</h2>
-    <p class="empty">위험 조항이 발견되지 않았습니다.</p>
-  </section>
+  <h2 class="article">제2조 (근무장소)</h2>
+  <p>서울특별시 종로구 세종대로 1 (갑의 본사). 갑은 업무상 필요에 따라 사전 협의 후 근무장소를 변경할 수 있다.</p>
 
-  <section class="comparison-table">
-    <h2>표준 조항 비교</h2>
-    <table>
-      <thead>
-        <tr><th>조항</th><th>차원</th><th>판정</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>제1조 (계약기간)</td><td>contract_period</td><td>부합 (green)</td></tr>
-        <tr><td>제3조 (수습기간)</td><td>probation</td><td>부합 (green)</td></tr>
-        <tr><td>제4조 (임금)</td><td>wage_weekly_rest</td><td>부합 (green)</td></tr>
-        <tr><td>제5조 (가산수당)</td><td>overtime_premium</td><td>부합 (green)</td></tr>
-        <tr><td>제6조 (연차유급휴가)</td><td>annual_leave</td><td>부합 (green)</td></tr>
-        <tr><td>제8조 (4대보험)</td><td>social_insurance</td><td>부합 (green)</td></tr>
-        <tr><td>제9조 (퇴직금)</td><td>severance_pay</td><td>부합 (green)</td></tr>
-        <tr><td>제10조 (해고)</td><td>dismissal</td><td>부합 (green)</td></tr>
-      </tbody>
-    </table>
-  </section>
+  <h2 class="article">제3조 (업무의 내용)</h2>
+  <p>을은 갑의 개발팀 소속으로 백엔드 소프트웨어 개발 업무를 수행한다.</p>
 
-  <footer>
-    <small>본 리포트는 사실 비교만 제공합니다. 법률 판단은 변호사 자문이 필요합니다.</small>
-  </footer>
+  <h2 class="article">제4조 (소정근로시간 및 휴게시간)</h2>
+  <ol>
+    <li>소정근로시간은 09:00부터 18:00까지로 하며, 1일 8시간으로 한다.</li>
+    <li>휴게시간은 12:00부터 13:00까지 1시간으로 하며, 근로시간에 산입하지 아니한다.</li>
+  </ol>
+
+  <h2 class="article">제5조 (근무일 및 주휴일)</h2>
+  <ol>
+    <li>근무일은 매주 월요일부터 금요일까지 주 5일로 한다.</li>
+    <li>주휴일은 매주 일요일로 하며, 소정근로일을 개근한 경우 유급으로 한다.</li>
+  </ol>
+
+  <h2 class="article">제6조 (임금)</h2>
+  <table>
+    <tr><th>구분</th><th>내용</th></tr>
+    <tr><td>월 보수</td><td>3,500,000원</td></tr>
+    <tr><td>지급일</td><td>매월 25일 (휴일인 경우 직전 영업일)</td></tr>
+    <tr><td>지급방법</td><td>을이 지정한 계좌로 입금한다.</td></tr>
+  </table>
+
+  <h2 class="article">제7조 (연장·야간·휴일근로 가산수당)</h2>
+  <p>법정 근로시간을 초과하는 연장근로, 22:00 이후의 야간근로, 휴일에 행한 휴일근로에 대하여는 통상임금의 100분의 50 이상을 가산하여 지급한다.</p>
+
+  <h2 class="article">제8조 (연차유급휴가)</h2>
+  <p>연차유급휴가는 근로기준법 제60조에서 정한 바에 따라 부여한다. 1년간 80퍼센트 이상 출근한 근로자에게 15일의 유급휴가를 부여하며, 3년 이상 계속 근로 시 2년마다 1일을 가산한다.</p>
+
+  <h2 class="article">제9조 (4대 사회보험)</h2>
+  <p>갑은 근로기준법 및 사회보험 관련 법령에 따라 국민연금·건강보험·고용보험·산재보험에 가입하고 보험료 중 사용자 부담분을 부담한다.</p>
+
+  <h2 class="article">제10조 (퇴직금)</h2>
+  <p>갑은 을이 계속근로기간 1년 이상인 경우 근로자퇴직급여 보장법에 따라 평균임금 30일분에 근속연수를 곱한 퇴직금을 지급한다.</p>
+
+  <h2 class="article">제11조 (해고 및 해고예고)</h2>
+  <p>갑이 을을 해고하고자 할 경우에는 정당한 사유가 있어야 하며, 해고일 30일 전에 예고하거나 30일분 이상의 통상임금을 해고예고수당으로 지급한다.</p>
+
+  <h2 class="article">제12조 (비밀유지 및 일반의무)</h2>
+  <p>을은 재직 중 업무상 알게 된 갑의 영업비밀을 외부에 누설하지 아니하며, 갑과 을은 본 계약 및 관련 법령을 성실히 준수한다.</p>
+
+  <p style="margin-top: 32px;">위 계약을 증명하기 위하여 본 계약서를 2부 작성하여 갑과 을이 서명·날인 후 각 1부씩 보관한다.</p>
+  <p style="margin-top: 24px;">2026년 5월 31일</p>
+  <table style="margin-top: 8px;">
+    <tr><td>사용자(갑)</td><td>주식회사 테크스타트 대표이사 (인)</td></tr>
+    <tr><td>근로자(을)</td><td>김민수 (인)</td></tr>
+  </table>
 </body>
 </html>

@@ -2,57 +2,83 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <title>계약돋보기 샘플 리포트 - 위반</title>
+  <title>근로계약서 - IT 외주 (위법 의심)</title>
+  <style>
+    body { font-family: "Nanum Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 12pt; line-height: 1.6; margin: 40px; }
+    h1.title { text-align: center; font-size: 22pt; margin-bottom: 24px; }
+    h2.article { font-size: 14pt; margin-top: 18px; margin-bottom: 6px; }
+    table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+    th, td { border: 1px solid #333; padding: 6px 10px; text-align: left; }
+    ol { padding-left: 24px; }
+    p { margin: 4px 0; }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>계약돋보기 분석 리포트</h1>
-    <p class="subtitle">정규직 근로계약서 (위반 사례)</p>
-  </header>
+  <h1 class="title">용역(외주) 계약서</h1>
+  <p>발주사 주식회사 IT파트너스(이하 "갑")와(과) 수행자 이도현(이하 "을")은 아래와 같이 외주 계약을 체결한다.</p>
 
-  <section class="summary">
-    <h2>요약 (Summary)</h2>
-    <p>총 12 조항 검토 · 위반 1 · 주의 2 · 부합 9</p>
-    <p>위약금 예정 조항이 발견되었습니다. 근로기준법 제20조는 위약금 예정 약정을 무효로 규정합니다 (대법원 2004다32265). 변호사 자문을 강력히 권고합니다.</p>
-  </section>
+  <h2 class="article">제1조 (계약기간)</h2>
+  <p>본 계약은 2026년 6월 1일부터 2027년 5월 31일까지로 한다. 갑은 평가 결과에 따라 본 계약을 즉시 해지할 수 있다.</p>
 
-  <section class="risk-list">
-    <h2>위반 조항 (red)</h2>
-    <ul>
-      <li class="red">
-        <strong>위약금 예정 — 위반 (red)</strong> (penalty_predetermined) — 사용자 계약 제15조 "근로계약 불이행 시 위약금 100만원". 근로기준법 제20조 위반 (위약 예정 금지). 판례: 대법원 2004다32265 "근로계약 불이행을 이유로 한 위약금 약정은 강행규정 위반으로 무효".
-      </li>
-    </ul>
+  <h2 class="article">제2조 (근무장소 및 업무)</h2>
+  <p>근무장소: 경기도 성남시 분당구 정자일로 100 (갑의 사무실). 업무: 소프트웨어 개발 및 유지보수.</p>
 
-    <h2>주의 조항 (amber)</h2>
-    <ul>
-      <li class="amber">
-        <strong>경업금지 과도</strong> (non_compete) — 사용자 계약 제16조 "퇴직 후 3년간 동종업계 취업 금지" 보상 없음. 표준 가이드는 보상 + 합리적 범위 권고.
-      </li>
-      <li class="amber">
-        <strong>해고예고 미명시</strong> (dismissal) — 사용자 계약에 해고예고 (30일 또는 30일분 임금) 명시 없음. 근로기준법 제26조.
-      </li>
-    </ul>
-  </section>
+  <h2 class="article">제3조 (근무일 및 근무시간)</h2>
+  <ol>
+    <li>근무일은 월요일부터 토요일까지 주 6일을 원칙으로 한다.</li>
+    <li>1일 근무시간은 09:00부터 21:00까지 12시간으로 하며, 휴게시간은 별도로 정하지 아니한다.</li>
+  </ol>
 
-  <section class="comparison-table">
-    <h2>표준 조항 비교</h2>
-    <table>
-      <thead>
-        <tr><th>조항</th><th>차원</th><th>판정</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>제15조 (위약금)</td><td>penalty_predetermined</td><td>위반 (red)</td></tr>
-        <tr><td>제16조 (경업금지)</td><td>non_compete</td><td>주의 (amber)</td></tr>
-        <tr><td>(미명시) 해고예고</td><td>dismissal</td><td>주의 (amber)</td></tr>
-        <tr><td>제4조 (임금)</td><td>wage_weekly_rest</td><td>부합 (green)</td></tr>
-        <tr><td>제6조 (연차)</td><td>annual_leave</td><td>부합 (green)</td></tr>
-      </tbody>
-    </table>
-  </section>
+  <h2 class="article">제4조 (보수)</h2>
+  <table>
+    <tr><th>구분</th><th>내용</th></tr>
+    <tr><td>월 보수</td><td>3,200,000원 (포괄임금)</td></tr>
+    <tr><td>지급일</td><td>매월 말일</td></tr>
+  </table>
+  <p>위 보수에는 연장·야간·휴일근로에 따른 가산수당 일체가 포함되어 있으며, 별도의 가산수당은 지급하지 아니한다.</p>
 
-  <footer>
-    <small>본 리포트는 사실 비교만 제공합니다. 법률 판단은 변호사 자문이 필요합니다.</small>
-  </footer>
+  <h2 class="article">제5조 (수습기간 및 평가)</h2>
+  <ol>
+    <li>수습기간은 근로개시일로부터 6개월로 한다.</li>
+    <li>수습기간 중 임금은 제4조 월 보수의 100분의 50을 지급한다.</li>
+    <li>갑은 수습기간 중 평가 결과가 불량하다고 판단되는 경우 사전 예고 없이 즉시 본 계약을 해지할 수 있다.</li>
+  </ol>
+
+  <h2 class="article">제6조 (연차유급휴가)</h2>
+  <p>본 계약은 외주(용역) 계약이므로 연차유급휴가는 적용하지 아니한다. 휴가 사용은 갑의 사전 서면 승인이 있는 경우에 한하며, 미사용 연차에 대한 수당은 지급하지 아니한다.</p>
+
+  <h2 class="article">제7조 (4대보험)</h2>
+  <p>본 계약은 프로젝트성 외주 계약의 성격을 가지므로 국민연금·건강보험·고용보험·산재보험 등 4대 사회보험은 적용하지 아니하며, 을은 본인의 책임으로 사회보험에 가입한다.</p>
+
+  <h2 class="article">제8조 (해고 및 계약 종료)</h2>
+  <p>갑은 다음 각 호의 사유가 있는 경우 사전 예고 없이 즉시 본 계약을 해지할 수 있다.</p>
+  <ol>
+    <li>업무 성과가 회사의 기대에 미치지 못하는 경우</li>
+    <li>회사의 운영 방침에 따르지 아니하는 경우</li>
+    <li>고객으로부터 부정적인 평가가 있는 경우</li>
+  </ol>
+  <p>해고예고수당 또는 30일 전 예고는 본 외주 계약의 성격상 적용하지 아니한다.</p>
+
+  <h2 class="article">제9조 (퇴직금)</h2>
+  <p>본 계약은 외주 계약이므로 퇴직금은 지급하지 아니한다.</p>
+
+  <h2 class="article">제10조 (위약금 예정)</h2>
+  <p>을이 계약기간 만료 전에 임의로 퇴사하거나 회사의 업무에 손해를 끼친 경우, 을은 회사에 위약금 명목으로 금 2,000,000원을 즉시 지급한다. 위 위약금은 손해배상액의 예정으로 간주한다.</p>
+
+  <h2 class="article">제11조 (경업금지)</h2>
+  <ol>
+    <li>을은 본 계약 종료일로부터 24개월간 회사와 동종 또는 유사한 업종의 사업자에 취업하거나 동종 사업을 영위하지 아니한다.</li>
+    <li>경업금지 의무 위반 시 을은 회사에 위약금 5,000,000원을 즉시 지급한다.</li>
+    <li>본 경업금지에 대한 지역적 제한은 두지 아니하며, 별도의 보상은 지급하지 아니한다.</li>
+  </ol>
+
+  <h2 class="article">제12조 (비밀유지)</h2>
+  <p>을은 재직 중 및 계약 종료 후 무기한으로 갑의 영업비밀을 외부에 누설하거나 본인 이익을 위하여 사용하지 아니한다. 위반 시 위약금 10,000,000원을 별도로 지급한다.</p>
+
+  <p style="margin-top: 32px;">2026년 5월 31일</p>
+  <table style="margin-top: 8px;">
+    <tr><td>발주사(갑)</td><td>주식회사 IT파트너스 대표이사 (인)</td></tr>
+    <tr><td>수행자(을)</td><td>이도현 (인)</td></tr>
+  </table>
 </body>
 </html>

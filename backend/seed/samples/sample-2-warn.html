@@ -2,50 +2,72 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <title>계약돋보기 샘플 리포트 - 주의</title>
+  <title>근로계약서 - 카페 단시간 알바</title>
+  <style>
+    body { font-family: "Nanum Gothic", "Apple SD Gothic Neo", sans-serif; font-size: 12pt; line-height: 1.6; margin: 40px; }
+    h1.title { text-align: center; font-size: 22pt; margin-bottom: 24px; }
+    h2.article { font-size: 14pt; margin-top: 18px; margin-bottom: 6px; }
+    table { border-collapse: collapse; margin: 8px 0; width: 100%; }
+    th, td { border: 1px solid #333; padding: 6px 10px; text-align: left; }
+    ol { padding-left: 24px; }
+    p { margin: 4px 0; }
+  </style>
 </head>
 <body>
-  <header>
-    <h1>계약돋보기 분석 리포트</h1>
-    <p class="subtitle">정규직 근로계약서 (주의 사례)</p>
-  </header>
+  <h1 class="title">근로계약서 (단시간)</h1>
+  <p>사업주 카페 모닝브루(이하 "갑")와(과) 근로자 박지영(이하 "을")은 아래와 같이 근로계약을 체결한다.</p>
 
-  <section class="summary">
-    <h2>요약 (Summary)</h2>
-    <p>총 12 조항 검토 · 위반 0 · 주의 2 · 부합 10</p>
-    <p>주휴수당 명시 누락과 연차유급휴가 일수 미달이 발견되었습니다. 본 사항은 표준 대비 차이로, 위법 여부 판단은 변호사 자문이 필요합니다.</p>
-  </section>
+  <h2 class="article">제1조 (계약기간)</h2>
+  <p>본 계약은 2026년 6월 1일부터 1년간 효력을 가지며, 만료 전 30일 내에 별도 갱신 합의가 없는 경우 종료된다.</p>
 
-  <section class="risk-list">
-    <h2>주의 조항 (amber)</h2>
-    <ul>
-      <li class="amber">
-        <strong>주휴수당 미명시</strong> (wage_weekly_rest) — 사용자 계약 제4조 "월 200만원 지급" 외 주휴수당 별도 명시 없음. 표준계약서 제4조는 "주 1일 유급주휴일" 부여 명시.
-      </li>
-      <li class="amber">
-        <strong>연차유급휴가 일수 미달</strong> (annual_leave) — 사용자 계약 제6조 "연 10일" 부여. 표준 (근로기준법 제60조)은 15일 이상. 부족 5일.
-      </li>
-    </ul>
-  </section>
+  <h2 class="article">제2조 (근무장소 및 업무내용)</h2>
+  <p>근무장소: 서울특별시 마포구 와우산로 50 (갑의 매장). 업무내용: 음료 제조 및 매장 운영 보조 업무.</p>
 
-  <section class="comparison-table">
-    <h2>표준 조항 비교</h2>
-    <table>
-      <thead>
-        <tr><th>조항</th><th>차원</th><th>판정</th></tr>
-      </thead>
-      <tbody>
-        <tr><td>제4조 (임금)</td><td>wage_weekly_rest</td><td>주의 (amber)</td></tr>
-        <tr><td>제6조 (연차)</td><td>annual_leave</td><td>주의 (amber)</td></tr>
-        <tr><td>제1조 (계약기간)</td><td>contract_period</td><td>부합 (green)</td></tr>
-        <tr><td>제5조 (가산수당)</td><td>overtime_premium</td><td>부합 (green)</td></tr>
-        <tr><td>제9조 (퇴직금)</td><td>severance_pay</td><td>부합 (green)</td></tr>
-      </tbody>
-    </table>
-  </section>
+  <h2 class="article">제3조 (소정근로시간)</h2>
+  <ol>
+    <li>소정근로시간은 1주 15시간으로 한다 (1일 5시간 × 주 3일).</li>
+    <li>근무요일 및 시간대는 매월 갑이 작성한 근무표에 따른다.</li>
+  </ol>
 
-  <footer>
-    <small>본 리포트는 사실 비교만 제공합니다. 법률 판단은 변호사 자문이 필요합니다.</small>
-  </footer>
+  <h2 class="article">제4조 (휴게시간)</h2>
+  <p>4시간 이상 근로 시 30분의 휴게시간을 부여하며, 휴게시간은 근로시간에 산입하지 아니한다.</p>
+
+  <h2 class="article">제5조 (수습기간)</h2>
+  <ol>
+    <li>수습기간은 근로개시일로부터 1개월로 한다.</li>
+    <li>수습기간 중 시급은 제6조 시급의 100분의 70을 지급한다.</li>
+  </ol>
+
+  <h2 class="article">제6조 (임금)</h2>
+  <table>
+    <tr><th>구분</th><th>내용</th></tr>
+    <tr><td>시급</td><td>10,030원 (2026년 최저시급 기준)</td></tr>
+    <tr><td>지급일</td><td>매월 10일 (당월 마감, 익월 지급)</td></tr>
+    <tr><td>지급방법</td><td>현금 또는 을이 지정한 계좌 입금</td></tr>
+  </table>
+
+  <h2 class="article">제7조 (주휴수당)</h2>
+  <p>1주 소정근로시간이 15시간 이상이고 소정근로일을 개근한 경우 주휴수당을 지급할 수 있다. 단, 주별 시간 변동이 있을 경우 갑은 별도로 산정한다.</p>
+
+  <h2 class="article">제8조 (연차유급휴가)</h2>
+  <p>단시간 근로의 특성을 고려하여 연차유급휴가는 갑과 을이 별도 협의한 경우에 한하여 적용한다.</p>
+
+  <h2 class="article">제9조 (가산수당)</h2>
+  <p>연장근로 시 사전 협의를 거치며, 가산수당의 구체적 산정 방식은 별도로 정하지 아니한다.</p>
+
+  <h2 class="article">제10조 (해고 및 계약해지)</h2>
+  <p>갑은 을의 근태 불량, 업무 부적합 등의 사유가 있는 경우 본 계약을 해지할 수 있다. 해지에 관한 예고기간은 별도로 정하지 아니한다.</p>
+
+  <h2 class="article">제11조 (4대보험)</h2>
+  <p>주 15시간 이상 근로 시 산재보험에 가입하며, 그 외 사회보험은 가입 요건 충족 시 적용한다.</p>
+
+  <h2 class="article">제12조 (일반의무 및 손해배상)</h2>
+  <p>본 계약에 정하지 아니한 사항은 사업주의 운영 방침에 따른다. 을의 부주의로 매장 재산에 손해가 발생한 경우 갑과 을은 상호 협의하여 처리한다.</p>
+
+  <p style="margin-top: 32px;">2026년 5월 31일</p>
+  <table style="margin-top: 8px;">
+    <tr><td>사업주(갑)</td><td>카페 모닝브루 (인)</td></tr>
+    <tr><td>근로자(을)</td><td>박지영 (인)</td></tr>
+  </table>
 </body>
 </html>

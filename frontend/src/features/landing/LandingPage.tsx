@@ -162,33 +162,49 @@ function Hero({
   );
 }
 
+type NumberItemData = {
+  value: string;
+  suffix: string;
+  label: string;
+  delay: number;
+};
+
 function Numbers() {
-  const items: { value: string; suffix: string; label: string }[] = [
-    { value: "18", suffix: "건", label: "정부 표준계약서 조항" },
-    { value: "55", suffix: "건", label: "대법원·하급심 판례" },
-    { value: "6", suffix: "종", label: "업종별 임금·근로 통계" },
-    { value: "30", suffix: "초", label: "평균 분석 소요" },
+  const items: NumberItemData[] = [
+    { value: "18", suffix: "건", label: "정부 표준계약서 조항", delay: 0 },
+    { value: "55", suffix: "건", label: "대법원·하급심 판례", delay: 80 },
+    { value: "6", suffix: "종", label: "업종별 임금·근로 통계", delay: 160 },
+    { value: "30", suffix: "초", label: "평균 분석 소요", delay: 240 },
   ];
   return (
     <div className="border-t border-b border-ink-100 py-8 grid grid-cols-2 sm:grid-cols-4 gap-y-7 gap-x-4">
       {items.map((it, i) => (
-        <div
-          key={it.label}
-          className={`text-left ${
-            i > 0 ? "sm:border-l sm:border-ink-100 sm:pl-6" : "sm:pl-0"
-          }`}
-        >
-          <div className="text-[36px] sm:text-[40px] leading-none font-extrabold text-ink-900 tracking-[-0.03em] tabular-nums">
-            {it.value}
-            <span className="text-[15px] font-medium text-ink-400 ml-0.5 tracking-normal">
-              {it.suffix}
-            </span>
-          </div>
-          <div className="text-[11px] font-medium text-ink-400 mt-2.5 tracking-wide">
-            {it.label}
-          </div>
-        </div>
+        <NumberItem key={it.label} item={it} index={i} />
       ))}
+    </div>
+  );
+}
+
+function NumberItem({ item, index }: { item: NumberItemData; index: number }) {
+  const r = useReveal<HTMLDivElement>({ delay: item.delay });
+  return (
+    <div
+      ref={r.ref}
+      className={`${r.className} text-left ${
+        index > 0 ? "sm:border-l sm:border-ink-100 sm:pl-6" : "sm:pl-0"
+      }`}
+      style={r.style}
+      data-reveal={r["data-reveal"]}
+    >
+      <div className="text-[36px] sm:text-[40px] leading-none font-extrabold text-ink-900 tracking-[-0.03em] tabular-nums">
+        {item.value}
+        <span className="text-[15px] font-medium text-ink-400 ml-0.5 tracking-normal">
+          {item.suffix}
+        </span>
+      </div>
+      <div className="text-[11px] font-medium text-ink-400 mt-2.5 tracking-wide">
+        {item.label}
+      </div>
     </div>
   );
 }

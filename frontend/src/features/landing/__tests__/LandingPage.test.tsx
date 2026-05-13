@@ -102,4 +102,14 @@ describe("LandingPage 통합", () => {
     const cta = screen.getByTestId("hero-cta").parentElement;
     expect(cta?.className).toContain("reveal");
   });
+
+  it("Numbers strip 4 item 모두 .reveal class", () => {
+    renderPage();
+    const values = ["18", "55", "6", "30"];
+    for (const v of values) {
+      const valueDiv = screen.getByText(v, { exact: false, selector: "div" });
+      const revealEl = valueDiv.closest("[data-reveal]");
+      expect(revealEl?.className ?? "").toContain("reveal");
+    }
+  });
 });

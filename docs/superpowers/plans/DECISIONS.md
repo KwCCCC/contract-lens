@@ -109,3 +109,17 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T0-07 의 G-1 게이트는 위 한 라인을 제외한 나머지 (테이블 9개, WAL, 인덱스 2종, `alembic check`) 로 평가
   - 후속 task 가 FK enforcement 가정을 깬다면 즉시 발견되도록 G-2 (`tests/test_migrations.py`) + `test_db_module_pragmas` 가 CI 게이트
   - spec-3 §3.7 본문 갱신은 불필요 (이미 connection-scoped 명시)
+
+## D-09  T1-16/T3-04 task 본문 재작성 + T0-06 JobStage 보정 (spec-15 §4 / spec-10 §5.1.1 SSOT)
+
+- date: 2026-05-13
+- task: T0-06 (patch), T1-16 (재발행), T3-04 (재발행)
+- spec_refs: [spec-15 §4, spec-10 §5.1.1]
+- 결정: worker (wt-377912) 가 T1-16 작업 시 발견한 4건 정합 충돌 해결. spec-15 §4 + spec-10 §5.1.1 가 단일 SSOT.
+  1. T0-06 의 `JobStage` enum patch: `ERROR` 제거 + `VALIDATE_POST_CONVERSION` 추가. spec-10 §5.1.1 의 10 stage 와 정렬. (Alembic 0001 미작성 + DB 영속 없으니 main 직접 patch 안전)
+  2. T1-16 본문 전면 재작성: DIMENSION_META 의 10 key 를 spec-15 §4 의 정확 snake_case 영문 (`wage_weekly_rest`, `annual_leave`, `probation`, `penalty_predetermined★`, `dismissal★`, `contract_period`, `non_compete★`, `overtime_premium`, `social_insurance`, `severance_pay`) + label_ko + risk_critical 명시. STAGE_LABELS 책임 제거 (T3-04 로 이전). spec_refs 갱신: `spec-10 §6` → `spec-15 §4`.
+  3. T3-04 본문 전면 재작성: STAGE_LABELS 의 10 stage 키 = `JobStage` enum (spec-10 §5.1.1 진실). 파일 경로 `backend/src/app/sse/stage_labels.py` (spec-10 §5.1.1 명시). depends_on 에 T0-06 추가. spec_refs 갱신: `spec-10 §6.3` (opt-in endpoint, 무관) → `spec-10 §5.1.1`.
+- 영향:
+  - spec-3 §6 의 SQLModel 클래스 sketch 가 outdated (ERROR 포함, validate_post_conversion 없음). 마감 후 별도 spec patch 필요 (Tier 3 격상 후보)
+  - 다른 worker 들의 import (Layer 1+ 의 stage 사용 task) 는 다음 finish-task 시점에 main rebase 로 자동 반영
+  - T1-16 = `.blocked.md` → `.todo.md` 복구 (worker 가 다시 claim 가능)

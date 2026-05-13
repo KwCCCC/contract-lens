@@ -1289,3 +1289,28 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - ClauseCard schema 에 label 미존재 = useTierOneFakeStream 가 clause_order 기반 합성. T4-21 (report-page) 가 동일 합성 규칙 채택 권장 (별도 task 에서 결정)
   - tier1FakeTiming.ts 별도 파일 = 폐기 (단일 파일 inline)
 
+## D-60  T4-05 optin-guard = spec-13 §13.1 OptInModal SSOT + spec-12 §3.7 + spec-5 §6.3 sendBeacon
+
+- date: 2026-05-13
+- task: T4-05-optin-guard
+- spec_refs: [spec-13 §13.1, spec-12 §3.7, spec-5 §6.3, spec-10 §3]
+- 충돌:
+  - (1) OptInModal 파일 위치: task body = `features/optin/OptInModal.tsx` / spec-13 §13.1 SSOT = `src/features/analyze/OptInModal.tsx` (analyze feature 소속, opt-in lifecycle 이 analyze 의 일부)
+  - (2) OptInModal Props: task body = `{ open, onShare, onDecline }` / spec-13 §13.1 = `{ fileName, completedAt, onAnswer: (v: boolean) => void, pending: boolean }`
+  - (3) Button label: task body = "공유" / "비공유" / spec-13 §13.1 = "저장 안 함" / "저장하고 보기" (Trust & Authority 톤)
+  - (4) Dialog dismiss prevention: task body = `onInteractOutside.preventDefault` / spec-13 §13.1 = `onPointerDownOutside.preventDefault` + `onEscapeKeyDown.preventDefault` (Radix API 정확 명)
+  - (5) OptionExplainer 분리 여부: task body = `OptionExplainer.tsx` 별도 파일 / spec-13 §13.1 = 동일 파일 inline (작은 view, 별도 파일 가치 없음)
+  - (6) useOptInGuard 위치: task body = `features/optin/useOptInGuard.ts` / spec-13 §13.1 + spec-12 §3.7 = analyze 영역. 본 task 에서 `src/features/analyze/useOptInGuard.ts` 채택
+  - (7) sendBeacon endpoint: task body = `/api/v1/optin/decline` (오타) / spec-10 §3 SSOT = `POST /api/v1/jobs/{job_id}/opt-in` body `{opt_in: false}` (spec-5 §6.3 sendBeacon row 5 의 path 확장)
+  - (8) useBlocker 포함 여부: task body = useOptInGuard 안 / spec-12 §3.7 = AnalyzePage 안 (inline `useBlocker(shouldBlock)` + `blocker.state` confirm wiring). 본 task 는 useBlocker 미포함 — T4-20 (analyze-page) 가 useBlocker wire
+- 결정: spec-13 §13.1 + spec-12 §3.7 + spec-5 §6.3 SSOT 채택. task body 의 모든 path/Props/label 폐기. useOptInGuard 책임 한정 = beforeunload (preventDefault + returnValue) + sendBeacon (pagehide 시 opt_in=false 발사). useBlocker 는 T4-20 의 AnalyzePage 책임 (spec-12 §3.7 SSOT)
+- 실행:
+  - `frontend/src/features/analyze/OptInModal.tsx` = spec-13 §13.1 본체 (Dialog open + DialogContent + 2-button footer + inline OptionExplainer)
+  - `frontend/src/features/analyze/useOptInGuard.ts` = `useOptInGuard({ shouldGuard: boolean; jobId?: string })` — shouldGuard=true 시 window beforeunload preventDefault + returnValue='', pagehide 시 `navigator.sendBeacon('${VITE_API_BASE}/api/v1/jobs/${jobId}/opt-in', new Blob(['{"opt_in":false}'], {type:'application/json'}))`
+  - `frontend/src/features/analyze/__tests__/OptInModal.test.tsx` = 6 test (fileName 렌더 / 2 button / 저장 안 함 → onAnswer(false) / 저장하고 보기 → onAnswer(true) / pending=true 시 disabled / radio 0개)
+  - `frontend/src/features/analyze/__tests__/useOptInGuard.test.tsx` = 4 test (shouldGuard=true beforeunload returnValue / shouldGuard=false 미발동 / pagehide sendBeacon 호출 / cleanup 시 listener 제거)
+- 영향:
+  - T4-20 analyze-page = useOptInGuard 호출 + useBlocker inline (spec-12 §3.7)
+  - 추가 형식: sendBeacon body = JSON Blob (Content-Type 자동 지정 회피 위해 명시 application/json)
+  - 동시 발사 (button click + beforeunload sendBeacon) = server first-write-wins (spec-5 §6.3)
+

@@ -114,10 +114,7 @@ def _is_likely_korean_name(token: str) -> bool:
         return False
     # 명사+조사 또는 동사+어미 결합어 (예: "지급한다", "위약금을", "한다") 차단.
     # 한국 이름의 마지막 음절은 일반적으로 단어 어미가 아니다.
-    for ending in _PARTICLE_OR_VERBAL_ENDINGS:
-        if token.endswith(ending):
-            return False
-    return True
+    return all(not token.endswith(ending) for ending in _PARTICLE_OR_VERBAL_ENDINGS)
 
 
 def _mask_one(

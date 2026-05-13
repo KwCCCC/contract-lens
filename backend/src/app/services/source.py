@@ -38,7 +38,8 @@ async def _stream_and_hash(
     upload: UploadFile, dest_dir: Path
 ) -> tuple[Path, str]:
     dest_dir.mkdir(parents=True, exist_ok=True)
-    tmp_path = dest_dir / f"{uuid4().hex}.bin"
+    suffix = Path(upload.filename or "").suffix.lower() or ".bin"
+    tmp_path = dest_dir / f"{uuid4().hex}{suffix}"
     hasher = hashlib.sha256()
     try:
         with tmp_path.open("wb") as out:

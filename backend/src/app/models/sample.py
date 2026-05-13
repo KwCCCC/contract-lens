@@ -1,0 +1,18 @@
+from datetime import datetime
+
+from sqlmodel import Field, SQLModel
+
+from app.models._base import utcnow
+
+
+class Sample(SQLModel, table=True):
+    __tablename__ = "samples"
+
+    id: str = Field(primary_key=True)
+    title: str
+    industry: str
+    description: str
+    prebaked_report_id: str | None = Field(default=None, foreign_key="reports.id")
+    risk_summary: str
+    display_order: int = Field(default=0, index=True)
+    created_at: datetime = Field(default_factory=utcnow)

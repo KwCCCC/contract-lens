@@ -98,15 +98,51 @@ describe("ReportPage", () => {
     expect(screen.getByTestId("clause-viewer")).toBeInTheDocument();
   });
 
-  test("data.clauses=[] → InlineReportError + analysis_no_clauses 분기", () => {
+  test("data.clauses=[] + risk_summary.total_clauses=0 → InlineReportError + analysis_no_clauses 분기", () => {
     useReportMock.mockReturnValue({
-      data: makeReport({ clauses: [] }),
+      data: makeReport({
+        clauses: [],
+        risk_summary: {
+          total_clauses: 0,
+          red_count: 0,
+          amber_count: 0,
+          green_count: 0,
+          score: 0,
+          level: "low",
+          lawyer_cta: false,
+        },
+      }),
       isLoading: false,
       error: null,
     });
     render(<ReportPage />, { wrapper: wrap("/report/r1") });
     expect(screen.getByTestId("inline-report-error").textContent).toMatch(
       /분석 가능한 조항을 찾지 못했/,
+    );
+  });
+
+  test("data.clauses=[] + risk_summary.total_clauses>0 → ReportLayout (KPI V5 green 표시)", () => {
+    useReportMock.mockReturnValue({
+      data: makeReport({
+        clauses: [],
+        risk_summary: {
+          total_clauses: 8,
+          red_count: 0,
+          amber_count: 0,
+          green_count: 8,
+          score: 1,
+          level: "low",
+          lawyer_cta: false,
+        },
+      }),
+      isLoading: false,
+      error: null,
+    });
+    render(<ReportPage />, { wrapper: wrap("/report/r1") });
+    expect(screen.getByTestId("report-layout")).toBeInTheDocument();
+    expect(screen.getByTestId("risk-summary-line")).toHaveAttribute(
+      "data-mode",
+      "green",
     );
   });
 

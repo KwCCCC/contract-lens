@@ -54,7 +54,17 @@ export function ReportPage() {
       </section>
     );
   }
-  if (!report || report.clauses.length === 0) {
+  if (!report) {
+    return (
+      <section data-testid="page-report" data-state="empty">
+        <InlineReportError error={NO_CLAUSES_ERROR} />
+      </section>
+    );
+  }
+  if (
+    report.clauses.length === 0 &&
+    (!report.risk_summary || report.risk_summary.total_clauses === 0)
+  ) {
     return (
       <section data-testid="page-report" data-state="empty">
         <InlineReportError error={NO_CLAUSES_ERROR} />

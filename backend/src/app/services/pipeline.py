@@ -1,18 +1,32 @@
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import datetime
-from typing import cast
+from typing import Literal, cast
 
 from sqlalchemy import CursorResult, text
 from sqlmodel import Session
 
-from app.models.job import JobStage
+from app.models.job import Job, JobStage, JobStatus
+from app.services.task_manager import TaskManager
 from app.sse.events import StageEvent
 from app.sse.pubsub import SsePublisher
 from app.sse.stage_labels import STAGE_LABELS
 
 SessionFactory = Callable[[], Session]
+
+CancelStatus = Literal["not_found", "cancelled", "conflict"]
+
+
+@dataclass(frozen=True)
+class CancelResult:
+    status: CancelStatus
+
+
+_TERMINAL_STATUSES: frozenset[JobStatus] = frozenset(
+    {JobStatus.DONE, JobStatus.FAILED, JobStatus.CANCELLED}
+)
 
 
 async def _transition_running(session_factory: SessionFactory, job_id: str) -> None:
@@ -113,6 +127,24 @@ async def _fail_stage(
             {"ec": error_code, "em": error_message, "id": job_id},
         )
         session.commit()
+
+
+async def cancel_job(
+    session_factory: SessionFactory,
+    task_manager: TaskManager,
+    job_id: str,
+) -> CancelResult:
+    with session_factory() as session:
+        job = session.get(Job, job_id)
+    if job is None:
+        return CancelResult(status="not_found")
+    if job.status in _TERMINAL_STATUSES:
+        return CancelResult(status="conflict")
+    rowcount = await _mark_cancelled(session_factory, job_id)
+    if rowcount == 0:
+        return CancelResult(status="conflict")
+    task_manager.cancel(job_id)
+    return CancelResult(status="cancelled")
 
 
 def _ensure_datetime(value: object) -> datetime:

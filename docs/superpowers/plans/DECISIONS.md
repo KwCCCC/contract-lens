@@ -728,3 +728,36 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - lifespan 이 `app.state.session_factory` + `_opt_in_sweeper` task spawn
   - redact_report 후속 task 도입 시 본 helper 안에서 `masked_json = redact_report(entry.clean_report).model_dump_json()` 으로 wire in
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-38  T2-19 cancel_job helper = spec-8 §4.3 router 본문의 logic 추출 (Layer 2 helper). 위치 services/pipeline.py, async + session_factory + D-36 패턴 일관
+
+- date: 2026-05-13
+- task: T2-19-cancel-matrix (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-8 §4.3, spec-10 Q3]
+- 충돌: spec §4.3 본문은 FastAPI router endpoint 자체 (Layer 3 책임) — helper 분리 명시 없음. task body 는 logic 추출 helper (`cancel_job(job_id, session, task_manager) -> CancelResult`) 정의. 추상화 layer 추가
+- 결정: **task body 의 helper 패턴 채택. spec §4.3 router 본문 logic 그대로 추출**. 근거:
+  - testability: HTTP wrapping 없이 cancel logic 단독 검증 가능
+  - Layer 3 책임 분리: router 는 helper 호출 + HTTP status code 매핑 (404/409/202) 만
+  - L1 의 다른 helper (cancel-related) 와 일관성 — Layer 2 가 *internal helper* 모음
+  - 단 spec §4.3 의 router signature `session: AsyncSession` 는 D-36 패턴 (sync sqlmodel + async wrap) 으로 보정. T2-05 helper 와 일관성
+- 실행 plan (T2-19 본 task 진입 시):
+  - `backend/src/app/services/pipeline.py` 에 `cancel_job(session_factory, task_manager, job_id) -> CancelResult` async 추가 (T2-05 helper 와 같은 module)
+  - `CancelResult = dataclass(frozen=True) { status: Literal["not_found", "cancelled", "conflict"] }`
+  - 흐름:
+    1. `with session_factory() as session: job = session.get(Job, job_id)` — None → `CancelResult("not_found")`
+    2. `job.status in {DONE, FAILED, CANCELLED}` → `CancelResult("conflict")`
+    3. `await _mark_cancelled(session_factory, job_id)` rowcount=0 → `CancelResult("conflict")` (race, 사실상 unreachable but safety net)
+    4. rowcount>=1 → `task_manager.cancel(job_id)` (return value 무시, running 아닐 수 있음 — queued case OK)
+    5. `CancelResult("cancelled")` return
+  - test 6건 — matrix 5 status × 1 unknown:
+    - test_unknown_job_returns_not_found
+    - test_queued_job_cancels (status='queued' → 'cancelled', _mark_cancelled rowcount=1)
+    - test_running_job_cancels_task (task_manager.register 후 cancel → asyncio.CancelledError on await)
+    - test_done_job_returns_conflict
+    - test_failed_job_returns_conflict
+    - test_cancelled_job_returns_conflict
+  - DoD G-4: CancelResult Literal 3 멤버 + L3 router 의 HTTP 매핑 (cancelled→202, not_found→404, conflict→409) 은 spec §4.3 본문 그대로 (본 task 범위 외)
+- 영향:
+  - L3 cancel router (T3-*) = helper 호출 + status → HTTP code 매핑 + problem details
+  - task body 의 위치 `pipeline/runner.py` 는 `services/pipeline.py` 로 정정 (D-31~36 정합)
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

@@ -1,5 +1,300 @@
 {
   "$defs": {
+    "AgentDoneEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "enum": [
+            "a",
+            "b",
+            "judge",
+            "verifier"
+          ],
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "duration_ms": {
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "type": {
+          "const": "agent_done",
+          "default": "agent_done",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "cell_id",
+        "agent_id",
+        "duration_ms",
+        "status"
+      ],
+      "title": "AgentDoneEvent",
+      "type": "object"
+    },
+    "AgentMessageEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "enum": [
+            "a",
+            "b",
+            "judge",
+            "verifier"
+          ],
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "body": {
+          "additionalProperties": true,
+          "title": "Body",
+          "type": "object"
+        },
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "type": {
+          "const": "agent_message",
+          "default": "agent_message",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "cell_id",
+        "agent_id",
+        "body",
+        "ts"
+      ],
+      "title": "AgentMessageEvent",
+      "type": "object"
+    },
+    "AgentStartedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "enum": [
+            "a",
+            "b",
+            "judge",
+            "verifier"
+          ],
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "started_at": {
+          "format": "date-time",
+          "title": "Started At",
+          "type": "string"
+        },
+        "type": {
+          "const": "agent_started",
+          "default": "agent_started",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "cell_id",
+        "agent_id",
+        "started_at"
+      ],
+      "title": "AgentStartedEvent",
+      "type": "object"
+    },
+    "AgentSubtaskDoneEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "enum": [
+            "a",
+            "b",
+            "judge",
+            "verifier"
+          ],
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "duration_ms": {
+          "title": "Duration Ms",
+          "type": "integer"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "subtask_id": {
+          "title": "Subtask Id",
+          "type": "string"
+        },
+        "type": {
+          "const": "agent_subtask_done",
+          "default": "agent_subtask_done",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "cell_id",
+        "agent_id",
+        "subtask_id",
+        "duration_ms"
+      ],
+      "title": "AgentSubtaskDoneEvent",
+      "type": "object"
+    },
+    "AgentSubtaskProgressEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "enum": [
+            "a",
+            "b",
+            "judge",
+            "verifier"
+          ],
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "current": {
+          "title": "Current",
+          "type": "integer"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "subtask_id": {
+          "title": "Subtask Id",
+          "type": "string"
+        },
+        "total": {
+          "title": "Total",
+          "type": "integer"
+        },
+        "type": {
+          "const": "agent_subtask_progress",
+          "default": "agent_subtask_progress",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "cell_id",
+        "agent_id",
+        "subtask_id",
+        "current",
+        "total"
+      ],
+      "title": "AgentSubtaskProgressEvent",
+      "type": "object"
+    },
+    "AgentSubtaskStartedEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "agent_id": {
+          "enum": [
+            "a",
+            "b",
+            "judge",
+            "verifier"
+          ],
+          "title": "Agent Id",
+          "type": "string"
+        },
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "subtask_id": {
+          "title": "Subtask Id",
+          "type": "string"
+        },
+        "total": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Total"
+        },
+        "type": {
+          "const": "agent_subtask_started",
+          "default": "agent_subtask_started",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "cell_id",
+        "agent_id",
+        "subtask_id",
+        "label"
+      ],
+      "title": "AgentSubtaskStartedEvent",
+      "type": "object"
+    },
     "CancelledEvent": {
       "additionalProperties": false,
       "properties": {
@@ -828,6 +1123,12 @@
   },
   "discriminator": {
     "mapping": {
+      "agent_done": "#/$defs/AgentDoneEvent",
+      "agent_message": "#/$defs/AgentMessageEvent",
+      "agent_started": "#/$defs/AgentStartedEvent",
+      "agent_subtask_done": "#/$defs/AgentSubtaskDoneEvent",
+      "agent_subtask_progress": "#/$defs/AgentSubtaskProgressEvent",
+      "agent_subtask_started": "#/$defs/AgentSubtaskStartedEvent",
       "cancelled": "#/$defs/CancelledEvent",
       "done": "#/$defs/DoneEvent",
       "error": "#/$defs/ErrorEvent",
@@ -851,6 +1152,24 @@
     },
     {
       "$ref": "#/$defs/CancelledEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentStartedEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentSubtaskStartedEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentSubtaskProgressEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentSubtaskDoneEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentMessageEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentDoneEvent"
     }
   ]
 }

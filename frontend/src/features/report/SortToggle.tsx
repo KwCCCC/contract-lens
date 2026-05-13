@@ -7,18 +7,24 @@ type Props = {
   onChange: (m: SortMode) => void;
 };
 
+const BTN_BASE =
+  "px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all duration-150";
+
 export function SortToggle({ mode, onChange }: Props) {
   return (
-    <div className="flex items-center gap-1.5 text-xs" data-testid="sort-toggle">
+    <div
+      className="inline-flex bg-ink-50 rounded-full p-[3px] gap-[2px]"
+      data-testid="sort-toggle"
+    >
       <button
         type="button"
         data-testid="sort-severity"
         onClick={() => onChange("severity")}
         className={cn(
-          "px-2.5 py-1 rounded-md",
+          BTN_BASE,
           mode === "severity"
-            ? "bg-slate-900 text-white"
-            : "text-slate-700 hover:bg-slate-100",
+            ? "bg-ink-900 text-white"
+            : "bg-transparent text-ink-500 hover:text-ink-900",
         )}
       >
         위험순
@@ -28,10 +34,10 @@ export function SortToggle({ mode, onChange }: Props) {
         data-testid="sort-clause-order"
         onClick={() => onChange("clause_order")}
         className={cn(
-          "px-2.5 py-1 rounded-md",
+          BTN_BASE,
           mode === "clause_order"
-            ? "bg-slate-900 text-white"
-            : "text-slate-700 hover:bg-slate-100",
+            ? "bg-ink-900 text-white"
+            : "bg-transparent text-ink-500 hover:text-ink-900",
         )}
       >
         조항순

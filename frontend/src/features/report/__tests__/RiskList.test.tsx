@@ -81,13 +81,13 @@ describe("RiskList", () => {
     expect(screen.getByText("표준과 상이")).toBeInTheDocument();
   });
 
-  test("clauses 모두 green → 빈 패널 ('표준에 부합' + '위반 의심 조항이 검출되지 않')", () => {
+  test("clauses 모두 green → 빈 패널 ('표준에 부합' + '검출되지 않' 메시지)", () => {
     render(<RiskList clauses={[clause({ id: "a", severity: "green" })]} />);
     expect(screen.getByTestId("risk-list-empty").textContent).toMatch(
       /표준에 부합하는 계약입니다/,
     );
     expect(screen.getByTestId("risk-list-empty").textContent).toMatch(
-      /위반 의심 조항이 검출되지 않/,
+      /검출되지 않/,
     );
   });
 

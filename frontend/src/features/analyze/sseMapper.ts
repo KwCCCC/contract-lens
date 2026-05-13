@@ -1,4 +1,9 @@
 import type {
+  AgentDoneEvent,
+  AgentMessageEvent,
+  AgentStartedEvent,
+  AgentSubtaskDoneEvent,
+  AgentSubtaskStartedEvent,
   CancelledEvent,
   DoneEvent,
   ErrorEvent as SseErrorEvent,
@@ -7,6 +12,7 @@ import type {
   StageEvent,
 } from "@/api/events";
 
+import type { AgentId } from "./agentState";
 import type { AnalyzeEvent, ErrorCode, ProgressItem, ReportResponse } from "./state";
 
 type TaggedSseEvent =
@@ -14,37 +20,48 @@ type TaggedSseEvent =
   | (ProgressEvent & { type: "progress" })
   | (DoneEvent & { type: "done" })
   | (SseErrorEvent & { type: "error" })
-  | (CancelledEvent & { type: "cancelled" });
+  | (CancelledEvent & { type: "cancelled" })
+  | (AgentStartedEvent & { type: "agent_started" })
+  | (AgentSubtaskStartedEvent & { type: "agent_subtask_started" })
+  | (AgentSubtaskDoneEvent & { type: "agent_subtask_done" })
+  | (AgentMessageEvent & { type: "agent_message" })
+  | (AgentDoneEvent & { type: "agent_done" })
+  | { type: "agent_subtask_progress" };
 
 function mapStage(event: StageEvent): AnalyzeEvent {
-  return {
-    type: "SSE_STAGE",
-    stage: event.stage,
-    stageLabel: event.stage_label,
-  };
+  return { type: "SSE_STAGE", stage: event.stage, stageLabel: event.stage_label, now: Date.now() };
 }
 
-function mapProgress(event: ProgressEvent): AnalyzeEvent {
+function mapProgress(event: ProgressEvent): AnalyzeEvent | AnalyzeEvent[] {
   const itemId = event.item_id ?? null;
   const item: ProgressItem | null = itemId
-    ? {
-        id: itemId,
-        label: event.item_label ?? "",
-        status: event.item_status ?? "running",
-      }
+    ? { id: itemId, label: event.item_label ?? "", status: event.item_status ?? "running" }
     : null;
-  return {
+  const progressAction: AnalyzeEvent = {
     type: "SSE_PROGRESS",
     item,
     itemsDone: event.items_done ?? null,
     itemsTotal: event.items_total ?? null,
   };
+  if (event.stage === "comparing" && event.item_status === "running" && itemId) {
+    const cellAction: AnalyzeEvent = {
+      type: "CELL_STARTED",
+      cell_id: itemId,
+      cell_index: (event.items_done ?? 0),
+      title: event.item_label ?? "",
+      clause_ref: event.item_substep ?? "",
+    };
+    return [progressAction, cellAction];
+  }
+  if (event.stage === "comparing" && event.item_status === "done" && itemId) {
+    const cellDone: AnalyzeEvent = { type: "CELL_DONE", cell_id: itemId };
+    return [progressAction, cellDone];
+  }
+  return progressAction;
 }
 
 function mapDone(event: DoneEvent): AnalyzeEvent {
-  if (event.report_id) {
-    return { type: "SSE_DONE_PERSISTED", reportId: event.report_id };
-  }
+  if (event.report_id) return { type: "SSE_DONE_PERSISTED", reportId: event.report_id };
   return {
     type: "SSE_DONE_INLINE",
     report: event.report as unknown as ReportResponse,
@@ -53,9 +70,7 @@ function mapDone(event: DoneEvent): AnalyzeEvent {
 }
 
 function mapError(event: SseErrorEvent): AnalyzeEvent {
-  if (event.code === "gone") {
-    return { type: "GONE", message: event.message };
-  }
+  if (event.code === "gone") return { type: "GONE", message: event.message };
   return {
     type: "SSE_ERROR",
     code: event.code as ErrorCode,
@@ -64,18 +79,54 @@ function mapError(event: SseErrorEvent): AnalyzeEvent {
   };
 }
 
-export function mapSseEventToAction(event: SseEvent): AnalyzeEvent {
+export function mapSseEventToAction(event: SseEvent): AnalyzeEvent | AnalyzeEvent[] | null {
   const tagged = event as TaggedSseEvent;
   switch (tagged.type) {
-    case "stage":
-      return mapStage(tagged);
-    case "progress":
-      return mapProgress(tagged);
-    case "done":
-      return mapDone(tagged);
-    case "error":
-      return mapError(tagged);
-    case "cancelled":
-      return { type: "SSE_CANCELLED" };
+    case "stage": return mapStage(tagged);
+    case "progress": return mapProgress(tagged);
+    case "done": return mapDone(tagged);
+    case "error": return mapError(tagged);
+    case "cancelled": return { type: "SSE_CANCELLED" };
+    case "agent_started":
+      return {
+        type: "AGENT_STARTED",
+        cell_id: tagged.cell_id,
+        agent_id: tagged.agent_id as AgentId,
+        started_at: new Date(tagged.started_at).getTime(),
+      };
+    case "agent_subtask_started":
+      return {
+        type: "AGENT_SUBTASK_STARTED",
+        cell_id: tagged.cell_id,
+        agent_id: tagged.agent_id as AgentId,
+        subtask_id: tagged.subtask_id,
+        label: tagged.label,
+      };
+    case "agent_subtask_done":
+      return {
+        type: "AGENT_SUBTASK_DONE",
+        cell_id: tagged.cell_id,
+        agent_id: tagged.agent_id as AgentId,
+        subtask_id: tagged.subtask_id,
+        duration_ms: tagged.duration_ms,
+      };
+    case "agent_message":
+      return {
+        type: "AGENT_MESSAGE",
+        cell_id: tagged.cell_id,
+        agent_id: tagged.agent_id as AgentId,
+        body: tagged.body as Record<string, unknown>,
+        ts: new Date(tagged.ts).getTime(),
+      };
+    case "agent_done":
+      return {
+        type: "AGENT_DONE",
+        cell_id: tagged.cell_id,
+        agent_id: tagged.agent_id as AgentId,
+        duration_ms: tagged.duration_ms,
+        status: tagged.status,
+      };
+    case "agent_subtask_progress":
+      return null;
   }
 }

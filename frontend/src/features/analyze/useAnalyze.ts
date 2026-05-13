@@ -97,7 +97,10 @@ export function useAnalyze(jobIdFromUrl: string) {
       jobIdForSse,
       (event) => {
         if (!isMountedRef.current) return;
-        dispatch(mapSseEventToAction(event));
+        const result = mapSseEventToAction(event);
+        if (result === null) return;
+        if (Array.isArray(result)) result.forEach(dispatch);
+        else dispatch(result);
       },
       (problem) => {
         if (!isMountedRef.current) return;

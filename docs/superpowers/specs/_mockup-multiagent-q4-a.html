@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Q4-A — 요약만 + drill-down 토글</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-900: #0F172A;
+    --navy-700: #1E293B;
+    --navy-500: #334155;
+    --slate-500: #64748B;
+    --slate-400: #94A3B8;
+    --slate-300: #CBD5E1;
+    --slate-200: #E2E8F0;
+    --slate-100: #F1F5F9;
+    --slate-50:  #F8FAFC;
+    --blue-700: #0369A1;
+    --blue-600: #0284C7;
+    --blue-50:  #F0F9FF;
+    --red-700:  #B91C1C;
+    --red-50:   #FEF2F2;
+    --amber-700:#A16207;
+    --amber-50: #FEFCE8;
+    --emerald-700:#047857;
+    --emerald-50:#ECFDF5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--slate-50);
+    color: var(--navy-900);
+    line-height: 1.55;
+    font-feature-settings: "ss01", "tnum";
+    padding: 48px 32px 96px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  .label-top {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .lede { color: var(--slate-500); font-size: 14px; margin: 0 0 32px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+  .state-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--slate-500);
+    margin-bottom: 12px;
+  }
+  .state-tag::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--slate-400);
+  }
+  .state-tag.open::before { background: var(--blue-600); }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.04), 0 4px 14px rgba(15,23,42,0.04);
+    overflow: hidden;
+  }
+
+  .card-head {
+    padding: 20px 24px 18px;
+    border-left: 4px solid var(--red-700);
+    display: flex; align-items: flex-start; gap: 16px;
+  }
+  .sev-badge {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--red-50);
+    color: var(--red-700);
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .sev-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-700); }
+  .head-text { flex: 1 1 auto; }
+  .head-text h2 { margin: 0 0 6px; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+  .head-text .clause-ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--slate-500);
+  }
+
+  .clause-quote {
+    margin: 0 24px;
+    padding: 14px 18px;
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 6px;
+    font-size: 14px; color: var(--navy-700);
+    margin-bottom: 16px;
+    margin-top: 4px;
+  }
+  .clause-quote::before {
+    content: "“";
+    font-family: 'Noto Sans KR', sans-serif;
+    font-weight: 900; font-size: 26px;
+    line-height: 0; vertical-align: -6px;
+    color: var(--slate-400);
+    margin-right: 4px;
+  }
+
+  .judge-summary {
+    padding: 0 24px 18px;
+    font-size: 14.5px;
+    color: var(--navy-700);
+  }
+  .judge-summary strong { color: var(--navy-900); font-weight: 600; }
+
+  .card-foot {
+    border-top: 1px solid var(--slate-200);
+    background: var(--slate-50);
+    padding: 12px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .toggle-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--blue-700);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 13px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 0;
+  }
+  .toggle-btn:hover { color: var(--navy-900); }
+  .toggle-btn svg { transition: transform 180ms ease; }
+  .toggle-btn.open svg { transform: rotate(90deg); }
+
+  .meta-trace {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-500);
+    letter-spacing: 0.02em;
+  }
+  .meta-trace span + span::before { content: "·"; margin: 0 8px; color: var(--slate-300); }
+
+  /* Expanded panel */
+  .drill {
+    background: #fff;
+    border-top: 1px solid var(--slate-200);
+  }
+  .drill-row {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: 24px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--slate-200);
+    align-items: start;
+  }
+  .drill-row:last-child { border-bottom: none; }
+  .agent-id {
+    display: flex; align-items: flex-start; gap: 10px;
+  }
+  .agent-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: grid; place-items: center;
+    flex: 0 0 auto;
+  }
+  .agent-icon svg { width: 16px; height: 16px; }
+  .icon-a { background: #FEF7E6; color: #A16207; }
+  .icon-b { background: var(--blue-50); color: var(--blue-700); }
+  .icon-j { background: var(--navy-900); color: #fff; }
+  .icon-v { background: var(--emerald-50); color: var(--emerald-700); }
+  .agent-name {
+    font-size: 12px; font-weight: 600; color: var(--navy-900);
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+  }
+  .agent-role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--slate-500);
+    margin-top: 2px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .agent-body {
+    font-size: 13.5px;
+    color: var(--navy-700);
+    line-height: 1.6;
+  }
+  .agent-body .ref {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--slate-100);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--navy-700);
+  }
+  .verifier-pass {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--emerald-700);
+    font-weight: 600;
+    font-size: 12.5px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+  .checklist { margin: 6px 0 0; padding: 0; list-style: none; font-size: 12.5px; }
+  .checklist li { display: flex; gap: 8px; color: var(--slate-500); padding: 2px 0; }
+  .checklist .ok::before { content: "v"; color: var(--emerald-700); font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="label-top">Q4 · Option A</div>
+  <h1>요약만 + drill-down 토글</h1>
+  <p class="lede">기본은 깔끔한 risk 카드. "분석 과정 보기" 클릭 시 4 agent 추론 펼침. 정보 노출 최소화, 신뢰 narrative 는 opt-in.</p>
+
+  <div class="grid">
+
+    <!-- COLLAPSED STATE -->
+    <div>
+      <div class="state-tag">상태 1 · 기본 (collapsed)</div>
+      <div class="card">
+        <div class="card-head">
+          <div class="sev-badge"><span class="sev-dot"></span>위험</div>
+          <div class="head-text">
+            <h2>주 52시간 초과 가능 — 연장근로 한도 미기재</h2>
+            <div class="clause-ref">계약서 §6 (근로시간)</div>
+          </div>
+        </div>
+        <div class="clause-quote">근로자는 회사의 요청에 따라 주 52시간을 초과하여 근로할 수 있으며, 이에 동의한다.</div>
+        <div class="judge-summary">
+          <strong>표준계약서와 차이가 있습니다.</strong> 표준 근로계약서는 연장근로 동의 시 <em>1주 12시간 한도</em> 명시를 요구하나, 본 조항은 한도 표기가 누락되어 있습니다. 실무에서도 한도 누락은 흔하지 않습니다 (유사 표본 19%).
+        </div>
+        <div class="card-foot">
+          <button class="toggle-btn">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2 L8 6 L4 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            분석 과정 보기
+          </button>
+          <div class="meta-trace"><span>4 agent</span><span>23.4s</span><span>v1</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPANDED STATE -->
+    <div>
+      <div class="state-tag open">상태 2 · 펼침 (drill-down)</div>
+      <div class="card">
+        <div class="card-head">
+          <div class="sev-badge"><span class="sev-dot"></span>위험</div>
+          <div class="head-text">
+            <h2>주 52시간 초과 가능 — 연장근로 한도 미기재</h2>
+            <div class="clause-ref">계약서 §6 (근로시간)</div>
+          </div>
+        </div>
+        <div class="clause-quote">근로자는 회사의 요청에 따라 주 52시간을 초과하여 근로할 수 있으며, 이에 동의한다.</div>
+        <div class="judge-summary">
+          <strong>표준계약서와 차이가 있습니다.</strong> 표준 근로계약서는 연장근로 동의 시 <em>1주 12시간 한도</em> 명시를 요구하나, 본 조항은 한도 표기가 누락되어 있습니다.
+        </div>
+
+        <div class="drill">
+          <div class="drill-row">
+            <div class="agent-id">
+              <div class="agent-icon icon-a">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="agent-name">Analyzer A</div>
+                <div class="agent-role">법무 × 표준</div>
+              </div>
+            </div>
+            <div class="agent-body">
+              표준 근로계약서 <span class="ref">§6 ②</span>는 "근로자 동의 시 1주 12시간 한도 내 연장근로 가능" 명시. 본 조항은 한도 표기가 빠져 있어 표준과 차이.
+            </div>
+          </div>
+
+          <div class="drill-row">
+            <div class="agent-id">
+              <div class="agent-icon icon-b">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="agent-name">Analyzer B</div>
+                <div class="agent-role">실무 × 통계+판례</div>
+              </div>
+            </div>
+            <div class="agent-body">
+              50인 미만 사업장 계약 표본 <span class="ref">n=124</span> 중 한도 미기재 = 19%. 유사 분쟁 판례 <span class="ref">2023고합1234</span> 1건.
+            </div>
+          </div>
+
+          <div class="drill-row">
+            <div class="agent-id">
+              <div class="agent-icon icon-j">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="agent-name">Judge</div>
+                <div class="agent-role">종합 판단</div>
+              </div>
+            </div>
+            <div class="agent-body">
+              A 의 표준 차이 (한도 누락) + B 의 통계 (실무에서도 드뭄, 19%) 일치 → severity = <strong>red</strong>. 한도 명시 권장.
+            </div>
+          </div>
+
+          <div class="drill-row">
+            <div class="agent-id">
+              <div class="agent-icon icon-v">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+              <div>
+                <div class="agent-name">Verifier</div>
+                <div class="agent-role">법적 해석 침범 검사</div>
+              </div>
+            </div>
+            <div class="agent-body">
+              <span class="verifier-pass">PASS</span>
+              <ul class="checklist">
+                <li class="ok">"위법", "무효" 단어 미사용</li>
+                <li class="ok">비교 사실 외 단정 없음</li>
+                <li class="ok">출처 인용 모두 검증됨</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="card-foot">
+          <button class="toggle-btn open">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2 L8 6 L4 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            닫기
+          </button>
+          <div class="meta-trace"><span>4 agent</span><span>23.4s</span><span>v1</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

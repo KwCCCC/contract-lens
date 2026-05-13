@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>spec-17 행정 처리 패키지 CTA — mock 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Noto Sans KR', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+  .ribbon { background: linear-gradient(180deg, #0F172A 0%, #0F172A 70%, rgba(15,23,42,0.96) 100%); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="ribbon text-white">
+  <div class="max-w-5xl mx-auto px-6 py-3 text-sm flex items-center justify-between">
+    <div class="font-semibold tracking-tight">계약돋보기 — spec-17 mock</div>
+    <div class="text-slate-300 text-xs">근로계약서 / 임금체불 위험 발견 시나리오</div>
+  </div>
+</header>
+
+<main class="max-w-5xl mx-auto px-6 py-10 space-y-16">
+
+  <!-- 시나리오 컨텍스트 -->
+  <section class="bg-white border border-slate-200 rounded-lg p-5">
+    <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">컨텍스트</div>
+    <div class="text-slate-900 text-sm leading-relaxed">
+      분석 결과: 위험 <strong class="text-red-600">3건</strong> (체불 의심 2건 + 부당해고 가능성 1건). 리포트 하단 CTA 영역에 노출될
+      두 안 (B / C) 시각 비교. 본 화면은 리포트의 RiskList 아래부터 그린 부분만 표시.
+    </div>
+  </section>
+
+  <!-- =================================================
+       옵션 B — AdminCTAPanel 별도 패널 (LawyerCTAPanel 위)
+       ================================================= -->
+  <section>
+    <div class="mb-4 flex items-baseline justify-between">
+      <h2 class="text-lg font-semibold text-slate-900">옵션 B — 별도 패널 (추천)</h2>
+      <span class="text-xs text-slate-500">행정 처리 패널을 변호사 패널 <em>위에</em> 단독 배치</span>
+    </div>
+
+    <!-- AdminCTAPanel (신규, 핵심 수익 layer) -->
+    <div data-mock="admin-cta-panel"
+         class="bg-white border-2 border-blue-700 rounded-lg shadow-sm overflow-hidden">
+      <div class="bg-blue-700 text-white px-5 py-2.5 flex items-center gap-2 text-xs font-medium tracking-wide">
+        <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 0 1 2 0v1h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3V2zM7 9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2H7zm0 4a1 1 0 1 0 0 2h4a1 1 0 1 0 0-2H7z"/></svg>
+        다음 단계 도움 — 행정 진정 패키지
+      </div>
+      <div class="p-5">
+        <div class="flex items-start justify-between gap-6">
+          <div class="min-w-0">
+            <h3 class="font-semibold text-slate-900 text-lg leading-snug">
+              임금체불 의심 2건 — 고용노동부 진정 도움 패키지
+            </h3>
+            <p class="text-sm text-slate-600 mt-1.5">
+              내용증명 발송부터 진정서 접수까지 본인이 직접 진행할 수 있도록 양식과 단계 가이드를 제공합니다.
+            </p>
+
+            <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2 text-sm text-slate-700">
+              <li class="flex gap-2 items-start"><span class="text-blue-700 mt-0.5">v</span>표준 내용증명 양식 (.hwp / .pdf)</li>
+              <li class="flex gap-2 items-start"><span class="text-blue-700 mt-0.5">v</span>고용노동부 진정서 양식 (.hwp / .pdf)</li>
+              <li class="flex gap-2 items-start"><span class="text-blue-700 mt-0.5">v</span>단계별 작성 가이드 (예시문 포함)</li>
+              <li class="flex gap-2 items-start"><span class="text-blue-700 mt-0.5">v</span>진행 체크리스트 + 관할 노동청 안내</li>
+            </ul>
+
+            <div class="mt-4 text-xs text-slate-500 bg-slate-50 border border-slate-200 rounded-md px-3 py-2 leading-relaxed">
+              본 패키지는 양식과 절차 안내만 제공합니다. 진정서 본문 자동 작성·대행은 제공하지 않습니다 (행정사법 §35 / 변호사법 §109).
+            </div>
+          </div>
+
+          <div class="shrink-0 text-right">
+            <div class="text-xs text-slate-500">1회 결제</div>
+            <div class="text-2xl font-bold text-slate-900 mt-0.5">9,900<span class="text-base font-medium text-slate-500">원</span></div>
+            <button class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold bg-blue-700 hover:bg-blue-600 text-white px-4 py-2.5 rounded-md">
+              패키지 받기
+              <svg class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor"><path d="M7 4l6 6-6 6V4z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LawyerCTAPanel (기존, 비교용으로 그대로) -->
+    <div data-mock="lawyer-cta-panel"
+         class="mt-4 bg-gradient-to-b from-slate-50 to-white border border-slate-200 rounded-lg p-5">
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h3 class="font-semibold text-slate-900">위험 조항 3건 — 변호사 종합 검토 권장</h3>
+          <p class="text-sm text-slate-500 mt-1">분석된 위험을 변호사가 확인하면 평균 검토료 30~50만 원 수준.</p>
+        </div>
+        <a href="#" class="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium bg-slate-800 hover:bg-slate-700 text-white px-3.5 py-2 rounded-md">
+          변협 변호사 검색
+        </a>
+      </div>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-500 leading-relaxed pl-1">
+      위계: 위 패널이 자기-처리 (9,900원 — 핵심 수익) · 아래 패널이 전문가 연결 (무료 송출). 색·테두리·뱃지로 위 패널이 우선 권장.
+    </div>
+  </section>
+
+  <hr class="border-slate-200" />
+
+  <!-- =================================================
+       옵션 C — LawyerCTAPanel 안에 2 버튼 통합
+       ================================================= -->
+  <section>
+    <div class="mb-4 flex items-baseline justify-between">
+      <h2 class="text-lg font-semibold text-slate-900">옵션 C — 통합 패널 (2 버튼)</h2>
+      <span class="text-xs text-slate-500">한 패널 안에 행정 / 변호사 두 옵션 병렬</span>
+    </div>
+
+    <div data-mock="combined-cta-panel"
+         class="bg-gradient-to-b from-slate-50 to-white border border-slate-200 rounded-lg p-5">
+      <h3 class="font-semibold text-slate-900">위험 조항 3건 발견 — 다음 단계 선택</h3>
+      <p class="text-sm text-slate-500 mt-1">
+        체불 의심 2건은 본인이 진정 절차를 진행할 수 있고, 종합 검토는 변호사 상담을 권장합니다.
+      </p>
+
+      <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="border border-slate-200 rounded-md p-4 bg-white">
+          <div class="text-xs text-blue-700 font-semibold uppercase tracking-wider">자기-처리</div>
+          <div class="mt-1 font-semibold text-slate-900">행정 진정 도움 패키지</div>
+          <div class="text-xs text-slate-500 mt-1">내용증명 + 진정서 양식 + 단계 가이드 + 체크리스트</div>
+          <div class="mt-3 flex items-center justify-between">
+            <div class="text-sm font-bold text-slate-900">9,900원</div>
+            <button class="text-xs font-medium bg-blue-700 hover:bg-blue-600 text-white px-3 py-1.5 rounded-md">패키지 받기</button>
+          </div>
+        </div>
+
+        <div class="border border-slate-200 rounded-md p-4 bg-white">
+          <div class="text-xs text-slate-600 font-semibold uppercase tracking-wider">전문가 상담</div>
+          <div class="mt-1 font-semibold text-slate-900">변호사 종합 검토</div>
+          <div class="text-xs text-slate-500 mt-1">평균 검토료 30~50만 원 · 변협 검색 (외부 송출, 무료)</div>
+          <div class="mt-3 flex items-center justify-between">
+            <div class="text-sm text-slate-500">변협 사이트</div>
+            <a href="#" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-md">변호사 검색</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-500 leading-relaxed pl-1">
+      위계: 두 옵션이 시각적으로 대등. 사용자 선택 명확하나 행정 패키지가 핵심 수익 layer 라는 메시지는 약함.
+    </div>
+  </section>
+
+  <!-- 비교 표 -->
+  <section class="bg-white border border-slate-200 rounded-lg p-5">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">B vs C 요약</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-xs uppercase text-slate-500 border-b border-slate-200">
+            <th class="py-2 pr-4 font-medium">기준</th>
+            <th class="py-2 pr-4 font-medium">B (별도 패널)</th>
+            <th class="py-2 pr-4 font-medium">C (통합 2 버튼)</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-700">
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">수익 layer 우선</td><td class="py-2 pr-4">강 (테두리·뱃지·위치)</td><td class="py-2 pr-4">중 (대등 배치)</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">컴포넌트 분리</td><td class="py-2 pr-4">AdminCTAPanel / LawyerCTAPanel 독립</td><td class="py-2 pr-4">LawyerCTAPanel 한 컴포넌트 확장</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">노출 룰</td><td class="py-2 pr-4">체불 dimension 위험 ≥1 → admin 표시</td><td class="py-2 pr-4">동일하나 한 컴포넌트 안에서 분기</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">funnel 메시지</td><td class="py-2 pr-4">self-help → 전문가 단계 흐름 명확</td><td class="py-2 pr-4">선택지 제시, 단계 메시지 약함</td></tr>
+          <tr><td class="py-2 pr-4 text-slate-500">시연 임팩트</td><td class="py-2 pr-4">강 (시각 위계 + 가격표)</td><td class="py-2 pr-4">중 (정보 밀도 높지만 평면적)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="max-w-5xl mx-auto px-6 pb-10 pt-2 text-xs text-slate-400">
+  spec-17 mock — Trust &amp; Authority 톤. Navy #0F172A + Blue #0369A1/#1d4ed8 + slate-50. 보라/핑크 그라데이션 미사용.
+</footer>
+
+</body>
+</html>

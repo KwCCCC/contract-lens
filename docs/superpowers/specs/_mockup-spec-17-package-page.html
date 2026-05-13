@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>spec-17 결제 후 콘텐츠 페이지 — α / β / γ 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Noto Sans KR', system-ui, sans-serif; background: #f8fafc; color: #0f172a; }
+  .ribbon { background: linear-gradient(180deg, #0F172A 0%, #0F172A 70%, rgba(15,23,42,0.96) 100%); }
+  .tab-active { background: #fff; border-color: #cbd5e1 #cbd5e1 transparent #cbd5e1; color: #0f172a; }
+  .tab-inactive { background: #f1f5f9; color: #475569; border-color: transparent; }
+  .checkbox-stub { width: 1rem; height: 1rem; border: 1.5px solid #94a3b8; border-radius: 3px; display: inline-block; flex-shrink: 0; margin-top: 2px; }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="ribbon text-white">
+  <div class="max-w-6xl mx-auto px-6 py-3 text-sm flex items-center justify-between">
+    <div class="font-semibold tracking-tight">계약돋보기 — spec-17 결제 후 콘텐츠 페이지 mock</div>
+    <div class="text-slate-300 text-xs">근로계약서 / 임금체불 진정 패키지</div>
+  </div>
+</header>
+
+<main class="max-w-6xl mx-auto px-6 py-10 space-y-20">
+
+  <!-- 컨텍스트 -->
+  <section class="bg-white border border-slate-200 rounded-lg p-5">
+    <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">컨텍스트</div>
+    <div class="text-sm text-slate-700 leading-relaxed">
+      옵션 B (AdminCTAPanel) 클릭 → 결제 모달 → <strong>결제 완료 후 사용자가 보는 콘텐츠 페이지</strong> 의 표현 방식 비교.
+      세 안 모두 같은 4 단계 콘텐츠 (내용증명 → 대기 → 진정 → 조사) 를 담음. <em>표현만</em> 다름.
+    </div>
+  </section>
+
+  <!-- =================================================
+       α. 단일 페이지 (체크리스트형)
+       ================================================= -->
+  <section>
+    <div class="mb-4 flex items-baseline justify-between">
+      <h2 class="text-xl font-semibold text-slate-900">옵션 α — 단일 페이지 (체크리스트형) <span class="text-xs text-blue-700 ml-2">추천</span></h2>
+      <span class="text-xs text-slate-500">위에서 아래로 스크롤. 4 단계 모두 한 페이지에 펼침</span>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div class="px-6 py-5 border-b border-slate-200 bg-slate-50">
+        <div class="text-xs text-blue-700 font-semibold uppercase tracking-wider">행정 진정 도움 패키지</div>
+        <h3 class="text-xl font-semibold text-slate-900 mt-1">임금체불 — 고용노동부 진정 4 단계</h3>
+        <p class="text-sm text-slate-600 mt-1.5">본인이 직접 진행할 수 있도록 양식과 단계별 안내를 제공합니다. 페이지를 북마크해두고 단계마다 체크해 진행 상황을 추적하세요.</p>
+      </div>
+
+      <div class="divide-y divide-slate-200">
+
+        <!-- Step 1 -->
+        <div class="px-6 py-6">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-blue-700 text-white text-sm font-bold flex items-center justify-center">1</div>
+            <h4 class="font-semibold text-slate-900">내용증명 발송 <span class="text-xs text-slate-500 font-normal ml-1">(소요 1~2일)</span></h4>
+          </div>
+          <p class="text-sm text-slate-600 mt-2 pl-10">사업주에게 체불 임금 지급을 공식 요청하는 1차 단계입니다. 행정 진정 전 leverage 로 활용됩니다.</p>
+
+          <div class="mt-3 pl-10 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50">
+              <svg class="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              내용증명 표준 양식 (.hwp)
+            </a>
+            <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50">
+              <svg class="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              내용증명 표준 양식 (.pdf)
+            </a>
+          </div>
+
+          <div class="mt-4 pl-10">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">진행 체크리스트</div>
+            <ul class="space-y-2 text-sm text-slate-700">
+              <li class="flex gap-2"><span class="checkbox-stub"></span>양식 다운로드 + 발신인/수신인 정보 입력</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>체불 임금 항목·기간·금액 작성 (가이드 예시 참고)</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>우체국 방문 → 등기 + 내용증명 (3부) 발송</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>발송 영수증 보관 (이후 진정 시 증빙)</li>
+            </ul>
+          </div>
+
+          <details class="mt-3 pl-10">
+            <summary class="text-sm text-blue-700 cursor-pointer">작성 가이드 예시문 펼쳐 보기</summary>
+            <div class="mt-2 text-sm bg-slate-50 border border-slate-200 rounded-md p-3 leading-relaxed text-slate-700">
+              본인은 2025년 1월 1일부터 2025년 12월 31일까지 귀사에 근무하였으며, 이 기간 동안 발생한 임금 ___원이 지급되지 않았습니다.
+              본 내용증명 수령일로부터 7일 이내에 위 금액을 지급해 주시기 바라며, 미지급 시 고용노동부에 진정을 제기할 예정입니다.
+              <div class="mt-2 text-xs text-slate-500">* 위 문장은 예시이며, 본인의 상황에 맞게 직접 수정·작성해야 합니다. 본 패키지는 양식·안내만 제공합니다.</div>
+            </div>
+          </details>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="px-6 py-6">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-blue-700 text-white text-sm font-bold flex items-center justify-center">2</div>
+            <h4 class="font-semibold text-slate-900">사업주 응답 대기 <span class="text-xs text-slate-500 font-normal ml-1">(7~14일)</span></h4>
+          </div>
+          <p class="text-sm text-slate-600 mt-2 pl-10">내용증명 수령 후 사업주의 응답 (지급·거절·무응답) 을 확인합니다.</p>
+          <ul class="mt-3 pl-10 space-y-2 text-sm text-slate-700">
+            <li class="flex gap-2"><span class="checkbox-stub"></span>지급 완료 → 종료</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>일부 지급 / 거절 / 무응답 → Step 3 (진정) 진행</li>
+          </ul>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="px-6 py-6">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-blue-700 text-white text-sm font-bold flex items-center justify-center">3</div>
+            <h4 class="font-semibold text-slate-900">고용노동부 진정 접수 <span class="text-xs text-slate-500 font-normal ml-1">(소요 1~2일)</span></h4>
+          </div>
+          <p class="text-sm text-slate-600 mt-2 pl-10">관할 지방고용노동청에 진정서를 제출합니다. 온라인 (노동포털) 또는 방문 접수.</p>
+
+          <div class="mt-3 pl-10 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50">
+              <svg class="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              임금체불 진정서 양식 (.hwp)
+            </a>
+            <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50">
+              <svg class="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              임금체불 진정서 양식 (.pdf)
+            </a>
+          </div>
+
+          <div class="mt-4 pl-10">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">진행 체크리스트</div>
+            <ul class="space-y-2 text-sm text-slate-700">
+              <li class="flex gap-2"><span class="checkbox-stub"></span>인적사항·근로기간·체불액 산정·증빙 첨부 준비</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>관할 지방고용노동청 확인 (사업장 소재지 기준)</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>노동포털 접수 또는 방문 접수</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>접수번호 보관 + 담당 근로감독관 연락처 확인</li>
+            </ul>
+          </div>
+
+          <a href="https://labor.moel.go.kr" target="_blank" class="mt-3 pl-10 inline-flex items-center gap-1 text-sm text-blue-700 hover:underline">
+            고용노동부 노동포털 바로가기
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 1 0 0 2h2.586l-7.293 7.293a1 1 0 1 0 1.414 1.414L15 6.414V9a1 1 0 1 0 2 0V4a1 1 0 0 0-1-1h-5z"/></svg>
+          </a>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="px-6 py-6">
+          <div class="flex items-center gap-3">
+            <div class="w-7 h-7 rounded-full bg-blue-700 text-white text-sm font-bold flex items-center justify-center">4</div>
+            <h4 class="font-semibold text-slate-900">근로감독관 조사·처분 <span class="text-xs text-slate-500 font-normal ml-1">(통상 25일 이내)</span></h4>
+          </div>
+          <p class="text-sm text-slate-600 mt-2 pl-10">근로감독관 출석 조사 후 시정지시·사법처리 등 처분이 내려집니다.</p>
+          <ul class="mt-3 pl-10 space-y-2 text-sm text-slate-700">
+            <li class="flex gap-2"><span class="checkbox-stub"></span>출석일에 자료 (근로계약서·급여명세·통장 사본·내용증명 영수증) 지참</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>처분 결과 확인 → 미해결 시 간이대지급금 신청 안내 참고</li>
+          </ul>
+        </div>
+
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 leading-relaxed">
+        본 패키지는 양식·절차 안내만 제공합니다. 진정서 본문 자동 작성·대행은 제공하지 않으며 법률 판단을 내리지 않습니다 (행정사법 §35 / 변호사법 §109).
+      </div>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-500 leading-relaxed">
+      장: 1-shot 결제 모델 (재방문 추적 없음) 과 정합. 모든 콘텐츠 한 번에 노출 → 사용자가 페이지 북마크 후 단계마다 체크.<br>
+      단: 정보 밀도 높음. 단계 흐름이 강조되지는 않음.
+    </div>
+  </section>
+
+  <hr class="border-slate-200" />
+
+  <!-- =================================================
+       β. 단계별 wizard
+       ================================================= -->
+  <section>
+    <div class="mb-4 flex items-baseline justify-between">
+      <h2 class="text-xl font-semibold text-slate-900">옵션 β — 단계별 wizard</h2>
+      <span class="text-xs text-slate-500">한 step 씩 노출. "다음 단계" 버튼으로 진행</span>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <!-- step indicator -->
+      <div class="px-6 py-5 bg-slate-50 border-b border-slate-200">
+        <div class="flex items-center gap-2 text-sm">
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center">1</div>
+            <span class="font-semibold text-slate-900">내용증명</span>
+          </div>
+          <div class="flex-1 h-px bg-slate-300 mx-2"></div>
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center">2</div>
+            <span class="text-slate-400">대기</span>
+          </div>
+          <div class="flex-1 h-px bg-slate-300 mx-2"></div>
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center">3</div>
+            <span class="text-slate-400">진정</span>
+          </div>
+          <div class="flex-1 h-px bg-slate-300 mx-2"></div>
+          <div class="flex items-center gap-2">
+            <div class="w-6 h-6 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center">4</div>
+            <span class="text-slate-400">조사·처분</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- current step content -->
+      <div class="px-6 py-6">
+        <div class="text-xs text-blue-700 font-semibold uppercase tracking-wider">Step 1 / 4</div>
+        <h3 class="text-xl font-semibold text-slate-900 mt-1">내용증명 발송 <span class="text-xs text-slate-500 font-normal ml-2">소요 1~2일</span></h3>
+        <p class="text-sm text-slate-600 mt-2">사업주에게 체불 임금 지급을 공식 요청하는 1차 단계입니다. 행정 진정 전 leverage 로 활용됩니다.</p>
+
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+          <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50">
+            <svg class="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+            내용증명 표준 양식 (.hwp)
+          </a>
+          <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50">
+            <svg class="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+            내용증명 표준 양식 (.pdf)
+          </a>
+        </div>
+
+        <div class="mt-5">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">이 단계 체크리스트</div>
+          <ul class="space-y-2 text-sm text-slate-700">
+            <li class="flex gap-2"><span class="checkbox-stub"></span>양식 다운로드 + 발신인/수신인 정보 입력</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>체불 임금 항목·기간·금액 작성</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>우체국 방문 → 등기 + 내용증명 (3부) 발송</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>발송 영수증 보관</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
+        <button class="text-sm text-slate-400 cursor-not-allowed" disabled>이전 단계</button>
+        <div class="text-xs text-slate-500">진행 상태는 브라우저에만 저장됩니다</div>
+        <button class="text-sm font-semibold bg-blue-700 hover:bg-blue-600 text-white px-4 py-2 rounded-md">다음 단계 →</button>
+      </div>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-500 leading-relaxed">
+      장: 단계 흐름 명확. 시연 시 "다음 단계" 클릭 흐름 시각 효과 강함.<br>
+      단: 익명 모델에서 진행 상태는 localStorage 만. 후속 step 정보는 도달 전까지 못 봄. spec·구현 분량 ↑.
+    </div>
+  </section>
+
+  <hr class="border-slate-200" />
+
+  <!-- =================================================
+       γ. 타임라인 + 펼침
+       ================================================= -->
+  <section>
+    <div class="mb-4 flex items-baseline justify-between">
+      <h2 class="text-xl font-semibold text-slate-900">옵션 γ — 타임라인 + 펼침</h2>
+      <span class="text-xs text-slate-500">좌측 세로 타임라인 + 우측 콘텐츠 펼침. 임의 step 점프 가능</span>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-lg overflow-hidden">
+      <div class="grid grid-cols-1 md:grid-cols-[220px_1fr]">
+
+        <!-- timeline rail -->
+        <div class="bg-slate-50 border-r border-slate-200 p-5">
+          <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-3">진행 단계</div>
+          <ol class="space-y-1">
+            <li class="relative pl-7">
+              <div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center">1</div>
+              <div class="absolute left-2.5 top-7 bottom-[-12px] w-px bg-slate-300"></div>
+              <div class="py-1">
+                <div class="text-sm font-semibold text-slate-900">내용증명</div>
+                <div class="text-xs text-slate-500">1~2일</div>
+              </div>
+            </li>
+            <li class="relative pl-7 mt-3">
+              <div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center">2</div>
+              <div class="absolute left-2.5 top-7 bottom-[-12px] w-px bg-slate-300"></div>
+              <div class="py-1">
+                <div class="text-sm text-slate-600">대기</div>
+                <div class="text-xs text-slate-400">7~14일</div>
+              </div>
+            </li>
+            <li class="relative pl-7 mt-3">
+              <div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center">3</div>
+              <div class="absolute left-2.5 top-7 bottom-[-12px] w-px bg-slate-300"></div>
+              <div class="py-1">
+                <div class="text-sm text-slate-600">진정 접수</div>
+                <div class="text-xs text-slate-400">1~2일</div>
+              </div>
+            </li>
+            <li class="relative pl-7 mt-3">
+              <div class="absolute left-0 top-1 w-5 h-5 rounded-full bg-slate-300 text-white text-xs font-bold flex items-center justify-center">4</div>
+              <div class="py-1">
+                <div class="text-sm text-slate-600">조사·처분</div>
+                <div class="text-xs text-slate-400">~25일</div>
+              </div>
+            </li>
+          </ol>
+          <div class="mt-6 text-xs text-slate-500 leading-relaxed">
+            타임라인 클릭 시 우측 콘텐츠 점프
+          </div>
+        </div>
+
+        <!-- expanded content -->
+        <div class="p-6">
+          <div class="text-xs text-blue-700 font-semibold uppercase tracking-wider">Step 1</div>
+          <h3 class="text-xl font-semibold text-slate-900 mt-1">내용증명 발송</h3>
+          <p class="text-sm text-slate-600 mt-2">사업주에게 체불 임금 지급을 공식 요청하는 1차 단계입니다.</p>
+
+          <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3">
+            <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50">
+              <svg class="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              내용증명 표준 양식 (.hwp)
+            </a>
+            <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-sm flex items-center gap-2 hover:bg-slate-50">
+              <svg class="w-4 h-4 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              내용증명 표준 양식 (.pdf)
+            </a>
+          </div>
+
+          <div class="mt-5">
+            <div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">진행 체크리스트</div>
+            <ul class="space-y-2 text-sm text-slate-700">
+              <li class="flex gap-2"><span class="checkbox-stub"></span>양식 다운로드 + 발신인/수신인 정보 입력</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>체불 임금 항목·기간·금액 작성</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>우체국 등기 + 내용증명 발송</li>
+              <li class="flex gap-2"><span class="checkbox-stub"></span>발송 영수증 보관</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 leading-relaxed">
+        본 패키지는 양식·절차 안내만 제공합니다 (행정사법 §35 / 변호사법 §109).
+      </div>
+    </div>
+
+    <div class="mt-3 text-xs text-slate-500 leading-relaxed">
+      장: 시각 효과 강함. 사용자가 임의 step 점프 가능 → 어디서나 다음 단계 미리 보기 좋음.<br>
+      단: 구현·spec 분량 ↑. 모바일 viewport 에서 2-column → stacked 변환 필요. 해커톤 timeframe 부담.
+    </div>
+  </section>
+
+  <!-- 비교 요약 -->
+  <section class="bg-white border border-slate-200 rounded-lg p-5">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">α / β / γ 요약</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-xs uppercase text-slate-500 border-b border-slate-200">
+            <th class="py-2 pr-4 font-medium">기준</th>
+            <th class="py-2 pr-4 font-medium">α 단일 페이지</th>
+            <th class="py-2 pr-4 font-medium">β wizard</th>
+            <th class="py-2 pr-4 font-medium">γ 타임라인</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-700">
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">spec·구현 분량</td><td>저</td><td>중</td><td>고</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">1-shot 결제 모델 정합</td><td>강</td><td>중 (localStorage 의존)</td><td>중</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">사용자 단계 명확성</td><td>중 (스크롤)</td><td>강</td><td>강</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">시연 임팩트</td><td>중</td><td>강</td><td>최강</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">모바일 적합성</td><td>강 (자연 스크롤)</td><td>중</td><td>약 (재배치 필요)</td></tr>
+          <tr><td class="py-2 pr-4 text-slate-500">콘텐츠 누락 위험</td><td>없음 (한 페이지 다)</td><td>있음 (도달 전 미노출)</td><td>있음 (펼침 전 미노출)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="max-w-6xl mx-auto px-6 pb-10 pt-2 text-xs text-slate-400">
+  spec-17 결제 후 페이지 mock — Trust &amp; Authority 톤. Navy + Blue + slate. 보라/핑크 미사용.
+</footer>
+
+</body>
+</html>

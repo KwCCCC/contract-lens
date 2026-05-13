@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Mission section — 왜 만들었나</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root {
+    --ink-900: #0F172A;
+    --ink-800: #15203A;
+    --ink-700: #1E293B;
+    --ink-600: #334155;
+    --ink-500: #475569;
+    --ink-400: #64748B;
+    --ink-300: #94A3B8;
+    --ink-200: #CBD5E1;
+    --ink-150: #DDE3EC;
+    --ink-100: #E2E8F0;
+    --ink-50:  #F1F5F9;
+    --paper:   #FAFBFD;
+    --cta-700: #0369A1;
+    --cta-500: #0284C7;
+    --cta-100: #E0F2FE;
+    --warn-700:#B45309;
+    --warn-100:#FEF3C7;
+
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--paper);
+    color: var(--ink-900);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "tnum", "ss03";
+  }
+
+  .container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 32px;
+  }
+
+  /* PAGE CHROME (mockup framing only — not part of production) */
+  .frame-note {
+    margin: 0 auto 24px;
+    max-width: 1080px;
+    padding: 10px 16px;
+    background: var(--cta-100);
+    border: 1px dashed var(--cta-700);
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--cta-700);
+    letter-spacing: 0.01em;
+  }
+
+  /* ── MISSION SECTION ────────────────────────────────── */
+  .mission {
+    padding: 96px 0 88px;
+    border-top: 1px solid var(--ink-100);
+    border-bottom: 1px solid var(--ink-100);
+  }
+
+  .mission-head {
+    max-width: 760px;
+    margin-bottom: 64px;
+  }
+
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-500);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 22px;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 28px; height: 1px;
+    background: var(--ink-400);
+  }
+  .eyebrow .tag {
+    color: var(--ink-900);
+    font-weight: 700;
+  }
+
+  .mission h2 {
+    font-family: var(--font);
+    font-weight: 800;
+    font-size: 44px;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    margin: 0 0 24px;
+    color: var(--ink-900);
+    word-break: keep-all;
+  }
+  .mission h2 em {
+    font-style: normal;
+    color: var(--ink-400);
+    font-weight: 800;
+  }
+  .mission h2 .accent {
+    position: relative;
+    display: inline-block;
+    font-weight: 800;
+  }
+  .mission h2 .accent::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 3px;
+    height: 10px;
+    background: var(--cta-100);
+    z-index: -1;
+  }
+
+  .lede {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--ink-600);
+    margin: 0;
+    max-width: 640px;
+    word-break: keep-all;
+  }
+  .lede strong {
+    color: var(--ink-900);
+    font-weight: 700;
+  }
+
+  /* ── TARGET STRIP ───────────────────────────────────── */
+  .targets {
+    display: flex; flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .target-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 6px 12px;
+    background: #fff;
+    border: 1px solid var(--ink-150);
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-700);
+    letter-spacing: -0.005em;
+  }
+  .target-chip .dot {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--cta-500);
+  }
+
+  /* ── STATS GRID ─────────────────────────────────────── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border-top: 1px solid var(--ink-100);
+    border-bottom: 1px solid var(--ink-100);
+    padding: 36px 0;
+  }
+  @media (max-width: 880px) {
+    .stats { grid-template-columns: repeat(2, 1fr); gap: 32px 0; }
+  }
+  @media (max-width: 480px) {
+    .stats { grid-template-columns: 1fr; gap: 28px 0; }
+  }
+  .stat {
+    padding: 0 28px;
+    border-left: 1px solid var(--ink-100);
+  }
+  .stat:first-child { border-left: none; padding-left: 0; }
+  @media (max-width: 880px) {
+    .stat { padding: 0 24px; }
+    .stat:nth-child(3) { border-left: none; padding-left: 0; }
+    .stat:nth-child(1) { padding-left: 0; }
+  }
+  @media (max-width: 480px) {
+    .stat { border-left: none; padding: 0; border-top: 1px solid var(--ink-100); padding-top: 24px; }
+    .stat:first-child { border-top: none; padding-top: 0; }
+  }
+
+  .stat .num {
+    font-family: var(--font);
+    font-size: 48px;
+    line-height: 1;
+    font-weight: 800;
+    color: var(--ink-900);
+    letter-spacing: -0.035em;
+    font-feature-settings: "tnum", "ss03";
+    margin-bottom: 12px;
+    word-break: keep-all;
+  }
+  .stat .num .unit {
+    font-size: 22px;
+    color: var(--ink-500);
+    font-weight: 700;
+    margin-left: 3px;
+    letter-spacing: -0.02em;
+  }
+  .stat .num .qual {
+    font-size: 22px;
+    color: var(--ink-500);
+    font-weight: 700;
+    margin-right: 3px;
+    letter-spacing: -0.02em;
+  }
+  .stat .label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-800);
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+    margin-bottom: 6px;
+    word-break: keep-all;
+  }
+  .stat .src {
+    font-size: 12px;
+    color: var(--ink-400);
+    line-height: 1.5;
+    letter-spacing: 0.005em;
+    word-break: keep-all;
+  }
+  .stat .src strong {
+    color: var(--ink-700);
+    font-weight: 600;
+  }
+
+  /* ── AXIS: LIMIT / GOAL ────────────────────────────── */
+  .axis {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 40px;
+    margin-top: 56px;
+  }
+  @media (max-width: 880px) {
+    .axis { grid-template-columns: 1fr; gap: 28px; }
+  }
+
+  .axis article {
+    padding: 32px 28px;
+    border-radius: 14px;
+  }
+  .axis .limit {
+    background: var(--ink-900);
+    color: #F1F5F9;
+  }
+  .axis .goal {
+    background: #fff;
+    border: 1px solid var(--ink-100);
+  }
+
+  .axis-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .axis .limit .axis-eyebrow {
+    color: var(--ink-300);
+  }
+  .axis .limit .axis-eyebrow::before {
+    content: ""; width: 24px; height: 1px; background: var(--ink-500);
+  }
+  .axis .goal .axis-eyebrow {
+    color: var(--cta-700);
+  }
+  .axis .goal .axis-eyebrow::before {
+    content: ""; width: 24px; height: 1px; background: var(--cta-500);
+  }
+
+  .axis h3 {
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.35;
+    margin: 0 0 14px;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+  }
+  .axis .limit h3 { color: #fff; }
+  .axis .goal h3 { color: var(--ink-900); }
+
+  .axis p {
+    font-size: 15px;
+    line-height: 1.75;
+    margin: 0;
+    word-break: keep-all;
+  }
+  .axis .limit p { color: #CBD5E1; }
+  .axis .goal p { color: var(--ink-600); }
+
+  .cost-bar {
+    margin-top: 22px;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 10px;
+    display: flex; align-items: baseline; gap: 14px;
+    flex-wrap: wrap;
+  }
+  .cost-bar .ck {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--ink-300);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    flex: 0 0 auto;
+  }
+  .cost-bar .cv {
+    font-size: 17px;
+    font-weight: 800;
+    color: #fff;
+    letter-spacing: -0.015em;
+  }
+  .cost-bar .cv small {
+    font-size: 12px;
+    color: var(--ink-300);
+    font-weight: 500;
+    margin-left: 6px;
+    letter-spacing: 0.01em;
+  }
+
+  .goal-list {
+    margin: 22px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 10px;
+  }
+  .goal-list li {
+    display: flex; gap: 12px; align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink-700);
+    letter-spacing: -0.005em;
+    padding-top: 10px;
+    border-top: 1px solid var(--ink-100);
+  }
+  .goal-list li:first-child { padding-top: 0; border-top: none; }
+  .goal-list .marker {
+    flex: 0 0 22px;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--cta-700);
+    color: #fff;
+    display: grid; place-items: center;
+    margin-top: 1px;
+  }
+  .goal-list .marker svg { width: 12px; height: 12px; }
+  .goal-list strong {
+    color: var(--ink-900);
+    font-weight: 700;
+  }
+
+  /* footnote / sources note */
+  .sources-note {
+    margin-top: 22px;
+    font-size: 11.5px;
+    color: var(--ink-400);
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+  }
+  .sources-note strong { color: var(--ink-600); font-weight: 600; }
+
+  /* page sandbox */
+  .sandbox-host {
+    background: var(--paper);
+    border-top: 1px solid var(--ink-100);
+  }
+
+  /* SR-only */
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0;
+    margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0;
+  }
+</style>
+</head>
+<body>
+
+<div class="frame-note">
+  본 mockup 은 LandingPage <code>&lt;Numbers/&gt;</code> (18·55·6·30) 와 <code>&lt;SamplesSection/&gt;</code> 사이에 들어갈 mission section 한 블록입니다.
+</div>
+
+<main class="sandbox-host">
+  <section class="container mission" aria-labelledby="mission-title">
+
+    <header class="mission-head">
+      <div class="eyebrow">
+        <span class="tag">왜 만들었나</span>
+        <span>Problem &amp; Mission</span>
+      </div>
+
+      <h2 id="mission-title">
+        근로계약은 시민이 가장 자주 맺는 계약입니다.
+        <br/>
+        <span class="accent">그러나 가장 무방비합니다.</span>
+      </h2>
+
+      <p class="lede">
+        사회 초년생, 아르바이트생, 계약직, 구직자가 처음 마주하는 계약. 받은 계약서가 표준과 어디가 어떻게 다른지, 그 차이가 어떤 잠재적 위험을 불러올지 <strong>가늠할 수단이 없습니다</strong>.
+      </p>
+
+      <div class="targets" aria-label="타깃 사용자">
+        <span class="target-chip"><span class="dot"></span>사회 초년생</span>
+        <span class="target-chip"><span class="dot"></span>아르바이트생</span>
+        <span class="target-chip"><span class="dot"></span>계약직</span>
+        <span class="target-chip"><span class="dot"></span>구직자</span>
+      </div>
+    </header>
+
+    <div class="stats" aria-label="피해 규모">
+
+      <article class="stat">
+        <div class="num">2조 678<span class="unit">억 원</span></div>
+        <div class="label">2025년 임금체불 신고액</div>
+        <div class="src"><strong>3년 연속</strong> 사상 최대치 경신</div>
+      </article>
+
+      <article class="stat">
+        <div class="num">1만 9,577<span class="unit">건</span></div>
+        <div class="label">연간 부당해고 구제신청</div>
+        <div class="src">노동위원회 접수 기준</div>
+      </article>
+
+      <article class="stat">
+        <div class="num">26.9<span class="unit">%</span></div>
+        <div class="label">부당해고 인정률</div>
+        <div class="src">신청 4건 중 1건만 인정</div>
+      </article>
+
+      <article class="stat">
+        <div class="num"><span class="qual">매년</span>50<span class="unit">%↑</span></div>
+        <div class="label">5인 미만 사업장 사유로 각하</div>
+        <div class="src">애초에 다투지 못하는 비율</div>
+      </article>
+
+    </div>
+
+    <div class="axis">
+
+      <article class="limit">
+        <div class="axis-eyebrow">본질적 한계</div>
+        <h3>사전 검토는 존재하지만, 일반 근로자에게는 사실상 닿지 않습니다.</h3>
+        <p>계약서 단계에서 위험 조항을 가려내려면 변호사 또는 노무사 자문이 필요합니다. 그러나 시장의 자문 비용은 사회 초년생·아르바이트생에게 사실상 선택지가 아닙니다.</p>
+        <div class="cost-bar" role="group" aria-label="자문 비용">
+          <div class="ck">변호사 · 노무사 자문</div>
+          <div class="cv">건당 수십 ~ 수백만 원<small>· 사실상 비선택지</small></div>
+        </div>
+      </article>
+
+      <article class="goal">
+        <div class="axis-eyebrow">우리가 하는 일</div>
+        <h3>사후 분쟁 소지를 계약서 단계에서 차단합니다.</h3>
+        <p>계약서를 표준 조항·통계·판례와 조항별로 맞춰보고 <strong>차이가 있는 부분만 추려서</strong> 보여드립니다. 위법 여부는 가리지 않습니다.</p>
+        <ul class="goal-list">
+          <li>
+            <span class="marker" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>조항별 비교</strong> — 표준계약서·통계·판례 3 출처와 맞춤</span>
+          </li>
+          <li>
+            <span class="marker" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>비교 사실만 제시</strong> — 법률 판단 회피, 변호사법 §109 준수</span>
+          </li>
+          <li>
+            <span class="marker" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <span><strong>우려 조항은 변호사 연결</strong> — 수수료 0원의 무료 송출</span>
+          </li>
+        </ul>
+      </article>
+
+    </div>
+
+    <p class="sources-note">
+      <strong>출처</strong> · 고용노동부 임금체불 신고 통계 · 중앙노동위원회 부당해고 구제신청 연보 · 노동위원회 결정례 분석. 수치는 본 mockup 검증 단계에서 인용 형식·시점 재확인 예정.
+    </p>
+
+  </section>
+</main>
+
+</body>
+</html>

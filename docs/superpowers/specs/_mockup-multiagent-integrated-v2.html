@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Multi-agent integrated v2 — single-SVG topology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=Noto+Serif+KR:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-900: #0F172A;
+    --navy-800: #15203A;
+    --navy-700: #1E293B;
+    --slate-600: #475569;
+    --slate-500: #64748B;
+    --slate-400: #94A3B8;
+    --slate-300: #CBD5E1;
+    --slate-200: #E2E8F0;
+    --slate-150: #EAEFF5;
+    --slate-100: #F1F5F9;
+    --slate-50:  #F8FAFC;
+    --paper:     #FAFBFD;
+    --blue-800:  #075985;
+    --blue-700:  #0369A1;
+    --blue-600:  #0284C7;
+    --blue-200:  #BAE6FD;
+    --blue-100:  #E0F2FE;
+    --blue-50:   #F0F9FF;
+    --red-700:   #B91C1C;
+    --red-100:   #FEE2E2;
+    --red-50:    #FEF2F2;
+    --amber-700: #A16207;
+    --amber-100: #FEF3C7;
+    --amber-50:  #FEFCE8;
+    --emerald-700:#047857;
+    --emerald-100:#D1FAE5;
+    --emerald-50: #ECFDF5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--paper);
+    color: var(--navy-900);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "tnum";
+    position: relative;
+  }
+  body::before {
+    content: ""; position: fixed; inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse at top, rgba(15,23,42,0.04), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(3,105,161,0.02), transparent 50%);
+    z-index: 0;
+  }
+  .container {
+    position: relative; z-index: 1;
+    max-width: 1080px; margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+
+  /* PAGE HEAD */
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px; margin-bottom: 28px;
+    padding-bottom: 22px; border-bottom: 1px solid var(--slate-200);
+  }
+  .page-head .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--slate-500);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .page-head .eyebrow .liveblip {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    box-shadow: 0 0 0 0 rgba(2,132,199,0.5);
+    animation: liveblip 1.6s ease-out infinite;
+  }
+  @keyframes liveblip {
+    0% { box-shadow: 0 0 0 0 rgba(2,132,199,0.45); }
+    100% { box-shadow: 0 0 0 10px rgba(2,132,199,0); }
+  }
+  .page-head h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-weight: 600; font-size: 26px;
+    letter-spacing: -0.02em; margin: 0;
+    color: var(--navy-900);
+  }
+  .page-head .filename {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: var(--slate-500);
+    margin-top: 6px;
+  }
+  .cancel-btn {
+    background: transparent;
+    border: 1px solid var(--slate-300);
+    color: var(--slate-600);
+    font-size: 12.5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  .cancel-btn:hover { color: var(--red-700); border-color: var(--red-100); background: var(--red-50); }
+
+  /* STAGE RAIL */
+  .stage-rail {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  }
+  .stage-rail-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .stage-rail-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; letter-spacing: 0.16em;
+    text-transform: uppercase; color: var(--slate-500);
+  }
+  .stage-rail-progress {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; color: var(--navy-700);
+  }
+  .stage-rail-progress strong { color: var(--navy-900); font-weight: 600; }
+  .stage-row {
+    display: grid; grid-template-columns: repeat(9, 1fr);
+    align-items: center; gap: 0; position: relative;
+  }
+  .stage-row::before {
+    content: ""; position: absolute;
+    left: 12px; right: 12px; top: 50%;
+    height: 1px; background: var(--slate-200);
+    transform: translateY(-50%);
+    z-index: 0;
+  }
+  .step-cell {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px; position: relative; z-index: 1;
+  }
+  .step-cell .dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #fff; border: 1.5px solid var(--slate-300);
+    display: grid; place-items: center;
+  }
+  .step-cell.done .dot { background: var(--emerald-700); border-color: var(--emerald-700); }
+  .step-cell.active .dot {
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+    box-shadow: 0 0 0 4px rgba(15,23,42,0.08);
+  }
+  .step-cell.active .dot::after {
+    content: ""; width: 8px; height: 8px;
+    border-radius: 50%; background: #fff;
+    animation: ipulse 1.4s ease-in-out infinite;
+  }
+  @keyframes ipulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+  .step-cell .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; color: var(--slate-400);
+  }
+  .step-cell.done .lbl { color: var(--slate-500); }
+  .step-cell.active .lbl { color: var(--navy-900); font-weight: 600; }
+
+  /* DELUXE */
+  .deluxe {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.04), 0 24px 56px -20px rgba(15,23,42,0.12);
+  }
+
+  /* TOPOLOGY (single SVG) */
+  .topology {
+    padding: 24px 28px 18px;
+    background:
+      radial-gradient(ellipse at 50% 60%, rgba(2,132,199,0.05) 0%, transparent 55%),
+      linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+    border-bottom: 1px solid var(--slate-200);
+  }
+  .topology-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .topology-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--slate-500);
+  }
+  .topology-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: var(--slate-500);
+  }
+  .topology-meta strong { color: var(--navy-900); font-weight: 600; }
+
+  /* The SVG itself: viewBox + 100% width => proportional scaling */
+  .topo-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* viewBox handled inline */
+    /* default preserveAspectRatio = xMidYMid meet (DO NOT override to 'none') */
+  }
+  /* SVG element styling — all in same coord space, can't desync */
+  .topo-svg .edge {
+    fill: none;
+    stroke: var(--slate-300);
+    stroke-width: 1.6;
+  }
+  .topo-svg .edge.done {
+    stroke: var(--emerald-700);
+    stroke-width: 1.6;
+  }
+  .topo-svg .edge.inflight {
+    stroke: var(--blue-700);
+    stroke-width: 1.8;
+    stroke-dasharray: 5 5;
+  }
+
+  .topo-svg .disc { fill: #fff; stroke: var(--slate-300); stroke-width: 1.5; }
+  .topo-svg .disc-icon { stroke: var(--slate-400); fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+  .topo-svg .node.done .disc { stroke: var(--emerald-700); }
+  .topo-svg .node.done .disc-icon { stroke: var(--emerald-700); }
+  .topo-svg .node.done .check-bg { fill: var(--emerald-700); }
+  .topo-svg .node.done .check-mark { stroke: #fff; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+
+  .topo-svg .node.judge.done .disc { fill: var(--navy-900); stroke: var(--navy-900); }
+  .topo-svg .node.judge.done .disc-icon { stroke: #fff; }
+
+  .topo-svg .node.active .disc { fill: var(--navy-900); stroke: var(--navy-900); }
+  .topo-svg .node.active .disc-icon { stroke: #fff; }
+  .topo-svg .node.active .halo-r1 {
+    fill: rgba(2,132,199,0.10);
+    transform-origin: 0 0;
+    animation: ringpulse 1.8s ease-out infinite;
+  }
+  .topo-svg .node.active .halo-r2 {
+    fill: rgba(2,132,199,0.18);
+    transform-origin: 0 0;
+    animation: ringpulse 1.8s ease-out infinite 0.3s;
+  }
+  .topo-svg .node:not(.active) .halo-r1,
+  .topo-svg .node:not(.active) .halo-r2 { display: none; }
+
+  @keyframes ringpulse {
+    0% { transform: scale(0.85); opacity: 0.8; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+
+  .topo-svg .name {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    fill: var(--navy-900);
+    letter-spacing: -0.2px;
+  }
+  .topo-svg .role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    fill: var(--slate-500);
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  /* CELL PAGER */
+  .cell-bar {
+    padding: 14px 28px;
+    background: var(--slate-50);
+    border-bottom: 1px solid var(--slate-200);
+    display: flex; align-items: center; gap: 18px;
+  }
+  .cb-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14.5px; font-weight: 600;
+    color: var(--navy-900); letter-spacing: -0.01em;
+  }
+  .cb-title small {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: var(--slate-500);
+    margin-left: 6px; font-weight: 400; letter-spacing: 0.06em;
+  }
+  .cell-chips { display: flex; gap: 6px; margin-left: auto; }
+  .cell-chip {
+    padding: 4px 10px;
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-400);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .cell-chip .marker { width: 5px; height: 5px; border-radius: 50%; background: var(--slate-300); }
+  .cell-chip.done { color: var(--slate-500); }
+  .cell-chip.done .marker { background: var(--emerald-700); }
+  .cell-chip.active {
+    background: var(--navy-900); border-color: var(--navy-900); color: #fff;
+  }
+  .cell-chip.active .marker { background: var(--blue-200); }
+
+  /* CHAT */
+  .chat {
+    padding: 24px 28px 22px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(15,23,42,0.045) 1px, transparent 0) 0 0 / 20px 20px,
+      linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+    position: relative;
+    min-height: 380px;
+  }
+  .thread {
+    position: absolute;
+    left: 47px; top: 36px; bottom: 36px;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--slate-300) 14%, var(--slate-300) 86%, transparent);
+    z-index: 0;
+  }
+  .sys-line {
+    text-align: center; margin: 0 0 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: var(--slate-500);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+  .sys-line::before, .sys-line::after {
+    content: ""; display: inline-block; vertical-align: middle;
+    width: 56px; height: 1px; background: var(--slate-300); margin: 0 14px;
+  }
+  .msg-row {
+    display: flex; gap: 14px; margin-bottom: 14px;
+    align-items: flex-start; position: relative; z-index: 1;
+  }
+  .avatar-wrap {
+    position: relative;
+    flex: 0 0 38px; width: 38px; height: 38px;
+    display: grid; place-items: center;
+  }
+  .avatar-halo {
+    position: absolute;
+    border-radius: 50%; pointer-events: none;
+  }
+  .avatar-halo.ring1 { width: 60px; height: 60px; }
+  .avatar-halo.ring2 { width: 48px; height: 48px; }
+  .avatar {
+    position: relative;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: #fff;
+    border: 1.5px solid var(--navy-900);
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  .avatar svg { width: 16px; height: 16px; }
+  .avatar-wrap.a .avatar { border-color: var(--amber-700); color: var(--amber-700); background: #FFFBEB; }
+  .avatar-wrap.a .ring1 { background: var(--amber-100); opacity: 0.35; }
+  .avatar-wrap.a .ring2 { background: var(--amber-100); opacity: 0.55; }
+  .avatar-wrap.b .avatar { border-color: var(--blue-700); color: var(--blue-700); background: var(--blue-50); }
+  .avatar-wrap.b .ring1 { background: var(--blue-200); opacity: 0.3; }
+  .avatar-wrap.b .ring2 { background: var(--blue-200); opacity: 0.5; }
+  .avatar-wrap.j .avatar { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+  .avatar-wrap.j .ring1 { background: rgba(15,23,42,0.06); }
+  .avatar-wrap.j .ring2 { background: rgba(15,23,42,0.1); }
+  .avatar-wrap.v .avatar { border-color: var(--emerald-700); color: var(--emerald-700); background: var(--emerald-50); }
+  .avatar-wrap.v .ring1 { background: var(--emerald-100); opacity: 0.4; }
+  .avatar-wrap.v .ring2 { background: var(--emerald-100); opacity: 0.6; }
+  .avatar-wrap.active .ring1 { animation: pulse-ring 1.8s ease-out infinite; }
+  .avatar-wrap.active .ring2 { animation: pulse-ring 1.8s ease-out infinite 0.3s; }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.85); opacity: 0.8; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+  .bubble { flex: 1 1 auto; min-width: 0; }
+  .bubble-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .bubble-name {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 13.5px; font-weight: 600;
+    color: var(--navy-900); letter-spacing: -0.01em;
+  }
+  .bubble-role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--slate-500);
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .bubble-ts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--slate-400);
+    margin-left: auto; letter-spacing: 0.04em;
+  }
+  .bubble-body {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 4px 14px 14px 14px;
+    padding: 12px 16px;
+    font-size: 13.5px; color: var(--navy-700);
+    line-height: 1.65;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03), 0 2px 8px rgba(15,23,42,0.025);
+  }
+  .bubble-body.judge {
+    background: var(--navy-900); color: #F1F5F9;
+    border-color: var(--navy-900);
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03), 0 8px 24px -8px rgba(15,23,42,0.4);
+  }
+  .ref-d {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--slate-100);
+    padding: 1px 7px; border-radius: 4px;
+    color: var(--navy-700);
+    border: 1px solid var(--slate-200);
+  }
+  .bubble-body.judge .ref-d {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.12);
+    color: var(--blue-200);
+  }
+  .bubble-body strong { color: var(--navy-900); font-weight: 700; }
+  .bubble-body.judge strong { color: #fff; }
+  .tool-call {
+    margin: 8px 0 0; padding: 10px 14px;
+    background: var(--slate-50);
+    border: 1px dashed var(--slate-300);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px; color: var(--slate-600);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tool-call .icn { width: 14px; height: 14px; color: var(--blue-700); flex: 0 0 auto; }
+  .tool-call .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    animation: minipulse 1.2s ease-in-out infinite;
+    margin-left: auto;
+  }
+  @keyframes minipulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+  .typing-dots { display: inline-flex; gap: 5px; padding: 4px 2px; }
+  .typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--slate-400);
+    animation: bounce 1.3s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+  .deluxe-foot {
+    border-top: 1px solid var(--slate-200);
+    background: #fff;
+    padding: 12px 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px; color: var(--slate-500);
+  }
+  .deluxe-foot strong { color: var(--navy-900); font-weight: 600; }
+  .deluxe-foot .left span + span::before { content: "·"; margin: 0 8px; color: var(--slate-300); }
+  .deluxe-foot .upstage { display: inline-flex; align-items: center; gap: 6px; }
+  .deluxe-foot .upstage::before {
+    content: ""; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    animation: minipulse 1.2s ease-in-out infinite;
+  }
+
+  .anno {
+    margin-top: 32px; padding: 22px;
+    background: linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+    border: 1px dashed var(--slate-300);
+    border-radius: 12px;
+    font-size: 13px; color: var(--slate-600);
+    line-height: 1.7;
+  }
+  .anno h3 {
+    margin: 0 0 8px;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14px; color: var(--navy-900); font-weight: 600;
+  }
+  .anno code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--slate-100);
+    padding: 1px 6px; border-radius: 3px; color: var(--navy-700);
+  }
+
+  /* Width stress test */
+  .stress-tests {
+    margin-top: 48px;
+    padding: 24px;
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+  }
+  .stress-tests h2 {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 16px;
+    margin: 0 0 8px;
+  }
+  .stress-tests p {
+    color: var(--slate-500);
+    font-size: 12.5px;
+    margin: 0 0 18px;
+  }
+  .stress-row {
+    display: flex; gap: 14px; align-items: flex-start;
+    margin-bottom: 18px;
+  }
+  .stress-label {
+    flex: 0 0 84px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    padding-top: 6px;
+    letter-spacing: 0.06em;
+  }
+  .stress-box {
+    background: var(--slate-50);
+    border: 1px dashed var(--slate-300);
+    border-radius: 6px;
+    padding: 10px;
+    flex: 1 1 auto;
+  }
+  .stress-box.w320 { max-width: 320px; }
+  .stress-box.w480 { max-width: 480px; }
+  .stress-box.w720 { max-width: 720px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">
+        <span class="liveblip"></span>
+        분석 진행 중 · Multi-agent harness · v2 (단일 SVG)
+      </div>
+      <h1>2024_근로계약서_홍길동.pdf</h1>
+      <div class="filename">cache_key · sha256:9a3f… · 4.2 MB</div>
+    </div>
+    <button class="cancel-btn">분석 취소</button>
+  </div>
+
+  <div class="stage-rail">
+    <div class="stage-rail-head">
+      <div class="stage-rail-title">pipeline · 9 stage</div>
+      <div class="stage-rail-progress"><strong>7</strong> / 9 · comparing</div>
+    </div>
+    <div class="stage-row">
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">queued</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">format</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">validate</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">parsing</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">extract</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">classify</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">retrieve</div></div>
+      <div class="step-cell active"><div class="dot"></div><div class="lbl">comparing</div></div>
+      <div class="step-cell"><div class="dot"></div><div class="lbl">assemble</div></div>
+    </div>
+  </div>
+
+  <!-- DELUXE PANEL -->
+  <div class="deluxe">
+
+    <!-- TOPOLOGY: single SVG, all nodes+edges in one coord system -->
+    <div class="topology">
+      <div class="topology-head">
+        <div class="topology-eyebrow">Multi-agent topology · cell 2 of 5</div>
+        <div class="topology-meta">elapsed <strong>18.1s</strong> · 4 agent</div>
+      </div>
+
+      <svg class="topo-svg" viewBox="0 0 800 220" role="img" aria-label="agent topology">
+        <defs>
+          <!-- Agent icons as symbols (re-usable in <use>) -->
+          <symbol id="ic-a" viewBox="0 0 24 24">
+            <path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </symbol>
+          <symbol id="ic-b" viewBox="0 0 24 24">
+            <path d="M4 20V8M10 20V4M16 20v-9M22 20H2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </symbol>
+          <symbol id="ic-j" viewBox="0 0 24 24">
+            <path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </symbol>
+          <symbol id="ic-v" viewBox="0 0 24 24">
+            <path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </symbol>
+
+          <!-- Arrow markers -->
+          <marker id="arr-emerald" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+            <path d="M0,0 L8,5 L0,10 z" fill="#047857"/>
+          </marker>
+          <marker id="arr-blue" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+            <path d="M0,0 L8,5 L0,10 z" fill="#0369A1"/>
+          </marker>
+          <marker id="arr-slate" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+            <path d="M0,0 L8,5 L0,10 z" fill="#CBD5E1"/>
+          </marker>
+        </defs>
+
+        <!-- EDGES (drawn first, so nodes overlay them) -->
+        <!-- A (140,70) → Judge (400,110)  : done -->
+        <path class="edge done" d="M 162 72 Q 280 88 376 106" marker-end="url(#arr-emerald)"/>
+        <!-- B (140,150) → Judge (400,110) : done -->
+        <path class="edge done" d="M 162 148 Q 280 132 376 114" marker-end="url(#arr-emerald)"/>
+        <!-- Judge (400,110) → Verifier (660,110) : in-flight -->
+        <path class="edge inflight" d="M 424 110 L 636 110" marker-end="url(#arr-blue)">
+          <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/>
+        </path>
+
+        <!-- NODE: Analyzer A (done) -->
+        <g class="node done" transform="translate(140 70)">
+          <circle class="disc" r="22"/>
+          <svg x="-10" y="-10" width="20" height="20" overflow="visible" style="color: var(--emerald-700);">
+            <use href="#ic-a"/>
+          </svg>
+          <circle class="check-bg" cx="17" cy="-17" r="7"/>
+          <path class="check-mark" d="M 14 -17 l 2.2 2.2 l 4 -4"/>
+          <text class="name" x="0" y="44" text-anchor="middle">Analyzer A</text>
+          <text class="role" x="0" y="58" text-anchor="middle">법무 · 04.2s</text>
+        </g>
+
+        <!-- NODE: Analyzer B (done) -->
+        <g class="node done" transform="translate(140 150)">
+          <circle class="disc" r="22"/>
+          <svg x="-10" y="-10" width="20" height="20" overflow="visible" style="color: var(--emerald-700);">
+            <use href="#ic-b"/>
+          </svg>
+          <circle class="check-bg" cx="17" cy="-17" r="7"/>
+          <path class="check-mark" d="M 14 -17 l 2.2 2.2 l 4 -4"/>
+          <text class="name" x="0" y="44" text-anchor="middle">Analyzer B</text>
+          <text class="role" x="0" y="58" text-anchor="middle">실무 · 12.9s</text>
+        </g>
+
+        <!-- NODE: Judge (done, navy) -->
+        <g class="node judge done" transform="translate(400 110)">
+          <circle class="disc" r="22"/>
+          <svg x="-10" y="-10" width="20" height="20" overflow="visible" style="color: #fff;">
+            <use href="#ic-j"/>
+          </svg>
+          <circle class="check-bg" cx="17" cy="-17" r="7"/>
+          <path class="check-mark" d="M 14 -17 l 2.2 2.2 l 4 -4"/>
+          <text class="name" x="0" y="44" text-anchor="middle">Judge</text>
+          <text class="role" x="0" y="58" text-anchor="middle">종합 · 18.1s</text>
+        </g>
+
+        <!-- NODE: Verifier (active) -->
+        <g class="node active" transform="translate(660 110)">
+          <circle class="halo-r2" r="36"/>
+          <circle class="halo-r1" r="48"/>
+          <circle class="disc" r="22"/>
+          <svg x="-10" y="-10" width="20" height="20" overflow="visible" style="color: #fff;">
+            <use href="#ic-v"/>
+          </svg>
+          <text class="name" x="0" y="44" text-anchor="middle">Verifier</text>
+          <text class="role" x="0" y="58" text-anchor="middle">검사 중</text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- CELL PAGER -->
+    <div class="cell-bar">
+      <div class="cb-title">
+        주 52시간 초과 — 연장근로 한도 미기재
+        <small>§6 · 근로시간</small>
+      </div>
+      <div class="cell-chips">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip active"><span class="marker"></span>2</div>
+        <div class="cell-chip"><span class="marker"></span>3</div>
+        <div class="cell-chip"><span class="marker"></span>4</div>
+        <div class="cell-chip"><span class="marker"></span>5</div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="chat">
+      <div class="thread"></div>
+      <div class="sys-line">분석 시작 · 14:23:04</div>
+
+      <div class="msg-row">
+        <div class="avatar-wrap a">
+          <div class="avatar-halo ring1"></div>
+          <div class="avatar-halo ring2"></div>
+          <div class="avatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Analyzer A</span>
+            <span class="bubble-role">법무 × 표준</span>
+            <span class="bubble-ts">+04.2s</span>
+          </div>
+          <div class="bubble-body">
+            표준 근로계약서 <span class="ref-d">§6 ②</span> 는 "근로자 동의 시 <strong>1주 12시간 한도</strong>" 명시 요구. 본 조항은 한도 표기가 누락되어 표준과 차이.
+          </div>
+        </div>
+      </div>
+
+      <div class="msg-row">
+        <div class="avatar-wrap b">
+          <div class="avatar-halo ring1"></div>
+          <div class="avatar-halo ring2"></div>
+          <div class="avatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Analyzer B</span>
+            <span class="bubble-role">실무 × 통계+판례</span>
+            <span class="bubble-ts">+12.9s</span>
+          </div>
+          <div class="bubble-body">
+            50인 미만 사업장 표본 <span class="ref-d">n=124</span> 중 한도 미기재 = <strong>19%</strong>. 유사 분쟁 판례 1건.
+          </div>
+          <div class="tool-call">
+            <svg class="icn" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            tool · search_case_law("연장근로 한도 미기재", limit=5)
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg-row">
+        <div class="avatar-wrap j">
+          <div class="avatar-halo ring1"></div>
+          <div class="avatar-halo ring2"></div>
+          <div class="avatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Judge</span>
+            <span class="bubble-role">종합 판단</span>
+            <span class="bubble-ts">+18.1s</span>
+          </div>
+          <div class="bubble-body judge">
+            A 의 표준 차이 + B 의 통계 (실무에서도 드뭄, 19%) <strong>합의</strong>. severity = <strong>red</strong>. 한도 명시 권장.
+          </div>
+        </div>
+      </div>
+
+      <div class="msg-row">
+        <div class="avatar-wrap v active">
+          <div class="avatar-halo ring1"></div>
+          <div class="avatar-halo ring2"></div>
+          <div class="avatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Verifier</span>
+            <span class="bubble-role">법적 해석 검사 중</span>
+            <span class="bubble-ts">…</span>
+          </div>
+          <div class="bubble-body">
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="deluxe-foot">
+      <div class="left">
+        <span>4 agent harness</span>
+        <span>elapsed <strong>18.1s</strong></span>
+        <span>tool calls 2</span>
+        <span>verifier pending</span>
+      </div>
+      <div class="upstage">위탁 고지 · Upstage AI 송신 중</div>
+    </div>
+  </div>
+
+  <!-- STRESS TEST (proves topology doesn't break at any width) -->
+  <div class="stress-tests">
+    <h2>Width stress test — 같은 SVG, 다른 컨테이너 폭</h2>
+    <p>아래 4개 박스는 모두 동일 토폴로지 SVG. 폭만 다르게 강제. 화살표가 노드 중심에서 떨어지면 desync = 깨짐. 모든 width 에서 정렬 유지되어야 OK.</p>
+
+    <div class="stress-row">
+      <div class="stress-label">320px<br/>(mobile)</div>
+      <div class="stress-box w320">
+        <svg class="topo-svg" viewBox="0 0 800 220" role="img">
+          <defs>
+            <marker id="arr-emerald-s320" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+              <path d="M0,0 L8,5 L0,10 z" fill="#047857"/>
+            </marker>
+            <marker id="arr-blue-s320" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+              <path d="M0,0 L8,5 L0,10 z" fill="#0369A1"/>
+            </marker>
+          </defs>
+          <path class="edge done" d="M 162 72 Q 280 88 376 106" marker-end="url(#arr-emerald-s320)"/>
+          <path class="edge done" d="M 162 148 Q 280 132 376 114" marker-end="url(#arr-emerald-s320)"/>
+          <path class="edge inflight" d="M 424 110 L 636 110" marker-end="url(#arr-blue-s320)">
+            <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/>
+          </path>
+          <g class="node done" transform="translate(140 70)"><circle class="disc" r="22"/></g>
+          <g class="node done" transform="translate(140 150)"><circle class="disc" r="22"/></g>
+          <g class="node judge done" transform="translate(400 110)"><circle class="disc" r="22"/></g>
+          <g class="node active" transform="translate(660 110)">
+            <circle class="halo-r2" r="36"/>
+            <circle class="halo-r1" r="48"/>
+            <circle class="disc" r="22"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stress-row">
+      <div class="stress-label">480px<br/>(tablet)</div>
+      <div class="stress-box w480">
+        <svg class="topo-svg" viewBox="0 0 800 220" role="img">
+          <defs>
+            <marker id="arr-emerald-s480" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+              <path d="M0,0 L8,5 L0,10 z" fill="#047857"/>
+            </marker>
+            <marker id="arr-blue-s480" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+              <path d="M0,0 L8,5 L0,10 z" fill="#0369A1"/>
+            </marker>
+          </defs>
+          <path class="edge done" d="M 162 72 Q 280 88 376 106" marker-end="url(#arr-emerald-s480)"/>
+          <path class="edge done" d="M 162 148 Q 280 132 376 114" marker-end="url(#arr-emerald-s480)"/>
+          <path class="edge inflight" d="M 424 110 L 636 110" marker-end="url(#arr-blue-s480)">
+            <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/>
+          </path>
+          <g class="node done" transform="translate(140 70)"><circle class="disc" r="22"/></g>
+          <g class="node done" transform="translate(140 150)"><circle class="disc" r="22"/></g>
+          <g class="node judge done" transform="translate(400 110)"><circle class="disc" r="22"/></g>
+          <g class="node active" transform="translate(660 110)">
+            <circle class="halo-r2" r="36"/>
+            <circle class="halo-r1" r="48"/>
+            <circle class="disc" r="22"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stress-row">
+      <div class="stress-label">720px<br/>(laptop)</div>
+      <div class="stress-box w720">
+        <svg class="topo-svg" viewBox="0 0 800 220" role="img">
+          <defs>
+            <marker id="arr-emerald-s720" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+              <path d="M0,0 L8,5 L0,10 z" fill="#047857"/>
+            </marker>
+            <marker id="arr-blue-s720" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+              <path d="M0,0 L8,5 L0,10 z" fill="#0369A1"/>
+            </marker>
+          </defs>
+          <path class="edge done" d="M 162 72 Q 280 88 376 106" marker-end="url(#arr-emerald-s720)"/>
+          <path class="edge done" d="M 162 148 Q 280 132 376 114" marker-end="url(#arr-emerald-s720)"/>
+          <path class="edge inflight" d="M 424 110 L 636 110" marker-end="url(#arr-blue-s720)">
+            <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/>
+          </path>
+          <g class="node done" transform="translate(140 70)"><circle class="disc" r="22"/></g>
+          <g class="node done" transform="translate(140 150)"><circle class="disc" r="22"/></g>
+          <g class="node judge done" transform="translate(400 110)"><circle class="disc" r="22"/></g>
+          <g class="node active" transform="translate(660 110)">
+            <circle class="halo-r2" r="36"/>
+            <circle class="halo-r1" r="48"/>
+            <circle class="disc" r="22"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="stress-row">
+      <div class="stress-label">100%<br/>(full)</div>
+      <div class="stress-box">
+        <svg class="topo-svg" viewBox="0 0 800 220" role="img">
+          <defs>
+            <marker id="arr-emerald-sfull" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+              <path d="M0,0 L8,5 L0,10 z" fill="#047857"/>
+            </marker>
+            <marker id="arr-blue-sfull" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto">
+              <path d="M0,0 L8,5 L0,10 z" fill="#0369A1"/>
+            </marker>
+          </defs>
+          <path class="edge done" d="M 162 72 Q 280 88 376 106" marker-end="url(#arr-emerald-sfull)"/>
+          <path class="edge done" d="M 162 148 Q 280 132 376 114" marker-end="url(#arr-emerald-sfull)"/>
+          <path class="edge inflight" d="M 424 110 L 636 110" marker-end="url(#arr-blue-sfull)">
+            <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/>
+          </path>
+          <g class="node done" transform="translate(140 70)"><circle class="disc" r="22"/></g>
+          <g class="node done" transform="translate(140 150)"><circle class="disc" r="22"/></g>
+          <g class="node judge done" transform="translate(400 110)"><circle class="disc" r="22"/></g>
+          <g class="node active" transform="translate(660 110)">
+            <circle class="halo-r2" r="36"/>
+            <circle class="halo-r1" r="48"/>
+            <circle class="disc" r="22"/>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="anno">
+    <h3>v2 가 v1 과 다른 점 (구현 시 그대로 가져갈 수 있는 부분)</h3>
+    1. <strong>좌표계 1개</strong>: 노드도 화살표도 모두 <code>viewBox="0 0 800 220"</code> 안에서만 산다. HTML <code>%</code> 위치 + SVG <code>px</code> path 혼용 사라짐.<br/>
+    2. <code>preserveAspectRatio</code> 기본값 (<code>xMidYMid meet</code>) 유지 — 비율 보존, 강제 스트레치 없음. v1 의 <code>"none"</code> 사용 안 함.<br/>
+    3. <code>NODES = {`{ a: {x:140,y:70}, b: {...}, ... }`}</code> 같은 단일 상수로 React 에서 SOT. 화살표 path 도 같은 상수 참조해서 생성 → desync 자체가 불가능.<br/>
+    4. agent 상태 (<code>done</code> / <code>active</code> / <code>pending</code>) 는 <code>&lt;g class="node done"&gt;</code> 의 className 만 변경. CSS 가 disc 색·check 배지·halo pulse 책임. SSE event 받을 때마다 className 토글만 하면 됨.<br/>
+    5. 위 stress test 4개 박스 (320/480/720/100%) 모두 동일 SVG. 화살표가 노드 중심 그대로 향함 = desync 0건.
+  </div>
+
+</div>
+</body>
+</html>

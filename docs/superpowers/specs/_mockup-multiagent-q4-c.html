@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Q4-C — Live streaming chat-style</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-900: #0F172A;
+    --navy-700: #1E293B;
+    --navy-500: #334155;
+    --slate-500: #64748B;
+    --slate-400: #94A3B8;
+    --slate-300: #CBD5E1;
+    --slate-200: #E2E8F0;
+    --slate-100: #F1F5F9;
+    --slate-50:  #F8FAFC;
+    --blue-700: #0369A1;
+    --blue-600: #0284C7;
+    --blue-50:  #F0F9FF;
+    --red-700:  #B91C1C;
+    --red-50:   #FEF2F2;
+    --amber-700:#A16207;
+    --amber-50: #FEFCE8;
+    --emerald-700:#047857;
+    --emerald-50:#ECFDF5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--slate-50);
+    color: var(--navy-900);
+    line-height: 1.55;
+    padding: 48px 32px 96px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .label-top {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .lede { color: var(--slate-500); font-size: 14px; margin: 0 0 32px; }
+
+  .stage {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.05);
+    overflow: hidden;
+  }
+
+  /* Header bar */
+  .stage-head {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--slate-200);
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+  }
+  .stage-title {
+    font-size: 13.5px; font-weight: 600;
+    color: var(--navy-900);
+  }
+  .stage-title .clause-ref { color: var(--slate-500); font-weight: 400; margin-left: 6px; }
+  .progress-pill {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--slate-100);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-500);
+  }
+  .progress-dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+
+  /* Chat body */
+  .chat {
+    padding: 22px 20px 20px;
+    background: var(--slate-50);
+    min-height: 480px;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(15,23,42,0.04) 1px, transparent 0);
+    background-size: 18px 18px;
+  }
+
+  .msg-row {
+    display: flex; gap: 12px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+  }
+  .avatar {
+    flex: 0 0 36px;
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: grid; place-items: center;
+  }
+  .avatar svg { width: 18px; height: 18px; }
+  .avatar.a { background: #FEF7E6; color: #A16207; border: 1px solid #FDE68A; }
+  .avatar.b { background: var(--blue-50); color: var(--blue-700); border: 1px solid #BAE6FD; }
+  .avatar.j { background: var(--navy-900); color: #fff; border: 1px solid var(--navy-900); }
+  .avatar.v { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid #A7F3D0; }
+
+  .bubble {
+    flex: 1 1 auto;
+    max-width: 640px;
+  }
+  .bubble-head {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: 4px;
+  }
+  .bubble-name { font-size: 12.5px; font-weight: 700; color: var(--navy-900); letter-spacing: -0.01em; }
+  .bubble-role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--slate-500);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .bubble-ts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; color: var(--slate-400);
+    margin-left: auto;
+  }
+  .bubble-body {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 4px 12px 12px 12px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    color: var(--navy-700);
+    line-height: 1.55;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  }
+  .bubble-body.judge {
+    background: var(--navy-900); color: #fff;
+    border-color: var(--navy-900);
+  }
+  .bubble-body.judge .ref-d {
+    background: rgba(255,255,255,0.1); color: #BAE6FD;
+  }
+  .bubble-body .ref-d {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--slate-100);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--navy-700);
+  }
+  .verifier-pass {
+    display: inline-flex; align-items: center; gap: 6px;
+    color: var(--emerald-700);
+    font-weight: 700;
+    font-size: 11.5px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.08em;
+    background: var(--emerald-50);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+
+  /* Tool call inline notice */
+  .tool-call {
+    margin: 6px 0 0;
+    padding: 8px 12px;
+    background: var(--slate-100);
+    border: 1px dashed var(--slate-300);
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--slate-500);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .tool-call .pulse-mini {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+
+  /* Typing indicator */
+  .typing-dots {
+    display: inline-flex; gap: 4px; padding: 4px 2px;
+  }
+  .typing-dots span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--slate-400);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  /* System start marker */
+  .sys-line {
+    text-align: center;
+    margin: 6px 0 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-500);
+    letter-spacing: 0.06em;
+    position: relative;
+  }
+  .sys-line::before, .sys-line::after {
+    content: ""; display: inline-block; vertical-align: middle;
+    width: 60px; height: 1px; background: var(--slate-300);
+    margin: 0 12px;
+  }
+
+  /* Footer */
+  .stage-foot {
+    padding: 12px 20px;
+    border-top: 1px solid var(--slate-200);
+    background: #fff;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--slate-500);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="label-top">Q4 · Option C</div>
+  <h1>Live streaming chat-style</h1>
+  <p class="lede">SSE 로 agent 메시지가 실시간 도착하는 chat. 4명의 AI 가 회의하는 모습 그대로 노출. 가장 임팩트 큰 데모. 분석 끝나면 정리 카드로 collapse.</p>
+
+  <div class="stage">
+    <div class="stage-head">
+      <div class="stage-title">
+        분석 중
+        <span class="clause-ref">· §6 (근로시간) — 주 52시간 초과 조항</span>
+      </div>
+      <div class="progress-pill">
+        <span class="progress-dot"></span>
+        3 / 4 agent · 18.1s
+      </div>
+    </div>
+
+    <div class="chat">
+      <div class="sys-line">분석 시작 · 14:23:04</div>
+
+      <!-- Analyzer A -->
+      <div class="msg-row">
+        <div class="avatar a">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Analyzer A</span>
+            <span class="bubble-role">법무 × 표준</span>
+            <span class="bubble-ts">+04.2s</span>
+          </div>
+          <div class="bubble-body">
+            표준 근로계약서 <span class="ref-d">§6 ②</span>는 "근로자 동의 시 1주 12시간 한도 내" 명시 요구. 본 조항은 한도 표기가 누락되어 표준과 차이.
+          </div>
+        </div>
+      </div>
+
+      <!-- Analyzer B with tool call -->
+      <div class="msg-row">
+        <div class="avatar b">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Analyzer B</span>
+            <span class="bubble-role">실무 × 통계+판례</span>
+            <span class="bubble-ts">+04.8s</span>
+          </div>
+          <div class="bubble-body">
+            유사 사업장 통계 확인 중. 표본 분포 + 분쟁 판례 검색.
+          </div>
+          <div class="tool-call">
+            <span class="pulse-mini"></span>
+            tool · search_case_law("연장근로 한도 미기재", limit=5)
+          </div>
+        </div>
+      </div>
+
+      <!-- Analyzer B result -->
+      <div class="msg-row">
+        <div class="avatar b">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Analyzer B</span>
+            <span class="bubble-role">실무 × 통계+판례</span>
+            <span class="bubble-ts">+12.9s</span>
+          </div>
+          <div class="bubble-body">
+            50인 미만 표본 <span class="ref-d">n=124</span> 중 한도 미기재 = 19%. 유사 판례 <span class="ref-d">2023고합1234</span> 1건 발견.
+          </div>
+        </div>
+      </div>
+
+      <!-- Judge -->
+      <div class="msg-row">
+        <div class="avatar j">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Judge</span>
+            <span class="bubble-role">종합 판단</span>
+            <span class="bubble-ts">+18.1s</span>
+          </div>
+          <div class="bubble-body judge">
+            A 의 표준 차이 (한도 누락) + B 의 통계 (실무에서도 드뭄, 19%) 합의. severity = <strong>red</strong>. 한도 명시 권장.
+          </div>
+        </div>
+      </div>
+
+      <!-- Verifier (in progress / typing) -->
+      <div class="msg-row">
+        <div class="avatar v">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Verifier</span>
+            <span class="bubble-role">법적 해석 검사 중</span>
+            <span class="bubble-ts">…</span>
+          </div>
+          <div class="bubble-body">
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-foot">
+      <div>SSE · stream open · 4 agent</div>
+      <div>cancel</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

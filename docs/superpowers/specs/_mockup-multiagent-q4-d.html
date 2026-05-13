@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Q4-D — 라이브(C) + 결과 카드(A) 조합</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-900: #0F172A;
+    --navy-700: #1E293B;
+    --navy-500: #334155;
+    --slate-500: #64748B;
+    --slate-400: #94A3B8;
+    --slate-300: #CBD5E1;
+    --slate-200: #E2E8F0;
+    --slate-100: #F1F5F9;
+    --slate-50:  #F8FAFC;
+    --blue-700: #0369A1;
+    --blue-600: #0284C7;
+    --blue-50:  #F0F9FF;
+    --red-700:  #B91C1C;
+    --red-50:   #FEF2F2;
+    --amber-700:#A16207;
+    --amber-50: #FEFCE8;
+    --emerald-700:#047857;
+    --emerald-50:#ECFDF5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--slate-50);
+    color: var(--navy-900);
+    line-height: 1.55;
+    padding: 48px 32px 96px;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  .label-top {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  h1 { font-size: 22px; font-weight: 700; margin: 0 0 4px; letter-spacing: -0.02em; }
+  .lede { color: var(--slate-500); font-size: 14px; margin: 0 0 32px; }
+
+  .flow {
+    display: grid;
+    grid-template-columns: 1fr 56px 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+  @media (max-width: 1024px) {
+    .flow { grid-template-columns: 1fr; }
+    .flow-arrow { display: none; }
+  }
+  .flow-step { display: flex; flex-direction: column; }
+  .flow-step-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--slate-500);
+    margin-bottom: 10px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .flow-step-label::before {
+    content: ""; width: 18px; height: 18px;
+    background: var(--navy-900); color: #fff;
+    border-radius: 50%;
+    display: inline-grid; place-items: center;
+    font-size: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
+  .flow-step:nth-child(1) .flow-step-label::before { content: "1"; }
+  .flow-step:nth-child(3) .flow-step-label::before { content: "2"; }
+
+  .flow-arrow {
+    display: flex; align-items: center; justify-content: center;
+    padding-top: 56px;
+    color: var(--slate-400);
+  }
+  .flow-arrow svg { width: 28px; height: 28px; }
+
+  /* LEFT: live stage (compact C) */
+  .stage {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.04), 0 8px 24px rgba(15,23,42,0.05);
+    overflow: hidden;
+    flex: 1 1 auto;
+    display: flex; flex-direction: column;
+  }
+  .stage-head {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--slate-200);
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+  }
+  .stage-title {
+    font-size: 12.5px; font-weight: 600; color: var(--navy-900);
+  }
+  .stage-title .clause-ref { color: var(--slate-500); font-weight: 400; margin-left: 4px; font-size: 11.5px; }
+  .progress-pill {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--slate-100);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+  }
+  .progress-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--blue-600);
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.85); }
+  }
+
+  .chat {
+    padding: 16px 16px 18px;
+    background: var(--slate-50);
+    background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,0.04) 1px, transparent 0);
+    background-size: 18px 18px;
+    flex: 1 1 auto;
+  }
+  .sys-line {
+    text-align: center;
+    margin: 4px 0 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    letter-spacing: 0.06em;
+  }
+  .sys-line::before, .sys-line::after {
+    content: ""; display: inline-block; vertical-align: middle;
+    width: 40px; height: 1px; background: var(--slate-300);
+    margin: 0 10px;
+  }
+  .msg-row {
+    display: flex; gap: 10px;
+    margin-bottom: 10px;
+    align-items: flex-start;
+  }
+  .avatar {
+    flex: 0 0 30px; width: 30px; height: 30px;
+    border-radius: 7px;
+    display: grid; place-items: center;
+  }
+  .avatar svg { width: 14px; height: 14px; }
+  .avatar.a { background: #FEF7E6; color: #A16207; border: 1px solid #FDE68A; }
+  .avatar.b { background: var(--blue-50); color: var(--blue-700); border: 1px solid #BAE6FD; }
+  .avatar.j { background: var(--navy-900); color: #fff; border: 1px solid var(--navy-900); }
+  .avatar.v { background: var(--emerald-50); color: var(--emerald-700); border: 1px solid #A7F3D0; }
+
+  .bubble { flex: 1 1 auto; }
+  .bubble-head {
+    display: flex; align-items: baseline; gap: 6px;
+    margin-bottom: 3px;
+  }
+  .bubble-name { font-size: 11.5px; font-weight: 700; color: var(--navy-900); }
+  .bubble-role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; color: var(--slate-500);
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+  .bubble-ts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px; color: var(--slate-400);
+    margin-left: auto;
+  }
+  .bubble-body {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 4px 10px 10px 10px;
+    padding: 8px 11px;
+    font-size: 12px;
+    color: var(--navy-700);
+    line-height: 1.5;
+  }
+  .bubble-body.judge {
+    background: var(--navy-900); color: #fff;
+    border-color: var(--navy-900);
+  }
+  .ref-d {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    background: var(--slate-100);
+    padding: 1px 5px;
+    border-radius: 3px;
+    color: var(--navy-700);
+  }
+  .bubble-body.judge .ref-d {
+    background: rgba(255,255,255,0.1); color: #BAE6FD;
+  }
+  .typing-dots {
+    display: inline-flex; gap: 4px; padding: 2px 0;
+  }
+  .typing-dots span {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--slate-400);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-3px); opacity: 1; }
+  }
+
+  /* RIGHT: collapsed result card (A) */
+  .card {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.04), 0 4px 14px rgba(15,23,42,0.04);
+    overflow: hidden;
+    flex: 1 1 auto;
+    display: flex; flex-direction: column;
+  }
+  .card-head {
+    padding: 16px 20px 14px;
+    border-left: 4px solid var(--red-700);
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .sev-badge {
+    flex: 0 0 auto;
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--red-50);
+    color: var(--red-700);
+    font-size: 11px; font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 4px;
+    letter-spacing: 0.04em; text-transform: uppercase;
+  }
+  .sev-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--red-700); }
+  .head-text h2 { margin: 0 0 4px; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .head-text .clause-ref { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; color: var(--slate-500); }
+
+  .clause-quote {
+    margin: 0 20px 12px;
+    padding: 12px 14px;
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 6px;
+    font-size: 13px; color: var(--navy-700);
+  }
+  .clause-quote::before {
+    content: "“";
+    font-weight: 900; font-size: 22px;
+    line-height: 0; vertical-align: -5px;
+    color: var(--slate-400);
+    margin-right: 3px;
+  }
+  .judge-summary {
+    padding: 0 20px 14px;
+    font-size: 13.5px;
+    color: var(--navy-700);
+  }
+  .judge-summary strong { color: var(--navy-900); font-weight: 600; }
+  .judge-summary em { font-style: normal; font-weight: 600; }
+
+  .card-foot {
+    border-top: 1px solid var(--slate-200);
+    background: var(--slate-50);
+    padding: 10px 18px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: auto;
+  }
+  .toggle-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--blue-700);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12.5px; font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 0;
+  }
+  .meta-trace {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+  }
+  .meta-trace span + span::before { content: "·"; margin: 0 6px; color: var(--slate-300); }
+
+  .note-row {
+    padding: 12px 18px;
+    background: var(--blue-50);
+    border-bottom: 1px solid #BAE6FD;
+    font-size: 12px; color: var(--blue-700);
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.02em;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .note-row::before {
+    content: "i"; width: 16px; height: 16px;
+    border: 1.5px solid var(--blue-700); border-radius: 50%;
+    display: inline-grid; place-items: center;
+    font-weight: 700; font-size: 10px;
+    flex: 0 0 auto;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="label-top">Q4 · Option D (권장)</div>
+  <h1>라이브(C) → 결과 카드(A) 조합</h1>
+  <p class="lede">첫 분석 = 라이브 chat 으로 임팩트 풀로딩, 끝나면 깔끔한 카드 + drill-down 으로 정리. 재방문·공유는 카드 상태로 시작 (cache hit Tier 1 도 카드만).</p>
+
+  <div class="flow">
+
+    <!-- STEP 1: LIVE -->
+    <div class="flow-step">
+      <div class="flow-step-label">최초 분석 · live</div>
+      <div class="stage">
+        <div class="stage-head">
+          <div class="stage-title">
+            분석 중
+            <span class="clause-ref">§6 · 주 52시간 초과</span>
+          </div>
+          <div class="progress-pill">
+            <span class="progress-dot"></span>
+            3 / 4 · 18.1s
+          </div>
+        </div>
+
+        <div class="chat">
+          <div class="sys-line">분석 시작</div>
+
+          <div class="msg-row">
+            <div class="avatar a">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="bubble">
+              <div class="bubble-head">
+                <span class="bubble-name">Analyzer A</span>
+                <span class="bubble-role">법무 × 표준</span>
+                <span class="bubble-ts">+04.2s</span>
+              </div>
+              <div class="bubble-body">
+                표준 <span class="ref-d">§6 ②</span> 는 1주 12시간 한도 명시 요구. 본 조항은 한도 미기재.
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-row">
+            <div class="avatar b">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="bubble">
+              <div class="bubble-head">
+                <span class="bubble-name">Analyzer B</span>
+                <span class="bubble-role">실무 × 통계+판례</span>
+                <span class="bubble-ts">+12.9s</span>
+              </div>
+              <div class="bubble-body">
+                표본 <span class="ref-d">n=124</span> 중 19% 미기재. 판례 <span class="ref-d">2023고합1234</span> 1건.
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-row">
+            <div class="avatar j">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="bubble">
+              <div class="bubble-head">
+                <span class="bubble-name">Judge</span>
+                <span class="bubble-role">종합</span>
+                <span class="bubble-ts">+18.1s</span>
+              </div>
+              <div class="bubble-body judge">
+                A·B 합의. severity = <strong>red</strong>. 한도 명시 권장.
+              </div>
+            </div>
+          </div>
+
+          <div class="msg-row">
+            <div class="avatar v">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="bubble">
+              <div class="bubble-head">
+                <span class="bubble-name">Verifier</span>
+                <span class="bubble-role">검사 중</span>
+                <span class="bubble-ts">…</span>
+              </div>
+              <div class="bubble-body">
+                <span class="typing-dots"><span></span><span></span><span></span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ARROW -->
+    <div class="flow-arrow">
+      <svg viewBox="0 0 32 32" fill="none">
+        <path d="M4 16h24M20 8l8 8-8 8" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+
+    <!-- STEP 2: COLLAPSED RESULT -->
+    <div class="flow-step">
+      <div class="flow-step-label">분석 종료 후 · 카드 (재방문·공유·캐시 진입점)</div>
+      <div class="card">
+        <div class="note-row">분석 완료 — 재방문 시엔 이 상태로 바로 진입</div>
+        <div class="card-head">
+          <div class="sev-badge"><span class="sev-dot"></span>위험</div>
+          <div class="head-text">
+            <h2>주 52시간 초과 — 연장근로 한도 미기재</h2>
+            <div class="clause-ref">§6 (근로시간)</div>
+          </div>
+        </div>
+        <div class="clause-quote">근로자는 회사의 요청에 따라 주 52시간을 초과하여 근로할 수 있으며, 이에 동의한다.</div>
+        <div class="judge-summary">
+          <strong>표준계약서와 차이가 있습니다.</strong> 표준은 연장근로 동의 시 <em>1주 12시간 한도</em> 명시를 요구하나, 본 조항은 한도 표기가 누락되어 있습니다. 실무 표본 19% 만 한도 미기재.
+        </div>
+        <div class="card-foot">
+          <button class="toggle-btn">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M4 2 L8 6 L4 10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            분석 과정 다시 보기
+          </button>
+          <div class="meta-trace"><span>4 agent</span><span>23.4s</span><span>v1</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</body>
+</html>

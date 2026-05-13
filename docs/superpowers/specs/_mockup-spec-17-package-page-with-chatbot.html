@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>spec-17 결제 후 페이지 + 챗봇 — α / β / γ 비교</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Noto Sans KR', system-ui, sans-serif; background: #e2e8f0; color: #0f172a; }
+  .ribbon { background: linear-gradient(180deg, #0F172A 0%, #0F172A 70%, rgba(15,23,42,0.96) 100%); }
+  .screen { position: relative; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); overflow: hidden; min-height: 640px; }
+  .checkbox-stub { width: 14px; height: 14px; border: 1.5px solid #94a3b8; border-radius: 3px; display: inline-block; flex-shrink: 0; margin-top: 2px; }
+  .pill { background: white; border: 1px solid #e2e8f0; border-radius: 999px; padding: 6px 12px; font-size: 11px; color: #0f172a; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,0.06); }
+  .bubble-shadow { box-shadow: 0 6px 16px rgba(15,23,42,0.18); }
+</style>
+</head>
+<body class="min-h-screen">
+
+<header class="ribbon text-white">
+  <div class="max-w-7xl mx-auto px-6 py-3 text-sm flex items-center justify-between">
+    <div class="font-semibold tracking-tight">spec-17 결제 후 페이지 + 챗봇 — α / β / γ 비교</div>
+    <div class="text-slate-300 text-xs">우하단 챗봇 sticky 포함</div>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-12">
+
+  <section class="bg-white border border-slate-200 rounded-lg p-5">
+    <div class="text-xs uppercase tracking-wider text-slate-500 mb-1">컨텍스트</div>
+    <div class="text-sm text-slate-700 leading-relaxed">
+      κ (잠긴 bubble + 결제 모달) 확정. 결제 후엔 우하단 챗봇이 풀 활성 (50회 한도, 헬퍼 LLM, 출처 표시). 3 안 모두 같은 4 단계 콘텐츠 + 챗봇 sticky.
+    </div>
+  </section>
+
+  <!-- ============================
+       α. 단일 페이지
+       ============================ -->
+  <section>
+    <div class="mb-3 flex items-baseline justify-between">
+      <h2 class="text-lg font-semibold text-slate-900">α — 단일 페이지 <span class="text-xs text-blue-700 ml-2">추천</span></h2>
+      <span class="text-xs text-slate-500">4 단계 모두 한 페이지에. 챗봇 sticky 자연</span>
+    </div>
+    <div class="screen">
+      <div class="ribbon text-white px-5 py-2 text-xs">계약돋보기 — 행정 진정 패키지</div>
+      <div class="px-6 py-4 border-b border-slate-200 bg-slate-50">
+        <div class="text-xs text-blue-700 font-semibold uppercase tracking-wider">행정 진정 도움 패키지</div>
+        <h3 class="text-lg font-semibold text-slate-900 mt-0.5">임금체불 — 고용노동부 진정 4 단계</h3>
+      </div>
+
+      <div class="divide-y divide-slate-200">
+        <!-- Step 1 expanded -->
+        <div class="px-6 py-4">
+          <div class="flex items-center gap-3">
+            <div class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center">1</div>
+            <h4 class="font-semibold text-slate-900 text-sm">내용증명 발송 <span class="text-xs text-slate-500 font-normal ml-1">1~2일</span></h4>
+          </div>
+          <div class="mt-2 pl-9 grid grid-cols-2 gap-2">
+            <a href="#" class="border border-slate-200 rounded-md px-2.5 py-1.5 text-xs flex items-center gap-1.5 hover:bg-slate-50">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              내용증명 양식 (.hwp)
+            </a>
+            <a href="#" class="border border-slate-200 rounded-md px-2.5 py-1.5 text-xs flex items-center gap-1.5 hover:bg-slate-50">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              내용증명 양식 (.pdf)
+            </a>
+          </div>
+          <ul class="mt-3 pl-9 space-y-1.5 text-xs text-slate-700">
+            <li class="flex gap-2"><span class="checkbox-stub"></span>양식 다운로드 + 발신/수신 정보 입력</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>체불 임금 항목·기간·금액 작성</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>우체국 등기 + 내용증명 발송</li>
+          </ul>
+        </div>
+        <!-- Step 2 collapsed-like -->
+        <div class="px-6 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center">2</div>
+            <h4 class="font-semibold text-slate-900 text-sm">사업주 응답 대기 <span class="text-xs text-slate-500 font-normal ml-1">7~14일</span></h4>
+          </div>
+        </div>
+        <!-- Step 3 expanded -->
+        <div class="px-6 py-4">
+          <div class="flex items-center gap-3">
+            <div class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center">3</div>
+            <h4 class="font-semibold text-slate-900 text-sm">고용노동부 진정 접수 <span class="text-xs text-slate-500 font-normal ml-1">1~2일</span></h4>
+          </div>
+          <div class="mt-2 pl-9 grid grid-cols-2 gap-2">
+            <a href="#" class="border border-slate-200 rounded-md px-2.5 py-1.5 text-xs flex items-center gap-1.5 hover:bg-slate-50">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              진정서 양식 (.hwp)
+            </a>
+            <a href="#" class="border border-slate-200 rounded-md px-2.5 py-1.5 text-xs flex items-center gap-1.5 hover:bg-slate-50">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              진정서 양식 (.pdf)
+            </a>
+          </div>
+          <ul class="mt-3 pl-9 space-y-1.5 text-xs text-slate-700">
+            <li class="flex gap-2"><span class="checkbox-stub"></span>관할 지방고용노동청 확인</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>노동포털 접수 또는 방문</li>
+          </ul>
+        </div>
+        <!-- Step 4 -->
+        <div class="px-6 py-3">
+          <div class="flex items-center gap-3">
+            <div class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center">4</div>
+            <h4 class="font-semibold text-slate-900 text-sm">근로감독관 조사·처분 <span class="text-xs text-slate-500 font-normal ml-1">~25일</span></h4>
+          </div>
+        </div>
+      </div>
+
+      <!-- chatbot bubble + suggested -->
+      <div class="absolute bottom-4 right-4 flex flex-col items-end gap-2">
+        <div class="pill">임금체불 진정 어떻게 하나요?</div>
+        <div class="pill">내용증명 양식은 어디서 받나요?</div>
+        <button class="w-12 h-12 rounded-full bg-blue-700 text-white flex items-center justify-center bubble-shadow relative">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-3 3v-3H4a2 2 0 0 1-2-2V5z"/></svg>
+          <span class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 rounded-full bg-amber-400 text-[9px] flex items-center justify-center text-slate-900 font-bold">50</span>
+        </button>
+      </div>
+    </div>
+    <div class="mt-2 text-xs text-slate-600 leading-relaxed">
+      장: 챗봇이 어느 step 에서 호출돼도 본문 전체 보임. 1-shot 결제와 정합. 모바일 스크롤 자연.<br>
+      단: 정보 밀도 높음. 단계 흐름 강조 약함.
+    </div>
+  </section>
+
+  <hr class="border-slate-200" />
+
+  <!-- ============================
+       β. wizard
+       ============================ -->
+  <section>
+    <div class="mb-3 flex items-baseline justify-between">
+      <h2 class="text-lg font-semibold text-slate-900">β — 단계별 wizard</h2>
+      <span class="text-xs text-slate-500">한 step 씩 노출 + 다음 버튼. 챗봇은 step 옆에서 호출</span>
+    </div>
+    <div class="screen">
+      <div class="ribbon text-white px-5 py-2 text-xs">계약돋보기 — 행정 진정 패키지</div>
+
+      <!-- step indicator -->
+      <div class="px-6 py-3 bg-slate-50 border-b border-slate-200">
+        <div class="flex items-center gap-2 text-xs">
+          <div class="flex items-center gap-1.5">
+            <div class="w-5 h-5 rounded-full bg-blue-700 text-white text-[10px] font-bold flex items-center justify-center">1</div>
+            <span class="font-semibold text-slate-900">내용증명</span>
+          </div>
+          <div class="flex-1 h-px bg-slate-300 mx-2"></div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-5 h-5 rounded-full bg-slate-300 text-white text-[10px] font-bold flex items-center justify-center">2</div>
+            <span class="text-slate-400">대기</span>
+          </div>
+          <div class="flex-1 h-px bg-slate-300 mx-2"></div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-5 h-5 rounded-full bg-slate-300 text-white text-[10px] font-bold flex items-center justify-center">3</div>
+            <span class="text-slate-400">진정</span>
+          </div>
+          <div class="flex-1 h-px bg-slate-300 mx-2"></div>
+          <div class="flex items-center gap-1.5">
+            <div class="w-5 h-5 rounded-full bg-slate-300 text-white text-[10px] font-bold flex items-center justify-center">4</div>
+            <span class="text-slate-400">조사·처분</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-6 py-5">
+        <div class="text-xs text-blue-700 font-semibold uppercase tracking-wider">Step 1 / 4</div>
+        <h3 class="text-lg font-semibold text-slate-900 mt-1">내용증명 발송</h3>
+        <p class="text-sm text-slate-600 mt-2">사업주에게 체불 임금 지급을 공식 요청하는 1차 단계.</p>
+
+        <div class="mt-4 grid grid-cols-2 gap-2">
+          <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-xs flex items-center gap-1.5 hover:bg-slate-50">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+            내용증명 양식 (.hwp)
+          </a>
+          <a href="#" class="border border-slate-200 rounded-md px-3 py-2 text-xs flex items-center gap-1.5 hover:bg-slate-50">
+            <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+            내용증명 양식 (.pdf)
+          </a>
+        </div>
+        <ul class="mt-4 space-y-2 text-xs text-slate-700">
+          <li class="flex gap-2"><span class="checkbox-stub"></span>양식 다운로드 + 발신/수신 정보 입력</li>
+          <li class="flex gap-2"><span class="checkbox-stub"></span>체불 임금 항목·기간·금액 작성</li>
+          <li class="flex gap-2"><span class="checkbox-stub"></span>우체국 등기 + 내용증명 발송</li>
+          <li class="flex gap-2"><span class="checkbox-stub"></span>발송 영수증 보관</li>
+        </ul>
+      </div>
+
+      <div class="px-6 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between absolute bottom-0 left-0 right-0">
+        <button class="text-xs text-slate-400 cursor-not-allowed" disabled>이전</button>
+        <div class="text-[10px] text-slate-500">진행 상태는 브라우저에만 저장</div>
+        <button class="text-xs font-semibold bg-blue-700 text-white px-3.5 py-2 rounded-md">다음 단계 →</button>
+      </div>
+
+      <!-- chatbot bubble -->
+      <div class="absolute bottom-16 right-4 flex flex-col items-end gap-2">
+        <div class="pill">진정서 작성 막막해요</div>
+        <button class="w-12 h-12 rounded-full bg-blue-700 text-white flex items-center justify-center bubble-shadow relative">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-3 3v-3H4a2 2 0 0 1-2-2V5z"/></svg>
+          <span class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 rounded-full bg-amber-400 text-[9px] flex items-center justify-center text-slate-900 font-bold">50</span>
+        </button>
+      </div>
+    </div>
+    <div class="mt-2 text-xs text-slate-600 leading-relaxed">
+      장: step 명확. 챗봇이 현재 step 컨텍스트 안에서 호출 → 질문 좁혀짐.<br>
+      단: 챗봇 bubble 이 "다음 단계" 버튼과 우하단 공간 다툼. step 도달 전 step 정보 못 봄.
+    </div>
+  </section>
+
+  <hr class="border-slate-200" />
+
+  <!-- ============================
+       γ. timeline
+       ============================ -->
+  <section>
+    <div class="mb-3 flex items-baseline justify-between">
+      <h2 class="text-lg font-semibold text-slate-900">γ — 타임라인 + 펼침</h2>
+      <span class="text-xs text-slate-500">좌 timeline + 우 콘텐츠 + 챗봇 = 3-column 압박</span>
+    </div>
+    <div class="screen">
+      <div class="ribbon text-white px-5 py-2 text-xs">계약돋보기 — 행정 진정 패키지</div>
+
+      <div class="grid grid-cols-[160px_1fr]">
+        <!-- timeline rail -->
+        <div class="bg-slate-50 border-r border-slate-200 p-4">
+          <div class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider mb-2">진행 단계</div>
+          <ol class="space-y-2">
+            <li class="relative pl-6">
+              <div class="absolute left-0 top-1 w-4 h-4 rounded-full bg-blue-700 text-white text-[9px] font-bold flex items-center justify-center">1</div>
+              <div class="absolute left-2 top-5 bottom-[-8px] w-px bg-slate-300"></div>
+              <div class="text-xs font-semibold text-slate-900">내용증명</div>
+              <div class="text-[10px] text-slate-500">1~2일</div>
+            </li>
+            <li class="relative pl-6">
+              <div class="absolute left-0 top-1 w-4 h-4 rounded-full bg-slate-300 text-white text-[9px] font-bold flex items-center justify-center">2</div>
+              <div class="absolute left-2 top-5 bottom-[-8px] w-px bg-slate-300"></div>
+              <div class="text-xs text-slate-600">대기</div>
+              <div class="text-[10px] text-slate-400">7~14일</div>
+            </li>
+            <li class="relative pl-6">
+              <div class="absolute left-0 top-1 w-4 h-4 rounded-full bg-slate-300 text-white text-[9px] font-bold flex items-center justify-center">3</div>
+              <div class="absolute left-2 top-5 bottom-[-8px] w-px bg-slate-300"></div>
+              <div class="text-xs text-slate-600">진정 접수</div>
+              <div class="text-[10px] text-slate-400">1~2일</div>
+            </li>
+            <li class="relative pl-6">
+              <div class="absolute left-0 top-1 w-4 h-4 rounded-full bg-slate-300 text-white text-[9px] font-bold flex items-center justify-center">4</div>
+              <div class="text-xs text-slate-600">조사·처분</div>
+              <div class="text-[10px] text-slate-400">~25일</div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- expanded content -->
+        <div class="p-5 pr-72">
+          <div class="text-xs text-blue-700 font-semibold uppercase tracking-wider">Step 1</div>
+          <h3 class="text-base font-semibold text-slate-900 mt-1">내용증명 발송</h3>
+          <p class="text-xs text-slate-600 mt-1.5">사업주에게 체불 임금 지급을 공식 요청.</p>
+
+          <div class="mt-3 grid grid-cols-2 gap-2">
+            <a href="#" class="border border-slate-200 rounded-md px-2.5 py-1.5 text-xs flex items-center gap-1.5 hover:bg-slate-50">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              양식 (.hwp)
+            </a>
+            <a href="#" class="border border-slate-200 rounded-md px-2.5 py-1.5 text-xs flex items-center gap-1.5 hover:bg-slate-50">
+              <svg class="w-3.5 h-3.5 text-slate-500" fill="currentColor" viewBox="0 0 20 20"><path d="M4 4a2 2 0 0 1 2-2h6l4 4v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4z"/></svg>
+              양식 (.pdf)
+            </a>
+          </div>
+          <ul class="mt-3 space-y-1.5 text-xs text-slate-700">
+            <li class="flex gap-2"><span class="checkbox-stub"></span>발신/수신 정보 입력</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>체불 항목·기간·금액 작성</li>
+            <li class="flex gap-2"><span class="checkbox-stub"></span>우체국 등기 발송</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- chatbot bubble -->
+      <div class="absolute bottom-4 right-4 flex flex-col items-end gap-2">
+        <div class="pill">진정서 작성 막막해요</div>
+        <button class="w-12 h-12 rounded-full bg-blue-700 text-white flex items-center justify-center bubble-shadow relative">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M2 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-4l-3 3v-3H4a2 2 0 0 1-2-2V5z"/></svg>
+          <span class="absolute -top-1 -right-1 px-1 min-w-[16px] h-4 rounded-full bg-amber-400 text-[9px] flex items-center justify-center text-slate-900 font-bold">50</span>
+        </button>
+      </div>
+      <!-- visual indicator of 3-col pressure -->
+      <div class="absolute top-32 right-60 text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded px-2 py-1">
+        timeline + 콘텐츠 + 챗봇 = 3-column 압박
+      </div>
+    </div>
+    <div class="mt-2 text-xs text-slate-600 leading-relaxed">
+      장: 시각 효과 강. step 점프 가능.<br>
+      단: 데스크탑 한정. 챗봇 패널 열면 콘텐츠 영역 매우 좁아짐. 모바일 재배치 부담.
+    </div>
+  </section>
+
+  <!-- 비교 표 -->
+  <section class="bg-white border border-slate-200 rounded-lg p-5">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">α / β / γ 요약 (챗봇 포함)</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm border-collapse">
+        <thead>
+          <tr class="text-left text-xs uppercase text-slate-500 border-b border-slate-200">
+            <th class="py-2 pr-4 font-medium">기준</th>
+            <th class="py-2 pr-4 font-medium">α 단일 페이지</th>
+            <th class="py-2 pr-4 font-medium">β wizard</th>
+            <th class="py-2 pr-4 font-medium">γ timeline</th>
+          </tr>
+        </thead>
+        <tbody class="text-slate-700">
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">챗봇 sticky 정합</td><td>강 (자연 스크롤 안에 sticky)</td><td>중 (다음 버튼과 공간 다툼)</td><td>약 (3-column 압박)</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">콘텐츠 누락</td><td>없음 (전부 펼침)</td><td>도달 전 step 미노출</td><td>펼침 전 미노출</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">모바일 적합성</td><td>강</td><td>중</td><td>약</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">spec·구현 분량</td><td>저</td><td>중</td><td>고</td></tr>
+          <tr class="border-b border-slate-100"><td class="py-2 pr-4 text-slate-500">시연 임팩트</td><td>중</td><td>강</td><td>최강 (단, 챗봇 충돌)</td></tr>
+          <tr><td class="py-2 pr-4 text-slate-500">1-shot 결제 정합</td><td>강</td><td>중</td><td>중</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<footer class="max-w-7xl mx-auto px-6 pb-10 pt-2 text-xs text-slate-400">
+  spec-17 결제 후 페이지 mock — 챗봇 sticky 포함. Trust &amp; Authority 톤.
+</footer>
+
+</body>
+</html>

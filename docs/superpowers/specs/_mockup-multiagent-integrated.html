@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Multi-agent integrated — comparing stage view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;900&family=Noto+Serif+KR:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy-950: #0B1220;
+    --navy-900: #0F172A;
+    --navy-800: #15203A;
+    --navy-700: #1E293B;
+    --navy-500: #334155;
+    --slate-600: #475569;
+    --slate-500: #64748B;
+    --slate-400: #94A3B8;
+    --slate-300: #CBD5E1;
+    --slate-200: #E2E8F0;
+    --slate-150: #EAEFF5;
+    --slate-100: #F1F5F9;
+    --slate-50:  #F8FAFC;
+    --paper:     #FAFBFD;
+    --blue-800:  #075985;
+    --blue-700:  #0369A1;
+    --blue-600:  #0284C7;
+    --blue-200:  #BAE6FD;
+    --blue-100:  #E0F2FE;
+    --blue-50:   #F0F9FF;
+    --red-700:   #B91C1C;
+    --red-100:   #FEE2E2;
+    --red-50:    #FEF2F2;
+    --amber-700: #A16207;
+    --amber-100: #FEF3C7;
+    --amber-50:  #FEFCE8;
+    --emerald-700:#047857;
+    --emerald-100:#D1FAE5;
+    --emerald-50: #ECFDF5;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--paper);
+    color: var(--navy-900);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "tnum";
+    position: relative;
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    background-image:
+      radial-gradient(ellipse at top, rgba(15,23,42,0.04), transparent 60%),
+      radial-gradient(ellipse at bottom right, rgba(3,105,161,0.02), transparent 50%);
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 56px 32px 96px;
+  }
+
+  /* ── PAGE HEAD ──────────────────────────────────────── */
+  .page-head {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 28px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--slate-200);
+  }
+  .page-head .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+    margin-bottom: 8px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .page-head .eyebrow .liveblip {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    box-shadow: 0 0 0 0 rgba(2,132,199,0.5);
+    animation: liveblip 1.6s ease-out infinite;
+  }
+  @keyframes liveblip {
+    0% { box-shadow: 0 0 0 0 rgba(2,132,199,0.45); }
+    100% { box-shadow: 0 0 0 10px rgba(2,132,199,0); }
+  }
+  .page-head h1 {
+    font-family: 'Noto Serif KR', serif;
+    font-weight: 600;
+    font-size: 26px;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: var(--navy-900);
+  }
+  .page-head .filename {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--slate-500);
+    margin-top: 6px;
+  }
+  .cancel-btn {
+    background: transparent;
+    border: 1px solid var(--slate-300);
+    color: var(--slate-600);
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 12.5px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 160ms ease;
+    flex: 0 0 auto;
+  }
+  .cancel-btn:hover { color: var(--red-700); border-color: var(--red-100); background: var(--red-50); }
+
+  /* ── STAGE RAIL (existing 9-step) ───────────────────── */
+  .stage-rail {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  }
+  .stage-rail-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .stage-rail-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+  }
+  .stage-rail-progress {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--navy-700);
+  }
+  .stage-rail-progress strong { color: var(--navy-900); font-weight: 600; }
+
+  .stage-row {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    align-items: center;
+    gap: 0;
+    position: relative;
+  }
+  .stage-row::before {
+    content: "";
+    position: absolute;
+    left: 12px; right: 12px; top: 50%;
+    height: 1px;
+    background: var(--slate-200);
+    transform: translateY(-50%);
+    z-index: 0;
+  }
+  .stage-row .step-cell {
+    display: flex; flex-direction: column; align-items: center;
+    gap: 8px;
+    position: relative;
+    z-index: 1;
+  }
+  .stage-row .step-cell .dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid var(--slate-300);
+    display: grid; place-items: center;
+    transition: all 160ms ease;
+  }
+  .stage-row .step-cell .dot svg { width: 10px; height: 10px; color: #fff; }
+  .stage-row .step-cell.done .dot {
+    background: var(--emerald-700);
+    border-color: var(--emerald-700);
+  }
+  .stage-row .step-cell.active .dot {
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+    box-shadow: 0 0 0 4px rgba(15,23,42,0.08);
+  }
+  .stage-row .step-cell.active .dot::after {
+    content: "";
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #fff;
+    animation: ipulse 1.4s ease-in-out infinite;
+  }
+  @keyframes ipulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+  .stage-row .step-cell .lbl {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.04em;
+    color: var(--slate-400);
+    text-transform: lowercase;
+  }
+  .stage-row .step-cell.done .lbl { color: var(--slate-500); }
+  .stage-row .step-cell.active .lbl {
+    color: var(--navy-900);
+    font-weight: 600;
+  }
+
+  /* ── DELUXE PANEL ───────────────────────────────────── */
+  .deluxe {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+      0 1px 0 rgba(15,23,42,0.04),
+      0 24px 56px -20px rgba(15,23,42,0.12);
+  }
+
+  /* topology header */
+  .topology {
+    position: relative;
+    padding: 28px 28px 22px;
+    background:
+      radial-gradient(ellipse at 50% 60%, rgba(2,132,199,0.05) 0%, transparent 55%),
+      linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+    border-bottom: 1px solid var(--slate-200);
+  }
+  .topology-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px;
+  }
+  .topology-eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+  }
+  .topology-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+  }
+  .topology-meta strong { color: var(--navy-900); font-weight: 600; }
+
+  .topo-graph {
+    position: relative;
+    width: 100%;
+    height: 170px;
+    margin-top: 4px;
+  }
+  .topo-graph svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+  }
+  .node {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+  }
+  .node-halo {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .node-disc {
+    position: relative;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: #fff;
+    border: 1.5px solid var(--slate-300);
+    display: grid; place-items: center;
+    z-index: 2;
+    box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+  }
+  .node-disc svg { width: 20px; height: 20px; color: var(--slate-400); }
+  .node-tag {
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    top: calc(50% + 36px);
+    text-align: center;
+    white-space: nowrap;
+  }
+  .node-tag .name {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+    display: block;
+    margin-bottom: 1px;
+  }
+  .node-tag .role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--slate-500);
+  }
+
+  /* node states */
+  .node.done .node-disc { border-color: var(--emerald-700); }
+  .node.done .node-disc svg { color: var(--emerald-700); }
+  .node.done .node-disc::after {
+    content: "";
+    position: absolute; top: -2px; right: -2px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--emerald-700);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'><path d='M3.5 7l2.5 2.5 5-5' stroke='white' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/></svg>");
+    background-size: 12px 12px;
+    background-position: center;
+    background-repeat: no-repeat;
+  }
+
+  .node.active .node-disc {
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+  }
+  .node.active .node-disc svg { color: #fff; }
+  .node.active .node-halo.r1 {
+    width: 92px; height: 92px;
+    background: rgba(2,132,199,0.08);
+    animation: ringpulse 1.8s ease-out infinite;
+  }
+  .node.active .node-halo.r2 {
+    width: 70px; height: 70px;
+    background: rgba(2,132,199,0.16);
+    animation: ringpulse 1.8s ease-out infinite 0.3s;
+  }
+  @keyframes ringpulse {
+    0% { transform: translate(-50%, -50%) scale(0.85); opacity: 0.8; }
+    100% { transform: translate(-50%, -50%) scale(1.2); opacity: 0; }
+  }
+
+  /* ── CELL PAGER ─────────────────────────────────────── */
+  .cell-bar {
+    padding: 14px 28px;
+    background: var(--slate-50);
+    border-bottom: 1px solid var(--slate-200);
+    display: flex; align-items: center; gap: 18px;
+  }
+  .cell-bar .cb-title {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+    flex: 0 0 auto;
+  }
+  .cell-bar .cb-title small {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    margin-left: 6px;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+  }
+  .cell-chips {
+    display: flex; gap: 6px;
+    margin-left: auto;
+  }
+  .cell-chip {
+    padding: 4px 10px;
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-400);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .cell-chip .marker {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--slate-300);
+  }
+  .cell-chip.done { color: var(--slate-500); }
+  .cell-chip.done .marker { background: var(--emerald-700); }
+  .cell-chip.active {
+    background: var(--navy-900);
+    border-color: var(--navy-900);
+    color: #fff;
+  }
+  .cell-chip.active .marker { background: var(--blue-200); }
+
+  /* ── CHAT ───────────────────────────────────────────── */
+  .chat {
+    padding: 24px 28px 22px;
+    background:
+      radial-gradient(circle at 1px 1px, rgba(15,23,42,0.045) 1px, transparent 0) 0 0 / 20px 20px,
+      linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+    position: relative;
+    min-height: 380px;
+  }
+  .thread {
+    position: absolute;
+    left: 47px; top: 36px; bottom: 36px;
+    width: 1px;
+    background: linear-gradient(180deg, transparent, var(--slate-300) 14%, var(--slate-300) 86%, transparent);
+    z-index: 0;
+  }
+  .sys-line {
+    text-align: center;
+    margin: 0 0 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    position: relative;
+    z-index: 1;
+  }
+  .sys-line::before, .sys-line::after {
+    content: ""; display: inline-block; vertical-align: middle;
+    width: 56px; height: 1px; background: var(--slate-300);
+    margin: 0 14px;
+  }
+
+  .msg-row {
+    display: flex; gap: 14px;
+    margin-bottom: 14px;
+    align-items: flex-start;
+    position: relative;
+    z-index: 1;
+  }
+
+  .avatar-wrap {
+    position: relative;
+    flex: 0 0 38px;
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+  }
+  .avatar-halo {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .avatar-halo.ring1 { width: 60px; height: 60px; }
+  .avatar-halo.ring2 { width: 48px; height: 48px; }
+
+  .avatar {
+    position: relative;
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    background: #fff;
+    border: 1.5px solid var(--navy-900);
+    z-index: 2;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.08);
+  }
+  .avatar svg { width: 16px; height: 16px; }
+
+  .avatar-wrap.a .avatar { border-color: var(--amber-700); color: var(--amber-700); background: #FFFBEB; }
+  .avatar-wrap.a .ring1 { background: var(--amber-100); opacity: 0.35; }
+  .avatar-wrap.a .ring2 { background: var(--amber-100); opacity: 0.55; }
+  .avatar-wrap.b .avatar { border-color: var(--blue-700); color: var(--blue-700); background: var(--blue-50); }
+  .avatar-wrap.b .ring1 { background: var(--blue-200); opacity: 0.3; }
+  .avatar-wrap.b .ring2 { background: var(--blue-200); opacity: 0.5; }
+  .avatar-wrap.j .avatar { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+  .avatar-wrap.j .ring1 { background: rgba(15,23,42,0.06); }
+  .avatar-wrap.j .ring2 { background: rgba(15,23,42,0.1); }
+  .avatar-wrap.v .avatar { border-color: var(--emerald-700); color: var(--emerald-700); background: var(--emerald-50); }
+  .avatar-wrap.v .ring1 { background: var(--emerald-100); opacity: 0.4; }
+  .avatar-wrap.v .ring2 { background: var(--emerald-100); opacity: 0.6; }
+
+  .avatar-wrap.active .ring1 { animation: pulse-ring 1.8s ease-out infinite; }
+  .avatar-wrap.active .ring2 { animation: pulse-ring 1.8s ease-out infinite 0.3s; }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.85); opacity: 0.8; }
+    100% { transform: scale(1.25); opacity: 0; }
+  }
+
+  .bubble { flex: 1 1 auto; min-width: 0; }
+  .bubble-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 6px;
+  }
+  .bubble-name {
+    font-family: 'Noto Serif KR', serif;
+    font-size: 13.5px; font-weight: 600;
+    color: var(--navy-900);
+    letter-spacing: -0.01em;
+  }
+  .bubble-role {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--slate-500);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .bubble-ts {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--slate-400);
+    margin-left: auto;
+    letter-spacing: 0.04em;
+  }
+  .bubble-body {
+    background: #fff;
+    border: 1px solid var(--slate-200);
+    border-radius: 4px 14px 14px 14px;
+    padding: 12px 16px;
+    font-size: 13.5px;
+    color: var(--navy-700);
+    line-height: 1.65;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03), 0 2px 8px rgba(15,23,42,0.025);
+  }
+  .bubble-body.judge {
+    background: var(--navy-900);
+    color: #F1F5F9;
+    border-color: var(--navy-900);
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03), 0 8px 24px -8px rgba(15,23,42,0.4);
+  }
+  .ref-d {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--slate-100);
+    padding: 1px 7px;
+    border-radius: 4px;
+    color: var(--navy-700);
+    border: 1px solid var(--slate-200);
+  }
+  .bubble-body.judge .ref-d {
+    background: rgba(255,255,255,0.08);
+    border-color: rgba(255,255,255,0.12);
+    color: var(--blue-200);
+  }
+  .bubble-body strong { color: var(--navy-900); font-weight: 700; }
+  .bubble-body.judge strong { color: #fff; }
+
+  .tool-call {
+    margin: 8px 0 0;
+    padding: 10px 14px;
+    background: var(--slate-50);
+    border: 1px dashed var(--slate-300);
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    color: var(--slate-600);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .tool-call .icn { width: 14px; height: 14px; color: var(--blue-700); flex: 0 0 auto; }
+  .tool-call .dot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    animation: minipulse 1.2s ease-in-out infinite;
+    margin-left: auto;
+  }
+  @keyframes minipulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .typing-dots {
+    display: inline-flex; gap: 5px; padding: 4px 2px;
+  }
+  .typing-dots span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--slate-400);
+    animation: bounce 1.3s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.18s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.36s; }
+  @keyframes bounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.5; }
+    30% { transform: translateY(-5px); opacity: 1; }
+  }
+
+  /* ── FOOT ───────────────────────────────────────────── */
+  .deluxe-foot {
+    border-top: 1px solid var(--slate-200);
+    background: #fff;
+    padding: 12px 22px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--slate-500);
+  }
+  .deluxe-foot strong { color: var(--navy-900); font-weight: 600; }
+  .deluxe-foot .left span + span::before { content: "·"; margin: 0 8px; color: var(--slate-300); }
+  .deluxe-foot .upstage {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .deluxe-foot .upstage::before {
+    content: "";
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--blue-600);
+    animation: minipulse 1.2s ease-in-out infinite;
+  }
+
+  /* annotation captions */
+  .anno {
+    margin-top: 32px;
+    padding: 22px;
+    background: linear-gradient(180deg, #fff 0%, var(--slate-50) 100%);
+    border: 1px dashed var(--slate-300);
+    border-radius: 12px;
+    font-size: 13px;
+    color: var(--slate-600);
+    line-height: 1.7;
+  }
+  .anno h3 {
+    margin: 0 0 8px;
+    font-family: 'Noto Serif KR', serif;
+    font-size: 14px;
+    color: var(--navy-900);
+    font-weight: 600;
+  }
+  .anno code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    background: var(--slate-100);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--navy-700);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- PAGE HEAD -->
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">
+        <span class="liveblip"></span>
+        분석 진행 중 · Multi-agent harness
+      </div>
+      <h1>2024_근로계약서_홍길동.pdf</h1>
+      <div class="filename">cache_key · sha256:9a3f… · 4.2 MB</div>
+    </div>
+    <button class="cancel-btn">분석 취소</button>
+  </div>
+
+  <!-- EXISTING 9-STAGE RAIL (compact) -->
+  <div class="stage-rail">
+    <div class="stage-rail-head">
+      <div class="stage-rail-title">pipeline · 9 stage</div>
+      <div class="stage-rail-progress"><strong>7</strong> / 9 · comparing</div>
+    </div>
+    <div class="stage-row">
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">queued</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">format</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">validate</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">parsing</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">extract</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">classify</div></div>
+      <div class="step-cell done"><div class="dot"></div><div class="lbl">retrieve</div></div>
+      <div class="step-cell active"><div class="dot"></div><div class="lbl">comparing</div></div>
+      <div class="step-cell"><div class="dot"></div><div class="lbl">assemble</div></div>
+    </div>
+  </div>
+
+  <!-- DELUXE PANEL -->
+  <div class="deluxe">
+
+    <!-- TOPOLOGY (full-width header) -->
+    <div class="topology">
+      <div class="topology-head">
+        <div class="topology-eyebrow">Multi-agent topology · cell 2 of 5</div>
+        <div class="topology-meta">elapsed <strong>18.1s</strong> · 4 agent</div>
+      </div>
+      <div class="topo-graph">
+        <svg viewBox="0 0 800 170" preserveAspectRatio="none">
+          <defs>
+            <marker id="arr-gray" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L6,4 L0,8 z" fill="#10B981"/>
+            </marker>
+            <marker id="arr-blue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L6,4 L0,8 z" fill="#0369A1"/>
+            </marker>
+            <marker id="arr-pending" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <path d="M0,0 L6,4 L0,8 z" fill="#94A3B8"/>
+            </marker>
+          </defs>
+          <!-- A -> Judge : done (emerald) -->
+          <path d="M 140 50 Q 280 60 380 80" stroke="#10B981" stroke-width="1.4" fill="none" marker-end="url(#arr-gray)"/>
+          <!-- B -> Judge : done -->
+          <path d="M 140 130 Q 280 120 380 100" stroke="#10B981" stroke-width="1.4" fill="none" marker-end="url(#arr-gray)"/>
+          <!-- Judge -> Verifier : in-flight (blue dashed pulse) -->
+          <path d="M 440 90 Q 540 90 640 90" stroke="#0369A1" stroke-width="1.6" stroke-dasharray="5 5" fill="none" marker-end="url(#arr-blue)">
+            <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/>
+          </path>
+        </svg>
+
+        <!-- A done -->
+        <div class="node done" style="top: 30%; left: 17%;">
+          <div class="node-halo r1"></div>
+          <div class="node-halo r2"></div>
+          <div class="node-disc">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="node-tag"><span class="name">Analyzer A</span><span class="role">법무 · 04.2s</span></div>
+        </div>
+
+        <!-- B done -->
+        <div class="node done" style="top: 80%; left: 17%;">
+          <div class="node-halo r1"></div>
+          <div class="node-halo r2"></div>
+          <div class="node-disc">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="node-tag"><span class="name">Analyzer B</span><span class="role">실무 · 12.9s</span></div>
+        </div>
+
+        <!-- Judge done -->
+        <div class="node done" style="top: 53%; left: 50%;">
+          <div class="node-halo r1"></div>
+          <div class="node-halo r2"></div>
+          <div class="node-disc" style="background: #0F172A; border-color: #0F172A;">
+            <svg viewBox="0 0 24 24" fill="none" style="color: white;"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="node-tag"><span class="name">Judge</span><span class="role">종합 · 18.1s</span></div>
+        </div>
+
+        <!-- Verifier active -->
+        <div class="node active" style="top: 53%; left: 82%;">
+          <div class="node-halo r1"></div>
+          <div class="node-halo r2"></div>
+          <div class="node-disc">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="node-tag"><span class="name">Verifier</span><span class="role">검사 중</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CELL PAGER -->
+    <div class="cell-bar">
+      <div class="cb-title">
+        주 52시간 초과 — 연장근로 한도 미기재
+        <small>§6 · 근로시간</small>
+      </div>
+      <div class="cell-chips">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip active"><span class="marker"></span>2</div>
+        <div class="cell-chip"><span class="marker"></span>3</div>
+        <div class="cell-chip"><span class="marker"></span>4</div>
+        <div class="cell-chip"><span class="marker"></span>5</div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="chat">
+      <div class="thread"></div>
+      <div class="sys-line">분석 시작 · 14:23:04</div>
+
+      <div class="msg-row">
+        <div class="avatar-wrap a">
+          <div class="avatar-halo ring1"></div>
+          <div class="avatar-halo ring2"></div>
+          <div class="avatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18M3 8h18M5 12l3 6 3-6M13 12l3 6 3-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Analyzer A</span>
+            <span class="bubble-role">법무 × 표준</span>
+            <span class="bubble-ts">+04.2s</span>
+          </div>
+          <div class="bubble-body">
+            표준 근로계약서 <span class="ref-d">§6 ②</span> 는 "근로자 동의 시 <strong>1주 12시간 한도</strong>" 명시 요구. 본 조항은 한도 표기가 누락되어 표준과 차이.
+          </div>
+        </div>
+      </div>
+
+      <div class="msg-row">
+        <div class="avatar-wrap b">
+          <div class="avatar-halo ring1"></div>
+          <div class="avatar-halo ring2"></div>
+          <div class="avatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M4 20V8M10 20V4M16 20v-9M22 20H2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Analyzer B</span>
+            <span class="bubble-role">실무 × 통계+판례</span>
+            <span class="bubble-ts">+12.9s</span>
+          </div>
+          <div class="bubble-body">
+            50인 미만 사업장 표본 <span class="ref-d">n=124</span> 중 한도 미기재 = <strong>19%</strong>. 유사 분쟁 판례 1건.
+          </div>
+          <div class="tool-call">
+            <svg class="icn" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.6"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            tool · search_case_law("연장근로 한도 미기재", limit=5)
+            <span class="dot"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="msg-row">
+        <div class="avatar-wrap j">
+          <div class="avatar-halo ring1"></div>
+          <div class="avatar-halo ring2"></div>
+          <div class="avatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3v9M5 7l14 5M5 12l14 5M9 21h6M12 12v9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Judge</span>
+            <span class="bubble-role">종합 판단</span>
+            <span class="bubble-ts">+18.1s</span>
+          </div>
+          <div class="bubble-body judge">
+            A 의 표준 차이 + B 의 통계 (실무에서도 드뭄, 19%) <strong>합의</strong>. severity = <strong>red</strong>. 한도 명시 권장.
+          </div>
+        </div>
+      </div>
+
+      <div class="msg-row">
+        <div class="avatar-wrap v active">
+          <div class="avatar-halo ring1"></div>
+          <div class="avatar-halo ring2"></div>
+          <div class="avatar">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+        </div>
+        <div class="bubble">
+          <div class="bubble-head">
+            <span class="bubble-name">Verifier</span>
+            <span class="bubble-role">법적 해석 검사 중</span>
+            <span class="bubble-ts">…</span>
+          </div>
+          <div class="bubble-body">
+            <span class="typing-dots"><span></span><span></span><span></span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOT -->
+    <div class="deluxe-foot">
+      <div class="left">
+        <span>4 agent harness</span>
+        <span>elapsed <strong>18.1s</strong></span>
+        <span>tool calls 2</span>
+        <span>verifier pending</span>
+      </div>
+      <div class="upstage">위탁 고지 · Upstage AI 송신 중</div>
+    </div>
+  </div>
+
+  <!-- DESIGN ANNOTATION -->
+  <div class="anno">
+    <h3>기존 UI 와의 결합 방식</h3>
+    1. 9-stage rail (상단) <strong>그대로 유지</strong> — <code>StageProgress.tsx</code> 의 9-step 흐름은 그대로, 단 세로 → 가로 압축 (이미 7/9 done 상태 명시).<br/>
+    2. <code>comparing</code> stage 가 active 일 때 기존 progress bar 가 deluxe panel 로 <strong>치환</strong>. comparing 종료 시 deluxe 접히고 다시 9-stage 의 check 표시 + assemble 진입.<br/>
+    3. cell 마다 chat 은 reset, topology 는 reset 후 agent 상태만 갱신.<br/>
+    4. cache hit (Tier 1) 일 때는 deluxe 미진입 — 기존 fake stream + 바로 ReportPage.
+  </div>
+
+</div>
+</body>
+</html>

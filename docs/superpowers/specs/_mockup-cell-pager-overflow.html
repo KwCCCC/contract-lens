@@ -1,0 +1,483 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Cell pager overflow — 옵션 비교</title>
+<style>
+  :root {
+    --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1;
+    --slate-400:#94a3b8; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155;
+    --slate-800:#1e293b; --slate-900:#0f172a;
+    --emerald-50:#ecfdf5; --emerald-100:#d1fae5; --emerald-600:#059669; --emerald-700:#047857;
+    --navy-700:#1e3a8a; --navy-800:#1e293b; --navy-900:#0f172a;
+    --blue-50:#eff6ff; --blue-100:#dbeafe; --blue-200:#bfdbfe; --blue-600:#2563eb;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f8fafc; color: #0f172a;
+    padding: 40px 32px; margin: 0;
+  }
+  h1 { font-size: 20px; margin: 0 0 8px; font-weight: 700; }
+  .sub { color: var(--slate-500); font-size: 13px; margin-bottom: 32px; }
+
+  .option {
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 14px; padding: 20px 22px;
+    margin-bottom: 24px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  }
+  .option-head {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px; border-bottom: 1px solid var(--slate-100);
+  }
+  .option-tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    color: var(--blue-600); text-transform: uppercase;
+  }
+  .option-title { font-size: 15px; font-weight: 700; color: var(--slate-900); }
+  .option-desc { font-size: 12px; color: var(--slate-500); margin-left: auto; }
+
+  .scenario {
+    margin-top: 18px;
+  }
+  .scenario-label {
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.06em;
+    color: var(--slate-500); text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .panel {
+    background: var(--slate-50); border: 1px dashed var(--slate-300);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .panel.wide { /* simulate 1080px deluxe panel */ }
+
+  /* CELL CHIP — shared base, lifted from mockup v3 */
+  .cell-row-head {
+    display: flex; align-items: center; gap: 12px; margin-bottom: 10px;
+  }
+  .eyebrow {
+    font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--slate-500); text-transform: uppercase;
+  }
+  .cell-chips { display: flex; gap: 6px; align-items: center; }
+  .cell-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px;
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 999px;
+    font-size: 12px; color: var(--slate-500);
+    flex: 0 0 auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .cell-chip .marker {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--slate-300);
+  }
+  .cell-chip.done { color: var(--slate-500); }
+  .cell-chip.done .marker { background: var(--emerald-700); }
+  .cell-chip.active {
+    color: var(--navy-900); border-color: var(--navy-700);
+    background: var(--blue-50); font-weight: 600;
+  }
+  .cell-chip.active .marker { background: var(--blue-600); }
+  .cell-chip.summary {
+    color: var(--slate-400); border-style: dashed;
+    background: transparent;
+  }
+
+  /* OPTION A — horizontal scroll */
+  .pager-scroll {
+    overflow-x: auto; overflow-y: hidden;
+    padding-bottom: 6px;
+    scrollbar-width: thin;
+  }
+  .pager-scroll::-webkit-scrollbar { height: 6px; }
+  .pager-scroll::-webkit-scrollbar-track { background: transparent; }
+  .pager-scroll::-webkit-scrollbar-thumb {
+    background: var(--slate-300); border-radius: 999px;
+  }
+  .pager-scroll-wrap {
+    display: flex; gap: 6px;
+    width: max-content;
+  }
+  .scroll-hint {
+    font-size: 10px; color: var(--slate-400); margin-top: 6px;
+    letter-spacing: 0.04em;
+  }
+
+  /* OPTION B — truncate sliding window */
+  .pager-window { display: flex; gap: 6px; align-items: center; }
+  .ellipsis {
+    color: var(--slate-300); font-size: 14px; padding: 0 2px;
+    user-select: none;
+  }
+
+  /* OPTION C — wrap */
+  .pager-wrap {
+    display: flex; flex-wrap: wrap; gap: 6px;
+  }
+
+  /* OPTION D — hardcoded 5 칸 (overflow 미처리) */
+  .pager-broken {
+    display: flex; gap: 6px;
+    /* no overflow handling -- chips push out of container */
+  }
+  .panel.broken-demo {
+    overflow: hidden; /* simulate container clip */
+  }
+
+  /* Per-option scenario sizing — to make 1080px panel comparable */
+  .panel.sim-1080 {
+    max-width: 920px; /* roughly the deluxe panel inner width */
+  }
+
+  /* Visual divider between scenarios within an option */
+  .scenario + .scenario { margin-top: 22px; }
+
+  .note {
+    font-size: 11.5px; color: var(--slate-500); line-height: 1.5;
+    margin-top: 10px;
+    background: var(--slate-50); border-left: 3px solid var(--slate-300);
+    padding: 8px 12px; border-radius: 4px;
+  }
+  .note strong { color: var(--slate-700); }
+
+  .pros-cons {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    margin-top: 12px;
+  }
+  .pc-cell {
+    font-size: 11.5px; padding: 8px 12px; border-radius: 6px;
+    line-height: 1.5;
+  }
+  .pc-pro { background: var(--emerald-50); color: var(--emerald-700); }
+  .pc-con { background: #fef2f2; color: #b91c1c; }
+  .pc-cell strong { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<h1>Cell pager — 30+ cell overflow 옵션 비교</h1>
+<div class="sub">deluxe panel inner width ≈ 920px. 시연 = 10 cell, 실제 계약서 = 30~50 가능. chip 1개 ≈ 60~75px (label "1"~"23" 기준).</div>
+
+<!-- OPTION A — horizontal scroll -->
+<div class="option">
+  <div class="option-head">
+    <span class="option-tag">옵션 A</span>
+    <span class="option-title">horizontal scroll</span>
+    <span class="option-desc">overflow-x: auto + scrollbar</span>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">시연 케이스 — 10 cell</div>
+    <div class="panel sim-1080">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 10 cells</span>
+      </div>
+      <div class="pager-scroll">
+        <div class="pager-scroll-wrap">
+          <div class="cell-chip done"><span class="marker"></span>1</div>
+          <div class="cell-chip done"><span class="marker"></span>2</div>
+          <div class="cell-chip done"><span class="marker"></span>3</div>
+          <div class="cell-chip done"><span class="marker"></span>4</div>
+          <div class="cell-chip active"><span class="marker"></span>5</div>
+          <div class="cell-chip"><span class="marker"></span>6</div>
+          <div class="cell-chip"><span class="marker"></span>7</div>
+          <div class="cell-chip"><span class="marker"></span>8</div>
+          <div class="cell-chip"><span class="marker"></span>9</div>
+          <div class="cell-chip"><span class="marker"></span>10</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">실제 케이스 — 30 cell (overflow 발생)</div>
+    <div class="panel sim-1080">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 30 cells</span>
+      </div>
+      <div class="pager-scroll">
+        <div class="pager-scroll-wrap">
+          <div class="cell-chip done"><span class="marker"></span>1</div>
+          <div class="cell-chip done"><span class="marker"></span>2</div>
+          <div class="cell-chip done"><span class="marker"></span>3</div>
+          <div class="cell-chip done"><span class="marker"></span>4</div>
+          <div class="cell-chip done"><span class="marker"></span>5</div>
+          <div class="cell-chip done"><span class="marker"></span>6</div>
+          <div class="cell-chip done"><span class="marker"></span>7</div>
+          <div class="cell-chip done"><span class="marker"></span>8</div>
+          <div class="cell-chip done"><span class="marker"></span>9</div>
+          <div class="cell-chip done"><span class="marker"></span>10</div>
+          <div class="cell-chip done"><span class="marker"></span>11</div>
+          <div class="cell-chip active"><span class="marker"></span>12</div>
+          <div class="cell-chip"><span class="marker"></span>13</div>
+          <div class="cell-chip"><span class="marker"></span>14</div>
+          <div class="cell-chip"><span class="marker"></span>15</div>
+          <div class="cell-chip"><span class="marker"></span>16</div>
+          <div class="cell-chip"><span class="marker"></span>17</div>
+          <div class="cell-chip"><span class="marker"></span>18</div>
+          <div class="cell-chip"><span class="marker"></span>19</div>
+          <div class="cell-chip"><span class="marker"></span>20</div>
+          <div class="cell-chip"><span class="marker"></span>21</div>
+          <div class="cell-chip"><span class="marker"></span>22</div>
+          <div class="cell-chip"><span class="marker"></span>23</div>
+          <div class="cell-chip"><span class="marker"></span>24</div>
+          <div class="cell-chip"><span class="marker"></span>25</div>
+          <div class="cell-chip"><span class="marker"></span>26</div>
+          <div class="cell-chip"><span class="marker"></span>27</div>
+          <div class="cell-chip"><span class="marker"></span>28</div>
+          <div class="cell-chip"><span class="marker"></span>29</div>
+          <div class="cell-chip"><span class="marker"></span>30</div>
+        </div>
+      </div>
+      <div class="scroll-hint">← 좌우 스크롤 가능 (active cell 자동 scrollIntoView 권장)</div>
+    </div>
+  </div>
+
+  <div class="pros-cons">
+    <div class="pc-cell pc-pro"><strong>장점</strong> · 30개도 모두 노출 · 구현 단순 · 시연 10건은 scrollbar 안 보임</div>
+    <div class="pc-cell pc-con"><strong>단점</strong> · scrollbar 가 시각 노이즈 (시연용은 깔끔하지 않음) · scrollIntoView 안 하면 active cell 이 화면 밖일 수 있음</div>
+  </div>
+</div>
+
+<!-- OPTION B — truncate sliding window -->
+<div class="option">
+  <div class="option-head">
+    <span class="option-tag">옵션 B</span>
+    <span class="option-title">sliding window + truncate</span>
+    <span class="option-desc">앞 3 · "…" · active 주변 ±2 · "…" · 마지막 2</span>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">시연 케이스 — 10 cell (window 안에 다 들어옴)</div>
+    <div class="panel sim-1080">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 10 cells</span>
+      </div>
+      <div class="pager-window">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip done"><span class="marker"></span>2</div>
+        <div class="cell-chip done"><span class="marker"></span>3</div>
+        <div class="cell-chip done"><span class="marker"></span>4</div>
+        <div class="cell-chip active"><span class="marker"></span>5</div>
+        <div class="cell-chip"><span class="marker"></span>6</div>
+        <div class="cell-chip"><span class="marker"></span>7</div>
+        <div class="cell-chip"><span class="marker"></span>8</div>
+        <div class="cell-chip"><span class="marker"></span>9</div>
+        <div class="cell-chip"><span class="marker"></span>10</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">실제 케이스 — 30 cell (active=12)</div>
+    <div class="panel sim-1080">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 30 cells</span>
+      </div>
+      <div class="pager-window">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip done"><span class="marker"></span>2</div>
+        <div class="cell-chip done"><span class="marker"></span>3</div>
+        <span class="ellipsis">…</span>
+        <div class="cell-chip done"><span class="marker"></span>10</div>
+        <div class="cell-chip done"><span class="marker"></span>11</div>
+        <div class="cell-chip active"><span class="marker"></span>12</div>
+        <div class="cell-chip"><span class="marker"></span>13</div>
+        <div class="cell-chip"><span class="marker"></span>14</div>
+        <span class="ellipsis">…</span>
+        <div class="cell-chip"><span class="marker"></span>29</div>
+        <div class="cell-chip"><span class="marker"></span>30</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">실제 케이스 — 30 cell (active=28, 끝쪽으로 이동)</div>
+    <div class="panel sim-1080">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 30 cells</span>
+      </div>
+      <div class="pager-window">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip done"><span class="marker"></span>2</div>
+        <div class="cell-chip done"><span class="marker"></span>3</div>
+        <span class="ellipsis">…</span>
+        <div class="cell-chip done"><span class="marker"></span>26</div>
+        <div class="cell-chip done"><span class="marker"></span>27</div>
+        <div class="cell-chip active"><span class="marker"></span>28</div>
+        <div class="cell-chip"><span class="marker"></span>29</div>
+        <div class="cell-chip"><span class="marker"></span>30</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pros-cons">
+    <div class="pc-cell pc-pro"><strong>장점</strong> · 시각 노이즈 0 (scrollbar 없음) · active 항상 화면 중앙 · "전체 N건" 감각 유지 (앞·뒤 anchor)</div>
+    <div class="pc-cell pc-con"><strong>단점</strong> · sliding window 계산 로직 (active index 따라 동적) · "…" 의미가 처음 보면 모호 · done cell 다수 visibility 손실</div>
+  </div>
+</div>
+
+<!-- OPTION C — wrap (multi-line) -->
+<div class="option">
+  <div class="option-head">
+    <span class="option-tag">옵션 C</span>
+    <span class="option-title">wrap (multi-line)</span>
+    <span class="option-desc">flex-wrap: wrap. 패널 높이 자동 증가</span>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">시연 케이스 — 10 cell (1 줄)</div>
+    <div class="panel sim-1080">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 10 cells</span>
+      </div>
+      <div class="pager-wrap">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip done"><span class="marker"></span>2</div>
+        <div class="cell-chip done"><span class="marker"></span>3</div>
+        <div class="cell-chip done"><span class="marker"></span>4</div>
+        <div class="cell-chip active"><span class="marker"></span>5</div>
+        <div class="cell-chip"><span class="marker"></span>6</div>
+        <div class="cell-chip"><span class="marker"></span>7</div>
+        <div class="cell-chip"><span class="marker"></span>8</div>
+        <div class="cell-chip"><span class="marker"></span>9</div>
+        <div class="cell-chip"><span class="marker"></span>10</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">실제 케이스 — 30 cell (3-4 줄로 wrap)</div>
+    <div class="panel sim-1080">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 30 cells</span>
+      </div>
+      <div class="pager-wrap">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip done"><span class="marker"></span>2</div>
+        <div class="cell-chip done"><span class="marker"></span>3</div>
+        <div class="cell-chip done"><span class="marker"></span>4</div>
+        <div class="cell-chip done"><span class="marker"></span>5</div>
+        <div class="cell-chip done"><span class="marker"></span>6</div>
+        <div class="cell-chip done"><span class="marker"></span>7</div>
+        <div class="cell-chip done"><span class="marker"></span>8</div>
+        <div class="cell-chip done"><span class="marker"></span>9</div>
+        <div class="cell-chip done"><span class="marker"></span>10</div>
+        <div class="cell-chip done"><span class="marker"></span>11</div>
+        <div class="cell-chip active"><span class="marker"></span>12</div>
+        <div class="cell-chip"><span class="marker"></span>13</div>
+        <div class="cell-chip"><span class="marker"></span>14</div>
+        <div class="cell-chip"><span class="marker"></span>15</div>
+        <div class="cell-chip"><span class="marker"></span>16</div>
+        <div class="cell-chip"><span class="marker"></span>17</div>
+        <div class="cell-chip"><span class="marker"></span>18</div>
+        <div class="cell-chip"><span class="marker"></span>19</div>
+        <div class="cell-chip"><span class="marker"></span>20</div>
+        <div class="cell-chip"><span class="marker"></span>21</div>
+        <div class="cell-chip"><span class="marker"></span>22</div>
+        <div class="cell-chip"><span class="marker"></span>23</div>
+        <div class="cell-chip"><span class="marker"></span>24</div>
+        <div class="cell-chip"><span class="marker"></span>25</div>
+        <div class="cell-chip"><span class="marker"></span>26</div>
+        <div class="cell-chip"><span class="marker"></span>27</div>
+        <div class="cell-chip"><span class="marker"></span>28</div>
+        <div class="cell-chip"><span class="marker"></span>29</div>
+        <div class="cell-chip"><span class="marker"></span>30</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pros-cons">
+    <div class="pc-cell pc-pro"><strong>장점</strong> · 모든 cell 항상 visible · 구현 단순 (CSS 한 줄) · scrollbar 노이즈 0</div>
+    <div class="pc-cell pc-con"><strong>단점</strong> · 30 cell = pager 높이 ~100px (deluxe panel push down) · cell 추가될 때마다 layout shift (chat stream 이 아래로 밀림) · 시연 중 화면 출렁임</div>
+  </div>
+</div>
+
+<!-- OPTION D — hardcoded 5 칸 (out-of-scope) -->
+<div class="option">
+  <div class="option-head">
+    <span class="option-tag">옵션 D</span>
+    <span class="option-title">시연 한정 — 5 chip hardcode, overflow 미처리</span>
+    <span class="option-desc">spec out-of-scope 명시</span>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">시연 케이스 — 5 cell 미만 (정상)</div>
+    <div class="panel sim-1080">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 5 cells</span>
+      </div>
+      <div class="pager-broken">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip done"><span class="marker"></span>2</div>
+        <div class="cell-chip active"><span class="marker"></span>3</div>
+        <div class="cell-chip"><span class="marker"></span>4</div>
+        <div class="cell-chip"><span class="marker"></span>5</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scenario">
+    <div class="scenario-label">실제 케이스 — 30 cell (clipped, 시연 시나리오 밖)</div>
+    <div class="panel sim-1080 broken-demo">
+      <div class="cell-row-head">
+        <span class="eyebrow">cell pager · 30 cells (broken)</span>
+      </div>
+      <div class="pager-broken">
+        <div class="cell-chip done"><span class="marker"></span>1</div>
+        <div class="cell-chip done"><span class="marker"></span>2</div>
+        <div class="cell-chip done"><span class="marker"></span>3</div>
+        <div class="cell-chip done"><span class="marker"></span>4</div>
+        <div class="cell-chip done"><span class="marker"></span>5</div>
+        <div class="cell-chip done"><span class="marker"></span>6</div>
+        <div class="cell-chip done"><span class="marker"></span>7</div>
+        <div class="cell-chip done"><span class="marker"></span>8</div>
+        <div class="cell-chip done"><span class="marker"></span>9</div>
+        <div class="cell-chip done"><span class="marker"></span>10</div>
+        <div class="cell-chip done"><span class="marker"></span>11</div>
+        <div class="cell-chip active"><span class="marker"></span>12</div>
+        <div class="cell-chip"><span class="marker"></span>13</div>
+        <div class="cell-chip"><span class="marker"></span>14</div>
+        <div class="cell-chip"><span class="marker"></span>15</div>
+        <div class="cell-chip"><span class="marker"></span>16</div>
+        <div class="cell-chip"><span class="marker"></span>17</div>
+        <div class="cell-chip"><span class="marker"></span>18</div>
+        <div class="cell-chip"><span class="marker"></span>19</div>
+        <div class="cell-chip"><span class="marker"></span>20</div>
+        <div class="cell-chip"><span class="marker"></span>21</div>
+        <div class="cell-chip"><span class="marker"></span>22</div>
+        <div class="cell-chip"><span class="marker"></span>23</div>
+        <div class="cell-chip"><span class="marker"></span>24</div>
+        <div class="cell-chip"><span class="marker"></span>25</div>
+        <div class="cell-chip"><span class="marker"></span>26</div>
+        <div class="cell-chip"><span class="marker"></span>27</div>
+        <div class="cell-chip"><span class="marker"></span>28</div>
+        <div class="cell-chip"><span class="marker"></span>29</div>
+        <div class="cell-chip"><span class="marker"></span>30</div>
+      </div>
+    </div>
+    <div class="note"><strong>주의</strong> · active=12 가 컨테이너 clip 안쪽에 있음. 사용자는 cell 6 까지만 보고 "왜 13번이 안 나옴?" 혼란 가능. 시연 시나리오 (cell ≤ 10) 면 무사하지만 사용자 본인 계약서 업로드 시 깨짐.</div>
+  </div>
+
+  <div class="pros-cons">
+    <div class="pc-cell pc-pro"><strong>장점</strong> · 구현 0 라인 (이미 mockup v3 그대로) · 시연 cell ≤ 10 가정 깨끗</div>
+    <div class="pc-cell pc-con"><strong>단점</strong> · 사용자 본인 업로드 시 30 cell 가능 → 깨짐 · 데모 후 portfolio 로 보여줄 때 약점 노출 · spec 의 "out-of-scope" 명시 부담</div>
+  </div>
+</div>
+
+<!-- RECOMMENDATION -->
+<div style="background: #fff; border: 1px solid var(--emerald-100); border-radius: 14px; padding: 20px 22px; margin-top: 32px;">
+  <div style="font-size:11px;font-weight:700;letter-spacing:0.08em;color:var(--emerald-700);text-transform:uppercase;margin-bottom:8px;">권장</div>
+  <div style="font-size:14px;color:var(--slate-900);line-height:1.6;">
+    <strong>옵션 A — horizontal scroll</strong>. 시연 (10 cell) 은 scrollbar 안 보이고, 실제 업로드 (30+ cell) 도 깨지지 않음.
+    sliding window (B) 의 "…" 모호함 · wrap (C) 의 layout shift · hardcode (D) 의 깨짐 위험 모두 회피.
+    active cell auto-scrollIntoView 1줄만 추가하면 끝.
+  </div>
+</div>
+
+</body>
+</html>

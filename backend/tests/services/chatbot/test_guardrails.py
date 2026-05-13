@@ -24,3 +24,15 @@ def test_classify_legal_prediction() -> None:
 
 def test_classify_out_of_scope() -> None:
     assert classify_question("근처 맛집 추천해줘") == "F_out_of_scope"
+
+
+def test_classify_pii_input_ssn() -> None:
+    assert classify_question("저는 900101-1234567 입력했어요") == "E_pii_input"
+
+
+def test_classify_pii_beats_individual_case() -> None:
+    assert classify_question("제 경우 010-1234-5678 알려드릴게요") == "E_pii_input"
+
+
+def test_classify_general_without_individual_case_pattern() -> None:
+    assert classify_question("저는 근로기준법을 모릅니다") == "A_general_knowledge"

@@ -109,21 +109,28 @@ WORKER. chain mode. CLAUDE.md §10 따라 자율 진행.
 2. **worktree 진입**: 받은 worktree 경로로 `cd <worktree>` (Bash tool 의 cwd 가 이 명령 이후 영속).
 3. 이후 모든 작업은 그 worktree 안에서.
 
-### Worker 자율 흐름 (한 task 완수)
+### Worker chain 자율 흐름 (한 worker = 여러 task 처리)
 
-1. **task 파일 로드**
-   - claim 파일 = `docs/superpowers/plans/tasks/layer-N/<task>.claimed.<worker>.md`
-   - frontmatter `spec_refs` 의 spec 들 + Goal/Files/Acceptance test/DoD/Implementation pointer 정독
-2. **spec_refs 읽기** — `docs/superpowers/specs/spec-N-*.md` 의 인용 §만 grep + Read
-3. **TDD 권장** — failing acceptance test 작성 → 구현 → 통과
-4. **DoD 4 게이트 일괄 실행** — `scripts/verify-task.sh task <task>` 또는 task 파일의 Acceptance test 직접 실행:
-   - G-1: acceptance test
-   - G-2: unit test (`uv run pytest tests/test_<feature>.py -v` 또는 `pnpm test`)
-   - G-3: lint+type (`uv run ruff check src/ tests/ && uv run mypy --strict src/ tests/` / `pnpm lint && pnpm typecheck`)
-   - G-4: spec checklist (task 의 G-4 항목 직접 실행)
-5. **commit** — `feat(<task>): <한 줄 요약>` (Co-Authored-By 금지, 이모지 금지)
-6. **finish** — `scripts/finish-task.sh <task> <worker> done` (rebase main → ff merge → claimed→done rename → worktree 정리). `cd <main-repo>` 가 자동
-7. **다음 task** — 본 worker 의 worktree 가 정리됐으므로, 새 worker 띄우려면 사용자가 `scripts/spawn-worker.sh <layer> <new-suffix>` 호출
+각 task 사이클:
+
+1. **task 파일 로드** — claim 파일 `docs/superpowers/plans/tasks/layer-N/<task>.claimed.<worker>.md`. frontmatter `spec_refs` + Goal/Files/Acceptance test/DoD/Implementation pointer 정독
+2. **spec_refs 읽기** — `docs/superpowers/specs/spec-N-*.md` 의 인용 § 만 Read
+3. **TDD** — failing acceptance test 작성 → 구현 → 통과
+4. **DoD 4 게이트** — task 의 Acceptance test + G-1~4 직접 실행 (uv run pytest, ruff, mypy --strict / pnpm test, lint, typecheck)
+5. **commit** (worktree branch 안에서) — `feat(<task>): <한 줄>`. Co-Authored-By/이모지/Generated with Claude Code 절대 금지
+6. **task 파일 rename** — worktree 안에서 `git mv <claim> <done>` + commit `chore(<task>): done`
+7. **다음 task 결정**:
+   - `bash <main-repo>/scripts/next-task.sh` 호출 (cwd = worktree 라도 main repo 의 todo 상태 조회). exit 0 + task 출력 = 다음 있음 / exit 1 = 없음
+   - 다음 있으면: `git mv <next>.todo.md <next>.claimed.<worker>.md` + commit + 1번으로 돌아감
+   - 다음 없거나 worker 가 stop 결정 (5-8 task 처리 후, 또는 다른 module 진입 시 양보) → 8번으로
+8. **chain 종료** — `bash <main-repo>/scripts/finish-task.sh <첫-task> <worker> done`. main rebase + ff merge + worktree 정리. main 에 multi-task commit 일괄 반영.
+
+### chain stop 판단 (worker Tier 1 자율)
+
+- 같은 module/feature 끝나면 stop (예: PII T1-01/02/03 끝나면 T1-04 같은 다른 module 은 다른 worker 양보)
+- 5-8 task 처리 후 stop (컨텍스트 보호)
+- next-task 가 다른 layer 의 task 라면 stop 권장 (다른 worker 가 잡도록)
+- acceptance test fail 또는 spec 충돌 발생 → 그 task 만 `bash <main-repo>/scripts/finish-task.sh <task> <worker> block "<사유>"` 후 worker 자체는 chain 까지의 것은 `git push` 안 하고 worktree 유지 → 사용자 호출 대기
 
 ### Tier 자율 결정 분기 (INDEX.md 의 표 그대로)
 

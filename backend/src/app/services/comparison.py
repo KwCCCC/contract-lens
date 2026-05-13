@@ -16,21 +16,21 @@ Severity = Literal["red", "amber", "green"]
 
 
 class SolarComparisonCell(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     relevant: bool
     diff_text: str | None = None
     reason: str | None = None
 
 
 class SolarHighlight(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     text_span: str
     severity: Severity
     reason: str
 
 
 class SolarComparisons(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     standard: SolarComparisonCell
     precedent: SolarComparisonCell
     stat: SolarComparisonCell

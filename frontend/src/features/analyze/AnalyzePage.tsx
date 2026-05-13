@@ -1,11 +1,193 @@
-import { useParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+
+import { Loader2 } from "lucide-react";
+import { Navigate, useBlocker, useNavigate, useParams } from "react-router-dom";
+
+import { ReportInlineWithOptIn } from "@/features/report/ReportInlineWithOptIn";
+
+import { StageProgress } from "./StageProgress";
+import { useAnalyze } from "./useAnalyze";
+import { useTierOneFakeStream } from "./useTierOneFakeStream";
+import type { AnalyzeState } from "./state";
+
+const CATCH_UP_TIMEOUT_MS = 5000;
+
+function CenterScreen({ children, testid }: { children: React.ReactNode; testid: string }) {
+  return (
+    <div data-testid={testid} className="max-w-md mx-auto px-6 py-20 text-center">
+      {children}
+    </div>
+  );
+}
+
+function ReconnectingSpinner() {
+  return (
+    <CenterScreen testid="page-analyze-reconnecting">
+      <Loader2 className="w-8 h-8 text-blue-700 animate-spin mx-auto mb-3" />
+      <div className="text-sm text-slate-700">분석 상태 확인 중...</div>
+    </CenterScreen>
+  );
+}
+
+function ReconnectFailScreen() {
+  return (
+    <CenterScreen testid="page-analyze-reconnect-fail">
+      <div className="text-base font-semibold text-slate-900 mb-2">연결을 다시 시도하지 못했습니다</div>
+      <p className="text-sm text-slate-500">새로고침 후 다시 진입해 주세요.</p>
+    </CenterScreen>
+  );
+}
+
+function CancelledScreen() {
+  return (
+    <CenterScreen testid="page-analyze-cancelled">
+      <div className="text-base font-semibold text-slate-900 mb-2">분석이 취소되었습니다</div>
+      <p className="text-sm text-slate-500">다시 업로드해 분석을 시작할 수 있습니다.</p>
+    </CenterScreen>
+  );
+}
+
+function ErrorScreen({ message }: { message: string }) {
+  return (
+    <CenterScreen testid="page-analyze-failed">
+      <div className="text-base font-semibold text-red-700 mb-2">분석 중 오류가 발생했습니다</div>
+      <p className="text-sm text-slate-700">{message}</p>
+    </CenterScreen>
+  );
+}
+
+function GoneScreen({ message }: { message: string }) {
+  return (
+    <CenterScreen testid="page-analyze-gone">
+      <div className="text-base font-semibold text-slate-900 mb-2">분석 결과가 만료되었습니다</div>
+      <p className="text-sm text-slate-500">{message}</p>
+    </CenterScreen>
+  );
+}
+
+function Spinner() {
+  return (
+    <CenterScreen testid="page-analyze-spinner">
+      <Loader2 className="w-8 h-8 text-blue-700 animate-spin mx-auto" />
+    </CenterScreen>
+  );
+}
+
+function ReportInlineEphemeral({
+  state,
+}: {
+  state: Extract<AnalyzeState, { status: "opt_in_declined" }>;
+}) {
+  return (
+    <div data-testid="page-analyze-ephemeral" className="max-w-7xl mx-auto px-6 py-8">
+      <div className="bg-amber-50/80 border border-amber-200 rounded-lg p-4 mb-6">
+        <div className="font-semibold text-slate-900 text-sm">이번만 보는 결과 — 저장되지 않음</div>
+        <p className="text-xs text-slate-700 mt-1">
+          <strong>{state.fileName}</strong> 의 분석 결과입니다. 새로고침·뒤로가기·탭 닫기 시 영구 손실됩니다.
+        </p>
+      </div>
+      <div className="text-sm text-slate-500">
+        (Ephemeral 화면 — ReportLayout 폴리싱은 T4-33)
+      </div>
+    </div>
+  );
+}
 
 export function AnalyzePage() {
   const { jobId } = useParams<{ jobId: string }>();
-  return (
-    <section data-testid="page-analyze">
-      <h2>분석 진행</h2>
-      <p data-testid="analyze-job-id">{jobId ?? ""}</p>
-    </section>
-  );
+  const navigate = useNavigate();
+  const { state, dispatch, cancel, optIn, isOptInSubmitting } = useAnalyze(jobId ?? "");
+  useTierOneFakeStream(state, dispatch);
+
+  const redirectReportId =
+    state.status === "tier1_redirect" || state.status === "opt_in_redirect"
+      ? state.reportId
+      : null;
+
+  useEffect(() => {
+    if (redirectReportId) {
+      navigate(`/report/${redirectReportId}`, { replace: true });
+    }
+  }, [redirectReportId, navigate]);
+
+  const [catchUpTimedOut, setCatchUpTimedOut] = useState(false);
+  const catchUpPending =
+    state.status === "streaming" ? state.isCatchUpPending : false;
+  useEffect(() => {
+    if (!catchUpPending) {
+      setCatchUpTimedOut(false);
+      return;
+    }
+    const t = setTimeout(() => setCatchUpTimedOut(true), CATCH_UP_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [catchUpPending]);
+
+  useEffect(() => {
+    if (state.status !== "opt_in_declined") return;
+    const handler = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [state.status]);
+
+  const shouldBlock =
+    state.status === "opt_in_pending" ||
+    state.status === "opt_in_declined" ||
+    isOptInSubmitting;
+  const blocker = useBlocker(shouldBlock);
+  useEffect(() => {
+    if (blocker.state !== "blocked") return;
+    const ok = window.confirm(
+      "페이지를 떠나면 분석 결과가 사라집니다. 그대로 떠나시겠습니까?",
+    );
+    if (ok) blocker.proceed();
+    else blocker.reset();
+  }, [blocker.state]);
+
+  switch (state.status) {
+    case "idle":
+    case "uploading":
+      return <Navigate to="/" replace />;
+    case "tier1_fake":
+      return (
+        <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
+          <StageProgress state={state} tier1 />
+        </div>
+      );
+    case "streaming":
+      if (state.isCatchUpPending && catchUpTimedOut) return <ReconnectFailScreen />;
+      if (state.isCatchUpPending) return <ReconnectingSpinner />;
+      return (
+        <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
+          <StageProgress state={state} onCancel={cancel} />
+        </div>
+      );
+    case "cancel_requested":
+      return (
+        <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
+          <StageProgress state={state} cancelling />
+        </div>
+      );
+    case "opt_in_pending":
+      return (
+        <ReportInlineWithOptIn
+          state={state}
+          onAnswer={optIn}
+          pending={isOptInSubmitting}
+        />
+      );
+    case "opt_in_declined":
+      return <ReportInlineEphemeral state={state} />;
+    case "cancelled":
+      return <CancelledScreen />;
+    case "failed":
+      return <ErrorScreen message={state.message} />;
+    case "gone":
+      return <GoneScreen message={state.message} />;
+    case "tier1_redirect":
+    case "opt_in_redirect":
+      return <Spinner />;
+  }
 }

@@ -1,0 +1,164 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render, screen } from "@testing-library/react";
+import type { ReactNode } from "react";
+import { createMemoryRouter, RouterProvider } from "react-router-dom";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+
+import { AnalyzePage } from "@/features/analyze/AnalyzePage";
+import type { AnalyzeState } from "@/features/analyze/state";
+
+const useAnalyzeMock = vi.fn();
+
+vi.mock("@/features/analyze/useAnalyze", () => ({
+  useAnalyze: () => useAnalyzeMock(),
+}));
+
+vi.mock("react-router-dom", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("react-router-dom")>();
+  return {
+    ...actual,
+    useBlocker: () => ({
+      state: "unblocked",
+      proceed: () => {},
+      reset: () => {},
+      location: undefined,
+    }),
+  };
+});
+
+vi.mock("@/features/analyze/useTierOneFakeStream", () => ({
+  useTierOneFakeStream: () => {},
+}));
+
+function wrap(initialPath: string) {
+  return function Wrapped({ children }: { children: ReactNode }) {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const router = createMemoryRouter(
+      [
+        { path: "/", element: <div data-testid="root-page">landing</div> },
+        { path: "/analyze/:jobId", element: children },
+        {
+          path: "/report/:reportId",
+          element: <div data-testid="root-report">report</div>,
+        },
+      ],
+      { initialEntries: [initialPath] },
+    );
+    return (
+      <QueryClientProvider client={qc}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    );
+  };
+}
+
+function dummyReport(): unknown {
+  return {
+    id: "r1",
+    created_at: "2026-05-13T00:00:00Z",
+    contract_type_label: "임대차계약서",
+    clauses: [],
+    risk_summary: {
+      total_clauses: 0,
+      red_count: 0,
+      amber_count: 0,
+      green_count: 0,
+      score: 0,
+      level: "low",
+      lawyer_cta: false,
+    },
+  };
+}
+
+function setState(state: AnalyzeState, extras: Partial<{ isOptInSubmitting: boolean }> = {}) {
+  useAnalyzeMock.mockReturnValue({
+    state,
+    dispatch: vi.fn(),
+    cancel: vi.fn(),
+    optIn: vi.fn(),
+    isOptInSubmitting: extras.isOptInSubmitting ?? false,
+  });
+}
+
+describe("AnalyzePage state 분기", () => {
+  beforeEach(() => {
+    useAnalyzeMock.mockReset();
+  });
+
+  test("status='streaming' + isCatchUpPending=false → stage-progress + cancel button", () => {
+    setState({
+      status: "streaming",
+      jobId: "job-abc",
+      stage: "parsing",
+      stageLabel: "표·조항 구조 인식 중",
+      progress: [],
+      itemsDone: null,
+      itemsTotal: null,
+      isCatchUpPending: false,
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("page-analyze")).toBeInTheDocument();
+    expect(screen.getByTestId("stage-cancel-button")).toBeInTheDocument();
+  });
+
+  test("status='tier1_fake' → stage-progress 표시, cancel button 미렌더 (tier1)", () => {
+    setState({
+      status: "tier1_fake",
+      jobId: "job-abc",
+      reportId: "r1",
+      reportInline: dummyReport() as Parameters<typeof setState>[0] extends { reportInline: infer R } ? R : never,
+      stage: "parsing",
+      stageLabel: "표·조항 구조 인식 중",
+      progress: [],
+      itemsDone: null,
+      itemsTotal: null,
+      fileName: "contract.pdf",
+      completedAt: new Date("2026-05-13T00:00:00Z"),
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("page-analyze")).toBeInTheDocument();
+    expect(screen.queryByTestId("stage-cancel-button")).toBeNull();
+  });
+
+  test("status='cancelled' → '분석이 취소되었습니다' 표시", () => {
+    setState({ status: "cancelled" });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("page-analyze-cancelled").textContent).toMatch(
+      /분석이 취소되었습니다/,
+    );
+  });
+
+  test("status='failed' → ErrorScreen + state.message 표시", () => {
+    setState({
+      status: "failed",
+      code: "internal_error",
+      stage: null,
+      message: "내부 오류",
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("page-analyze-failed").textContent).toMatch(
+      /내부 오류/,
+    );
+  });
+
+  test("status='gone' → GoneScreen + state.message 표시", () => {
+    setState({ status: "gone", message: "분석 결과가 만료되었습니다." });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("page-analyze-gone").textContent).toMatch(
+      /분석 결과가 만료되었습니다/,
+    );
+  });
+
+  test("status='opt_in_pending' → report-layout + OptInModal 저장 버튼 표시", () => {
+    setState({
+      status: "opt_in_pending",
+      jobId: "job-abc",
+      reportInline: dummyReport() as Parameters<typeof setState>[0] extends { reportInline: infer R } ? R : never,
+      fileName: "contract.pdf",
+      completedAt: new Date("2026-05-13T00:00:00Z"),
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("report-layout")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /저장하고 보기/ })).toBeInTheDocument();
+  });
+});

@@ -24,7 +24,9 @@ describe("router", () => {
 
   test("renders AnalyzePage at /analyze/:jobId", () => {
     renderAt("/analyze/job-abc");
-    expect(screen.getByTestId("page-analyze")).toBeInTheDocument();
+    expect(
+      document.querySelector('[data-testid^="page-analyze"]'),
+    ).toBeTruthy();
   });
 
   test("renders ReportPage at /report/:reportId", () => {

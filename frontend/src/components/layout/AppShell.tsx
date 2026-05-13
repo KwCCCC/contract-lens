@@ -4,7 +4,7 @@ import { Header } from "./Header";
 
 export function AppShell() {
   return (
-    <div style={{ fontFamily: "Pretendard, sans-serif" }}>
+    <div className="min-h-screen bg-paper text-ink-900 font-pretendard antialiased">
       <Header />
       <main>
         <Outlet />

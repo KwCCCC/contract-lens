@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useQueryClient } from "@tanstack/react-query";
+import { Check, FileText, UploadCloud, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { api } from "@/api/client";
@@ -10,12 +11,11 @@ import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { errorMessage } from "@/i18n/errors";
+import { cn } from "@/lib/utils";
 
 export type UploadModalProps = {
   open: boolean;
@@ -26,6 +26,12 @@ export type UploadModalProps = {
 function getExt(name: string): string {
   const idx = name.lastIndexOf(".");
   return idx < 0 ? "" : name.slice(idx).toLowerCase();
+}
+
+function formatBytes(n: number): string {
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
 }
 
 function makeValidationError(title: string): ProblemError {
@@ -42,7 +48,9 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
   const [consent, setConsent] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<ProblemError | null>(null);
+  const [dragOver, setDragOver] = useState(false);
   const controllerRef = useRef<AbortController | null>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
   const navigate = useNavigate();
   const qc = useQueryClient();
 
@@ -59,15 +67,25 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
     return null;
   }
 
-  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const next = e.target.files?.[0] ?? null;
+  function applyFile(next: File | null) {
     setFile(next);
     if (next) {
-      const err = clientValidate(next);
-      setError(err);
+      setError(clientValidate(next));
     } else {
       setError(null);
     }
+  }
+
+  function onFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    applyFile(e.target.files?.[0] ?? null);
+  }
+
+  function onDrop(e: React.DragEvent) {
+    e.preventDefault();
+    setDragOver(false);
+    if (isSubmitting) return;
+    const dropped = e.dataTransfer.files?.[0] ?? null;
+    if (dropped) applyFile(dropped);
   }
 
   async function onSubmit() {
@@ -132,40 +150,135 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
   }
 
   const submitDisabled = isSubmitting || !file || !consent || error !== null;
+  const disabledHint = !file
+    ? "파일 선택 + 동의 후 활성화됩니다"
+    : !consent
+      ? "동의 후 활성화됩니다"
+      : null;
+  const extLabel = config.allowed_extensions
+    .map((e) => e.replace(/^\./, "").toUpperCase())
+    .join(" · ");
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !isSubmitting && onClose()}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-md" aria-describedby={undefined}>
         <DialogHeader>
-          <DialogTitle>계약서 업로드</DialogTitle>
-          <DialogDescription>
-            {config.allowed_extensions.join(", ")} · 최대 {config.max_upload_mb}MB · {config.max_pages}페이지
-          </DialogDescription>
+          <DialogTitle className="text-xl">계약서 업로드</DialogTitle>
         </DialogHeader>
 
-        <label className="block mt-3 text-sm text-slate-700">
-          <span className="block mb-1">계약서 파일</span>
-          <input
-            data-testid="file-input"
-            type="file"
-            accept={config.allowed_extensions.join(",")}
-            onChange={onFileChange}
-            disabled={isSubmitting}
-            className="block w-full text-sm"
-          />
-        </label>
+        <input
+          ref={inputRef}
+          data-testid="file-input"
+          type="file"
+          accept={config.allowed_extensions.join(",")}
+          onChange={onFileChange}
+          disabled={isSubmitting}
+          className="sr-only"
+        />
 
-        <label className="flex items-start gap-2 text-sm text-slate-700 mt-3 cursor-pointer">
+        {!file ? (
+          <label
+            htmlFor={undefined}
+            onClick={() => inputRef.current?.click()}
+            onDragOver={(e) => {
+              e.preventDefault();
+              if (!isSubmitting) setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={onDrop}
+            className={cn(
+              "block rounded-xl p-6 text-center cursor-pointer transition-colors",
+              "border-2 border-dashed",
+              dragOver
+                ? "border-cta-500 bg-cta-500/10 ring-4 ring-cta-500/15"
+                : "border-ink-300 hover:bg-cta-500/5",
+            )}
+          >
+            <div
+              className={cn(
+                "mx-auto w-11 h-11 rounded-full flex items-center justify-center transition-colors",
+                dragOver ? "bg-cta-500 text-white" : "bg-cta-500/10 text-cta-600",
+              )}
+            >
+              <UploadCloud className="w-5 h-5" />
+            </div>
+            <p className="mt-3 text-sm font-medium text-ink-900">
+              {dragOver ? (
+                "여기에 파일을 놓으세요"
+              ) : (
+                <>
+                  파일을 끌어 놓거나 <span className="text-cta-700 underline underline-offset-2">클릭</span>해 선택
+                </>
+              )}
+            </p>
+            <p className="mt-1 text-xs text-ink-400">
+              {extLabel} / 최대 {config.max_upload_mb}MB / {config.max_pages}페이지
+            </p>
+          </label>
+        ) : (
+          <div
+            className={cn(
+              "rounded-xl border bg-ink-100/40 p-3 flex items-center gap-3",
+              error ? "border-risk-red/30 bg-risk-red/5" : "border-ink-200",
+            )}
+          >
+            <div className="w-10 h-12 rounded-md bg-paper border border-ink-200 flex items-center justify-center text-cta-600 shrink-0">
+              <FileText className="w-5 h-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-ink-900 truncate" data-testid="selected-file-name">
+                {file.name}
+              </p>
+              <p className="text-xs text-ink-400 mt-0.5 tabular-nums">
+                {formatBytes(file.size)} · {getExt(file.name).replace(/^\./, "").toUpperCase() || "FILE"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => applyFile(null)}
+              disabled={isSubmitting}
+              aria-label="파일 제거"
+              className="text-ink-400 hover:text-risk-red hover:bg-risk-red/10 rounded-md p-1.5 shrink-0 disabled:opacity-50"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
+        <label
+          className={cn(
+            "flex items-start gap-3 rounded-lg border px-3 py-3 cursor-pointer transition-colors mt-3",
+            consent
+              ? "border-cta-500 bg-cta-500/10"
+              : "border-ink-200 bg-paper hover:bg-ink-100/40",
+            isSubmitting && "opacity-60 cursor-not-allowed",
+          )}
+        >
           <input
             data-testid="consent-checkbox"
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
             disabled={isSubmitting}
-            className="mt-1"
+            className="sr-only"
           />
-          <span>
-            업로드 파일이 분석을 위해 <strong className="font-semibold">Upstage AI</strong> 의 Document Parse · Information Extract · Solar Pro 3 에 송신되는 것에 동의합니다.
+          <span
+            className={cn(
+              "mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded border-2 shrink-0 transition-colors",
+              consent
+                ? "border-cta-500 bg-cta-500 text-white"
+                : "border-ink-300 bg-paper",
+            )}
+            aria-hidden
+          >
+            {consent && <Check className="w-3 h-3" strokeWidth={3} />}
+          </span>
+          <span className="text-[13px] leading-snug text-ink-700">
+            업로드 파일이 분석을 위해{" "}
+            <strong className="font-semibold text-ink-900">Upstage AI</strong> 의 Document Parse · Information Extract · Solar Pro 3 에 송신되는 것에 동의합니다.
+            <span className={cn("block mt-1 text-[11px]", consent ? "text-cta-700" : "text-ink-400")}>
+              원문은 분석 후 즉시 폐기되며, 비교 통계 외 저장되지 않습니다.
+            </span>
           </span>
         </label>
 
@@ -173,20 +286,25 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
           <div
             data-testid="upload-error"
             role="alert"
-            className="mt-3 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+            className="mt-3 rounded-md border border-risk-red/30 bg-risk-red/5 px-3 py-2 text-sm text-risk-red"
           >
             {errorMessage(error)}
           </div>
         )}
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
-            취소
-          </Button>
-          <Button onClick={onSubmit} disabled={submitDisabled}>
-            {isSubmitting ? "업로드 중..." : "분석 시작"}
-          </Button>
-        </DialogFooter>
+        <div className="mt-4">
+          <div className="flex justify-end gap-2">
+            <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
+              취소
+            </Button>
+            <Button onClick={onSubmit} disabled={submitDisabled}>
+              {isSubmitting ? "업로드 중..." : "분석 시작"}
+            </Button>
+          </div>
+          {disabledHint && !isSubmitting && (
+            <p className="mt-2 text-[11px] text-ink-400 text-right">{disabledHint}</p>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );

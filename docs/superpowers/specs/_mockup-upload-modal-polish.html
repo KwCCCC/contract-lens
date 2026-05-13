@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>UploadModal 폴리싱 — mockup</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+<style>
+  :root {
+    --paper: 210 40% 98%;
+    --ink-100: 214 32% 91%;
+    --ink-200: 213 27% 84%;
+    --ink-300: 213 22% 74%;
+    --ink-400: 215 20% 65%;
+    --ink-500: 222 47% 31%;
+    --ink-700: 215 25% 27%;
+    --ink-900: 222 47% 11%;
+    --cta-300: 199 89% 64%;
+    --cta-400: 198 93% 48%;
+    --cta-500: 201 96% 32%;
+    --cta-600: 201 90% 27%;
+    --cta-700: 202 80% 22%;
+    --risk-red: 0 72% 51%;
+    --risk-bg-red: 0 86% 97%;
+    --risk-red-200: 0 96% 89%;
+  }
+  html, body { font-family: 'Pretendard', system-ui, -apple-system, 'Noto Sans KR', sans-serif; }
+  .paper { background: hsl(var(--paper)); }
+  .ink-100 { color: hsl(var(--ink-100)); }
+  .ink-400 { color: hsl(var(--ink-400)); }
+  .ink-500 { color: hsl(var(--ink-500)); }
+  .ink-700 { color: hsl(var(--ink-700)); }
+  .ink-900 { color: hsl(var(--ink-900)); }
+  .bg-ink-100 { background: hsl(var(--ink-100)); }
+  .bg-cta-50 { background: hsl(201 96% 96%); }
+  .bg-cta-500 { background: hsl(var(--cta-500)); }
+  .bg-cta-600 { background: hsl(var(--cta-600)); }
+  .text-cta-600 { color: hsl(var(--cta-600)); }
+  .text-cta-700 { color: hsl(var(--cta-700)); }
+  .border-cta-500 { border-color: hsl(var(--cta-500)); }
+  .border-cta-300 { border-color: hsl(var(--cta-300)); }
+  .ring-cta-500 { --tw-ring-color: hsl(var(--cta-500)); }
+  .text-risk { color: hsl(var(--risk-red)); }
+  .bg-risk-50 { background: hsl(var(--risk-bg-red)); }
+  .border-risk-200 { border-color: hsl(var(--risk-red-200)); }
+  .scrim { background: rgba(15, 23, 42, 0.5); backdrop-filter: blur(4px); }
+  .card-shadow { box-shadow: 0 16px 40px -16px rgba(15, 23, 42, 0.25), 0 4px 12px -4px rgba(15, 23, 42, 0.08); }
+  .dashed { background-image: repeating-linear-gradient(0deg, hsl(var(--ink-300)), hsl(var(--ink-300)) 6px, transparent 6px, transparent 12px), repeating-linear-gradient(90deg, hsl(var(--ink-300)), hsl(var(--ink-300)) 6px, transparent 6px, transparent 12px), repeating-linear-gradient(180deg, hsl(var(--ink-300)), hsl(var(--ink-300)) 6px, transparent 6px, transparent 12px), repeating-linear-gradient(270deg, hsl(var(--ink-300)), hsl(var(--ink-300)) 6px, transparent 6px, transparent 12px); background-size: 1px 100%, 100% 1px, 1px 100%, 100% 1px; background-position: 0 0, 0 0, 100% 0, 0 100%; background-repeat: no-repeat; }
+</style>
+</head>
+<body class="paper min-h-screen py-12 px-6">
+  <div class="max-w-7xl mx-auto">
+    <header class="mb-10">
+      <p class="text-xs font-medium uppercase tracking-wider ink-400">mockup</p>
+      <h1 class="text-2xl font-bold ink-900 mt-1">UploadModal — 4 상태 폴리싱</h1>
+      <p class="text-sm ink-500 mt-2 max-w-2xl">dropzone + 파일카드 / consent checkable surface / CTA disabled 마이크로 카피 (옵션 A). 헤더 subtitle 없음 (옵션 a). 동일 모달의 4가지 상태를 나란히 비교.</p>
+    </header>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+      <!-- =================== STATE 1: empty (default) =================== -->
+      <section>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs font-semibold ink-700 bg-white border border-slate-200 rounded-full px-2.5 py-0.5">상태 1</span>
+          <h2 class="text-sm font-semibold ink-900">기본 (empty)</h2>
+        </div>
+        <div class="scrim rounded-2xl p-8 flex items-center justify-center">
+          <div class="bg-white rounded-xl w-full max-w-md card-shadow">
+            <div class="px-6 pt-6 pb-2 flex items-start justify-between">
+              <h3 class="text-xl font-bold ink-900">계약서 업로드</h3>
+              <button class="ink-400 hover:ink-700 -mt-1 -mr-1 p-1 rounded-md hover:bg-slate-100" aria-label="닫기">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="px-6 pb-6 space-y-4">
+              <!-- dropzone empty -->
+              <label class="block dashed rounded-xl p-6 text-center cursor-pointer hover:bg-cta-50 transition-colors">
+                <div class="mx-auto w-11 h-11 rounded-full flex items-center justify-center bg-cta-50 text-cta-600">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <p class="mt-3 text-sm font-medium ink-900">파일을 끌어 놓거나 <span class="text-cta-700 underline underline-offset-2">클릭</span>해 선택</p>
+                <p class="mt-1 text-xs ink-400">PDF · PNG · JPG · TIFF / 최대 30MB / 100페이지</p>
+              </label>
+
+              <!-- consent checkable surface (unchecked) -->
+              <label class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-3 cursor-pointer transition-colors">
+                <span class="mt-0.5 inline-flex w-5 h-5 rounded border-2 border-slate-300 bg-white shrink-0"></span>
+                <span class="text-[13px] leading-snug ink-700">
+                  업로드 파일이 분석을 위해 <strong class="font-semibold ink-900">Upstage AI</strong> 의 Document Parse · Information Extract · Solar Pro 3 에 송신되는 것에 동의합니다.
+                  <span class="block mt-1 text-[11px] ink-400">원문은 분석 후 즉시 폐기되며, 비교 통계 외 저장되지 않습니다.</span>
+                </span>
+              </label>
+
+              <!-- CTA disabled + microcopy -->
+              <div>
+                <div class="flex justify-end gap-2">
+                  <button class="h-9 px-4 rounded-md border border-slate-300 bg-white text-sm ink-700 hover:bg-slate-50">취소</button>
+                  <button disabled class="h-9 px-4 rounded-md bg-cta-500 text-white text-sm font-medium opacity-40 cursor-not-allowed">분석 시작</button>
+                </div>
+                <p class="mt-2 text-[11px] ink-400 text-right">파일 선택 + 동의 후 활성화됩니다</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== STATE 2: drag-over =================== -->
+      <section>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs font-semibold ink-700 bg-white border border-slate-200 rounded-full px-2.5 py-0.5">상태 2</span>
+          <h2 class="text-sm font-semibold ink-900">드래그 오버</h2>
+        </div>
+        <div class="scrim rounded-2xl p-8 flex items-center justify-center">
+          <div class="bg-white rounded-xl w-full max-w-md card-shadow">
+            <div class="px-6 pt-6 pb-2 flex items-start justify-between">
+              <h3 class="text-xl font-bold ink-900">계약서 업로드</h3>
+              <button class="ink-400 -mt-1 -mr-1 p-1 rounded-md" aria-label="닫기">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="px-6 pb-6 space-y-4">
+              <!-- dropzone drag-over: solid cta border + filled bg -->
+              <div class="block rounded-xl p-6 text-center border-2 border-cta-500 bg-cta-50 ring-4 ring-cta-500/15">
+                <div class="mx-auto w-11 h-11 rounded-full flex items-center justify-center bg-cta-500 text-white">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 13 12 18 17 13"/><line x1="12" y1="18" x2="12" y2="6"/></svg>
+                </div>
+                <p class="mt-3 text-sm font-semibold text-cta-700">여기에 파일을 놓으세요</p>
+                <p class="mt-1 text-xs ink-500">PDF · PNG · JPG · TIFF / 최대 30MB</p>
+              </div>
+
+              <label class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white px-3 py-3 opacity-50">
+                <span class="mt-0.5 inline-flex w-5 h-5 rounded border-2 border-slate-300 bg-white shrink-0"></span>
+                <span class="text-[13px] leading-snug ink-700">
+                  업로드 파일이 분석을 위해 <strong class="font-semibold ink-900">Upstage AI</strong> 의 Document Parse · Information Extract · Solar Pro 3 에 송신되는 것에 동의합니다.
+                </span>
+              </label>
+
+              <div>
+                <div class="flex justify-end gap-2">
+                  <button class="h-9 px-4 rounded-md border border-slate-300 bg-white text-sm ink-700">취소</button>
+                  <button disabled class="h-9 px-4 rounded-md bg-cta-500 text-white text-sm font-medium opacity-40 cursor-not-allowed">분석 시작</button>
+                </div>
+                <p class="mt-2 text-[11px] ink-400 text-right">파일 선택 + 동의 후 활성화됩니다</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== STATE 3: file selected, consent unchecked =================== -->
+      <section>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs font-semibold ink-700 bg-white border border-slate-200 rounded-full px-2.5 py-0.5">상태 3</span>
+          <h2 class="text-sm font-semibold ink-900">파일 선택 후 (동의 전)</h2>
+        </div>
+        <div class="scrim rounded-2xl p-8 flex items-center justify-center">
+          <div class="bg-white rounded-xl w-full max-w-md card-shadow">
+            <div class="px-6 pt-6 pb-2 flex items-start justify-between">
+              <h3 class="text-xl font-bold ink-900">계약서 업로드</h3>
+              <button class="ink-400 -mt-1 -mr-1 p-1 rounded-md" aria-label="닫기">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="px-6 pb-6 space-y-4">
+              <!-- file card -->
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center gap-3">
+                <div class="w-10 h-12 rounded-md bg-white border border-slate-200 flex items-center justify-center text-cta-600 shrink-0">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium ink-900 truncate">2024-가맹계약서-소상공커피_v3.pdf</p>
+                  <p class="text-xs ink-400 mt-0.5 tabular-nums">2.4 MB · PDF · 12페이지</p>
+                </div>
+                <button class="ink-400 hover:text-risk hover:bg-risk-50 rounded-md p-1.5 shrink-0" aria-label="파일 제거">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+
+              <!-- consent still unchecked, now full attention -->
+              <label class="flex items-start gap-3 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 px-3 py-3 cursor-pointer transition-colors">
+                <span class="mt-0.5 inline-flex w-5 h-5 rounded border-2 border-slate-300 bg-white shrink-0"></span>
+                <span class="text-[13px] leading-snug ink-700">
+                  업로드 파일이 분석을 위해 <strong class="font-semibold ink-900">Upstage AI</strong> 의 Document Parse · Information Extract · Solar Pro 3 에 송신되는 것에 동의합니다.
+                  <span class="block mt-1 text-[11px] ink-400">원문은 분석 후 즉시 폐기되며, 비교 통계 외 저장되지 않습니다.</span>
+                </span>
+              </label>
+
+              <div>
+                <div class="flex justify-end gap-2">
+                  <button class="h-9 px-4 rounded-md border border-slate-300 bg-white text-sm ink-700 hover:bg-slate-50">취소</button>
+                  <button disabled class="h-9 px-4 rounded-md bg-cta-500 text-white text-sm font-medium opacity-40 cursor-not-allowed">분석 시작</button>
+                </div>
+                <p class="mt-2 text-[11px] ink-400 text-right">동의 후 활성화됩니다</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =================== STATE 4: ready =================== -->
+      <section>
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-xs font-semibold text-white bg-cta-600 rounded-full px-2.5 py-0.5">상태 4</span>
+          <h2 class="text-sm font-semibold ink-900">준비 완료 (활성)</h2>
+        </div>
+        <div class="scrim rounded-2xl p-8 flex items-center justify-center">
+          <div class="bg-white rounded-xl w-full max-w-md card-shadow">
+            <div class="px-6 pt-6 pb-2 flex items-start justify-between">
+              <h3 class="text-xl font-bold ink-900">계약서 업로드</h3>
+              <button class="ink-400 -mt-1 -mr-1 p-1 rounded-md" aria-label="닫기">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="px-6 pb-6 space-y-4">
+              <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 flex items-center gap-3">
+                <div class="w-10 h-12 rounded-md bg-white border border-slate-200 flex items-center justify-center text-cta-600 shrink-0">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-medium ink-900 truncate">2024-가맹계약서-소상공커피_v3.pdf</p>
+                  <p class="text-xs ink-400 mt-0.5 tabular-nums">2.4 MB · PDF · 12페이지</p>
+                </div>
+                <button class="ink-400 hover:text-risk hover:bg-risk-50 rounded-md p-1.5 shrink-0" aria-label="파일 제거">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+
+              <label class="flex items-start gap-3 rounded-lg border border-cta-500 bg-cta-50 px-3 py-3 cursor-pointer">
+                <span class="mt-0.5 inline-flex items-center justify-center w-5 h-5 rounded border-2 border-cta-500 bg-cta-500 shrink-0 text-white">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                </span>
+                <span class="text-[13px] leading-snug ink-700">
+                  업로드 파일이 분석을 위해 <strong class="font-semibold ink-900">Upstage AI</strong> 의 Document Parse · Information Extract · Solar Pro 3 에 송신되는 것에 동의합니다.
+                  <span class="block mt-1 text-[11px] text-cta-700">원문은 분석 후 즉시 폐기되며, 비교 통계 외 저장되지 않습니다.</span>
+                </span>
+              </label>
+
+              <div>
+                <div class="flex justify-end gap-2">
+                  <button class="h-9 px-4 rounded-md border border-slate-300 bg-white text-sm ink-700 hover:bg-slate-50">취소</button>
+                  <button class="h-9 px-4 rounded-md bg-cta-500 hover:bg-cta-600 text-white text-sm font-semibold shadow-sm">분석 시작</button>
+                </div>
+                <p class="mt-2 text-[11px] ink-400 text-right tabular-nums">약 30초 소요</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- annotations -->
+    <section class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-[11px] uppercase tracking-wider ink-400 font-semibold">핵심 변화 1</p>
+        <p class="font-semibold ink-900 mt-1">native input → dropzone + 파일카드</p>
+        <p class="ink-500 mt-2 text-[13px] leading-relaxed">empty 상태는 점선 dropzone (drag&drop 지원), 선택 후엔 파일카드로 교체. 메타 (확장자/용량/페이지) 는 dropzone 보조 카피로 흡수.</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-[11px] uppercase tracking-wider ink-400 font-semibold">핵심 변화 2</p>
+        <p class="font-semibold ink-900 mt-1">consent = checkable surface</p>
+        <p class="ink-500 mt-2 text-[13px] leading-relaxed">label 전체가 클릭 영역. 체크 시 border-cta + bg-cta-50 로 surface 자체가 시인성을 가짐. 트러스트 메시지 한 줄 추가.</p>
+      </div>
+      <div class="bg-white border border-slate-200 rounded-lg p-4">
+        <p class="text-[11px] uppercase tracking-wider ink-400 font-semibold">핵심 변화 3</p>
+        <p class="font-semibold ink-900 mt-1">CTA disabled + 마이크로 카피</p>
+        <p class="ink-500 mt-2 text-[13px] leading-relaxed">disabled 옵션 A 채택. opacity-40 으로 더 약하게 + "파일 선택 + 동의 후 활성화" 보조 카피. 활성 시엔 "약 30초 소요" 로 자연스럽게 전환.</p>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

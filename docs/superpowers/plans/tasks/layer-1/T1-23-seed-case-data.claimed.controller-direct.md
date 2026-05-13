@@ -8,23 +8,23 @@ status: todo
 
 # T1-23 — case.json ≥10 판례 (risk_critical 3종 우선)
 
-**Goal:** `data/seeds/case.json` 에 ≥10 판례 실데이터. risk_critical (penalty_predetermined / dismissal / non_compete) 우선 + amber 사례 추가. 출처 = `.go.kr` 또는 `.or.kr`.
+**Goal:** `seed/precedents.json` 에 ≥10 판례 실데이터. risk_critical (penalty_predetermined / dismissal / non_compete) 우선 + amber 사례 추가. 출처 = `.go.kr` 또는 `.or.kr`.
 
 ## Files
 
-- Create: `data/seeds/case.json`
+- Create: `seed/precedents.json`
 
 ## Acceptance test
 
 ```bash
-test -f data/seeds/case.json
-jq 'length' data/seeds/case.json | awk '$1 >= 10'
-jq -r '.[].source' data/seeds/case.json | grep -v -E '\.go\.kr|\.or\.kr' && exit 1 || true
+test -f seed/precedents.json
+jq 'length' seed/precedents.json | awk '$1 >= 10'
+jq -r '.[].source' seed/precedents.json | grep -v -E '\.go\.kr|\.or\.kr' && exit 1 || true
 # risk_critical 3종 dimension 모두 등장
 for dim in penalty_predetermined dismissal non_compete; do
-  jq --arg d "$dim" '[.[] | select(.dimension_key == $d)] | length' data/seeds/case.json | awk '$1 >= 1'
+  jq --arg d "$dim" '[.[] | select(.dimension_key == $d)] | length' seed/precedents.json | awk '$1 >= 1'
 done
-jq -r '.[].id' data/seeds/case.json | sort | uniq -d | wc -l | awk '$1 == 0'
+jq -r '.[].id' seed/precedents.json | sort | uniq -d | wc -l | awk '$1 == 0'
 ```
 
 ```python
@@ -33,11 +33,11 @@ from pathlib import Path
 from app.domain.seed_loader import load_cases
 
 def test_case_seed_loadable():
-    rows = load_cases(Path('data/seeds/case.json'))
+    rows = load_cases(Path('seed/precedents.json'))
     assert len(rows) >= 10
 
 def test_risk_critical_dimensions_present():
-    rows = load_cases(Path('data/seeds/case.json'))
+    rows = load_cases(Path('seed/precedents.json'))
     dims = {r.dimension_key for r in rows}
     assert 'penalty_predetermined' in dims
     assert 'dismissal' in dims
@@ -45,7 +45,7 @@ def test_risk_critical_dimensions_present():
 
 def test_decided_at_is_date():
     from datetime import date
-    rows = load_cases(Path('data/seeds/case.json'))
+    rows = load_cases(Path('seed/precedents.json'))
     for r in rows:
         assert isinstance(r.decided_at, date)
 ```

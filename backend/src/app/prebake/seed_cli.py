@@ -21,7 +21,7 @@ async def run_prebake(*, chroma_only: bool, dry_run: bool = False) -> None:
     seeds_dir = Path(get_settings().seeds_dir)
 
     standards = load_standards(seeds_dir / "standard.json")
-    cases = load_cases(seeds_dir / "case.json")
+    cases = load_cases(seeds_dir / "precedents.json")
     stats = load_stats(seeds_dir / "stat.json")
 
     if dry_run:

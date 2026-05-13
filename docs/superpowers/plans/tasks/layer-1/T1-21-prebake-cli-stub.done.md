@@ -28,7 +28,7 @@ def write_seeds(tmp_path: Path):
          'dimension_keys': ['wage_weekly_rest'], 'title': 't', 'text': 'x',
          'source': 'https://www.law.go.kr/x'},
     ], ensure_ascii=False))
-    (tmp_path / 'seeds' / 'case.json').write_text(json.dumps([
+    (tmp_path / 'seeds' / 'precedents.json').write_text(json.dumps([
         {'id': 'c-1', 'dimension_key': 'penalty_predetermined',
          'court': '대법', 'decided_at': '2020-01-01', 'case_no': '1',
          'summary': 's', 'source': 'https://www.law.go.kr/x'},

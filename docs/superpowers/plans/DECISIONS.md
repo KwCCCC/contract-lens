@@ -228,6 +228,17 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - spec-6 §3/§7.1 본문 갱신 필요 없음 (별칭은 loader-internal)
 - **번복: D-18 로 대체**
 
+## D-19  precedents.json 필드명 정상화 (`case_number`→`case_no`, `source_url`→`source`)
+
+- date: 2026-05-13
+- task: T1-23-seed-case-data 진입 직전 정리
+- spec_refs: [spec-6 §3]
+- 결정: 기존 `backend/seed/precedents.json` 가 CaseSeed 정식 필드명 (`case_no`, `source`) 대신 다른 명명 (`case_number`, `source_url`) 사용 + 미정 필드 (`title`, `key_holding`, `source_type`, `source_title`, `source_published_at`, `source_locator`) 포함. JSON 자체를 정식 필드로 jq 일괄 정상화하고 미정 필드는 drop. CaseSeed 의 `extra="forbid"` 유지 — schema strict + JSON 자체가 SSOT.
+- 영향:
+  - 55 rows 모두 7 정식 필드 (`id`, `dimension_key`, `court`, `decided_at`, `case_no`, `summary`, `source`) 로 정규화.
+  - 풍부한 source 메타 (출판일·locator) 는 손실되지만 후속에서 정식 필드로 등재 후 재수확 가능. 우선은 schema 일관성 우선.
+  - alias 매핑 회피 (D-18 정신).
+
 ## D-18  dimension_keys validator: DIMENSION_META 단일 소스 (별칭 폐기)
 
 - date: 2026-05-13

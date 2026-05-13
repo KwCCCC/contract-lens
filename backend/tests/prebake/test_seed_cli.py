@@ -31,7 +31,7 @@ def _write_seeds(tmp_path: Path) -> None:
             ensure_ascii=False,
         )
     )
-    (tmp_path / "seeds" / "case.json").write_text(
+    (tmp_path / "seeds" / "precedents.json").write_text(
         json.dumps(
             [
                 {

@@ -108,6 +108,23 @@ def kpi(session: Session, *, running_jobs: int) -> dict[str, Any]:
     }
 
 
+def chatbot_stats(session: Session) -> dict[str, Any]:
+    row = session.exec(
+        select(
+            func.count("*"),
+            func.coalesce(func.sum(CostEvent.input_tokens), 0),
+            func.coalesce(func.sum(CostEvent.output_tokens), 0),
+            func.coalesce(func.sum(CostEvent.cost_usd), 0.0),
+        ).where(CostEvent.stage == "chatbot")
+    ).one()
+    return {
+        "messages": int(row[0]),
+        "total_input_tokens": int(row[1]),
+        "total_output_tokens": int(row[2]),
+        "total_cost_usd": float(row[3]),
+    }
+
+
 def recent_errors(
     session: Session,
     window_seconds: int = 300,

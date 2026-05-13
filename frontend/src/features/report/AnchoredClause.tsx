@@ -65,10 +65,13 @@ export function AnchoredClause({ clause, activeClauseId }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (!isActive) return;
     const root = ref.current;
     if (!root) return;
     const marks = root.querySelectorAll("mark");
+    if (!isActive) {
+      marks.forEach((m) => m.classList.remove("is-cued"));
+      return;
+    }
     marks.forEach((m) => {
       m.classList.remove("is-cued");
       void (m as HTMLElement).offsetWidth;

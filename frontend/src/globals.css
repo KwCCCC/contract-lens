@@ -70,6 +70,10 @@
     --risk-bg-amber: 48 100% 96%;
     --risk-bg-green: 152 81% 96%;
 
+    --risk-red-200: 0 93% 89%;
+    --risk-amber-200: 48 96% 76%;
+    --risk-green-200: 152 76% 80%;
+
     --background: var(--paper);
     --foreground: var(--ink-900);
     --card: 0 0% 100%;
@@ -168,5 +172,32 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@keyframes mark-sweep {
+  0%   { background-position: 100% 0; }
+  100% { background-position: 0 0; }
+}
+
+mark[data-severity] {
+  position: relative;
+  transition: background-color 240ms ease, color 240ms ease;
+}
+
+mark.is-cued {
+  background: linear-gradient(90deg, var(--mark-strong) 50%, var(--mark-soft) 50%);
+  background-size: 200% 100%;
+  background-position: 100% 0;
+  animation: mark-sweep 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+mark.is-cued[data-severity="red"]   { --mark-strong: hsl(var(--risk-red-200)); --mark-soft: hsl(var(--risk-red) / 0.08); }
+mark.is-cued[data-severity="amber"] { --mark-strong: hsl(var(--risk-amber-200)); --mark-soft: hsl(var(--risk-amber) / 0.08); }
+mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200)); --mark-soft: hsl(var(--risk-green) / 0.08); }
+
+@media (prefers-reduced-motion: reduce) {
+  mark.is-cued {
+    animation: none;
+    background: var(--mark-strong, currentColor);
   }
 }

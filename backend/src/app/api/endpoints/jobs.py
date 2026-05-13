@@ -17,9 +17,11 @@ from app.api.deps import (
 )
 from app.api.exceptions import problem
 from app.api.schemas.jobs import CreateJobResponse
+from app.api.schemas.opt_in import OptInBody
 from app.api.schemas.report import ReportResponse
 from app.cache.repository import increment_hit_count, lookup_cache
 from app.models.job import Job, JobStage, JobStatus
+from app.services.opt_in_handler import _commit_opt_in_false, _commit_opt_in_true
 from app.services.opt_in_store import OptInStore
 from app.services.pipeline import SessionFactory, cancel_job, run_pipeline
 from app.services.retrieval import ChromaCollections
@@ -152,3 +154,41 @@ async def cancel(
             title="이미 종료된 분석입니다",
         )
     return Response(status_code=202)
+
+
+@router.post("/jobs/{job_id}/opt-in", status_code=200)
+async def opt_in(
+    job_id: str,
+    body: OptInBody,
+    session_factory: Annotated[SessionFactory, Depends(get_session_factory)],
+    opt_in_store: Annotated[OptInStore, Depends(get_opt_in_store)],
+) -> Response:
+    with session_factory() as session:
+        job = session.get(Job, job_id)
+    if job is None:
+        raise problem(
+            404,
+            code=ErrorCode.NOT_FOUND,
+            title="찾을 수 없습니다",
+            detail=f"job_id={job_id}",
+        )
+
+    if body.opt_in is True:
+        entry = await opt_in_store.pop(job_id)
+        if entry is None:
+            completed = (
+                job.completed_at.isoformat() if job.completed_at else ""
+            )
+            raise problem(
+                410,
+                code=ErrorCode.GONE,
+                title="분석 결과가 만료되었습니다",
+                detail=f"job 의 마지막 상태: {job.status.value} ({completed})",
+            )
+        with session_factory() as session:
+            _commit_opt_in_true(session, entry)
+    else:
+        with session_factory() as session:
+            _commit_opt_in_false(session, job_id)
+        await opt_in_store.pop(job_id)
+    return Response(status_code=200)

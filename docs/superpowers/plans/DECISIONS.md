@@ -213,3 +213,16 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - acceptance test 가 stub bytes (`b'\x00' * 1024`) 로 작성되어 있어 strict header 검사 시 test fail. test 의 monkeypatch 가 변환 함수만 대체하므로 phase-1 은 stub 친화적이어야 함.
   - 실 운영 시 HWP 헤더 무결성은 pyhwp/LibreOffice 자체 검증이 책임. 본 phase-1 은 안전망일 뿐.
   - 후속 spec-7 §3.4 본문 갱신 필요 없음 (현 본문은 phase-1 의 구체 검사항목을 미명시, 본 완화가 spec 표면 변경 아님)
+
+## D-17  T1-17 dimension_keys validator: DIMENSION_META + 별칭 (`wage` -> `wage_weekly_rest`)
+
+- date: 2026-05-13
+- task: T1-17-domain-seed-loader
+- spec_refs: [spec-6 §3, spec-6 §7.1]
+- 결정: T1-17 acceptance test 가 `dimension_keys: ['wage']` 를 valid 케이스로 사용하지만, T1-16 의 `DIMENSION_META` 정식 키는 `wage_weekly_rest` 이다. 별칭 매핑을 도입한다.
+  - `_DIMENSION_ALIASES: dict[str, str] = {'wage': 'wage_weekly_rest'}`
+  - validator 는 `key in DIMENSION_META or key in _DIMENSION_ALIASES` 이면 허용. 외 키는 `SeedValidationError`.
+  - 정규화는 하지 않음 (rows[N].dimension_keys 에 원본 키 그대로 보존)
+- 영향:
+  - 후속 task (T1-18 seed 실데이터 작성, T2-* 비교 엔진) 는 정식 키 `wage_weekly_rest` 만 사용 권장. `wage` 별칭은 T1-17 acceptance test 호환을 위한 안전망.
+  - spec-6 §3/§7.1 본문 갱신 필요 없음 (별칭은 loader-internal)

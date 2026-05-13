@@ -251,3 +251,23 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - dimension key 단일 진실 공급원 = `DIMENSION_META`. 후속 task 는 정식 키만 사용. transitional artifact 제거로 후속 실수 차단.
   - spec-6 §3/§7.1 본문 갱신 필요 없음 (별칭 자체가 spec 표면이 아님)
+
+## D-20  cost-distribution endpoint = 4 canonical Upstage API + short→long mapping (embed→solar_pro_3 grouping)
+
+- date: 2026-05-13
+- task: T3-15-admin-cost-distribution
+- spec_refs: [spec-14 §5.1, spec-14 §5.3, CLAUDE.md §8]
+- 결정: T3-15 task body 의 응답 4 enum 은 `document_parse / information_extraction / solar_pro_3 / document_classification` (CLAUDE.md §8 Upstage 4 API 정식 이름). 그러나 기존 client wrapper (`upstage/client.py`, `upstage/pricing.py`) 는 cost_events.api 컬럼에 short 이름 (`parse / extract / classify / chat / embed`) 을 적재한다. SSOT 정렬 옵션 2개:
+  - (A) wrapper 전면 rename → 10+ 테스트 회귀 (test_pricing, test_client, test_models, classify/chat/embed/parse/extract 모듈) → T3-15 scope 밖.
+  - (B) endpoint 가 short→long 매핑 + 누락 enum 0 채움. cost_events 저장은 short 유지 (internal naming), 외부 응답만 canonical 4 enum. **채택**.
+- 매핑:
+  - `parse` → `document_parse`
+  - `extract` → `information_extraction`
+  - `chat` → `solar_pro_3`
+  - `classify` → `document_classification`
+  - `embed` → `solar_pro_3` (Solar 계열 tech 로 묶어 도넛 sum 손실 방지, 5th enum 도입 회피)
+- 영향:
+  - `backend/src/app/observability/cost_repo.py::distribution()` 가 SHORT_TO_CANONICAL dict 로 매핑 후 GROUP BY canonical
+  - cost_events.api 컬럼 enum 자체는 5종 (parse/extract/classify/chat/embed) 으로 유지. 향후 wrapper rename 시 별도 task / spec 갱신 (Tier 3)
+  - spec-14 §5.1 example 의 `"api": "solar-pro-3"` (hyphen) ≠ 본 매핑 `solar_pro_3` (snake) — operationId D-? 정신과 정합 (snake_case 외부 contract). spec 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+  - 후속 T3-16 (per-api-stats) 도 동일 매핑 채택 권장

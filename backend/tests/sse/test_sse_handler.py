@@ -1,0 +1,241 @@
+from __future__ import annotations
+
+import asyncio
+import json
+from collections.abc import AsyncIterator, Callable
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+from typing import cast
+
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
+from sqlmodel import Session, SQLModel, create_engine
+
+from app.api.exceptions import register_exception_handlers
+from app.api.schemas.report import ReportResponse, RiskSummary
+from app.models.job import Job, JobStage, JobStatus
+from app.models.report import Report
+from app.services.opt_in_store import OptInStore, PendingOptIn
+from app.sse.events import StageEvent
+from app.sse.handler import stream_events
+from app.sse.pubsub import SsePublisher
+
+
+def _make_session_factory(tmp_path: Path) -> Callable[[], Session]:
+    engine = create_engine(f"sqlite:///{tmp_path}/t.db")
+    SQLModel.metadata.create_all(engine)
+
+    def _factory() -> Session:
+        return Session(engine)
+
+    return _factory
+
+
+def _insert_job(
+    factory: Callable[[], Session],
+    *,
+    status: JobStatus,
+    stage: JobStage,
+    seq: int = 0,
+    report_id: str | None = None,
+    last_error_type: str | None = None,
+) -> str:
+    with factory() as session:
+        job = Job(
+            sha256="a" * 64,
+            status=status,
+            current_stage=stage,
+            last_event_seq=seq,
+            report_id=report_id,
+            last_error_type=last_error_type,
+            completed_at=datetime.now(UTC) if status != JobStatus.QUEUED else None,
+        )
+        session.add(job)
+        session.commit()
+        session.refresh(job)
+        return job.id
+
+
+def _make_report(report_id: str = "rep-x") -> ReportResponse:
+    return ReportResponse(
+        id=report_id,
+        created_at=datetime.now(UTC),
+        contract_type_label=None,
+        risk_summary=RiskSummary(
+            level="low",
+            total_clauses=0,
+            red_count=0,
+            amber_count=0,
+            green_count=0,
+            score=100,
+            lawyer_cta=False,
+        ),
+        clauses=[],
+    )
+
+
+async def _drain_generator(
+    factory: Callable[[], Session],
+    publisher: SsePublisher,
+    store: OptInStore,
+    job_id: str,
+    *,
+    limit: int = 10,
+    timeout: float = 1.0,
+) -> list[dict[str, object]]:
+    resp = await stream_events(job_id, None, factory, publisher, store)  # type: ignore[arg-type]
+    payloads: list[dict[str, object]] = []
+    iterator = cast(AsyncIterator[object], resp.body_iterator)
+    try:
+        while len(payloads) < limit:
+            sse = await asyncio.wait_for(iterator.__anext__(), timeout=timeout)
+            data = getattr(sse, "data", None)
+            if isinstance(data, str) and data.startswith("{"):
+                payloads.append(json.loads(data))
+    except (StopAsyncIteration, TimeoutError):
+        pass
+    return payloads
+
+
+def _build_app(
+    tmp_path: Path,
+) -> tuple[FastAPI, Callable[[], Session], SsePublisher, OptInStore]:
+    from app.sse.handler import router as sse_router
+
+    app = FastAPI()
+    register_exception_handlers(app)
+    app.include_router(sse_router, prefix="/api/v1")
+
+    factory = _make_session_factory(tmp_path)
+    publisher = SsePublisher()
+    store = OptInStore()
+    app.state.session_factory = factory
+    app.state.sse_publisher = publisher
+    app.state.opt_in_store = store
+    return app, factory, publisher, store
+
+
+async def test_sse_unknown_returns_404(tmp_path: Path) -> None:
+    app, _, _, _ = _build_app(tmp_path)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        resp = await c.get("/api/v1/jobs/no-such/events")
+    assert resp.status_code == 404
+    assert resp.json()["code"] == "not_found"
+
+
+async def test_sse_catchup_running_emits_stage_event(tmp_path: Path) -> None:
+    factory = _make_session_factory(tmp_path)
+    publisher = SsePublisher()
+    store = OptInStore()
+    job_id = _insert_job(
+        factory, status=JobStatus.RUNNING, stage=JobStage.CLASSIFYING, seq=3
+    )
+
+    async def _close_after_delay() -> None:
+        await asyncio.sleep(0.05)
+        await publisher.close(job_id)
+
+    asyncio.get_event_loop().create_task(_close_after_delay())
+    payloads = await _drain_generator(factory, publisher, store, job_id)
+    assert len(payloads) >= 1
+    first = payloads[0]
+    assert first["type"] == "stage"
+    assert first["stage"] == "classifying"
+    assert first["seq"] == 3
+
+
+async def test_sse_terminal_done_closes_immediately(tmp_path: Path) -> None:
+    factory = _make_session_factory(tmp_path)
+    publisher = SsePublisher()
+    store = OptInStore()
+    sha = "b" * 64
+    with factory() as session:
+        rep = _make_report("rep-1")
+        session.add(Report(id="rep-1", clean_report=rep.model_dump_json(), sha256=sha))
+        session.commit()
+    job_id = _insert_job(
+        factory, status=JobStatus.DONE, stage=JobStage.DONE, seq=9, report_id="rep-1"
+    )
+
+    payloads = await _drain_generator(factory, publisher, store, job_id)
+    assert len(payloads) == 1
+    assert payloads[0]["type"] == "done"
+    assert payloads[0]["report_id"] == "rep-1"
+
+
+async def test_sse_live_event_relayed_with_seq_dedupe(tmp_path: Path) -> None:
+    factory = _make_session_factory(tmp_path)
+    publisher = SsePublisher()
+    store = OptInStore()
+    job_id = _insert_job(
+        factory, status=JobStatus.RUNNING, stage=JobStage.PARSING, seq=2
+    )
+
+    async def _publish_then_close() -> None:
+        await asyncio.sleep(0.05)
+        await publisher.publish(
+            job_id,
+            StageEvent(
+                seq=2,
+                stage=JobStage.PARSING,
+                stage_label="dup",
+                started_at=datetime.now(UTC),
+            ),
+        )
+        await publisher.publish(
+            job_id,
+            StageEvent(
+                seq=3,
+                stage=JobStage.CLASSIFYING,
+                stage_label="next",
+                started_at=datetime.now(UTC),
+            ),
+        )
+        await asyncio.sleep(0.05)
+        await publisher.close(job_id)
+
+    asyncio.get_event_loop().create_task(_publish_then_close())
+    payloads = await _drain_generator(factory, publisher, store, job_id, limit=5)
+    stages = [p["stage"] for p in payloads if p["type"] == "stage"]
+    seqs = [p["seq"] for p in payloads]
+    assert stages[0] == "parsing"
+    assert "classifying" in stages
+    assert seqs.count(2) == 1
+
+
+async def test_sse_done_via_optin_store_restores_live(tmp_path: Path) -> None:
+    factory = _make_session_factory(tmp_path)
+    publisher = SsePublisher()
+    store = OptInStore()
+    sha = "c" * 64
+    job_id = _insert_job(factory, status=JobStatus.DONE, stage=JobStage.DONE, seq=7)
+    await store.put(
+        PendingOptIn(
+            job_id=job_id,
+            cache_key=sha,
+            clean_report=_make_report("rep-live"),
+            parties={},
+            expires_at=datetime.now(UTC) + timedelta(minutes=30),
+        )
+    )
+    payloads = await _drain_generator(factory, publisher, store, job_id)
+    assert payloads[0]["type"] == "done"
+    assert payloads[0]["report_id"] is None
+    report = cast(dict[str, object], payloads[0]["report"])
+    assert report["id"] == "rep-live"
+
+
+async def test_sse_failed_emits_error_event(tmp_path: Path) -> None:
+    factory = _make_session_factory(tmp_path)
+    publisher = SsePublisher()
+    store = OptInStore()
+    job_id = _insert_job(
+        factory,
+        status=JobStatus.FAILED,
+        stage=JobStage.COMPARING,
+        seq=5,
+        last_error_type="upstage_timeout",
+    )
+    payloads = await _drain_generator(factory, publisher, store, job_id)
+    assert payloads[0]["type"] == "error"
+    assert payloads[0]["code"] == "upstage_timeout"

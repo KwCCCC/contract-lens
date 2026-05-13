@@ -1,0 +1,111 @@
+from __future__ import annotations
+
+from collections.abc import Iterator
+from typing import Any
+
+import chromadb
+
+from app.domain.seed_schemas import CaseSeed, StandardSeed, StatSeed
+from app.upstage.embed import EMBED_BATCH_SIZE, embed_batch
+
+
+def _chunks(texts: list[str], n: int) -> Iterator[list[str]]:
+    for i in range(0, len(texts), n):
+        yield texts[i : i + n]
+
+
+async def _embed_all(texts: list[str]) -> list[list[float]]:
+    out: list[list[float]] = []
+    for batch in _chunks(texts, EMBED_BATCH_SIZE):
+        vecs = await embed_batch(batch)
+        out.extend(vecs)
+    return out
+
+
+async def index_standards_to_chroma(
+    client: chromadb.api.ClientAPI,
+    rows: list[StandardSeed],
+) -> None:
+    col = client.get_or_create_collection("standards")
+    texts = [f"{r.title}\n{r.text}" for r in rows]
+    vecs = await _embed_all(texts)
+    ids: list[str] = []
+    embeddings: list[list[float]] = []
+    metadatas: list[dict[str, Any]] = []
+    documents: list[str] = []
+    for r, vec, text in zip(rows, vecs, texts, strict=True):
+        for dim in r.dimension_keys:
+            ids.append(f"{r.base_id}__{dim}")
+            embeddings.append(vec)
+            metadatas.append(
+                {
+                    "base_id": r.base_id,
+                    "dimension_key": dim,
+                    "contract_type": r.contract_type,
+                    "source_type": "standard",
+                }
+            )
+            documents.append(text)
+    if ids:
+        col.upsert(
+            ids=ids,
+            embeddings=embeddings,  # type: ignore[arg-type]
+            metadatas=metadatas,  # type: ignore[arg-type]
+            documents=documents,
+        )
+
+
+async def index_precedents_to_chroma(
+    client: chromadb.api.ClientAPI,
+    rows: list[CaseSeed],
+) -> None:
+    col = client.get_or_create_collection("precedents")
+    texts = [f"{r.court} {r.case_no}\n{r.summary}" for r in rows]
+    vecs = await _embed_all(texts)
+    ids = [r.id for r in rows]
+    metadatas: list[dict[str, Any]] = [
+        {
+            "id": r.id,
+            "dimension_key": r.dimension_key,
+            "court": r.court,
+            "decided_at_iso": r.decided_at.isoformat(),
+            "source_type": "case",
+        }
+        for r in rows
+    ]
+    if ids:
+        col.upsert(
+            ids=ids,
+            embeddings=vecs,  # type: ignore[arg-type]
+            metadatas=metadatas,  # type: ignore[arg-type]
+            documents=texts,
+        )
+
+
+async def index_stats_to_chroma(
+    client: chromadb.api.ClientAPI,
+    rows: list[StatSeed],
+) -> None:
+    col = client.get_or_create_collection("stats")
+    texts = [
+        f"{r.dimension_key} {r.value} {r.industry or '전체'} ({r.year})" for r in rows
+    ]
+    vecs = await _embed_all(texts)
+    ids = [r.id for r in rows]
+    metadatas: list[dict[str, Any]] = [
+        {
+            "id": r.id,
+            "dimension_key": r.dimension_key,
+            "year": r.year,
+            "industry_or_total": r.industry or "all",
+            "source_type": "stat",
+        }
+        for r in rows
+    ]
+    if ids:
+        col.upsert(
+            ids=ids,
+            embeddings=vecs,  # type: ignore[arg-type]
+            metadatas=metadatas,  # type: ignore[arg-type]
+            documents=texts,
+        )

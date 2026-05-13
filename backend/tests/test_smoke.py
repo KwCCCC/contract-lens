@@ -23,7 +23,7 @@ def test_upstage_stub_returns_canned_response(upstage_stub: httpx.MockTransport)
     with httpx.Client(transport=upstage_stub, base_url="https://api.upstage.ai") as client:
         response = client.post("/v1/document-classification", json={})
     assert response.status_code == 200
-    assert response.json()["category"] == "employment"
+    assert response.json()["choices"][0]["message"]["content"] == "labor_regular"
 
 
 def test_app_fixture_returns_fastapi_instance(app: FastAPI) -> None:

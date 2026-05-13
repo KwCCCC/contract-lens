@@ -13,8 +13,8 @@ MOCK_RESPONSES: dict[tuple[str, str], dict[str, Any]] = {
         "model": "extract-stub",
     },
     ("POST", "/v1/document-classification"): {
-        "category": "employment",
-        "score": 0.99,
+        "choices": [{"message": {"content": "labor_regular"}}],
+        "model": "document-classify-stub",
     },
     ("POST", "/v1/chat/completions"): {
         "choices": [{"message": {"role": "assistant", "content": "stub"}}],

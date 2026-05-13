@@ -30,8 +30,11 @@ class ParsedDocument(BaseModel):
 
 
 def _build_doc(payload: dict[str, Any]) -> ParsedDocument:
-    raw_pages = payload.get("pages", []) or []
-    pages = [Page.model_validate(p) for p in raw_pages]
+    raw_pages = payload.get("pages")
+    if isinstance(raw_pages, list) and raw_pages:
+        pages = [Page.model_validate(p) for p in raw_pages]
+    else:
+        pages = _pages_from_elements(payload.get("elements") or [])
     doc_has_table = bool(payload.get("has_table")) or any(p.has_table for p in pages)
     doc_has_stamp = bool(payload.get("has_stamp")) or any(p.has_stamp for p in pages)
     doc_has_handwriting = bool(payload.get("has_handwriting")) or any(
@@ -44,6 +47,39 @@ def _build_doc(payload: dict[str, Any]) -> ParsedDocument:
         has_handwriting=doc_has_handwriting,
         raw=payload,
     )
+
+
+def _pages_from_elements(elements: list[dict[str, Any]]) -> list[Page]:
+    by_page: dict[int, list[dict[str, Any]]] = {}
+    table_pages: set[int] = set()
+    for el in elements:
+        if not isinstance(el, dict):
+            continue
+        page_num = int(el.get("page") or 1)
+        category = str(el.get("category") or "")
+        if category == "table":
+            table_pages.add(page_num)
+        content = el.get("content") or {}
+        text = content.get("text") if isinstance(content, dict) else None
+        if not isinstance(text, str) or not text.strip():
+            continue
+        if category in {"header", "footer"}:
+            continue
+        by_page.setdefault(page_num, []).append({"text": text})
+    if not by_page and not table_pages:
+        return []
+    max_page = max([*by_page.keys(), *table_pages], default=1)
+    pages: list[Page] = []
+    for idx in range(1, max_page + 1):
+        pages.append(
+            Page(
+                paragraphs=by_page.get(idx, []),
+                has_table=idx in table_pages,
+                has_stamp=False,
+                has_handwriting=False,
+            )
+        )
+    return pages
 
 
 async def parse(file_path: Path) -> ParsedDocument:
@@ -66,7 +102,10 @@ async def parse(file_path: Path) -> ParsedDocument:
             response = await client.post(
                 _PARSE_URL,
                 files={"document": (file_path.name, file_bytes, "application/pdf")},
-                data={"model": "document-parse"},
+                data={
+                    "model": "document-parse",
+                    "output_formats": '["text"]',
+                },
             )
             if response.status_code >= 500:
                 try:

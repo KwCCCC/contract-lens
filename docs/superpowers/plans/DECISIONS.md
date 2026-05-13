@@ -1889,3 +1889,31 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-33 demo-baseline = mocked e2e + 모바일 반응형 까지 완성
   - Tier 2 라이브 + 실 backend 연결 = T-S3/T-S4 staging
   - SamplesSection 모바일 친화
+
+## D-84  T-S1 진행 중 발견 — Upstage API 4개 (Parse/Classify/Extract/Solar) 응답 schema drift + cost_events 누락 (Tier 2)
+
+- date: 2026-05-13
+- task: T-S1-prebake-real-upstage (staging 진행 중)
+- spec_refs: [spec-1 §9, spec-15 §3.6, spec-14 §5.1 (per_api_stats)]
+- 충돌:
+  - (1) Document Classification: `multipart files + categories` 폐기 → JSON body (`model=document-classify`, `messages.image_url.url=data:application/pdf;base64,...`, `response_format=json_schema(oneOf)`). 응답 형식도 `choices[0].message.content`
+  - (2) Information Extraction: 동일 패턴. `model=information-extract`, JSON body, base64 image_url, `response_format.json_schema.schema = {type: object, properties}`. 응답 = `choices[0].message.content` JSON string
+  - (3) Document Parse: 응답 최상위 `pages[].paragraphs[]` 폐기 → `elements[]` 배열 (각 element = `{category, content: {html, markdown, text}, page}`). 또 `output_formats=["text"]` 명시 안 하면 `content.text` 비어있고 html 만 채워짐
+  - (4) Solar Pro 3 모델 ID: `solar-pro-3` 폐기 → `solar-pro3` (하이픈 없음). `solar-pro2` 도 동일 (`solar-pro-2` 아님)
+  - (5) Solar `response_format=json_object` 모드는 출력 strict 보장 못 함. partial 결과 (`commentary`/`comparisons.stat`/`highlights` 누락 빈도 ≥30%) 가 prebake 시 관측. tolerate 필요
+  - (6) parse/classify/extract 가 `_upstage_call` 우회 (직접 httpx.AsyncClient 사용) → cost_events row 적재 누락. admin per_api_stats DoD 미충족
+- 결정 (Tier 2):
+  - production 코드 (upstage/parse.py, classify.py, extract.py, services/comparison.py) 신 schema 로 리팩토링 — Mode B 실 흐름 정합
+  - Solar partial output 은 `SolarComparisonOutput.@model_validator(mode='before')` + `SolarComparisons.@model_validator(mode='before')` 로 missing field 기본값 채움 (comparable=False, severity=green, summary="", cells={relevant:False})
+  - cost_events 누락은 별도 후속 fix sprint (parse/classify/extract 를 `_upstage_call` 경유로 재배선). T-S1 DoD 의 "비용 추적" 항목은 본 staging 사이클에서 미충족 — 시연 전 별도 처리
+- 실행:
+  - backend/src/app/upstage/parse.py — JSON body 는 multipart 유지하되 `output_formats=["text"]` 추가 + `elements[]` 파싱 경로 추가 (legacy `pages[]` 도 지원 = 기존 mock test 호환)
+  - backend/src/app/upstage/classify.py — JSON body + base64 image_url + `response_format.json_schema.oneOf` 전환. `_extract_label` 이 `choices[0].message.content` 와 legacy `label` 둘 다 지원
+  - backend/src/app/upstage/extract.py — JSON body + base64 image_url + json_schema. `_parse_response` 가 `choices[0].message.content` JSON string 디코딩 또는 legacy `fields` 지원
+  - backend/src/app/services/comparison.py — `model="solar-pro3"` 으로 rename + Solar partial output tolerance validator
+  - tests/fixtures/upstage_stub.py 와 tests/upstage/test_classify.py 의 mock response 도 신 schema 로 동기화
+- 영향:
+  - T-S1 sample 3건 실 호출 1 cycle PASS (3 reports row 적재, PII 마스킹 OK)
+  - 본 chain default mock test (453 건) 통과
+  - Mode B 실 흐름 = production frontend → backend → Upstage 연결 시 정상 동작 가능
+  - cost_events / per_api_stats DoD 항목은 T-S1 staging 사이클에서 미충족. 별도 follow-up

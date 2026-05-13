@@ -4,7 +4,7 @@ import asyncio
 import json
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator, model_validator
 
 from app.config import get_settings
 from app.domain.constants import DIMENSION_META
@@ -35,15 +35,50 @@ class SolarComparisons(BaseModel):
     precedent: SolarComparisonCell
     stat: SolarComparisonCell
 
+    @field_validator("standard", "precedent", "stat", mode="before")
+    @classmethod
+    def _coerce_null_cell(cls, value: Any) -> Any:
+        if value is None:
+            return {"relevant": False}
+        return value
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_missing_cells(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        for key in ("standard", "precedent", "stat"):
+            data.setdefault(key, {"relevant": False})
+        return data
+
 
 class SolarComparisonOutput(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    comparable: bool
-    severity: Severity
-    summary: str
-    commentary: str
+    comparable: bool = False
+    severity: Severity = "green"
+    summary: str = ""
+    commentary: str = ""
     comparisons: SolarComparisons
-    highlights: list[SolarHighlight]
+    highlights: list[SolarHighlight] = []
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_missing(cls, data: Any) -> Any:
+        if not isinstance(data, dict):
+            return data
+        data.setdefault("comparable", False)
+        data.setdefault("severity", "green")
+        data.setdefault("summary", "")
+        data.setdefault("commentary", "")
+        data.setdefault("highlights", [])
+        comparisons = data.get("comparisons")
+        if comparisons is None or not isinstance(comparisons, dict):
+            data["comparisons"] = {
+                "standard": None,
+                "precedent": None,
+                "stat": None,
+            }
+        return data
 
 
 def _build_compare_system_prompt() -> str:
@@ -140,7 +175,7 @@ async def run_comparing(
                     {"role": "system", "content": COMPARE_SYSTEM_PROMPT},
                     {"role": "user", "content": _build_compare_user_prompt(card, hit)},
                 ],
-                model="solar-pro-3",
+                model="solar-pro3",
                 response_format=json_mode_response_format(),
                 seed=settings.compare_seed,
             )

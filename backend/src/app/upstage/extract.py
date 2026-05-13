@@ -1,3 +1,4 @@
+import base64
 import json
 from pathlib import Path
 from typing import Any
@@ -12,8 +13,9 @@ from app.upstage.errors import UpstageSchemaMismatch
 _transport: httpx.AsyncBaseTransport | None = None
 
 _EXTRACT_URL = "/v1/information-extraction"
-_TIMEOUT_SEC = 30.0
+_TIMEOUT_SEC = 120.0
 _MAX_ATTEMPTS = 2
+_MODEL = "information-extract"
 
 
 class ExtractedFields(BaseModel):
@@ -21,17 +23,61 @@ class ExtractedFields(BaseModel):
     raw: dict[str, Any] = Field(default_factory=dict)
 
 
+def _build_request_body(file_path: Path, schema: dict[str, Any]) -> dict[str, Any]:
+    pdf_b64 = base64.b64encode(file_path.read_bytes()).decode("ascii")
+    return {
+        "model": _MODEL,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:application/octet-stream;base64,{pdf_b64}"
+                        },
+                    }
+                ],
+            }
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "extract",
+                "schema": schema,
+            },
+        },
+    }
+
+
 def _parse_response(payload: dict[str, Any]) -> ExtractedFields:
     fields = payload.get("fields")
-    if not isinstance(fields, dict):
-        raise UpstageSchemaMismatch("Information Extract 응답에 fields 객체가 없습니다")
-    return ExtractedFields(fields=fields, raw=payload)
+    if isinstance(fields, dict):
+        return ExtractedFields(fields=fields, raw=payload)
+    choices = payload.get("choices")
+    if isinstance(choices, list) and choices:
+        message = choices[0].get("message") if isinstance(choices[0], dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if isinstance(content, str):
+            try:
+                parsed = json.loads(content)
+            except json.JSONDecodeError as e:
+                raise UpstageSchemaMismatch(
+                    "Information Extract content JSON 디코딩 실패"
+                ) from e
+            if isinstance(parsed, dict):
+                return ExtractedFields(fields=parsed, raw=payload)
+    raise UpstageSchemaMismatch("Information Extract 응답에 fields 객체가 없습니다")
 
 
 async def extract(file_path: Path, schema: dict[str, Any]) -> ExtractedFields:
     settings = get_settings()
     sem = SEMAPHORE_TABLE["extract"]
-    headers = {"Authorization": f"Bearer {settings.upstage_api_key}"}
+    headers = {
+        "Authorization": f"Bearer {settings.upstage_api_key}",
+        "Content-Type": "application/json",
+    }
+    body = _build_request_body(file_path, schema)
     last_error: httpx.HTTPStatusError | None = None
 
     async with (
@@ -44,12 +90,7 @@ async def extract(file_path: Path, schema: dict[str, Any]) -> ExtractedFields:
         ) as client,
     ):
         for attempt in range(1, _MAX_ATTEMPTS + 1):
-            file_bytes = file_path.read_bytes()
-            response = await client.post(
-                _EXTRACT_URL,
-                files={"document": (file_path.name, file_bytes, "application/pdf")},
-                data={"schema": json.dumps(schema)},
-            )
+            response = await client.post(_EXTRACT_URL, json=body)
             if response.status_code >= 500:
                 try:
                     response.raise_for_status()

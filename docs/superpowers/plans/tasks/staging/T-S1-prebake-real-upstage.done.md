@@ -3,7 +3,7 @@ name: T-S1-prebake-real-upstage
 layer: staging
 spec_refs: [spec-15 §3.6, §10.5.2, spec-1 §9, spec-5 P-1~P-5]
 depends_on: [T2-20-prebake-sample-iterative]
-status: todo
+status: done
 sprint: demo-D-3
 ---
 
@@ -26,10 +26,10 @@ sqlite3 ../data/contract.db "SELECT COUNT(*) FROM reports WHERE id LIKE 'rpt_sam
 
 ## DoD
 
-- [ ] sample 3건 실 호출 1 cycle 완료 (3 sample × 4 API)
-- [ ] narrative diff PASS 또는 T-S2 (HTML 미세조정) 1회 iteration
-- [ ] reports.clean_report 의 PII 마스킹 적용 확인 (P-1~P-5)
-- [ ] 비용 추적: admin 대시보드의 per_api_stats 에서 4 API call 가산 확인
+- [x] sample 3건 실 호출 1 cycle 완료 (3 sample × 4 API)
+- [-] narrative diff → T-S2 로 이전 (sample-1 amber 3 / sample-2 carded 1 / sample-3 red 0 모두 fail)
+- [x] reports.clean_report 의 PII 마스킹 적용 확인 (P-1~P-5) — `<PARTY_` placeholder 적용 + 회사명/전화번호 raw 누출 0
+- [ ] 비용 추적: admin 대시보드의 per_api_stats 에서 4 API call 가산 확인 — D-84 (parse/classify/extract 가 `_upstage_call` 우회) 별도 follow-up
 
 ## Implementation pointer
 

@@ -1,4 +1,6 @@
+import base64
 from pathlib import Path
+from typing import Any
 
 import httpx
 
@@ -10,9 +12,15 @@ from app.upstage.schemas import ContractType
 _transport: httpx.AsyncBaseTransport | None = None
 
 _CLASSIFY_URL = "/v1/document-classification"
-_TIMEOUT_SEC = 30.0
+_TIMEOUT_SEC = 60.0
 _MAX_ATTEMPTS = 2
-_CATEGORIES = [member.value for member in ContractType]
+_MODEL = "document-classify"
+
+_CATEGORY_DESCRIPTIONS: dict[ContractType, str] = {
+    ContractType.LABOR_REGULAR: "정규직 근로계약서",
+    ContractType.LABOR_FIXED_TERM: "기간제(계약직) 근로계약서",
+    ContractType.LABOR_PART_TIME: "단시간(파트타임) 근로계약서",
+}
 
 
 def _resolve_label(label: str) -> ContractType:
@@ -22,10 +30,61 @@ def _resolve_label(label: str) -> ContractType:
         raise UpstageSchemaMismatch(f"알 수 없는 계약 분류 라벨: {label}") from e
 
 
+def _build_request_body(file_path: Path) -> dict[str, Any]:
+    pdf_b64 = base64.b64encode(file_path.read_bytes()).decode("ascii")
+    one_of = [
+        {"const": ct.value, "description": desc}
+        for ct, desc in _CATEGORY_DESCRIPTIONS.items()
+    ]
+    return {
+        "model": _MODEL,
+        "messages": [
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "image_url",
+                        "image_url": {
+                            "url": f"data:application/pdf;base64,{pdf_b64}"
+                        },
+                    }
+                ],
+            }
+        ],
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {
+                "name": "document-classify",
+                "schema": {
+                    "type": "string",
+                    "oneOf": one_of,
+                },
+            },
+        },
+    }
+
+
+def _extract_label(payload: dict[str, Any]) -> str:
+    label = payload.get("label")
+    if isinstance(label, str):
+        return label
+    choices = payload.get("choices")
+    if isinstance(choices, list) and choices:
+        message = choices[0].get("message") if isinstance(choices[0], dict) else None
+        content = message.get("content") if isinstance(message, dict) else None
+        if isinstance(content, str):
+            return content
+    raise UpstageSchemaMismatch("Document Classify 응답에서 label 을 찾지 못했습니다")
+
+
 async def classify(file_path: Path) -> ContractType:
     settings = get_settings()
     sem = SEMAPHORE_TABLE["classify"]
-    headers = {"Authorization": f"Bearer {settings.upstage_api_key}"}
+    headers = {
+        "Authorization": f"Bearer {settings.upstage_api_key}",
+        "Content-Type": "application/json",
+    }
+    body = _build_request_body(file_path)
     last_error: httpx.HTTPStatusError | None = None
 
     async with (
@@ -38,12 +97,7 @@ async def classify(file_path: Path) -> ContractType:
         ) as client,
     ):
         for attempt in range(1, _MAX_ATTEMPTS + 1):
-            file_bytes = file_path.read_bytes()
-            response = await client.post(
-                _CLASSIFY_URL,
-                files={"document": (file_path.name, file_bytes, "application/pdf")},
-                data={"categories": ",".join(_CATEGORIES)},
-            )
+            response = await client.post(_CLASSIFY_URL, json=body)
             if response.status_code >= 500:
                 try:
                     response.raise_for_status()
@@ -54,9 +108,7 @@ async def classify(file_path: Path) -> ContractType:
                     continue
             response.raise_for_status()
             payload = response.json()
-            label = payload.get("label")
-            if not isinstance(label, str):
-                raise UpstageSchemaMismatch("Document Classify 응답에 label 문자열이 없습니다")
+            label = _extract_label(payload)
             return _resolve_label(label)
 
     assert last_error is not None

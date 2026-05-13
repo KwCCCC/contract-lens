@@ -17,7 +17,10 @@ async def test_classify_returns_contract_type(
     sample.write_bytes(b"%PDF stub")
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"label": "labor_regular", "confidence": 0.92})
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "labor_regular"}}]},
+        )
 
     monkeypatch.setattr(classify_module, "_transport", httpx.MockTransport(handler))
     result = await classify(sample)
@@ -31,7 +34,10 @@ async def test_classify_unknown_label_raises(
     sample.write_bytes(b"%PDF stub")
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"label": "unknown_xyz", "confidence": 0.5})
+        return httpx.Response(
+            200,
+            json={"choices": [{"message": {"content": "unknown_xyz"}}]},
+        )
 
     monkeypatch.setattr(classify_module, "_transport", httpx.MockTransport(handler))
     with pytest.raises(UpstageSchemaMismatch):
@@ -51,7 +57,7 @@ async def test_classify_missing_label_raises(
     sample.write_bytes(b"%PDF stub")
 
     def handler(request: httpx.Request) -> httpx.Response:
-        return httpx.Response(200, json={"confidence": 0.5})
+        return httpx.Response(200, json={"choices": [{"message": {"role": "assistant"}}]})
 
     monkeypatch.setattr(classify_module, "_transport", httpx.MockTransport(handler))
     with pytest.raises(UpstageSchemaMismatch):

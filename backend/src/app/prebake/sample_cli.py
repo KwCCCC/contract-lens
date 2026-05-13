@@ -11,6 +11,7 @@ D-82: 본 chain 의 default 는 mocked Upstage. 실 호출 (--no-mock) 은 시�
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import sys
 from collections.abc import Iterable
@@ -32,11 +33,20 @@ from app.api.schemas.report import (
     StandardCell,
     StatCell,
 )
+from app.chroma_init import (
+    init_collections,
+    load_chroma_collections,
+    verify_collections,
+)
+from app.config import get_settings
 from app.db import engine, init_db
 from app.models.report import Report
 from app.models.sample import Sample
 from app.prebake.narrative_diff import DiffResult, compute_diff, format_diff_table
 from app.prebake.redact import redact_report
+from app.services.analyze import analyze_to_clean_report
+from app.services.retrieval import ChromaCollections
+from app.services.retrieval.bm25_index import Bm25Indexes, build_bm25_indexes
 
 REPO_ROOT = Path(__file__).resolve().parents[4]
 SAMPLES_YAML = REPO_ROOT / "backend" / "seed" / "samples.yaml"
@@ -219,6 +229,22 @@ def _process_sample_mock(
     return compute_diff(sid, actual)
 
 
+_REAL_BM25: Bm25Indexes | None = None
+_REAL_CHROMA: ChromaCollections | None = None
+
+
+def _get_real_deps() -> tuple[Bm25Indexes, ChromaCollections]:
+    global _REAL_BM25, _REAL_CHROMA
+    if _REAL_BM25 is None:
+        _REAL_BM25 = build_bm25_indexes()
+    if _REAL_CHROMA is None:
+        chroma_path = get_settings().chroma_path
+        init_collections(chroma_path)
+        verify_collections(chroma_path)
+        _REAL_CHROMA = load_chroma_collections(chroma_path)
+    return _REAL_BM25, _REAL_CHROMA
+
+
 def _process_sample_real(
     session: Session, sample: dict[str, Any], *, rerun_only: bool
 ) -> DiffResult:
@@ -226,9 +252,30 @@ def _process_sample_real(
 
     본 chain 의 default scope 밖. CLI 에서 --no-mock 시에만 호출.
     """
-    raise NotImplementedError(
-        "--no-mock = staging T-S1 (시연 D-3 매뉴얼 실행 단계). D-82 결정 참조."
-    )
+    sid = str(sample["id"])
+    report_id = str(sample["prebaked_report_id"])
+    if rerun_only and _report_exists(session, report_id):
+        existing = session.exec(select(Report).where(Report.id == report_id)).first()
+        assert existing is not None
+        actual = json.loads(existing.clean_report)
+        return compute_diff(sid, actual)
+
+    pdf_rel = sample.get("pdf_path")
+    if not pdf_rel:
+        raise ValueError(f"sample {sid} missing pdf_path in samples.yaml")
+    pdf_path = REPO_ROOT / pdf_rel
+    if not pdf_path.exists():
+        raise FileNotFoundError(f"sample PDF not found: {pdf_path}")
+
+    bm25, chroma = _get_real_deps()
+    result = asyncio.run(analyze_to_clean_report(pdf_path, bm25, chroma))
+    report = result.report.model_copy(update={"id": report_id})
+    raw_json = report.model_dump_json()
+    party_strings = [v for v in result.parties.values() if v]
+    redacted_json = redact_report(raw_json, party_strings)
+    _upsert_report(session, report_id, redacted_json)
+    actual = json.loads(redacted_json)
+    return compute_diff(sid, actual)
 
 
 def main(argv: list[str] | None = None) -> int:

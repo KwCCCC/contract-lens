@@ -96,7 +96,7 @@ async def test_run_comparing_passes_json_response_format(
     await run_comparing([_card()], [_hits_with_standard()])
 
     assert captured["response_format"] == {"type": "json_object"}
-    assert captured["model"] == "solar-pro-3"
+    assert captured["model"] == "solar-pro3"
 
 
 async def test_run_comparing_empty_cards_returns_empty(

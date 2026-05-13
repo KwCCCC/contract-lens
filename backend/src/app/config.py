@@ -17,8 +17,8 @@ class Settings(BaseSettings):
     lawsearch_api_key: str
     libreoffice_path: str
 
-    database_url: str = "sqlite:///data/contract.db"
-    chroma_path: str = "data/chroma"
+    database_url: str = "sqlite:///../data/contract.db"
+    chroma_path: str = "../data/chroma"
     cors_allowed_origins: str = "http://localhost:5173"
     api_base_prefix: str = "/api/v1"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"

@@ -15,6 +15,7 @@ data/contract.db-wal
 data/contract.db-shm
 data/chroma/
 data/data
+backend/data/
 
 dist/
 build/

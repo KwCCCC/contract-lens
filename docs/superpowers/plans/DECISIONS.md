@@ -161,3 +161,16 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - `backend/src/app/api/endpoints/config.py` 의 `ConfigResponse` 4 필드 = task body
   - spec-10 §8.1 / §12.1 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
   - 후속 T3-12 (samples list) / Layer 4 (frontend upload guard) 가 `allowed_extensions` 참조
+
+## D-13  Alembic 0001 의 jobstage enum patch (D-09 후속 SSOT 정렬)
+
+- date: 2026-05-13
+- task: T0-09-app-factory (회귀 fix)
+- spec_refs: [spec-3 §6, spec-10 §5.1.1]
+- 결정: D-09 가 `JobStage` enum 을 `ERROR` 제거 + `VALIDATE_POST_CONVERSION` 추가로 patch 했으나 Alembic 0001 의 `current_stage` 열은 outdated enum 멤버 (`ERROR` 포함, `VALIDATE_POST_CONVERSION` 없음) 로 남음 → `tests/test_migrations.py::test_alembic_check_no_drift` 가 항상 실패. 본 controller 가 0001 직접 patch (`current_stage` enum 멤버 10종 = `JobStage` 와 정렬). 정합 회복.
+  - D-09 본문 "(Alembic 0001 미작성 + DB 영속 없으니 main 직접 patch 안전)" 의 안전성 가정 그대로 적용 (DB 영속 없음, fresh init 으로 충분).
+  - `backend/data/` 가 lifespan startup 시 cwd-relative 로 생성되어 의도치 않게 git tracking 된 것도 함께 정리: `settings.database_url` / `chroma_path` default 를 `../data/...` 로 변경 (cd backend 후 uvicorn 기준 root data 가리킴) + `.gitignore` 에 `backend/data/` 추가 + `git rm --cached backend/data`.
+- 영향:
+  - `tests/test_migrations.py` 회귀 해소 (`80 passed`)
+  - spec-3 §6 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+  - 후속 alembic migration 작성 시 본 0001 enum 멤버 = 10 stage (= `JobStage`) 가 baseline

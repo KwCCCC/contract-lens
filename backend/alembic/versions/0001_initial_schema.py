@@ -41,7 +41,7 @@ def upgrade() -> None:
     sa.Column('id', sqlmodel.sql.sqltypes.AutoString(), nullable=False),
     sa.Column('sha256', sqlmodel.sql.sqltypes.AutoString(), nullable=True),
     sa.Column('status', sa.Enum('QUEUED', 'RUNNING', 'DONE', 'FAILED', 'CANCELLED', name='jobstatus'), nullable=False),
-    sa.Column('current_stage', sa.Enum('QUEUED', 'FORMAT_CONVERSION', 'PARSING', 'EXTRACTING', 'CLASSIFYING', 'RETRIEVING', 'COMPARING', 'ASSEMBLING', 'DONE', 'ERROR', name='jobstage'), nullable=False),
+    sa.Column('current_stage', sa.Enum('QUEUED', 'FORMAT_CONVERSION', 'VALIDATE_POST_CONVERSION', 'PARSING', 'EXTRACTING', 'CLASSIFYING', 'RETRIEVING', 'COMPARING', 'ASSEMBLING', 'DONE', name='jobstage'), nullable=False),
     sa.Column('current_stage_started_at', sa.DateTime(), nullable=False),
     sa.Column('opt_in', sa.Boolean(), nullable=True),
     sa.Column('consent_acknowledged_at', sa.DateTime(), nullable=False),

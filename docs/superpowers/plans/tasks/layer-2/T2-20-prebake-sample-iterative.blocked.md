@@ -89,3 +89,7 @@ def test_max_3_iterations_then_fail(monkeypatch, seeded_db, sample_pdfs_misalign
 - samples 테이블 (T0-08) 의 row 가 sample 입력 source — `prebaked_report_id` 가 NULL 이면 prebake 대상
 - narrative diff = §10.5 매트릭스 (carded_clauses, summary keyword, risk_summary.total_clauses) 와 실 출력 비교
 - 불일치 시 stderr 에 매트릭스 vs 실값 표 + exit 1
+
+## Block reason (worker=controller-direct, 2026-05-13T12:00:49Z)
+
+Tier 3 충돌 5건 — 사용자 결정 필요. (1) Sample 식별자 SSOT 충돌: spec-15 §10.1 = sample_01/02/03 vs T1-25 HTML = sample-1-normal/2-warn/3-violation vs task body = sample-1-normal/2-caution/3-illegal. 현재 backend/seed/samples.yaml = sample_NN (spec-15 정합) 이나 HTML 파일명 = sample-N-NAME (T1-25 정합) 양립. D-04 spec-우선이면 spec-15 채택 + HTML rename + samples.yaml html_path 갱신 필요. (2) build_samples.py 미존재: spec-15 §10.4 가 Playwright headless Chromium 으로 HTML→PDF 변환 명시. backend/seed/sample_pdfs/ 비어있음. 실 PDF 는 data/seeds/samples/sources/sample-N-NAME.pdf 위치 (출처/시점 불명). 재배치+rename+build 도구 작성 필요. (3) T2-20 task body Files 경로 (docs/samples/) 가 실제 (backend/seed/samples/) 와 불일치. (4) samples DB 테이블 seed 코드 부재: samples.yaml → DB 적재 코드 없음. T0-08 chroma-init 이 yaml seed 안 함. seed CLI 확장 필요. (5) G-2 실 Upstage 호출 필수 = 실 비용 발생 (3 sample × 4 API 단계 × ≤3 iteration). 사용자 명시 승인 + 결정 (sample 네이밍 SSOT / PDF rebuild 정책) 후 진행. 우선 L4 진입.

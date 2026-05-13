@@ -1729,3 +1729,21 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - router.test.tsx 의 'page-report' testid 검증 통과 유지
   - DisclaimerFooter + ReportPageSkeleton 시각은 T4-33 demo-polish
 
+## D-77  T4-22 admin-auth = spec-14 D-3 SSOT (sessionStorage admin_token + X-Admin-Token 헤더 + 401 reset + custom event)
+
+- date: 2026-05-13
+- task: T4-22-admin-auth
+- spec_refs: [spec-14 D-3, spec-14 §5]
+- 충돌:
+  - (1) 파일 위치: task body = `features/admin/` 영역 / spec-14 명시 미상세 / 채택 task body (D-66/D-67 일관 features 영역)
+  - (2) 401 reset 이벤트 dispatch: task body = `window.dispatchEvent(new Event('admin-auth-reset'))` / spec 미명시. 채택 = task body — listener 분리 패턴 안정
+  - (3) adminFetch 의 401 처리: spec-14 §5 = "401 → 토큰 폐기 + 입력 화면". 본 task = adminFetch 가 sessionStorage 제거 + dispatchEvent + throw ProblemError
+- 결정: spec-14 D-3 SSOT 채택. 파일 = `src/features/admin/{AdminAuthGate,adminFetch}.ts(x)`. 토큰 저장 = sessionStorage, 401 reset = custom event 'admin-auth-reset'.
+- 실행:
+  - `frontend/src/features/admin/adminFetch.ts` = `async function adminFetch<T>(path: string, init?: RequestInit): Promise<T>`. headers 에 X-Admin-Token 부착 + 401 시 sessionStorage.removeItem + dispatchEvent + throw
+  - `frontend/src/features/admin/AdminAuthGate.tsx` = `{children}` props. useState(() => sessionStorage.getItem). 토큰 없으면 TokenForm, 있으면 children. window addEventListener 'admin-auth-reset' → setToken(null)
+  - `frontend/src/features/admin/__tests__/AdminAuthGate.test.tsx` = 4 test
+- 영향:
+  - T4-23 admin-kpi + T4-24 ~ T4-26 모든 admin polling 이 adminFetch 사용
+  - T4-27 admin-page = AdminAuthGate(children=AdminPageBody)
+

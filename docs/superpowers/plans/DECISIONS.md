@@ -1405,3 +1405,23 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-20 analyze-page = StageProgress 마운트 + onCancel = useAnalyze.cancel 연결
   - icon = lucide-react (frontend 기존 deps 에 존재, 0.468.0)
 
+## D-65  T4-10 item-drilldown = spec-13 §9.3 SSOT (T4-09 흡수, 별도 파일/별 API 폐기)
+
+- date: 2026-05-13
+- task: T4-10-item-drilldown
+- spec_refs: [spec-13 §9.3, spec-13 D-4-ε, spec-7/8 retrieving emission]
+- 충돌:
+  - (1) 파일 위치: task body = `frontend/src/features/stage/ItemDrilldown.tsx` 별도 파일 / spec-13 §9.3 + D-64 = `frontend/src/features/analyze/StageProgress.tsx` 안 inline 함수 (StageRow/ItemDrilldown/Header/Footer 모두 동일 파일). D-64 의 'sub-component 분리 X' 결정과 1:1
+  - (2) Props shape: task body = `{ clauses: Array<{id, done}>, totalItems: number }` / spec-13 §9.3 SSOT = `{ progress: AnalyzeState extends { progress: infer P } ? P : never }` (ProgressItem[] 단일, totalItems 는 부모 StageRow 의 `state.itemsTotal` 로 표시). source = D-4-ε useTierOneFakeStream 의 dispatch(ProgressItem[]) + spec-7/8 backend SSE 의 ProgressItem 동일 shape
+  - (3) 표시 룰: task body = "직전 3건 done + 현재 1건 running" / spec-13 §9.3 = "직전 1건 done (recentDone) + 현재 1건 running" (filter done.slice(-1)[0] + findLast running). 사람 인지 모드 = spec 의 1+1 채택 (3+1 은 spec scope 외 확장)
+  - (4) 빈 상태: task body = "검색 준비" placeholder text / spec-13 §9.3 = `if (progress.length === 0) return null` (StageRow level 에서 항상 stage label + items count 표시되므로 placeholder 불필요). spec SSOT 채택
+  - (5) totalItems / overflow guard: task body = `if (totalItems === 0) return <Placeholder />` + `done > totalItems` 방어 / spec-13 §9.3 = guard 없음 (itemsTotal 은 StageRow 가 표시, ItemDrilldown 은 progress 배열만 본다). dispatch source (D-4-ε / backend SSE) 가 done 1건 + running 1건 invariant 보장
+  - (6) data-testid: task body = `item-done` / `item-running` 개별 row / spec-13 §9.3 미정의. 채택 = D-64 의 implementation 그대로 `data-testid="item-drilldown"` (외부 ul) — 개별 row testid 는 추가 비용 대비 가치 없음 (E2E 는 textContent 로 충분)
+- 결정: spec-13 §9.3 SSOT 완전 채택 (D-04 spec 우선 + D-19 별칭 회피 + D-64 inline 결정 일관). 별도 파일 미생성, props/표시/empty/guard 모두 spec 본문 그대로. T4-10 의 본체 구현은 T4-09 (D-64) 의 StageProgress.tsx:138-171 에 이미 완료된 ItemDrilldown inline 함수가 흡수.
+- 실행:
+  - 신규 파일 생성 없음. `frontend/src/features/analyze/StageProgress.tsx` 의 ItemDrilldown (138-171) 이 spec-13 §9.3 의 props/findLast running/recent done/return null/`data-testid="item-drilldown"` 1:1 구현
+  - T4-09 의 test 가 retrieving 분기 + ProgressItem dispatch 시 동작을 간접 보강. retrieving stage 의 recentDone/running 단일 row 확인은 T4-28~32 e2e 시 textContent("검색 완료" / "Rerank 중") 로 보강 예정
+- 영향:
+  - T4-11~ 후속 task 영향 없음 (ItemDrilldown 은 StageProgress 의 closed sub-view)
+  - T4-28~32 e2e (Tier 1 fake stream 시 retrieving 의 item label 표시) 는 textContent 기반으로 작성
+

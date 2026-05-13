@@ -1067,3 +1067,22 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - task: T3-11-get-reports
 - spec_refs: [spec-10 §7.1]
 - 결정: spec-10 §7.1 본문 SSOT. `session.get(Report, report_id)` → None 404 / 200 ReportResponse.model_validate_json(row.clean_report)
+
+## D-50  T3-07 SSE handler = spec-10 §4/§5.3 SSOT (single catch-up event), task body 다중 stage replay 폐기
+
+- date: 2026-05-13
+- task: T3-07-sse-handler
+- spec_refs: [spec-10 §4, spec-10 §5.3, spec-8 §3.2]
+- 충돌:
+  - task body acceptance test = `seeded_running_job` 의 이전 stage (parsing, classifying) 가 catch-up 으로 모두 replay 되어야 함을 가정 (가상의 StageEventStore)
+  - spec-10 §5.3 _build_catchup_event = 현재 Job snapshot 으로부터 *1개* event 만 발생 (`status` + `current_stage` 기준)
+  - 실제 codebase = 별도 stage_event 테이블 없음, Job 컬럼 (last_event_seq, current_stage, current_stage_started_at) 만 존재
+- 결정: spec §5.3 SSOT 채택. catch-up = 단일 event. task body 의 다중 replay 가정 폐기
+- 실행:
+  - `app/sse/handler.stream_events` = pre-router 404 → subscribe → snapshot 으로 1개 catch-up event yield → terminal 이면 즉시 return → 아니면 queue.get loop (seq dedupe + EOF sentinel + terminal type break)
+  - `_build_catchup_event(job, report, opt_in_entry)` = §5.3 6-row matrix (queued/running/failed/cancelled/done+report/done+optin/done+gone)
+  - test 6종 = unknown 404 / catch-up running stage / terminal done immediate / live event seq dedupe / done via optin restore / failed error event
+  - test 는 EventSourceResponse 의 httpx ASGI hang 회피 차원에서 handler 의 body_iterator 를 직접 drain (timeout 기반)
+- 영향:
+  - clean-up 의무 = T3-23 wiring 시 SsePublisher singleton 부착 + run_pipeline 이 publisher.publish 호출하는지 확인
+  - frontend 영향 X — catch-up 1개 → live event 이어받기 동일

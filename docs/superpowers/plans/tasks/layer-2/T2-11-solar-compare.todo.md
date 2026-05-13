@@ -2,7 +2,7 @@
 name: T2-11-solar-compare
 layer: 2
 spec_refs: [spec-9 D-3, spec-9 §7.5]
-depends_on: [T1-09-solar-chat]
+depends_on: [T1-09-upstage-chat]
 status: todo
 ---
 

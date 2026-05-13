@@ -2,7 +2,7 @@
 name: T2-01-report-response-models
 layer: 2
 spec_refs: [spec-10 §7.1, spec-9 D-5]
-depends_on: [T1-16-dimension-meta]
+depends_on: [T1-16-domain-constants]
 status: todo
 ---
 

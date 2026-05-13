@@ -2,7 +2,7 @@
 name: T2-10-hybrid-retrieve
 layer: 2
 spec_refs: [spec-9 D-2, spec-9 §4.5]
-depends_on: [T1-10-upstage-embed, T1-19-retrieval-post, T1-20-bm25-index]
+depends_on: [T1-10-upstage-embed, T1-19-domain-retrieval-post, T1-20-bm25-lifespan]
 status: todo
 ---
 

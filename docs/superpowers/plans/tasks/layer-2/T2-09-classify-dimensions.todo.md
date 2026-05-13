@@ -2,7 +2,7 @@
 name: T2-09-classify-dimensions
 layer: 2
 spec_refs: [spec-9 D-1, spec-9 §7.4]
-depends_on: [T1-09-solar-chat, T1-16-dimension-meta]
+depends_on: [T1-09-upstage-chat, T1-16-domain-constants]
 status: todo
 ---
 

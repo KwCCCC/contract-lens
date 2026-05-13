@@ -297,6 +297,42 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T3-12, T3-18 이 next-task 큐에 정상 진입
   - 후속 chain 에서 claimable 로 잡힘
 
+## D-25  L2/L3/L4 task queue stale L0/L1 dep 명명 일괄 정정
+
+- date: 2026-05-13
+- task: 큐 housekeeping (T4-02 chain 종료 직전)
+- spec_refs: 없음 (task queue artifact)
+- 결정: L2+ task 다수가 L1 task 의 stale 이름을 dep 으로 참조하여 `scripts/next-task.sh` 가 영구 미매칭. D-21 precedent 확장: 정식 done 이름으로 일괄 sed 정정.
+- 매핑 (sed):
+  - `T0-09-lifespan` → `T0-09-app-factory`
+  - `T1-03-restore-walker` → `T1-03-pii-walker`
+  - `T1-09-solar-chat` → `T1-09-upstage-chat`
+  - `T1-14-sha256-stream` → `T1-14-cache-sha`
+  - `T1-16-dimension-meta` → `T1-16-domain-constants`
+  - `T1-19-retrieval-post` → `T1-19-domain-retrieval-post`
+  - `T1-20-bm25-index` → `T1-20-bm25-lifespan`
+- 영향:
+  - 9 task body 의 `depends_on:` 라인 sed 정정
+  - T2-01 외 다수 L2 task 가 next-task 큐에 진입 가능
+  - 별칭 도입 회피 (D-18/D-19 정신)
+
+## D-26  T2-01 ReportResponse 8 클래스 schema = Tier 3 미해결 (spec-10 §7.1 ↔ task body acceptance test 전면 diverge)
+
+- date: 2026-05-13
+- task: T2-01-report-response-models (CLAIM 보류)
+- spec_refs: [spec-10 §7.1, spec-9 §7.1]
+- 충돌: task body 의 acceptance test 가 사용하는 schema 와 spec-10 §7.1 표의 schema 가 *완전히 다른 별개 설계*.
+  - `Mark`: task `{start, end, kind: pii|risk|standard|precedent}` ↔ spec `{text_span, severity: red|amber|green}`
+  - `ClauseMetadata`: task `{severity, comparable, dimensions}` ↔ spec `{has_table, has_stamp, has_handwriting}`
+  - `ClauseCard`: task `{id, title, paragraphs, metadata, comparisons, summary, commentary}` ↔ spec `{id, clause_order, page, dimension_keys, severity, summary, source_text, paragraphs, commentary_text, comparisons, metadata}`
+  - `RiskSummary`: task `{total_clauses, red, amber, green, overall: low|medium|high}` ↔ spec `{level, total_clauses, red_count, amber_count, green_count, score, lawyer_cta}`
+  - `ReportResponse`: task `{contract_type, parties_count, carded_clauses, risk_summary, cards[]}` ↔ spec `{id, created_at, contract_type_label, risk_summary, clauses[]}`
+- 결정 보류: D-04 precedent (task body 우선) vs D-19 정신 (모델 SSOT 우선) 의 충돌 + spec-9 §7.1 가 *내용 SSOT* 라는 spec-10 §7.1 미주 → spec-9 §7.1 까지 검토 후 사용자 결정 필요. controller-direct 자율 범위 밖, Tier 3 격.
+- 영향:
+  - T2-01 진입 전 사용자 결정 필요
+  - 본 chain 종료 (다음 진입 task 가 Tier 3 충돌 → chain stop 룰 준수)
+  - 후속 T2-* 다수가 ReportResponse import 라 본 schema 결정이 critical path
+
 ## D-24  T4-02 AnalyzeState = spec-12 §3.1 (`status` field, 12 정식 status) — task body 의 `kind`/tier1_fake_stream/tier2_* 명명 폐기
 
 - date: 2026-05-13

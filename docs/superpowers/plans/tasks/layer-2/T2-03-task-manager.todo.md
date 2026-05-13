@@ -2,7 +2,7 @@
 name: T2-03-task-manager
 layer: 2
 spec_refs: [spec-8 D-3, spec-14 D-3]
-depends_on: [T0-09-lifespan]
+depends_on: [T0-09-app-factory]
 status: todo
 ---
 

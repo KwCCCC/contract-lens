@@ -2,7 +2,7 @@
 name: T2-17-restore-walker-bind
 layer: 2
 spec_refs: [spec-8 §7.1, spec-10 §6.1]
-depends_on: [T1-03-restore-walker, T2-15-optin-store]
+depends_on: [T1-03-pii-walker, T2-15-optin-store]
 status: todo
 ---
 

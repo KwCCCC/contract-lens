@@ -2,7 +2,7 @@
 name: T2-06-source-detect
 layer: 2
 spec_refs: [spec-8 §5.2]
-depends_on: [T1-14-sha256-stream]
+depends_on: [T1-14-cache-sha]
 status: todo
 ---
 

@@ -2,7 +2,7 @@
 name: T2-08-analyze-core
 layer: 2
 spec_refs: [spec-9 D-5, spec-8 D-1]
-depends_on: [T2-01-report-response-models, T1-06-upstage-parse, T1-07-upstage-extract, T1-08-upstage-classify, T1-09-solar-chat, T1-10-upstage-embed]
+depends_on: [T2-01-report-response-models, T1-06-upstage-parse, T1-07-upstage-extract, T1-08-upstage-classify, T1-09-upstage-chat, T1-10-upstage-embed]
 status: todo
 ---
 

@@ -53,14 +53,20 @@ export function SamplesSection({ samples, isLoading }: Props) {
           업로드 없이 분석 결과를 바로 확인할 수 있습니다. 정확히 어떤 차이를 어떻게 보여주는지 가늠해보세요.
         </p>
       </header>
-      <div className="grid grid-cols-1 md:grid-cols-3 border border-ink-100 bg-white divide-y md:divide-y-0 md:divide-x divide-ink-100">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         {isLoading
           ? Array.from({ length: 3 }).map((_, i) => (
               <SampleCardSkeleton key={i} idx={i} />
             ))
           : samples
               .slice(0, 3)
-              .map((s, i) => <SampleCard key={s.id} sample={s} index={i} />)}
+              .map((s, i) => (
+                <SampleCard
+                  key={s.id}
+                  sample={s}
+                  delay={i === 0 ? 0 : i === 1 ? 120 : 240}
+                />
+              ))}
       </div>
     </section>
   );

@@ -1,51 +1,27 @@
 import { useNavigate } from "react-router-dom";
 
 import type { SampleMeta } from "@/api/queries";
-
-type Severity = "red" | "amber" | "green";
-
-function parseSeverity(sample: SampleMeta): Severity {
-  // 1) risk_summary 텍스트 우선 (운영 데이터는 한국어 안내 문장)
-  if (/변호사|위법|위반|red|high/i.test(sample.risk_summary)) return "red";
-  if (/검토|주의|상이|amber|medium/i.test(sample.risk_summary)) return "amber";
-  if (/안내|부합|정상|green|low/i.test(sample.risk_summary)) return "green";
-
-  // 2) id suffix fallback
-  if (/violation|illegal|high/i.test(sample.id)) return "red";
-  if (/warn|caution|medium/i.test(sample.id)) return "amber";
-  return "green";
-}
-
-const SEVERITY_LABEL: Record<Severity, string> = {
-  red: "위법 의심",
-  amber: "주의",
-  green: "표준 부합",
-};
-
-const SEVERITY_DOT: Record<Severity, string> = {
-  red: "bg-risk-red",
-  amber: "bg-risk-amber",
-  green: "bg-risk-green",
-};
-
-const SEVERITY_TEXT: Record<Severity, string> = {
-  red: "text-risk-red",
-  amber: "text-risk-amber",
-  green: "text-risk-green",
-};
+import { useReveal } from "@/lib/useReveal";
 
 type Props = {
   sample: SampleMeta;
-  index: number;
+  delay?: number;
 };
 
-export function SampleCard({ sample, index }: Props) {
+function extractRiskCount(risk_summary: string): number {
+  const m = risk_summary.match(/(\d+)/);
+  return m?.[1] ? parseInt(m[1], 10) : 0;
+}
+
+export function SampleCard({ sample, delay = 0 }: Props) {
   const navigate = useNavigate();
-  const severity = parseSeverity(sample);
+  const reveal = useReveal<HTMLButtonElement>({ delay });
   const disabled = !sample.prebaked_report_id;
+  const riskN = extractRiskCount(sample.risk_summary);
 
   return (
     <button
+      ref={reveal.ref}
       type="button"
       data-testid={`sample-card-${sample.id}`}
       onClick={() => {
@@ -54,63 +30,28 @@ export function SampleCard({ sample, index }: Props) {
         }
       }}
       disabled={disabled}
-      className="group relative bg-white p-7 sm:p-8 text-left transition-colors hover:bg-paper focus:outline-none focus-visible:bg-paper focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-cta-500 disabled:opacity-50 disabled:cursor-not-allowed"
+      style={reveal.style}
+      data-reveal={reveal["data-reveal"]}
+      className={`${reveal.className} bg-white border border-ink-100 rounded-[14px] px-[22px] py-6 text-left transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-[3px] hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)] hover:border-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-500 disabled:opacity-50 disabled:cursor-not-allowed`}
     >
-      <div className="flex items-center justify-between mb-7">
-        <span className="font-mono text-[10px] tracking-[0.24em] text-ink-300 uppercase">
-          Case · 0{index + 1}
-        </span>
-        <span
-          className={`inline-flex items-center gap-1.5 text-[11px] font-semibold ${SEVERITY_TEXT[severity]}`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${SEVERITY_DOT[severity]}`}
-          />
-          {SEVERITY_LABEL[severity]}
-        </span>
-      </div>
-
-      <h3 className="text-[20px] font-extrabold text-ink-900 leading-snug tracking-[-0.01em] mb-2.5 group-hover:text-cta-700 transition-colors break-keep">
+      <span className="inline-flex items-center gap-1.5 bg-cta-50 text-cta-700 border border-cta-200 rounded-full px-[10px] py-[3px] text-[11px] font-semibold tracking-[0.02em] mb-[14px]">
+        근로계약
+      </span>
+      <h3 className="text-[17px] font-bold tracking-[-0.015em] leading-[1.4] text-ink-900 mb-2 break-keep">
         {sample.title}
       </h3>
-      <p className="text-[13px] text-ink-500 leading-relaxed mb-8 min-h-[2.5rem] break-keep">
+      <p className="text-[13px] text-ink-500 leading-[1.6] mb-5 break-keep">
         {sample.description}
       </p>
-
-      <div className="flex items-end justify-between pt-5 border-t border-ink-100">
-        <div>
-          <div className="font-mono text-[10px] text-ink-300 tracking-widest uppercase">
-            업종
-          </div>
-          <div className="text-[13px] text-ink-700 mt-0.5 font-medium">
-            {sample.industry}
-          </div>
-        </div>
-        <div className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-ink-900 group-hover:gap-2.5 transition-all">
-          리포트 보기
-          <ArrowIcon className="w-3.5 h-3.5" />
-        </div>
+      <div className="flex justify-between items-center pt-[14px] border-t border-ink-100 text-[12px] text-ink-400">
+        <span>{sample.industry}</span>
+        <span className="text-ink-900 font-bold">
+          위험
+          <span className="bg-ink-50 px-2 py-[2px] rounded-[4px] text-[11px] ml-1 font-bold">
+            {riskN}
+          </span>
+        </span>
       </div>
     </button>
-  );
-}
-
-function ArrowIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 14 14"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-      fill="none"
-    >
-      <path
-        d="M2 7h10m0 0-4-4m4 4-4 4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
   );
 }

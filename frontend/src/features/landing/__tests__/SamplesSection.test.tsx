@@ -83,9 +83,21 @@ describe("LandingPage", () => {
     expect(navigateMock).toHaveBeenCalledWith("/report/r1");
   });
 
-  test("risk_summary raw string 표시 ('안내 1-2건' textContent 포함)", () => {
+  test("SampleCard mockup 디자인 — badge '근로계약' + title + description + industry + 위험 pill 숫자", () => {
     useSamplesMock.mockReturnValue({ data: [sampleA], isLoading: false });
     render(wrap(<LandingPage />));
-    expect(screen.getByTestId("sample-card-s1").textContent).toMatch(/안내 1-2건/);
+    const card = screen.getByTestId("sample-card-s1");
+    // badge hardcode
+    expect(card.textContent).toMatch(/근로계약/);
+    // title from sampleA = "표준 임대차계약서 (서울)"
+    expect(card.textContent).toMatch(/표준 임대차계약서/);
+    // description
+    expect(card.textContent).toMatch(/표준조항 일치 샘플/);
+    // industry
+    expect(card.textContent).toMatch(/주거 임대/);
+    // 위험 label
+    expect(card.textContent).toMatch(/위험/);
+    // pill 숫자 = risk_summary "안내 1-2건" 의 첫 숫자 = 1
+    expect(card.textContent).toMatch(/위험\s*1/);
   });
 });

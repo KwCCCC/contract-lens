@@ -3,7 +3,7 @@ name: T1-04-upstage-client
 layer: 1
 spec_refs: [spec-7 §2.1]
 depends_on: [T0-04-settings]
-status: todo
+status: done
 ---
 
 # T1-04 — Upstage httpx client + tenacity + Semaphore + _upstage_call
@@ -65,10 +65,10 @@ async def test_upstage_call_wrapper_signature():
 
 ## DoD
 
-- [ ] G-1: 4 test 통과
-- [ ] G-2: MockTransport stub fixture 로 happy / 4xx / 5xx / timeout 시나리오 단위 test 추가 통과
-- [ ] G-3: mypy strict + ruff clean. `httpx.AsyncClient` / `tenacity.AsyncRetrying` 타입 명시
-- [ ] G-4: spec-7 §2.1 — Semaphore Tier 0 cap 표 (parse=1, extract=2, classify=2, chat=5, embed=1) 1:1 매칭
+- [x] G-1: 4 test 통과
+- [x] G-2: MockTransport stub fixture 로 happy / 4xx / 5xx / timeout 시나리오 단위 test 추가 통과
+- [x] G-3: mypy strict + ruff clean. `httpx.AsyncClient` / `tenacity.AsyncRetrying` 타입 명시
+- [x] G-4: spec-7 §2.1 — Semaphore Tier 0 cap 표 (parse=1, extract=2, classify=2, chat=5, embed=1) 1:1 매칭
 
 ## Implementation pointer
 

@@ -1917,3 +1917,34 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - 본 chain default mock test (453 건) 통과
   - Mode B 실 흐름 = production frontend → backend → Upstage 연결 시 정상 동작 가능
   - cost_events / per_api_stats DoD 항목은 T-S1 staging 사이클에서 미충족. 별도 follow-up
+
+
+## D-85  case-law-fixture-design.md 폐기 + Analyzer B `cited_case` 1건 좁힘 (Tier 2)
+
+- date: 2026-05-14
+- task: grill-me on `docs/superpowers/specs/2026-05-14-case-law-fixture-design.md`
+- spec_refs: [spec-9 §7.1 (comparison cell), spec-12 D-1 (retrieval), 2026-05-14-multiagent-harness-design.md §2.2 / H-7]
+- 충돌:
+  - (1) 본 spec F-1~F-8 의 모든 결정이 기존 코드로 이미 닫혀 있음 — `backend/seed/precedents.json` 55건 (law.go.kr/.or.kr 출처 검증 = `CaseSeed._check_source` 화이트리스트) + `app/domain/seed_schemas.CaseSeed` (id/dimension_key/court/decided_at/case_no/summary/source) + `services/retrieval/_retrieve_one_collection("precedents")` + `services/comparison.SolarComparisonOutput.comparisons.precedent.{relevant,diff_text,reason}` (Solar 가 cell 분석 시점에 동적 생성) + system prompt 톤 규칙 10조 (변호사법 §109 회피).
+  - (2) 본 spec §2 schema 의 11 필수 field (title/keywords/facts/ruling/similarity_anchor/difference_note/disclaimer/curated_at) 는 over-spec — fixture 에 박으면 LLM 이 그대로 베껴 새 cell context 와 무관한 일반론 흐름 + 큐레이션 매몰비용.
+  - (3) 본 spec §3 `lookup_case_law` 신설 = 기존 retrieval pipeline 재발명. 인덱스 두 경로가 생겨 drift 위험.
+  - (4) 본 spec F-3 의 9 dispute_type enum vs `DIMENSION_META` 10 dimension_key 불일치 — wedge 와 무관한 dimension (probation 등) 까지 자동 cover 하는 dimension_key 가 정합.
+  - (5) multiagent-harness spec §2.2 `cited_cases: list[CaseLawCite]  # 0~3건` vs retrieval `_post_precedents()` 가 cell 당 1건만 반환. LLM 한테 1건 줬는데 0~3건 인용 허용 = hallucination 경로 복원.
+- 결정 (Tier 2):
+  - case-law-fixture-design.md 파일 삭제. 본 spec 의 F-1~F-8 모든 결정 폐기.
+  - 판례 데이터 SSOT = `backend/seed/precedents.json` + `app/domain/seed_schemas.CaseSeed` Pydantic. 분류 체계 = `DIMENSION_META` 10 dimension_key 흡수 (F-3 의 9 dispute_type enum 폐기).
+  - Analyzer B 의 lookup_case_law = 신설 X. cell 마다 이미 산출된 `RetrievedHits.precedent` 1건을 Analyzer B prompt 에 inject + SSE `agent_subtask_started(label="lookup_case_law")` / `agent_subtask_done` narrative 만 별도 발행 (시연 narrative 보존, 실 데이터 흐름은 retrieval 그대로).
+  - multiagent-harness spec §2.2 `cited_cases: list[CaseLawCite]  # 0~3건` → `cited_case: CaseLawCite | None` (0~1건) 으로 좁힘. 사유: retrieval 1건 한계 + system prompt 톤 규칙 3 "입력 자료 외 인용 금지" + cell 당 1건 chip 이 시연 narrative 깔끔.
+  - similarity_anchor / difference_note / disclaimer 류 안전 장치는 fixture 메타데이터 X — 이미 `SolarComparisonOutput.comparisons.precedent.{diff_text,reason}` 의 동적 생성 + system prompt 톤 규칙 10조로 닫힘.
+- 실행:
+  - `docs/superpowers/specs/2026-05-14-case-law-fixture-design.md` 삭제
+  - `docs/superpowers/specs/2026-05-14-multiagent-harness-design.md` 4곳 보강:
+    - 위임 섹션 (line 12): case-law-fixture-design.md 참조 → "판례 데이터 SSOT = `backend/seed/precedents.json` + `CaseSeed` (D-85)"
+    - §2.2 Analyzer B 의 "Tool 사용: `lookup_case_law(query, limit)`" → "Tool 사용 X. cell 의 `RetrievedHits.precedent` 1건이 prompt context 로 inject"
+    - §2.2 `cited_cases: list[CaseLawCite]  # 0~3건` → `cited_case: CaseLawCite | None`
+    - H-7 본문 + §5 Acceptance criteria 의 lookup_case_law 표현 보강
+- 영향:
+  - 본 spec 폐기로 신규 fixture file (`backend/data/case_law/fixtures.json`) 생성 작업 0
+  - retrieval 본체 수정 0 — 회귀 검증 (sample-1/2/3 매트릭스) 재실행 불필요
+  - multiagent-harness spec §2.2 의 contract 가 retrieval 1건 한계와 정합
+  - Analyzer B 시점의 SSE narrative wrap 은 retrieval 결과를 broadcast wrapper 함수가 받아 발행 (실 LLM tool call X)

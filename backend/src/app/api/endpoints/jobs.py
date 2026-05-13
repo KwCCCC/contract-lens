@@ -21,7 +21,7 @@ from app.api.schemas.report import ReportResponse
 from app.cache.repository import increment_hit_count, lookup_cache
 from app.models.job import Job, JobStage, JobStatus
 from app.services.opt_in_store import OptInStore
-from app.services.pipeline import SessionFactory, cancel_job, run_pipeline
+from app.services.pipeline import SessionFactory, run_pipeline
 from app.services.retrieval import ChromaCollections
 from app.services.retrieval.bm25_index import Bm25Indexes
 from app.services.source import SourceKind, _detect_source_kind, _stream_and_hash
@@ -129,26 +129,3 @@ async def create_job(
     finally:
         if tmp_path is not None:
             tmp_path.unlink(missing_ok=True)
-
-
-@router.post("/jobs/{job_id}/cancel", status_code=202)
-async def cancel(
-    job_id: str,
-    session_factory: Annotated[SessionFactory, Depends(get_session_factory)],
-    task_manager: Annotated[TaskManager, Depends(get_task_manager)],
-) -> Response:
-    result = await cancel_job(session_factory, task_manager, job_id)
-    if result.status == "not_found":
-        raise problem(
-            404,
-            code=ErrorCode.NOT_FOUND,
-            title="찾을 수 없습니다",
-            detail=f"job_id={job_id}",
-        )
-    if result.status == "conflict":
-        raise problem(
-            409,
-            code=ErrorCode.CONFLICT,
-            title="이미 종료된 분석입니다",
-        )
-    return Response(status_code=202)

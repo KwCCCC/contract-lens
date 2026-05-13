@@ -458,3 +458,38 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - 후속 T2-* (run_pipeline / cancel endpoint / lifespan) 의 호출 site 가 spec signature 정합
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-29  T2-04 SSE pub/sub = spec-8 §3.1 SsePublisher SSOT 채택, `SSEBroker`/consumer-side seq dedup 폐기
+
+- date: 2026-05-13
+- task: T2-04-sse-pubsub (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-8 §3.1, spec-10 §5.3]
+- 충돌: task body acceptance test ↔ spec-8 §3.1 의 정식 SsePublisher 가 다름.
+  - 클래스명: task body `SSEBroker` ↔ spec `SsePublisher`
+  - EOF sentinel: task body `EOF_SENTINEL` (public module export) ↔ spec `_EOF_SENTINEL` (private module-level)
+  - `subscriber_count(job_id)` 메서드: task body 에만 (테스트 helper) — spec 미정의
+  - `close(job_id)` 메서드: spec 에만 (terminal event 후 모든 queue 에 EOF push) — task body 미정의
+  - **broker-side seq dedup**: task body `test_seq_dedup_on_consumer_side` 가 broker 가 seq tracking 하길 기대 ↔ spec 은 broker 는 *pure pub/sub* (dedup 안 함). dedup 은 spec-10 §5.3 SSE GET handler 의 Last-Event-ID 기반 책임
+  - 이벤트 import: task body `StageEnter(event="stage", ...)` (T2-02 D-27 폐기됨) ↔ spec `StageEvent(type="stage", ...)`
+- 결정: **spec-8 §3.1 채택**. 근거:
+  - spec-8 §3.1 본문 코드가 완성형 (`subscribe`/`unsubscribe`/`publish`/`close` + `_EOF_SENTINEL` private) — broker 책임 = pure in-memory pub/sub
+  - dedup 분리: broker dedup 도입은 spec-8 §3.1 + spec-10 §5.3 의 책임 분리 깨짐 (broker 가 stateful 해짐, lifespan singleton 부담 증가)
+  - `subscriber_count` 는 spec 본문에 없으나 test/admin 관측용 helper 로만 추가 — pure read-only, spec 호환
+  - `close(job_id)` 는 spec 에 명시 — task body 누락 보강 필요 (terminal event 후 graceful disconnect 의 SSOT 메커니즘)
+  - D-04 / D-19 / D-26~28 정신 (SSOT 우선)
+- 실행 plan (T2-04 진입 시):
+  - `backend/src/app/sse/pubsub.py` 신규 — `_EOF_SENTINEL = object()` (private) + `SsePublisher` 클래스 (spec §3.1 본문 그대로) + `subscriber_count(job_id) -> int` helper 추가
+  - 4 메서드: `subscribe(job_id) -> asyncio.Queue` / `unsubscribe(job_id, queue)` / `publish(job_id, event: SseEvent)` / `close(job_id)` (모두 async + `self._lock`)
+  - `publish` 의 QueueFull 처리 = spec 본문 그대로 (`_EOF_SENTINEL` put_nowait, logger.warning)
+  - test 5건 rewrite:
+    - `test_subscribe_then_publish_receives`: spec event 클래스 (`StageEvent(type="stage", seq=1, stage=JobStage.PARSING, stage_label="...", started_at=datetime.now(UTC))`) 사용
+    - `test_publish_delivers_twice_no_broker_dedup`: 동일 seq event 2번 publish → consumer 가 2번 받음 (broker dedup 없음 확인. task body 의 `test_seq_dedup_on_consumer_side` 의도 반전 — broker 책임 경계 확인)
+    - `test_queue_full_force_disconnect_via_eof`: `SsePublisher(max_queue=2)` (생성자에 max_queue 파라미터 추가 — spec 본문은 hardcode 128, test 편의 위해 ctor 노출) → overflow 시 `_EOF_SENTINEL` 수신
+    - `test_unsubscribe_cleans_dict`: `subscriber_count("j-4") == 0`
+    - `test_multi_subscriber_fan_out`: 2 queue 동시 수신
+    - `test_close_pushes_eof_to_all`: `close(job_id)` 호출 시 모든 구독자가 EOF 수신 (spec close 메서드 검증 신규)
+  - DoD G-4 변경: `grep -c "^class SsePublisher" pubsub.py == 1` + `close` 메서드 존재 확인
+- 영향:
+  - 후속 T2-13 (stage-events-wrapper) + T2-14 (run-pipeline) + T3-* (SSE GET handler) 가 spec API (`publisher.publish` / `publisher.close`) 호출 정합
+  - 후속 SSE GET handler 가 Last-Event-ID 기반 dedup 책임 (spec-10 §5.3 위임)
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

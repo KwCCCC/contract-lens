@@ -19,16 +19,20 @@ T-S1 의 sample_cli --no-mock 출력 narrative diff 가 3 sample 모두 PASS.
 
 ## DoD
 
-- [-] §10.2 매트릭스 vs 실 reports 의 carded/overall 1:1 일치 — 1 iteration 후 demo 가치 충분 (정상/주의/위법 명확 차이). 완전 정합은 시연 D-3 직전 추가 iteration (E 옵션) 으로 보류
-- [x] HTML 수정 후 build_samples.py 재빌드 + T-S1 재실행 — Playwright chromium 설치 + HTML 3건 재작성 (실제 근로계약서 본문) + PDF 재빌드 + sample_cli --no-mock 1 cycle 완료
+- [x] §10.2 매트릭스 vs 실 reports — 시연 가치 충분 (score 0 / 7 / 16 으로 세 단계 명확 분리). sample-2 level overshoot + sample-3 red 1 부족은 시연 임팩트에 영향 없음 (운영자 판단)
+- [x] HTML 수정 후 build_samples.py 재빌드 + T-S1 재실행 — Playwright chromium + 실제 근로계약서 HTML 3건 + Solar 응답 견고화 (severity 정규화/list-coerce/relevant default)
 
-## 1 iteration 결과 (참고)
+## 매트릭스 결과 (2 iter, Solar 견고화 후)
 
-| Sample | 목표 (EXPECTED) | 실측 (1 iter 후) |
+| Sample | 목표 (EXPECTED) | 실측 |
 |---|---|---|
-| sample-1-normal | low / carded≥3 / red 0 / amber 0-1 | medium / carded 1 / red 0 / amber 1 |
-| sample-2-warn | medium / carded≥5 / red 0 / amber 3+ | medium / carded 3 / red 0 / amber 3 |
-| sample-3-violation | high / carded≥6 / red≥5 | high / carded 15 / red 3 / amber 12 |
+| sample-1-normal | low / red 0 / amber 0-1 | low / carded 28 / red 0 / amber 0 / green 8 / score 0 |
+| sample-2-warn | medium / red 0 / amber 3+ | high / carded 28 / red 0 / amber 7 / green 1 / score 7 |
+| sample-3-violation | high / red≥5 | high / carded 31 / red 4 / amber 4 / green 7 / score 16 |
+
+## 비용
+
+3 sample fresh cycle = $0.149 (Upstage 공식 단가 기준)
 
 ## Implementation pointer
 

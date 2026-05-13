@@ -1106,3 +1106,24 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - lifespan 미발동 환경 (단순 unit test) 에서도 router 호출 가능 (state.* 모두 사전 set)
   - prod 환경에서 lifespan 발동 시 chroma/bm25 init + sweeper task 추가 wire (cleanup teardown 일관)
   - bm25/chroma 가 필요한 endpoint (POST /jobs) 는 lifespan 발동 환경에서만 정상 작동 — 단순 unit test 는 dependency_overrides 또는 manual app.state.bm25/chroma set 으로 대응
+
+## D-52  T3-19 openapi_dump = spec-10 §5.4 SSOT (SseEvent union), single entry app.prebake.openapi_dump
+
+- date: 2026-05-13
+- task: T3-19-openapi-dump
+- spec_refs: [spec-10 §5.4, spec-10 §10.4, spec-10 §11, spec-12 D-4]
+- 충돌:
+  - task body Implementation pointer = `from app.sse.models import StageEvent; schema = StageEvent.model_json_schema()` / 실제 + spec-10 §5.4 SSOT = `from app.sse.events import SseEvent; schema = TypeAdapter(SseEvent).json_schema(...)` (모듈 명 + discriminated union 채택)
+  - task body acceptance test 2 expected paths = `/api/v1/health` / 실제 + spec-10 §11 SSOT = `/healthz` (api/v1 prefix 밖, Railway healthcheck 정합)
+  - spec-10 §5.4 본문 = `backend/scripts/export_sse_schema.py` 별도 script / task body = `app/prebake/openapi_dump.py` 가 openapi.json + sse_schema.json 둘 다 dump
+- 결정:
+  - 1. SSE schema target = spec-10 §5.4 SSOT (`SseEvent` discriminated union, `from app.sse.events import SseEvent`) 채택. task body 의 `StageEvent` 단일 모델 폐기 (acceptance test 4 `discriminator` 보장과도 정합)
+  - 2. health endpoint path = spec-10 §11 SSOT (`/healthz`) 채택. acceptance test 2 의 `/api/v1/health` 폐기 → test fixture set 에 `/healthz` 로 변경
+  - 3. export script 위치 = task body 의 단일 entry `app.prebake.openapi_dump` 채택 (openapi.json + sse_schema.json 한 번에). spec-10 §5.4 의 `backend/scripts/export_sse_schema.py` 별도 script 는 생성 안 함 (spec-12 §1061 의 "pre-commit hook (openapi.json / sse_schema.json export)" 단일 entry 패턴과 정합, T3-22 CI drift check 가 한 번의 `python -m app.prebake.openapi_dump` 호출로 둘 다 검증)
+- 실행:
+  - `backend/src/app/prebake/openapi_dump.py` 신규: `create_app().openapi()` → `openapi.json`, `TypeAdapter(SseEvent).json_schema(...)` → `sse_schema.json`. `json.dump(..., indent=2, sort_keys=True, ensure_ascii=False)` (한글 STAGE_LABELS 안정)
+  - `backend/tests/prebake/test_openapi_dump.py` 신규 4 test (subprocess run + path set + operationId snake_case + sse discriminator)
+  - `backend/openapi.json` + `backend/sse_schema.json` 신규 (git 커밋 대상, spec-12 D-4)
+- 영향:
+  - T3-22 CI drift check = `uv run python -m app.prebake.openapi_dump && git diff --exit-code backend/openapi.json backend/sse_schema.json`
+  - T3-20 pnpm-gen + T3-21 openapi-fetch-client 의 입력 산출물 확정

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from typing import Any
+
 from sqlalchemy import func
 from sqlmodel import Session, select
 
@@ -21,7 +23,13 @@ _SHORT_TO_CANONICAL: dict[str, str] = {
 }
 
 
-def distribution(session: Session) -> list[dict[str, float | str]]:
+def _canonicalize(raw_api: str) -> str | None:
+    if raw_api in CANONICAL_APIS:
+        return raw_api
+    return _SHORT_TO_CANONICAL.get(raw_api)
+
+
+def distribution(session: Session) -> list[dict[str, Any]]:
     rows = session.exec(
         select(CostEvent.api, func.coalesce(func.sum(CostEvent.cost_usd), 0.0)).group_by(
             CostEvent.api
@@ -30,15 +38,52 @@ def distribution(session: Session) -> list[dict[str, float | str]]:
 
     totals: dict[str, float] = {api: 0.0 for api in CANONICAL_APIS}
     for raw_api, raw_sum in rows:
-        canonical = _SHORT_TO_CANONICAL.get(raw_api) or (
-            raw_api if raw_api in CANONICAL_APIS else None
-        )
+        canonical = _canonicalize(raw_api)
         if canonical is None:
             continue
         totals[canonical] += float(raw_sum)
 
-    items: list[dict[str, float | str]] = [
+    items: list[dict[str, Any]] = [
         {"api": api, "cost_usd": totals[api]} for api in CANONICAL_APIS
     ]
     items.sort(key=lambda it: float(it["cost_usd"]), reverse=True)
+    return items
+
+
+def per_api_stats(session: Session) -> list[dict[str, Any]]:
+    rows = session.exec(
+        select(
+            CostEvent.api,
+            func.count("*"),
+            func.coalesce(func.sum(CostEvent.latency_ms), 0),
+            func.coalesce(func.sum(CostEvent.cost_usd), 0.0),
+        ).group_by(CostEvent.api)
+    ).all()
+
+    counts: dict[str, int] = {api: 0 for api in CANONICAL_APIS}
+    latency_sums: dict[str, int] = {api: 0 for api in CANONICAL_APIS}
+    cost_sums: dict[str, float] = {api: 0.0 for api in CANONICAL_APIS}
+
+    for raw_api, raw_count, raw_lat_sum, raw_cost_sum in rows:
+        canonical = _canonicalize(raw_api)
+        if canonical is None:
+            continue
+        counts[canonical] += int(raw_count)
+        latency_sums[canonical] += int(raw_lat_sum)
+        cost_sums[canonical] += float(raw_cost_sum)
+
+    items: list[dict[str, Any]] = []
+    for api in CANONICAL_APIS:
+        c = counts[api]
+        avg = float(latency_sums[api]) / c if c > 0 else 0.0
+        items.append(
+            {
+                "api": api,
+                "count": c,
+                "avg_latency_ms": avg,
+                "sum_cost_usd": cost_sums[api],
+            }
+        )
+
+    items.sort(key=lambda it: (-int(it["count"]), str(it["api"])))
     return items

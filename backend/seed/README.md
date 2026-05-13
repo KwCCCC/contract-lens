@@ -79,13 +79,13 @@ URL 의 host 가 `.go.kr` 또는 `.or.kr` suffix 로 끝나야 함. 학술 논�
 |---|---|---|---|
 | 임금·주휴 | O | O | O |
 | 연차 | O | O | O |
-| 수습 | O | O | 가능 시 |
+| 수습 | O | O | X (공식 통계 부재) |
 | 위약★ | O | O | X (공식 통계 부재) |
-| 해고★ | O | O | 가능 시 |
+| 해고★ | O | O | △ (간접 — 체불·구제신청 통계만) |
 | 계약기간 | O | O | O |
-| 경업금지★ | X (표준 미포함) | O | X |
+| 경업금지★ | X (표준 미포함) | △ (노동 사건 드묾) | X |
 | 가산수당 | O | O | O |
-| 4대보험 | O | 가능 시 | O |
+| 4대보험 | O | O | O |
 | 퇴직금 | O | O | O |
 
 `X` 셀은 *row 자체 부재* (JSON 에 entry 없음) 가 정답. 비슷한 자료를 억지로 끼워 넣지 말 것 — 4단 비교 패널이 *미가용 라벨* 로 자연 노출.
@@ -100,13 +100,21 @@ URL 의 host 가 `.go.kr` 또는 `.or.kr` suffix 로 끝나야 함. 학술 논�
 
 ### 4.2 수집 절차
 
-1. 고용노동부 표준근로계약서 PDF 3종 다운로드 — *정규직 / 기간제 / 단시간* (외국인·청소년·건설일용 미수집)
-2. (자동) Upstage Document Parse 호출 → HTML 변환 (조항·항목 헤딩 보존)
+고용노동부 표준근로계약서는 **3종이 단일 HWP 파일에 통합**되어 배포된다 (정규직 / 기간제 / 단시간). 연도별 분리본은 없고, 개정 시 단일 파일이 갱신된다.
+
+- 공식 다운로드: `https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20250300356` (게시 페이지)
+- HWP 직접 다운로드 URL 도 동일 페이지 안에 노출
+- 외국인·청소년·건설일용은 본 범위 밖
+
+절차:
+
+1. moel.go.kr 정책자료실에서 HWP 파일 다운로드
+2. (자동) Upstage Document Parse 호출 → HTML 변환 (조항·항목 헤딩 + 단시간 계약서의 요일별 근로시간 표 보존). HWP 안정성 검증은 단시간 표 보존을 1차 체크포인트로
 3. (자동) Upstage Information Extract 호출 → 조항·항목 단위 JSON 추출
-4. (사람) 결과 검토 + `dimension_keys` list 수기 매핑
+4. (사람) 결과 검토 + `dimension_keys` list 수기 매핑 + 3종 분리
 5. 검수 게이트 5 룰 통과 row 만 commit
 
-자동화 스크립트는 prebake 와 별개로 운영(작성 시점 도구). 자동화 안 돌리고 표준 PDF 보면서 사람이 직접 JSON 작성도 가능.
+자동화 안 돌리고 HWP 보면서 사람이 직접 JSON 작성도 가능 (단시간 표가 가장 복잡).
 
 ### 4.3 row 형식
 
@@ -157,58 +165,83 @@ DoD 최소 = row ≥ 18 (안전 마진).
 
 ### 5.2 수집 절차 (두 경로 중 선택)
 
-**경로 A — 법제처 OpenAPI**
+**경로 A — 법제처 OpenAPI (자동화 스크립트 제공)**
 
-1. 인증키 보유 시 사용 (환경변수 `LAWSEARCH_API_KEY`)
-2. dimension 별 키워드로 검색 호출
-3. 응답 JSON 의 메타 (사건번호 / 날짜 / 법원 / 판시사항 / URL) 추출
-4. 사람이 사회초년생 wedge 부합도 평가 + N건 선택
-5. `summary` / `key_holding` 은 *판시사항 텍스트 발췌* (자의적 요약 금지)
-6. 검수 게이트 5 룰 통과 row 만 commit
+`scripts/fetch_precedents.py` 가 자동 수집한다. 환경변수 `LAWSEARCH_API_KEY` 필요.
+
+```bash
+export LAWSEARCH_API_KEY=<your_key>
+python3 scripts/fetch_precedents.py --per-keyword 8
+```
+
+수집 정책 (스크립트 내장):
+- 본문 검색 (`search=2`) — 사건명 검색은 hit 매우 적어 본문 매칭으로
+- 참조조문 필터 — 응답 `참조조문` 에 `근로기준법` / `근로자퇴직급여` / `최저임금법` / `고용보험법` / `산업안전보건법` / `기간제 및 단시간근로자` / `남녀고용평등` / `노동조합` / `근로자참여` 중 하나 포함된 row 만 통과
+- case_number 전역 dedupe — 한 사건은 1번만 채택
+- 빈 판결요지 row 제외
+
+산출: `backend/seed/_raw/precedents_raw.json` (raw 후보, gitignore). 이후 사람 검수 게이트 (또는 LLM 검수 에이전트) 통과 후 `backend/seed/precedents.json` 으로 정제 이관.
+
+검수 시:
+- `<br/>` 태그 제거
+- 날짜 ISO (`2024.12.11` 또는 `20241211` → `2024-12-11`)
+- 판결요지 200자 발췌 (자의적 요약 금지, 원문 발췌만)
+- 판시사항 200자 발췌
+- `summary` / `key_holding` 서로 다른 문장 선택 (사실관계 vs 법리)
 
 **경로 B — 웹사이트 수기**
 
 1. `www.law.go.kr` 검색
 2. dimension 별 키워드로 검색 → 사회초년생 wedge 부합 N건 선택
 3. 각 케이스의 사건번호 / 날짜 / 법원 / 판시사항 / URL 을 수기 입력
-4. 이하 경로 A 의 5-6 단계 동일
+4. 검수 게이트 5 룰 통과 후 commit
 
-### 5.3 dimension 별 키워드 (참고)
+### 5.3 dimension 별 키워드 (실측)
 
-| dimension | 권장 키워드 |
+스크립트의 `DIMENSION_KEYWORDS` 와 일치. 모두 `search=2` (본문 검색) 기준.
+
+| dimension | 키워드 |
 |---|---|
-| `penalty_predetermined` | "근로기준법 제20조", "위약금 약정 효력" |
-| `dismissal` | "해고예고", "해고무효" |
-| `non_compete` | "경업금지 약정 효력" |
-| `probation` | "수습기간 임금" |
-| `annual_leave` | "연차유급휴가" |
-| 기타 | 사람이 dimension 라벨 기반 선정 |
+| `penalty_predetermined` | `근로기준법 제20조`, `위약 예정`, `손해배상 예정`, `근로계약 위약금`, `신원보증` |
+| `dismissal` | `근로기준법 제26조 해고예고`, `부당해고 구제` |
+| `non_compete` | `근로자 경업금지`, `퇴직 후 경업금지`, `전직금지`, `경업금지의무`, `동종업체 취업금지` |
+| `probation` | `수습근로자 최저임금`, `수습기간 임금`, `수습평가 본채용`, `시용기간` |
+| `annual_leave` | `근로기준법 제60조 연차` |
+| `wage_weekly_rest` | `최저임금법 위반`, `근로기준법 제55조 주휴` |
+| `contract_period` | `기간제 및 단시간근로자 갱신`, `갱신기대권` |
+| `overtime_premium` | `근로기준법 제56조 가산임금`, `연장근로 가산수당` |
+| `social_insurance` | `근로자 4대보험`, `고용보험 사업주`, `건강보험 가입 의무`, `국민연금 직장가입자` |
+| `severance_pay` | `근로자퇴직급여 보장법 미지급`, `퇴직금 산정` |
+
+**약함 dimension**: `non_compete` 는 법제처 DB 에 *노동법 경업금지 사건* 자체가 드물어 키워드 보강해도 keep 2-3건 수준. 시연 시 *미가용 라벨* 또는 *일반 법리 인용* 으로 흡수.
 
 ### 5.4 row 형식
 
 ```json
 {
-  "id": "case_2020_do_1234",
-  "case_number": "대법원 2020도1234",
-  "court": "대법원",
-  "decided_at": "2020-05-14",
-  "title": "경업금지 약정의 효력 한계",
-  "summary": "사회초년생 IT 직군의 24개월 경업금지 약정이 직업선택의 자유를 과도하게 제한한 것으로 무효 판단된 사례",
-  "key_holding": "경업금지 약정의 유효성은 기간·지역·대상직무·근로자 지위·대가 등을 종합적으로 고려하여 판단",
+  "id": "case_614479",
+  "case_number": "2024나10738",
+  "court": "대전고등법원",
+  "decided_at": "2024-12-11",
+  "title": "경업금지및손해배상",
+  "summary": "의사인 甲이 자신이 운영하던 정형외과 병원을 의사인 乙에게 양도양수계약을 통해 양도하였으나 동일 건물 2층에 같은 종류의 의원을 개원하자 乙이 경업금지 및 손해배상을 구한 사안",
+  "key_holding": "위 양도양수계약에 상법 제41조가 유추적용되고 묵시적 경업금지약정이 인정되어, 영업양도일로부터 10년 동안 동일 시에서 동종 영업을 하여서는 아니 된다",
   "dimension_key": "non_compete",
   "source_type": "case",
-  "source_url": "https://www.law.go.kr/판례/...",
-  "source_title": "대법원 2020도1234 판결",
-  "source_published_at": "2020-05-14",
-  "source_locator": "2020도1234"
+  "source_url": "https://www.law.go.kr/LSW/precInfoP.do?precSeq=614479",
+  "source_title": "대전고등법원 2024나10738",
+  "source_published_at": "2024-12-11",
+  "source_locator": "2024나10738"
 }
 ```
+
+`id` 는 `case_<판례일련번호>` 형식. `source_url` 은 법제처 일반 판례 URL (`/LSW/precInfoP.do?precSeq=<일련번호>`) — `.go.kr` suffix 통과 + 클릭 시 본문 페이지.
 
 ### 5.5 자료별 고유 필드
 
 | 필드 | 타입 | NOT NULL | 비고 |
 |---|---|---|---|
-| `case_number` | 문자열 | NOT NULL | 사건번호 (`"대법원 2020도1234"`) |
+| `case_number` | 문자열 | NOT NULL | 사건번호만 (예: `"2020도1234"`). 법원명은 `court` 필드로 분리 |
 | `court` | 문자열 | NOT NULL | 법원명 |
 | `decided_at` | 문자열 (ISO 날짜) | NOT NULL | 선고일 |
 | `title` | 문자열 | NOT NULL | 사람 친화 제목 |

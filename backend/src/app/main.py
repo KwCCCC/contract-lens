@@ -30,12 +30,16 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     log.info("shutdown_complete")
 
 
-app = FastAPI(
-    title="계약돋보기 API",
-    version="0.1.0",
-    lifespan=lifespan,
-    generate_unique_id_function=_operation_id,
-)
+def create_app() -> FastAPI:
+    app = FastAPI(
+        title="계약돋보기 API",
+        version="0.1.0",
+        lifespan=lifespan,
+        generate_unique_id_function=_operation_id,
+    )
+    app.include_router(api_v1)
+    app.include_router(health_endpoint.router)
+    return app
 
-app.include_router(api_v1)
-app.include_router(health_endpoint.router)
+
+app = create_app()

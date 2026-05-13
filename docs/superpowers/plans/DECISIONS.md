@@ -650,3 +650,44 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - D-30 일부 해소 (T2-05). D-30 의 PipelineDeps + 7 async helper + 분석 chain 의존은 Cluster B 별도 결정
   - T2-16 unblock (D-23 cost-recorder 영향 없음 — last_error_type/detail 그대로)
+
+## D-36  T2-05 stage helper = spec-8 §2.5/§3.3 SSOT 채택 (5 async helper, sync sqlmodel Session 내부 사용, D-35 alias 적용)
+
+- date: 2026-05-13
+- task: T2-05-stage-machine (G-0 spec-sync 적용 시점, T2-22 unblock 직후)
+- spec_refs: [spec-8 §2.5, spec-8 §3.3, spec-8 §4.3]
+- 충돌: task body acceptance test ↔ spec-8 §2.5/§3.3 본문이 다름.
+  - 위치: task body `pipeline/runner.py` ↔ spec `services/pipeline.py` (D-31/32/33 services/ 컨벤션 정합)
+  - helper signature: task body sync `(session, job_id, ...)` ↔ spec `async (deps: PipelineDeps, job_id, ...)`
+  - helper 이름: task body `_mark_failed(session, job_id, problem: dict)` ↔ spec `_fail_stage(deps, job_id, error_code, error_message)`. 본 task 는 신규 작성 (기존 식별자 없음) → spec 이름 채택
+  - PipelineDeps: spec §2.4 정의 4 필드 (session_factory + clients: UpstageClients + publisher + opt_in_store). UpstageClients 미정의 (단수 `UpstageClient` 만 존재) → PipelineDeps 본문 정의는 T2-14 (run_pipeline) 까지 미룸
+  - sync vs async: 실제 backend 는 sync sqlmodel Session (`app/db.py` engine + `get_session()`). spec 본문 async 패턴은 SQLite + 단일 워커 환경 (D-6) 에서 event loop block < 1ms 라 sync 호출 안전
+  - `_fail_stage` 의 `current_stage='error'` (spec §2.5): JobStage enum 에 ERROR 멤버 미존재. `_mark_cancelled` 의 "current_stage 그대로 유지" 패턴과 통일 필요
+  - error_code/error_message 컬럼: 실제 모델은 `last_error_type/last_error_detail` (D-35 alias 적용)
+- 결정: **spec-8 §2.5/§3.3 SSOT 채택. 단 5 가지 실용 적용:**
+  1. helper 위치 = `services/pipeline.py` (신규)
+  2. helper signature = `async def _xxx(session_factory: Callable[[], Session], [publisher: SsePublisher,] job_id: str, ...)`. PipelineDeps 분해 (T2-14 진입 시 PipelineDeps 정의 + helper refactor)
+  3. helper 내부 = sync `with session_factory() as session: session.exec(text(...))` (실제 DB 가 sync sqlmodel)
+  4. D-35 alias: helper 인자 `error_code` → SQL `last_error_type = :error_code`, `error_message` → SQL `last_error_detail = :error_message`. 컬럼 rename 안 함
+  5. JobStage ERROR 미추가: `_fail_stage` 는 `SET status='failed', last_error_type=:error_code, last_error_detail=:error_message, completed_at=NOW WHERE id=:jid AND status='running'`. current_stage 변경 없음 (디버깅용 마지막 진입 stage 유지, `_mark_cancelled` 패턴 통일)
+- 근거:
+  - spec §2.5 helper 5종 (_transition_running / _enter_stage / _bump_seq / _mark_cancelled / _fail_stage) = SSOT
+  - async syntax 유지 = pipeline `run_pipeline` (D-1) 의 `await` 호출 일관성 + T2-14 refactor 비용 최소
+  - 내부 sync session = 기존 코드 보존 (D-35 정신)
+  - JobStage ERROR 미추가 = enum 변경 회피 + `_mark_cancelled` 패턴 통일 + `status='failed'` 가 SSOT
+- 실행 plan (T2-05 본 task 진입 시):
+  - `backend/src/app/services/pipeline.py` 신규 — 5 async helper + STAGE_LABELS dict (spec-10 §5.1.1, 9 stage)
+  - 의존: T2-04 SsePublisher (`app.sse.publisher` 또는 실제 위치) + StageEvent (T2-02 SSE event 모델)
+  - test 6건 rewrite — async + session_factory + publisher mock:
+    - `test_transition_running_from_queued`: queued → running, started_at 설정 확인
+    - `test_transition_running_rowcount_zero_raises`: status='done' 인 job → RuntimeError
+    - `test_enter_stage_updates_seq_and_publishes`: parsing 진입 → last_event_seq 증가 + publisher.publish 1회
+    - `test_bump_seq_returns_new_value`: 0 → 1
+    - `test_mark_cancelled_running_returns_1`: rowcount=1, status='cancelled', last_error_type='cancelled'
+    - `test_mark_cancelled_after_done_returns_0`: 이미 done → rowcount=0 (Layer 3 409 분기 source)
+    - `test_fail_stage_sets_error_columns_via_alias`: error_code='analysis_no_clauses' → last_error_type='analysis_no_clauses' (alias 검증)
+  - DoD G-4 변경: 5 helper 시그니처 + last_error_type/detail alias 검증 + JobStage ERROR 미추가 검증
+- 영향:
+  - T2-14 (run-pipeline) 진입 시 PipelineDeps 정의 + 본 helper signature refactor (session_factory 인자 → deps 인자)
+  - T2-16 (optin-persist) 가 `_fail_stage` alias 패턴 채택
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

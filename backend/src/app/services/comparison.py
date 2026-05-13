@@ -35,6 +35,13 @@ class SolarHighlight(BaseModel):
     severity: Severity
     reason: str
 
+    @field_validator("severity", mode="before")
+    @classmethod
+    def _normalize_severity(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
+
 
 class SolarComparisons(BaseModel):
     model_config = ConfigDict(extra="ignore")
@@ -67,6 +74,13 @@ class SolarComparisonOutput(BaseModel):
     commentary: str = ""
     comparisons: SolarComparisons
     highlights: list[SolarHighlight] = []
+
+    @field_validator("severity", mode="before")
+    @classmethod
+    def _normalize_severity(cls, value: Any) -> Any:
+        if isinstance(value, str):
+            return value.strip().lower()
+        return value
 
     @model_validator(mode="before")
     @classmethod

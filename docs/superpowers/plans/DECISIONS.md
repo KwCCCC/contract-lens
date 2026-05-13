@@ -1617,3 +1617,33 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-21 report-page = ReportLayout (T4-18) 마운트
   - T4-16 의 LawyerLinkCta (clause 단위 변호사 CTA) 와 T4-17 의 LawyerCTAPanel (report 단위 변호사 CTA) 둘 다 존재 — 한 페이지에 동시 표시 가능 (clause-단위 + report-단위), testid 분리 ('lawyer-cta' vs 'lawyer-cta-panel')
 
+## D-73  T4-18 report-layout = spec-13 §6.3 + §13.1 SSOT (ReportLayout(report) 단일 prop, HeroSummary inline, ReportInlineWithOptIn = OptInModal 합성, ReportResponse.id 별칭)
+
+- date: 2026-05-13
+- task: T4-18-report-layout
+- spec_refs: [spec-13 §6.3, spec-13 §13.1, spec-13 §15.1, spec-12 §3.7]
+- 충돌:
+  - (1) ReportLayout Props: task body = `{ report, optInBanner }` (ReactNode prop) / spec-13 §6.3 SSOT = `{ report }` 만. spec 채택 — OptIn 표시는 ReportInlineWithOptIn 의 책임 (spec-13 §13.1 OptInModal 합성)
+  - (2) sticky AppHeader testid: task body = ReportLayout 안 'layout-header' / spec-13 = ReportLayout 자체에 header 없음 (AppShell/T4-01 의 'app-header' 가 router shell 안 sticky header). spec 채택. test 의 'layout-header' assertion 폐기, 대신 sticky aside (lg:col-span-5 sticky top-20) 의 'sticky' className 검증
+  - (3) HeroSummary 분리 여부: spec-13 §15.1 = HeroSummary 별 컴포넌트 (RiskSummaryLine + UpstageBadges 포함). 본 task 에서는 ReportLayout 안 inline 으로 HeroSummary 작성 (RiskSummaryLine 만 사용, UpstageBadges 는 시각 폴리싱 T4-33). contract_type_label fallback = '계약서 분석 결과'
+  - (4) ReportInlineWithOptIn Props: task body = `{ report, onShare, onDecline }` / spec-13 §13.1 SSOT = `{ state: Extract<AnalyzeState, {status: 'opt_in_pending'}>, onAnswer: (v: boolean) => void, pending: boolean }`. spec 채택 (D-61 useAnalyze 의 onAnswer 흐름과 일관)
+  - (5) OptIn 표시 형태: task body = inline banner ('optin-banner' testid + share/decline 버튼) / spec-13 §13.1 SSOT = `<OptInModal>` Dialog (이미 features/analyze/OptInModal.tsx 작성 완료). spec 채택 — modal 합성, banner 불필요
+  - (6) ReportResponse 필드: spec-13 §6.3 본문 = `report.report_id` / 실제 openapi SSOT = `report.id`. 의미 동일 (D-19 별칭 회피, ReportResponse 의 id 가 report_id 의 derived alias). openapi 의 `id` 채택. useEffect dependency = `report.id`
+  - (7) 빈 clauses 가드 (D-69 흡수): clauses=[] 시 totalPageCount=`Math.max(1, ...[])` = -Infinity 위험 → `Math.max(1, ...clauses.map(c => c.page))` 가 spread 시 빈 배열은 1 이 단독 spread 인 형태. JS 의 `Math.max(1)` = 1. 안전 (clauses 빈 배열 OK). currentPage lazy initializer = `clauses[0]?.page ?? 1` 도 안전
+  - (8) onShare / onDecline 명: task body 의 callback 이름 / spec-13 §13.1 = onAnswer(boolean) 단일 callback. spec 채택 — useAnalyze.optIn(boolean) 직결
+  - (9) acceptance test 의 mockReport / TestProviders: spec SSOT 위에서 RiskSummary + ClauseCard 최소 fixture 작성. providers = QueryClient + MemoryRouter (D-66 / D-67 의 wrap 함수 재사용)
+- 결정: spec-13 §6.3 + §13.1 SSOT 완전 채택 (D-04 + D-19 + D-69 + D-72 일관). 파일 = `src/features/report/ReportLayout.tsx` + `src/features/report/ReportInlineWithOptIn.tsx`. ReportInlineWithOptIn 은 OptInModal 합성, banner 미생성.
+- 실행:
+  - `frontend/src/features/report/ReportLayout.tsx` = spec §6.3 본체 + HeroSummary inline. activeClauseId + currentPage (lazy init, useEffect dep = report.id) + totalPageCount (Math.max(1, ...pages)). 2-col grid, 좌 sticky ClauseViewer + 우 RiskList + LawyerCTAPanel
+  - `frontend/src/features/report/ReportInlineWithOptIn.tsx` = spec §13.1 본체. ReportLayout(state.reportInline) + OptInModal(onAnswer, pending)
+  - `frontend/src/features/report/__tests__/ReportLayout.test.tsx` = 5 test:
+    - (a) sticky aside (lg:col-span-5 의 sticky top-20 div 존재 확인 via class)
+    - (b) clause-viewer + risk-list testid 둘 다 마운트
+    - (c) RiskSummaryLine "조항 검토" textContent 표시
+    - (d) clauses=[] 안전 (충돌/throw 없이 mount 완료, currentPage=1)
+    - (e) ReportInlineWithOptIn: state.reportInline ReportLayout + OptInModal (DialogContent 표시 — '저장하고 보기' 버튼) + onAnswer 호출
+- 영향:
+  - T4-21 report-page = ReportLayout(report) 마운트
+  - T4-20 analyze-page = state.status==='opt_in_pending' 시 ReportInlineWithOptIn 사용 (useAnalyze.optIn 직결)
+  - 시각 폴리싱 (UpstageBadges + sticky header 다른 변형) 은 T4-33 demo-polish
+

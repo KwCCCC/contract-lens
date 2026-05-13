@@ -5,7 +5,18 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
-export type SseSchema = StageEvent | ProgressEvent | DoneEvent | ErrorEvent | CancelledEvent;
+export type SseSchema =
+  | StageEvent
+  | ProgressEvent
+  | DoneEvent
+  | ErrorEvent
+  | CancelledEvent
+  | AgentStartedEvent
+  | AgentSubtaskStartedEvent
+  | AgentSubtaskProgressEvent
+  | AgentSubtaskDoneEvent
+  | AgentMessageEvent
+  | AgentDoneEvent;
 export type Seq = number;
 export type JobStage =
   | "queued"
@@ -93,6 +104,42 @@ export type Seq3 = number;
 export type Type3 = "error";
 export type Seq4 = number;
 export type Type4 = "cancelled";
+export type AgentId = "a" | "b" | "judge" | "verifier";
+export type CellId = string;
+export type Seq5 = number;
+export type StartedAt1 = string;
+export type Type5 = "agent_started";
+export type AgentId1 = "a" | "b" | "judge" | "verifier";
+export type CellId1 = string;
+export type Label = string;
+export type Seq6 = number;
+export type SubtaskId = string;
+export type Total = number | null;
+export type Type6 = "agent_subtask_started";
+export type AgentId2 = "a" | "b" | "judge" | "verifier";
+export type CellId2 = string;
+export type Current = number;
+export type Seq7 = number;
+export type SubtaskId1 = string;
+export type Total1 = number;
+export type Type7 = "agent_subtask_progress";
+export type AgentId3 = "a" | "b" | "judge" | "verifier";
+export type CellId3 = string;
+export type DurationMs = number;
+export type Seq8 = number;
+export type SubtaskId2 = string;
+export type Type8 = "agent_subtask_done";
+export type AgentId4 = "a" | "b" | "judge" | "verifier";
+export type CellId4 = string;
+export type Seq9 = number;
+export type Ts = string;
+export type Type9 = "agent_message";
+export type AgentId5 = "a" | "b" | "judge" | "verifier";
+export type CellId5 = string;
+export type DurationMs1 = number;
+export type Seq10 = number;
+export type Status = "ok" | "failed";
+export type Type10 = "agent_done";
 
 export interface StageEvent {
   seq: Seq;
@@ -208,4 +255,56 @@ export interface ErrorEvent {
 export interface CancelledEvent {
   seq: Seq4;
   type?: Type4;
+}
+export interface AgentStartedEvent {
+  agent_id: AgentId;
+  cell_id: CellId;
+  seq: Seq5;
+  started_at: StartedAt1;
+  type?: Type5;
+}
+export interface AgentSubtaskStartedEvent {
+  agent_id: AgentId1;
+  cell_id: CellId1;
+  label: Label;
+  seq: Seq6;
+  subtask_id: SubtaskId;
+  total?: Total;
+  type?: Type6;
+}
+export interface AgentSubtaskProgressEvent {
+  agent_id: AgentId2;
+  cell_id: CellId2;
+  current: Current;
+  seq: Seq7;
+  subtask_id: SubtaskId1;
+  total: Total1;
+  type?: Type7;
+}
+export interface AgentSubtaskDoneEvent {
+  agent_id: AgentId3;
+  cell_id: CellId3;
+  duration_ms: DurationMs;
+  seq: Seq8;
+  subtask_id: SubtaskId2;
+  type?: Type8;
+}
+export interface AgentMessageEvent {
+  agent_id: AgentId4;
+  body: Body;
+  cell_id: CellId4;
+  seq: Seq9;
+  ts: Ts;
+  type?: Type9;
+}
+export interface Body {
+  [k: string]: unknown;
+}
+export interface AgentDoneEvent {
+  agent_id: AgentId5;
+  cell_id: CellId5;
+  duration_ms: DurationMs1;
+  seq: Seq10;
+  status: Status;
+  type?: Type10;
 }

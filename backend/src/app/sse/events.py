@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -62,7 +62,84 @@ class CancelledEvent(BaseModel):
     seq: int
 
 
+class AgentStartedEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["agent_started"] = "agent_started"
+    seq: int
+    cell_id: str
+    agent_id: Literal["a", "b", "judge", "verifier"]
+    started_at: datetime
+
+
+class AgentSubtaskStartedEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["agent_subtask_started"] = "agent_subtask_started"
+    seq: int
+    cell_id: str
+    agent_id: Literal["a", "b", "judge", "verifier"]
+    subtask_id: str
+    label: str
+    total: int | None = None
+
+
+class AgentSubtaskProgressEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["agent_subtask_progress"] = "agent_subtask_progress"
+    seq: int
+    cell_id: str
+    agent_id: Literal["a", "b", "judge", "verifier"]
+    subtask_id: str
+    current: int
+    total: int
+
+
+class AgentSubtaskDoneEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["agent_subtask_done"] = "agent_subtask_done"
+    seq: int
+    cell_id: str
+    agent_id: Literal["a", "b", "judge", "verifier"]
+    subtask_id: str
+    duration_ms: int
+
+
+class AgentMessageEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["agent_message"] = "agent_message"
+    seq: int
+    cell_id: str
+    agent_id: Literal["a", "b", "judge", "verifier"]
+    body: dict[str, Any]
+    ts: datetime
+
+
+class AgentDoneEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["agent_done"] = "agent_done"
+    seq: int
+    cell_id: str
+    agent_id: Literal["a", "b", "judge", "verifier"]
+    duration_ms: int
+    status: Literal["ok", "failed"]
+
+
 SseEvent = Annotated[
-    StageEvent | ProgressEvent | DoneEvent | ErrorEvent | CancelledEvent,
+    StageEvent
+    | ProgressEvent
+    | DoneEvent
+    | ErrorEvent
+    | CancelledEvent
+    | AgentStartedEvent
+    | AgentSubtaskStartedEvent
+    | AgentSubtaskProgressEvent
+    | AgentSubtaskDoneEvent
+    | AgentMessageEvent
+    | AgentDoneEvent,
     Field(discriminator="type"),
 ]

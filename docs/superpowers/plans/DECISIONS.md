@@ -493,3 +493,53 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - 후속 T2-13 (stage-events-wrapper) + T2-14 (run-pipeline) + T3-* (SSE GET handler) 가 spec API (`publisher.publish` / `publisher.close`) 호출 정합
   - 후속 SSE GET handler 가 Last-Event-ID 기반 dedup 책임 (spec-10 §5.3 위임)
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-30  T2-05 stage-machine = spec-8 §2.5 SSOT 충돌로 Tier 3 block (jobs 모델 schema drift + 단일 task 범위 초과)
+
+- date: 2026-05-13
+- task: T2-05-stage-machine (block)
+- spec_refs: [spec-8 §2.5, spec-8 §3.3, spec-8 §4.3, spec-3 §3.1]
+- 충돌:
+  - 위치: task body `pipeline/runner.py` ↔ spec `services/pipeline.py`
+  - sync vs async: task body `def _enter_stage(session, ...)` ↔ spec `async def _enter_stage(deps: PipelineDeps, ...)`
+  - helper 이름: task body `_mark_failed` ↔ spec `_fail_stage` (signature 도 다름: spec 은 error_code/error_message 분리, task body 는 `problem: dict`)
+  - PipelineDeps: spec 의 deps 객체 (session_factory + clients + publisher + opt_in_store) 미정의
+  - jobs 모델 drift: spec-3 §3.1 의 컬럼 `started_at`, `last_event_seq`, `error_code`, `error_message`, `report_id`, `cache_key` 가 실제 모델 (T0-06 결과물) 에 누락. 현재 모델은 `last_error_type` / `last_error_detail` (T3-18 cost-recorder D-23 이 의존 중) — 컬럼명 충돌
+- 결정: **Tier 3 block**. 단일 task 범위 초과:
+  - (1) Job 모델 schema 재정렬 (별도 chore-T0-06-jobs-schema-patch task 신설 권장 — `last_event_seq`, `started_at`, `error_code`, `error_message` 추가 + 기존 `last_error_type/last_error_detail` 의 ErrorCode 사용 site 마이그레이션 — T3-18 cost-recorder 영향)
+  - (2) PipelineDeps 별도 신설 (`services/deps.py` 또는 `services/pipeline.py` 상단)
+  - (3) T2-05 본문 재작성 (async 4 helper: `_transition_running` / `_enter_stage` / `_bump_seq` / `_mark_cancelled` + 추가 `_fail_stage`. test 도 async + spec helper signature)
+  - 위 3 단계 분리 결정은 사용자 권한 (모델 schema drift 가 다른 worker 들의 작업 영향 + spec 본문 갱신 필요 여부 판단)
+- 영향:
+  - T2-05 의존 후속 task (T2-13-stage-events-wrapper, T2-14-run-pipeline, T2-15-optin-store, T2-19-cancel-matrix, T3-*) 도 같은 schema drift 영향. 사용자 결정 후 일괄 재정렬
+  - 본 task 가 .blocked.md 로 격리 → next-task.sh 의 cross-layer 진행은 계속 가능
+
+## D-31  T2-06 source-detect = spec-8 §5.2 SSOT 채택 (SourceKind Enum 6 멤버, UNKNOWN return), 위치 `services/source.py` 분할
+
+- date: 2026-05-13
+- task: T2-06-source-detect (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-8 §5.2, spec-8 §5.3]
+- 충돌: task body acceptance test ↔ spec-8 §5.2 본문이 다름.
+  - return 타입: task body `Literal["pdf","docx","hwp","hwpx"]` (4 종) ↔ spec `SourceKind(str, Enum)` (6 멤버 — PDF/HWP/HWPX/DOCX/IMAGE/UNKNOWN)
+  - UNKNOWN 처리: task body `UnsupportedSourceKind` raise ↔ spec UNKNOWN 정상 return (호출자 책임: POST 핸들러가 사전 422)
+  - 위치: task body `backend/src/app/pipeline/source.py` ↔ spec-8 §2.5 의 `services/pipeline.py` (단일 파일 누적). 본 task 는 services/pipeline.py 가 T2-05 block 으로 미존재 + 모듈 분할 가독성 위해 `backend/src/app/services/source.py` 신설 (services/ layer 유지)
+  - `_stream_and_hash`: spec-8 §4.2 는 `aiofiles.open` 가정 — 의존성 미설치 → FastAPI UploadFile.read 만 사용 + sync open(`wb`) 으로 우회 (단일 worker 가정, blocking I/O 1회/요청 수용)
+- 결정: **spec-8 §5.2 채택**. 근거:
+  - SourceKind Enum 이 후속 `_convert_if_needed` (spec-8 §5.3) 와 cleanup 매트릭스 (§5.4) 의 직접 입력 — Literal 4 종은 IMAGE 누락
+  - UNKNOWN raise vs return: spec 본문이 명시적 (UNKNOWN return + 핸들러 422). raise 패턴은 호출 경계 흐림
+  - D-04 / D-19 / D-26~29 정신 (SSOT 우선)
+- 실행 plan (T2-06 진입 시):
+  - `backend/src/app/services/__init__.py` 이미 존재 (T2-03) — `backend/src/app/services/source.py` 신규
+  - `SourceKind(str, Enum)` 6 멤버 + `_EXT_TO_KIND` mapping + `_detect_source_kind(filename) -> SourceKind` (UNKNOWN return)
+  - `_stream_and_hash(upload: UploadFile, dest_dir: Path) -> tuple[Path, str]` async — UploadFile.read(64KB) loop + hashlib.sha256 + try/except BaseException → tmp unlink + raise
+  - test rewrite 8건:
+    - `test_detect_pdf` / `test_detect_docx` / `test_detect_hwp` / `test_detect_hwpx` / `test_detect_image_png`: SourceKind.PDF 등 검증
+    - `test_detect_case_insensitive`: 대문자 확장자 → SourceKind.PDF
+    - `test_detect_unknown_returns_unknown_enum`: `.txt` → `SourceKind.UNKNOWN` (raise 아님)
+    - `test_detect_no_extension_returns_unknown`: 확장자 없음 → SourceKind.UNKNOWN
+    - `test_stream_and_hash_writes_tmp_and_returns_sha`: FakeUpload (async read) + 64-char sha256 hex
+    - `test_stream_and_hash_cleans_tmp_on_error`: FakeUpload 가 OSError raise → tmp 부재
+  - DoD G-4 변경: `grep -c "^class SourceKind" services/source.py == 1` + `SourceKind` 6 멤버 확인 (`grep -cE "PDF|HWP|HWPX|DOCX|IMAGE|UNKNOWN" services/source.py >= 6`)
+- 영향:
+  - 후속 T2-07 (cleanup-4-stage), T2-14 (run-pipeline) 가 SourceKind Enum import
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

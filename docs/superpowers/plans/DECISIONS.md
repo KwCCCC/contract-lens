@@ -1475,3 +1475,35 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-21 report-page = useReport(report_id) + ReportLayout (T4-18) 마운트
   - prebaked_report_id 가 null 인 sample 은 본 단계 미고려 (T4-22~ admin 시 보정)
 
+## D-68  T4-13 clause-viewer = spec-13 §4 SSOT (ClauseCard 본체 Props, controlled activeClauseId, Mark.text_span 기반 split)
+
+- date: 2026-05-13
+- task: T4-13-clause-viewer
+- spec_refs: [spec-13 §4.1, spec-13 §4.2, spec-13 §4.3, spec-13 D-1, spec-13 D-3]
+- 충돌:
+  - (1) Clause 타입 정의: task body = `{ id, text, severity }` adhoc / openapi SSOT = `ClauseCard { id, paragraphs[{text, marks[]}], severity, page, metadata, summary, clause_order, ... }`. spec/openapi 채택. text 단일 string 이 아니라 paragraphs 배열 → 본문 = paragraphs 의 text 들. label = `${summary}` 또는 `제${clause_order}조` (spec-13 §4.1 의 `clause.label` 은 derived field, ClauseCard 에 없음 → `summary` 로 대체, D-19 별칭 회피)
+  - (2) Mark 표현: task body = `<mark severity>` 단순 wrap (모든 본문을 한 번에) / spec-13 §4.1 + openapi SSOT = paragraph.marks 배열의 각 `{text_span, severity, reason}` 위치별 split-wrap. text 안에서 marks 텍스트만 `<mark data-severity>` 로 감싸기. severity 가 paragraph 가 아닌 mark 단위. spec 채택
+  - (3) AnchoredClause Props: task body = `{ clauseId, children }` (hover handler 내장) / spec-13 §4.1 SSOT = `{ clause: ClauseCard, activeClauseId: string | null }` (hover handler 없음, controlled). spec 채택 — hover sync = ReportLayout/RiskList (T4-15) 의 activeClauseId state 가 controller (D-3)
+  - (4) hover handler 위치: task body = AnchoredClause 안에서 onMouseEnter/Leave 로 document.querySelector + scrollTo / spec-13 §4.3 SSOT = ClauseViewer 의 useLayoutEffect 에서 activeClauseId 변화 시 containerRef.querySelector + scrollTo. hover 발생 source 는 RiskCard (T4-15). spec 채택
+  - (5) ClauseViewer Props: task body = `{ clauses }` 단순 / spec-13 §4.3 SSOT = `{ clauses, activeClauseId, currentPage, onPageChange, totalPageCount }` — page navigation + active sync 5 props. spec 채택
+  - (6) ClauseMetadataBadges Props: task body 미언급 / spec-13 §4.2 = `{ metadata: ClauseMetadata }` (has_table/has_stamp/has_handwriting). spec 채택
+  - (7) data-active 토글: task body = AnchoredClause 가 직접 setAttribute / spec-13 = AnchoredClause render 시 `data-active={isActive ? 'true' : 'false'}` (React render 사이클 안). 채택 = spec — DOM mutation 직접 X
+  - (8) PageNavBar 분리: task body 미언급 / spec-13 §4.3 명시. spec 채택 (page navigation 5 props 중 일부 source)
+  - (9) acceptance test 의 분기: 모든 4 test 가 task body 의 (1)~(4) 가정에 기반. spec SSOT 위에서 의도 매핑 = (a) 각 ClauseCard 의 paragraph 들이 data-clause attribute 가진 p 렌더 / (b) severity 'red' clause 의 mark 가 paragraph.marks 의 text_span 으로 wrap / (c) AnchoredClause 가 activeClauseId === clause.id 일 때 data-active='true' / (d) ClauseViewer 의 useLayoutEffect 가 activeClauseId 변경 시 containerRef.scrollTo 호출
+- 결정: spec-13 §4 SSOT + openapi ClauseCard 완전 채택 (D-04 + D-19). 파일 = `src/features/report/{ClauseViewer, AnchoredClause, ClauseMetadataBadges}.tsx`, props/marks split/controlled hover 모두 spec 그대로. label = summary derived.
+- 실행:
+  - `frontend/src/features/report/AnchoredClause.tsx` = spec §4.1 본체. `renderParagraphWithMarks(p)` = marks 텍스트 위치별 indexOf split 후 React.Fragment 배열로 반환 (XSS 회피, dangerouslySetInnerHTML 미사용)
+  - `frontend/src/features/report/ClauseMetadataBadges.tsx` = spec §4.2 본체 (has_table/has_stamp/has_handwriting → 라벨 array)
+  - `frontend/src/features/report/ClauseViewer.tsx` = spec §4.3 본체 (containerRef + useLayoutEffect + visible filter + PageNavBar 분리)
+  - `frontend/src/features/report/__tests__/ClauseViewer.test.tsx` = 4 test:
+    - (a) 각 ClauseCard → `[data-clause=id]` 렌더 (paragraph 별 p, 다중 paragraph 면 다중 p with same data-clause)
+    - (b) Mark text_span → `mark[data-severity=red]` wrap
+    - (c) AnchoredClause activeClauseId=clause.id → `data-active='true'`
+    - (d) ClauseViewer activeClauseId 변경 시 containerRef.scrollTo spy 호출 (HTMLElement.scrollTo 를 vi.fn 으로 stub)
+  - useLayoutEffect 가 jsdom 에서 동작. scrollTo 는 jsdom 미구현 → 직접 spy 로 monkey-patch
+  - globals.css 의 `.clause-anchor` 룰은 본 task scope 외 (T4-33 demo-polish 에서 보정)
+- 영향:
+  - T4-14 page-nav = PageNavBar 가 본 task 안에 inline (별도 컴포넌트 분리 불필요 시 T4-14 흡수 검토)
+  - T4-15 risk-list = RiskCard 펼침 시 activeClauseId set + onPageChange 호출 (sync controller)
+  - T4-18 report-layout = ClauseViewer + RiskList + ComparisonGrid 3-column 합성
+

@@ -408,8 +408,8 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - spec-10 §5.1.1 STAGE_LABELS 가 JobStage Enum 10 멤버 매핑 → spec-8 의 `_enter_stage` 호출 매트릭스도 정합
   - D-04 / D-19 / D-26 정신 (SSOT 우선, 별칭 폐기)
 - 실행 plan (T2-02 진입 시):
-  - `backend/src/app/sse/__init__.py` 생성 + `backend/src/app/sse/events.py` 에 6 정의 (JobStage Enum + 5 Pydantic 모델 + SseEvent Annotated Union)
-  - `JobStage` Enum 위치 = spec-10 §5.1 의 `app.sse.events` (Enum 을 events.py 안에 inline 정의 또는 별도 `app/sse/stages.py` 분리). 본 task: **events.py inline** (spec 코드 블록 그대로). 별도 분리는 spec 본문 갱신 트리거라 회피
+  - `backend/src/app/sse/events.py` 신규 (`__init__.py` 이미 존재) — 5 Pydantic 모델 + SseEvent Annotated Union
+  - `JobStage` Enum 은 이미 `app.models.job.JobStage` (StrEnum, 10 멤버 spec-10 §5.1 와 정합) 로 존재 → events.py 에서 inline 재정의 대신 **`from app.models.job import JobStage` import**. 위치 SSOT 는 model layer (T1-* 결과물), spec-10 §5.1 코드 블록의 inline 정의는 spec 본문 갱신 트리거라 회피. `stage_labels.py` 와 동일 패턴.
   - 모든 클래스 `model_config = ConfigDict(extra="forbid")`
   - `DoneEvent.report: ReportResponse` import = `app.api.schemas.report.ReportResponse` (T2-01 결과물)
   - test 6건 rewrite:
@@ -419,7 +419,7 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
     - `test_error_event_problem_details`: `ErrorEvent(type="error", seq=50, code="upstage.quota_exceeded", message="...")` (`problem: dict` 폐기, code+message+stage+item_id 필드 사용)
     - `test_cancelled_event`: `CancelledEvent(type="cancelled", seq=51)`
     - `test_discriminator_chooses_correct_subclass`: `TypeAdapter(SseEvent).validate_python({"type":"stage", ...})` 가 `StageEvent` instance 반환
-  - DoD G-4 변경: `grep -c "^class " events.py == 6` (JobStage Enum + 5 모델) — spec-10 §5.1 의 6 정의 갯수와 일치
+  - DoD G-4 변경: `grep -c "^class " events.py == 5` (5 Pydantic 모델만; JobStage 는 import 이므로 미포함) — spec-10 §5.1 의 5 event 클래스 갯수와 일치
 - 영향:
   - 후속 T2-13/14 (stage-events-wrapper, run-pipeline) + T3-* (publisher / SSE GET endpoint) 가 spec schema import 정합
   - frontend `gen:sse` script (spec-10 §5.4) 가 spec schema 로 TS 자동 생성 가능

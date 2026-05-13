@@ -76,3 +76,7 @@ def test_risk_critical_keywords_in_prompt():
 - output JSON 스키마: `{ "items": [ { "clause_id": "...", "dimensions": ["wage_weekly_rest", "dismissal"] } ] }`
 - `normalized()`: T1-16 DIMENSION_META 의 key set 으로 필터. silent drop + `logger.warning("unknown dimension %s for clause %s", dim, cid)`
 - 호출 = `solar_chat(model="solar-pro-3", messages=[...], temperature=0, response_format={"type": "json_object"})`
+
+## Block reason (worker=controller-direct, 2026-05-13T07:25:31Z)
+
+spec-9 §3.2~3.4 SSOT 완전 별개 설계: spec async _classify_dimensions(clients, extract_result, parties) -> list[ClassifiedClause] ↔ task sync classify_dimensions(clauses: list[Clause]) -> list[ClauseDim]. data type 도 별개 (spec ExtractedClause/ClassifiedClause ↔ task Clause/ClauseDim). prompt 룰도 다름 (spec §3.3 의 10 dimension 인라인 정의 vs task '안전 룰 7'). T2-08/10/11/12 와 묶음 결정 필요 (spec §2.2 의 단일 분석 helper chain 의 부분). Tier 3 일괄 결정 요청.

@@ -1,4 +1,5 @@
 import type { components } from "@/api/openapi";
+import { formatPii } from "@/lib/formatPii";
 
 import { ComparisonRow } from "./ComparisonRow";
 import { LawyerLinkCta } from "./LawyerLinkCta";
@@ -38,8 +39,8 @@ export function ComparisonGrid({ clause }: { clause: ClauseCard }) {
       className="space-y-4"
     >
       <MyQuoteBlock
-        quote={clause.source_text}
-        commentary={clause.commentary_text}
+        quote={formatPii(clause.source_text)}
+        commentary={formatPii(clause.commentary_text)}
       />
 
       <ComparisonRow

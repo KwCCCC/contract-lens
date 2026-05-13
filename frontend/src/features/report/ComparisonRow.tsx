@@ -1,4 +1,5 @@
 import type { components } from "@/api/openapi";
+import { formatPii } from "@/lib/formatPii";
 import { cn } from "@/lib/utils";
 
 type StandardCell = components["schemas"]["StandardCell"];
@@ -105,7 +106,7 @@ export function ComparisonRow({ kind, severity, label, cell }: Props) {
         )}
       </div>
       {cell.diff_text && (
-        <div className="text-sm text-slate-900 leading-6">{cell.diff_text}</div>
+        <div className="text-sm text-slate-900 leading-6">{formatPii(cell.diff_text)}</div>
       )}
     </div>
   );

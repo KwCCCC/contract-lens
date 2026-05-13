@@ -18,6 +18,7 @@ class JobStatus(StrEnum):
 class JobStage(StrEnum):
     QUEUED = "queued"
     FORMAT_CONVERSION = "format_conversion"
+    VALIDATE_POST_CONVERSION = "validate_post_conversion"
     PARSING = "parsing"
     EXTRACTING = "extracting"
     CLASSIFYING = "classifying"
@@ -25,7 +26,6 @@ class JobStage(StrEnum):
     COMPARING = "comparing"
     ASSEMBLING = "assembling"
     DONE = "done"
-    ERROR = "error"
 
 
 class Job(SQLModel, table=True):

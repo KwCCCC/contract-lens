@@ -109,4 +109,28 @@ describe("LandingPage 통합", () => {
       expect(revealEl?.className ?? "").toContain("reveal");
     }
   });
+
+  it("Footer 3-line — brand / Upstage 위탁고지 / §109 disclaimer (보존)", () => {
+    renderPage();
+    // line 1: brand
+    expect(screen.getByText(/계약돋보기/)).toBeInTheDocument();
+    expect(screen.getByText(/연고전 AI 해커톤 Business Track/)).toBeInTheDocument();
+    // line 2: Upstage 위탁고지
+    expect(screen.getByText(/Upstage AI · 자동 폐기/)).toBeInTheDocument();
+    // line 3: §109 disclaimer (보존)
+    expect(screen.getByText(/본 서비스는 비교 사실만 제공합니다/)).toBeInTheDocument();
+  });
+
+  it("Footer 3 line 모두 .reveal class", () => {
+    renderPage();
+    const lines = [
+      screen.getByText(/계약돋보기/).closest("[data-reveal]"),
+      screen.getByText(/Upstage AI/).closest("[data-reveal]"),
+      screen.getByText(/본 서비스는 비교 사실/).closest("[data-reveal]"),
+    ];
+    for (const l of lines) {
+      expect(l).not.toBeNull();
+      expect(l?.className).toContain("reveal");
+    }
+  });
 });

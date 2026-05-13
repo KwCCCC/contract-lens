@@ -137,6 +137,8 @@ className 은 Tailwind utility 1차, 복합 stat tile 4종은 globals.css 의 ut
 - `<SamplesSection/>` · `<SampleCard/>` · `<UploadModal/>` — 변경 없음
 - `data-testid="page-landing"` / `"hero-cta"` / `"upload-zone"` — 보존 (e2e 무영향)
 
+> 단, landing-mockup-fidelity plan (2026-05-14) 으로 mockup 1:1 정합 시 Hero / SamplesSection / SampleCard / Footnote 의 카피·디자인·reveal wrap 변경 발생. 본 mission-section spec 의 책임 = Mission 섹션 콘텐츠·시각만.
+
 ### 5.3 reveal 애니메이션 결합
 
 본 spec 는 *섹션 콘텐츠와 위치* 만 닫음. 각 child element 의 `useReveal()` wrap + stagger delay 는 `2026-05-14-scroll-reveal-design.md` 의 §4 delay 표가 SOT.

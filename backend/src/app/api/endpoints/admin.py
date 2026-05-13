@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
@@ -72,6 +73,37 @@ def get_per_api_stats(session: SessionDep) -> PerApiStatsResponse:
                 count=int(it["count"]),
                 avg_latency_ms=float(it["avg_latency_ms"]),
                 sum_cost_usd=float(it["sum_cost_usd"]),
+            )
+            for it in items
+        ]
+    )
+
+
+class RecentErrorItem(BaseModel):
+    error_type: str = Field(..., description="error_type (ErrorCode StrEnum value 만)")
+    count: int = Field(..., description="window 내 발생 횟수")
+    last_at: datetime = Field(..., description="가장 최근 발생 시각 (UTC)")
+
+
+class RecentErrorsResponse(BaseModel):
+    items: list[RecentErrorItem] = Field(
+        ..., description="최근 5분 내 jobs.last_error_type 분포 (count desc → last_at desc)"
+    )
+
+
+@router.get(
+    "/recent-errors",
+    response_model=RecentErrorsResponse,
+    operation_id="admin_get_recent_errors",
+)
+def get_recent_errors(session: SessionDep) -> RecentErrorsResponse:
+    items = cost_repo.recent_errors(session)
+    return RecentErrorsResponse(
+        items=[
+            RecentErrorItem(
+                error_type=str(it["error_type"]),
+                count=int(it["count"]),
+                last_at=it["last_at"],
             )
             for it in items
         ]

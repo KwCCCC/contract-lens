@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import func
 from sqlmodel import Session, select
 
 from app.models.cost_event import CostEvent
+from app.models.job import Job, JobStatus
 
 CANONICAL_APIS: tuple[str, ...] = (
     "document_parse",
@@ -86,4 +88,39 @@ def per_api_stats(session: Session) -> list[dict[str, Any]]:
         )
 
     items.sort(key=lambda it: (-int(it["count"]), str(it["api"])))
+    return items
+
+
+def recent_errors(
+    session: Session,
+    window_seconds: int = 300,
+    *,
+    now: datetime | None = None,
+) -> list[dict[str, Any]]:
+    current = now if now is not None else datetime.now(UTC)
+    threshold = current - timedelta(seconds=window_seconds)
+    rows = session.exec(
+        select(
+            Job.last_error_type,
+            func.count("*"),
+            func.max(Job.completed_at),
+        )
+        .where(Job.status.in_([JobStatus.FAILED, JobStatus.CANCELLED]))  # type: ignore[attr-defined]
+        .where(Job.completed_at.is_not(None))  # type: ignore[union-attr]
+        .where(Job.completed_at >= threshold)  # type: ignore[operator]
+        .where(Job.last_error_type.is_not(None))  # type: ignore[union-attr]
+        .group_by(Job.last_error_type)
+    ).all()
+
+    items: list[dict[str, Any]] = []
+    for error_type, count, last_at in rows:
+        items.append(
+            {
+                "error_type": str(error_type),
+                "count": int(count),
+                "last_at": last_at,
+            }
+        )
+    items.sort(key=lambda it: it["last_at"], reverse=True)
+    items.sort(key=lambda it: int(it["count"]), reverse=True)
     return items

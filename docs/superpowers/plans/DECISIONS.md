@@ -1449,3 +1449,29 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-20 analyze-page = sessionStorage 의 `job_${id}_filename` + router state.{tier1, reportId, fileName} 둘 다 source (D-61 useAnalyze 의 jobIdFromUrl + reportId 분기)
   - shadcn/ui Dialog 미설치면 div role="dialog" 단순 fallback — 시각 폴리싱은 T4-33 demo-polish 에서 조정
 
+## D-67  T4-12 landing = spec-13 §11 + D-62 SSOT (features/landing 단일 영역, SampleMeta.risk_summary = string, /report/{id} 단수 경로)
+
+- date: 2026-05-13
+- task: T4-12-landing
+- spec_refs: [spec-13 §11.1, spec-13 §11.2, spec-13 §11.3, spec-13 D-5, spec-13 D-4-ε, spec-12 §5.3, D-62, D-66]
+- 충돌:
+  - (1) 파일 위치: task body = `frontend/src/pages/LandingPage.tsx` + `frontend/src/features/samples/{SamplesSection, SampleCard}.tsx` (2개 영역 분산) / spec-13 §11.1 + §11.3 SSOT = `frontend/src/features/landing/{LandingPage, SamplesSection, SampleCard}.tsx` 단일 영역. D-66 (UploadModal = features/landing) 와 일관. 채택 = spec 단일 영역
+  - (2) SampleMeta.risk_summary 타입: task body acceptance test = `{ total_clauses, red_count, amber_count, green_count }` 객체 라벨 ("총 N · 위반 X · 부합 Y") / 실제 openapi SampleMeta SSOT + spec-13 §11.3 = `string` ("판례상 위험" / "안내 1-2건" 형태 한 줄 라벨, Badge 안에 표시). task body 가 ReportResponse.risk_summary (RiskSummary 객체) 와 혼동. SSOT = openapi/spec 채택. SampleCard 는 sample.risk_summary 를 그대로 텍스트 표시
+  - (3) navigate 경로: task body = `/reports/${prebaked_report_id}` (복수) / spec-13 §11.3 + spec-12 §5.3 + D-62 = `/report/${prebaked_report_id}` (단수). spec 채택 (D-19 별칭 회피, D-62 queryKey 'report' 단수 일관)
+  - (4) Skeleton testid: task body = `sample-skeleton` x3 / spec-13 §11.2 = SampleCardSkeleton 컴포넌트 (testid 미정의). 채택 = task body 의 `data-testid="sample-skeleton"` 추가 (테스트 fixture, 시각에 무해 — D-64 의 stage-row testid 와 같은 정신)
+  - (5) Upload-first 식별 test selector: task body = `screen.getByRole('button', { name: /업로드/i })` / spec-13 §11.1 의 Hero zone = role="button" 더하기 "계약서 선택" 내부 button. 채택 = Hero zone 자체 (role="button", upload zone div) 으로 충분, 내부 "계약서 선택" 버튼이 /업로드/ regex 매칭은 안 됨. spec 본문 그대로 두고 test 의 selector 를 spec UI 텍스트 기준으로 재작성 ("내 계약서 업로드" or "파일을 끌어 놓거나 클릭해 업로드")
+  - (6) navigate mock 매핑: task body = `navigateSpy.toHaveBeenCalledWith('/reports/r1', { replace: false })` / spec SSOT = `navigate('/report/r1')` (replace 인자 없음, 기본 false). test 는 toHaveBeenCalledWith('/report/r1') 로 변경
+  - (7) risk_summary 라벨 textContent: task body = "총 N · 위반 X · 부합 Y" / spec SSOT = sample.risk_summary 의 raw string ("판례상 위험" 등) 그대로. test 는 raw string 매칭으로 변경
+  - (8) SampleCard severity parse: spec-13 §11.3 = `parseSeverity(sample.risk_summary)` 로 red/amber/green 결정 (key 일부 매칭). 본 task 는 최소 구현 — "위험" 포함 시 red, "상이"/"안내" 시 amber, default green. Badge intent prop 사용 안 함 (frontend 의 Badge variant 가 그 정도 분기 미지원 시 단순 span)
+- 결정: spec-13 §11 + spec-12 §5.3 SSOT 완전 채택 (D-04 spec 우선 + D-19 별칭 회피 + D-62 'report' 단수 + D-66 features/landing 일관). 파일 = `src/features/landing/{LandingPage,SamplesSection,SampleCard}.tsx` 단일 영역, SampleMeta.risk_summary = string raw 표시, navigate = `/report/${id}`.
+- 실행:
+  - 기존 stub `frontend/src/features/landing/LandingPage.tsx` 를 spec-13 §11.1 본체로 덮어쓰기 (Hero + SamplesSection + UploadModal, useState uploadOpen, useConfig + useSamples 호출)
+  - `frontend/src/features/landing/SamplesSection.tsx` 신규 (props = { samples, isLoading }, isLoading 시 Skeleton 3개 testid='sample-skeleton', 빈 배열일 때 null)
+  - `frontend/src/features/landing/SampleCard.tsx` 신규 (props = { sample: SampleMeta }, useNavigate `/report/${sample.prebaked_report_id}`, testid `sample-card-${id}`, risk_summary raw string 표시 + severity parse 로 색상 분기)
+  - `frontend/src/features/landing/__tests__/SamplesSection.test.tsx` = 4 test. (a) Upload-first = Hero 의 upload zone (role="button" name /계약서 선택|계약서 업로드/) 이 samples-section 보다 앞. (b) isLoading=true → sample-skeleton x3. (c) SampleCard 클릭 → navigate('/report/r1'). (d) risk_summary raw string 표시 ("판례상 위험" 등)
+  - navigate mock = vi.mock('react-router-dom') / useNavigate = navigateSpy. useConfig + useSamples = vi.mock('@/api/queries')
+- 영향:
+  - T4-20 analyze-page = useEffect 분기 시 router state 의 tier1/reportId/fileName 사용 (D-66 UploadModal 의 navigate state)
+  - T4-21 report-page = useReport(report_id) + ReportLayout (T4-18) 마운트
+  - prebaked_report_id 가 null 인 sample 은 본 단계 미고려 (T4-22~ admin 시 보정)
+

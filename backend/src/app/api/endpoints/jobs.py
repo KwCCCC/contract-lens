@@ -21,6 +21,8 @@ from app.api.schemas.opt_in import OptInBody
 from app.api.schemas.report import ReportResponse
 from app.cache.repository import increment_hit_count, lookup_cache
 from app.models.job import Job, JobStage, JobStatus
+from app.models.report import Report
+from app.pii.restore import restore_report_for_live
 from app.services.opt_in_handler import _commit_opt_in_false, _commit_opt_in_true
 from app.services.opt_in_store import OptInStore
 from app.services.pipeline import SessionFactory, cancel_job, run_pipeline
@@ -192,3 +194,66 @@ async def opt_in(
             _commit_opt_in_false(session, job_id)
         await opt_in_store.pop(job_id)
     return Response(status_code=200)
+
+
+@router.get("/jobs/{job_id}/result", response_model=ReportResponse)
+async def get_result(
+    job_id: str,
+    session_factory: Annotated[SessionFactory, Depends(get_session_factory)],
+    opt_in_store: Annotated[OptInStore, Depends(get_opt_in_store)],
+) -> ReportResponse:
+    with session_factory() as session:
+        job = session.get(Job, job_id)
+    if job is None:
+        raise problem(
+            404,
+            code=ErrorCode.NOT_FOUND,
+            title="찾을 수 없습니다",
+            detail=f"job_id={job_id}",
+        )
+
+    if job.status in (JobStatus.QUEUED, JobStatus.RUNNING):
+        raise problem(
+            425,
+            code=ErrorCode.TOO_EARLY,
+            title="분석이 아직 진행 중입니다",
+            stage=job.current_stage,
+        )
+
+    if job.status in (JobStatus.FAILED, JobStatus.CANCELLED):
+        if job.status is JobStatus.FAILED:
+            detail = (
+                f"stage={job.current_stage.value} 에서 실패"
+                + (f": {job.last_error_type}" if job.last_error_type else "")
+            )
+        else:
+            detail = "cancelled"
+        raise problem(
+            410,
+            code=ErrorCode.GONE,
+            title="분석 결과가 없습니다",
+            detail=detail,
+            stage=job.current_stage,
+        )
+
+    if job.report_id is not None:
+        with session_factory() as session:
+            report_row = session.get(Report, job.report_id)
+        if report_row is None:
+            raise problem(
+                410,
+                code=ErrorCode.GONE,
+                title="분석 결과가 없습니다",
+                detail=f"report_id={job.report_id} 가 존재하지 않음",
+            )
+        return ReportResponse.model_validate_json(report_row.clean_report)
+
+    entry = await opt_in_store.get(job_id)
+    if entry is None:
+        raise problem(
+            410,
+            code=ErrorCode.GONE,
+            title="분석 결과가 만료되었습니다",
+            detail="opt-in 미결정 후 30분 경과 또는 opt_in=false",
+        )
+    return restore_report_for_live(entry.clean_report, entry.parties)

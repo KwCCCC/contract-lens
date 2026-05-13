@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router-dom";
 import { PackageSteps } from "./PackageSteps";
+import { ChatbotPanel } from "./ChatbotPanel";
 
 export function PackagePage() {
   const [params] = useSearchParams();
@@ -30,12 +31,7 @@ export function PackagePage() {
         </footer>
       </main>
       <aside className="lg:border-l lg:pl-6 lg:border-slate-200">
-        <div className="p-6 bg-slate-50 border border-slate-200 rounded-lg">
-          <p className="font-mono text-[10px] uppercase tracking-[0.24em] text-slate-500">
-            SOLAR Q&A
-          </p>
-          <p className="text-sm text-slate-600 mt-2">챗봇 패널은 곧 연결됩니다.</p>
-        </div>
+        <ChatbotPanel packageToken={token} />
       </aside>
     </div>
   );

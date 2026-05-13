@@ -1703,3 +1703,29 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - useBlocker 사용 시 createMemoryRouter 가 아닌 BrowserRouter 에서만 동작 → test 는 MemoryRouter wrap 으로 useBlocker 가 noop 처리 가능 (react-router-dom 6 의 useBlocker 는 memory router 에서 동작)
   - 시각 폴리싱 (CenterScreen 본체 + UpstageBadges + 종결 화면 6종 별 컴포넌트 분리) 은 T4-33 demo-polish
 
+## D-76  T4-21 report-page = spec-12 §6.4 + D-19 SSOT (features/report 영역, useReport(reportId), error→InlineReportError, clauses=[] 방어, page-report wrapper testid)
+
+- date: 2026-05-13
+- task: T4-21-report-page
+- spec_refs: [spec-12 §6.4, spec-13 §13.5, D-62, D-63, D-74]
+- 충돌:
+  - (1) 파일 위치: task body = `frontend/src/pages/ReportPage.tsx` / 실제 = `frontend/src/features/report/ReportPage.tsx` (stub 존재, router.tsx 가 이미 import). 채택 = features/report (D-66/D-67 영역 룰 일관)
+  - (2) URL param: task body = `{ id }` (`/reports/:id`) / router.tsx + spec-12 §5.1 = `:reportId` (`/report/:reportId`, D-62 'report' 단수). spec 채택
+  - (3) clauses=[] 분기: spec-12 §6.4 미명시 / task body = `<InlineReportError problem={{type:'analysis_no_clauses'}} />`. 채택 = task body (방어적 — backend 가 200 + clauses=[] 반환 가능). InlineReportError 의 D-74 SSOT 위에서 `new ProblemError({code:'analysis_no_clauses', status:422, ...})` 합성
+  - (4) error 매핑: task body = `resolveProblemFromError(error)` 함수 / spec-12 §6.4 + D-63 = useReport 가 throw 한 ProblemError 그대로 InlineReportError 에 전달. spec 채택
+  - (5) DisclaimerFooter: spec-12 §6.4 명시 / task scope 외 (T4-33). 본 task 에서 미생성
+  - (6) ReportPageSkeleton: spec 명시 / 본 task 에서 단순 spinner stub (CenterScreen+Loader2)
+  - (7) page-report testid: 기존 stub 의 outer wrapper testid 'page-report' 유지 (router.test 가 검증)
+- 결정: spec-12 §6.4 SSOT 채택 + clauses=[] 방어 (D-04 + D-19 + D-62 + D-63 + D-74 일관). 파일 = 기존 `frontend/src/features/report/ReportPage.tsx` 덮어쓰기.
+- 실행:
+  - `frontend/src/features/report/ReportPage.tsx` (덮어쓰기) = useReport(reportId!) + 분기 (isLoading=Spinner / error=InlineReportError / data.clauses=[]=InlineReportError analysis_no_clauses / else=ReportLayout). outer wrapper testid 'page-report' 유지
+  - `frontend/src/features/report/__tests__/ReportPage.test.tsx` = 4 test:
+    - (a) isLoading=true → loading spinner
+    - (b) data.clauses 정상 → ReportLayout (clause-viewer testid)
+    - (c) data.clauses=[] → InlineReportError + 'analysis_no_clauses' 분기 매칭
+    - (d) error ProblemError(404) → InlineReportError + '리포트를 찾을 수 없습니다'
+  - useReport vi.mock 으로 isLoading/data/error 분기 시뮬레이션
+- 영향:
+  - router.test.tsx 의 'page-report' testid 검증 통과 유지
+  - DisclaimerFooter + ReportPageSkeleton 시각은 T4-33 demo-polish
+

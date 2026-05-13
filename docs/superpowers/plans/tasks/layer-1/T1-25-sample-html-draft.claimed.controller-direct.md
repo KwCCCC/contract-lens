@@ -8,34 +8,34 @@ status: todo
 
 # T1-25 — sample HTML 3건 초안 (narrative 매트릭스 1차)
 
-**Goal:** `data/seeds/samples/sample-{1,2,3}.html` 3건 초안 — sample-1 정상 (위반 0 / 부합 N), sample-2 amber (1-3건 주의), sample-3 red (1건 이상 위약 예정). Layer 2 prebake 의 실 Solar 출력과 대조 후 iterative 조정.
+**Goal:** `seed/samples/sample-{1,2,3}.html` 3건 초안 — sample-1 정상 (위반 0 / 부합 N), sample-2 amber (1-3건 주의), sample-3 red (1건 이상 위약 예정). Layer 2 prebake 의 실 Solar 출력과 대조 후 iterative 조정.
 
 ## Files
 
-- Create: `data/seeds/samples/sample-1-normal.html`, `data/seeds/samples/sample-2-warn.html`, `data/seeds/samples/sample-3-violation.html`
+- Create: `seed/samples/sample-1-normal.html`, `seed/samples/sample-2-warn.html`, `seed/samples/sample-3-violation.html`
 
 ## Acceptance test
 
 ```bash
 # 3 파일 존재
 for f in sample-1-normal sample-2-warn sample-3-violation; do
-  test -f "data/seeds/samples/${f}.html"
+  test -f "seed/samples/${f}.html"
 done
 
 # sample-1: "위반 0" 문구
-grep -q "위반 0" data/seeds/samples/sample-1-normal.html
-grep -q "부합" data/seeds/samples/sample-1-normal.html
+grep -q "위반 0" seed/samples/sample-1-normal.html
+grep -q "부합" seed/samples/sample-1-normal.html
 
 # sample-2: 주의 카드 1-3건
-grep -q "주의" data/seeds/samples/sample-2-warn.html
+grep -q "주의" seed/samples/sample-2-warn.html
 
 # sample-3: 위약 예정 risk_critical 등장
-grep -q "위약" data/seeds/samples/sample-3-violation.html
+grep -q "위약" seed/samples/sample-3-violation.html
 
 # 모든 파일에 <html> 태그 + 보고서 summary 영역 존재
 for f in sample-1-normal sample-2-warn sample-3-violation; do
-  grep -q "<html" "data/seeds/samples/${f}.html"
-  grep -q -i "summary\|요약" "data/seeds/samples/${f}.html"
+  grep -q "<html" "seed/samples/${f}.html"
+  grep -q -i "summary\|요약" "seed/samples/${f}.html"
 done
 ```
 
@@ -45,27 +45,27 @@ from pathlib import Path
 import re
 
 def test_sample_1_normal_narrative():
-    html = Path('data/seeds/samples/sample-1-normal.html').read_text()
+    html = Path('seed/samples/sample-1-normal.html').read_text()
     # spec-15 §10.2 sample 1: "총 N 조항 검토 · 위반 0 · 부합 N" summary
     assert re.search(r'총\s*\d+\s*조항', html)
     assert '위반 0' in html
     assert '부합' in html
 
 def test_sample_2_warn_narrative():
-    html = Path('data/seeds/samples/sample-2-warn.html').read_text()
+    html = Path('seed/samples/sample-2-warn.html').read_text()
     # 1-3건 주의 카드
     warn_count = len(re.findall(r'주의|amber', html, flags=re.I))
     assert warn_count >= 1
 
 def test_sample_3_violation_has_penalty_predetermined():
-    html = Path('data/seeds/samples/sample-3-violation.html').read_text()
+    html = Path('seed/samples/sample-3-violation.html').read_text()
     assert '위약' in html  # penalty_predetermined risk_critical
     # red severity 표시
     assert re.search(r'red|위반', html, flags=re.I)
 
 def test_all_samples_have_summary_section():
     for name in ['sample-1-normal', 'sample-2-warn', 'sample-3-violation']:
-        html = Path(f'data/seeds/samples/{name}.html').read_text()
+        html = Path(f'seed/samples/{name}.html').read_text()
         assert '<html' in html.lower()
         assert re.search(r'summary|요약', html, flags=re.I)
 ```

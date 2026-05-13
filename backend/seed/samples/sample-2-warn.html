@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>계약돋보기 샘플 리포트 - 주의</title>
+</head>
+<body>
+  <header>
+    <h1>계약돋보기 분석 리포트</h1>
+    <p class="subtitle">정규직 근로계약서 (주의 사례)</p>
+  </header>
+
+  <section class="summary">
+    <h2>요약 (Summary)</h2>
+    <p>총 12 조항 검토 · 위반 0 · 주의 2 · 부합 10</p>
+    <p>주휴수당 명시 누락과 연차유급휴가 일수 미달이 발견되었습니다. 본 사항은 표준 대비 차이로, 위법 여부 판단은 변호사 자문이 필요합니다.</p>
+  </section>
+
+  <section class="risk-list">
+    <h2>주의 조항 (amber)</h2>
+    <ul>
+      <li class="amber">
+        <strong>주휴수당 미명시</strong> (wage_weekly_rest) — 사용자 계약 제4조 "월 200만원 지급" 외 주휴수당 별도 명시 없음. 표준계약서 제4조는 "주 1일 유급주휴일" 부여 명시.
+      </li>
+      <li class="amber">
+        <strong>연차유급휴가 일수 미달</strong> (annual_leave) — 사용자 계약 제6조 "연 10일" 부여. 표준 (근로기준법 제60조)은 15일 이상. 부족 5일.
+      </li>
+    </ul>
+  </section>
+
+  <section class="comparison-table">
+    <h2>표준 조항 비교</h2>
+    <table>
+      <thead>
+        <tr><th>조항</th><th>차원</th><th>판정</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>제4조 (임금)</td><td>wage_weekly_rest</td><td>주의 (amber)</td></tr>
+        <tr><td>제6조 (연차)</td><td>annual_leave</td><td>주의 (amber)</td></tr>
+        <tr><td>제1조 (계약기간)</td><td>contract_period</td><td>부합 (green)</td></tr>
+        <tr><td>제5조 (가산수당)</td><td>overtime_premium</td><td>부합 (green)</td></tr>
+        <tr><td>제9조 (퇴직금)</td><td>severance_pay</td><td>부합 (green)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <small>본 리포트는 사실 비교만 제공합니다. 법률 판단은 변호사 자문이 필요합니다.</small>
+  </footer>
+</body>
+</html>

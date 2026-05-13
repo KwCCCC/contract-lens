@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <title>계약돋보기 샘플 리포트 - 위반</title>
+</head>
+<body>
+  <header>
+    <h1>계약돋보기 분석 리포트</h1>
+    <p class="subtitle">정규직 근로계약서 (위반 사례)</p>
+  </header>
+
+  <section class="summary">
+    <h2>요약 (Summary)</h2>
+    <p>총 12 조항 검토 · 위반 1 · 주의 2 · 부합 9</p>
+    <p>위약금 예정 조항이 발견되었습니다. 근로기준법 제20조는 위약금 예정 약정을 무효로 규정합니다 (대법원 2004다32265). 변호사 자문을 강력히 권고합니다.</p>
+  </section>
+
+  <section class="risk-list">
+    <h2>위반 조항 (red)</h2>
+    <ul>
+      <li class="red">
+        <strong>위약금 예정 — 위반 (red)</strong> (penalty_predetermined) — 사용자 계약 제15조 "근로계약 불이행 시 위약금 100만원". 근로기준법 제20조 위반 (위약 예정 금지). 판례: 대법원 2004다32265 "근로계약 불이행을 이유로 한 위약금 약정은 강행규정 위반으로 무효".
+      </li>
+    </ul>
+
+    <h2>주의 조항 (amber)</h2>
+    <ul>
+      <li class="amber">
+        <strong>경업금지 과도</strong> (non_compete) — 사용자 계약 제16조 "퇴직 후 3년간 동종업계 취업 금지" 보상 없음. 표준 가이드는 보상 + 합리적 범위 권고.
+      </li>
+      <li class="amber">
+        <strong>해고예고 미명시</strong> (dismissal) — 사용자 계약에 해고예고 (30일 또는 30일분 임금) 명시 없음. 근로기준법 제26조.
+      </li>
+    </ul>
+  </section>
+
+  <section class="comparison-table">
+    <h2>표준 조항 비교</h2>
+    <table>
+      <thead>
+        <tr><th>조항</th><th>차원</th><th>판정</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>제15조 (위약금)</td><td>penalty_predetermined</td><td>위반 (red)</td></tr>
+        <tr><td>제16조 (경업금지)</td><td>non_compete</td><td>주의 (amber)</td></tr>
+        <tr><td>(미명시) 해고예고</td><td>dismissal</td><td>주의 (amber)</td></tr>
+        <tr><td>제4조 (임금)</td><td>wage_weekly_rest</td><td>부합 (green)</td></tr>
+        <tr><td>제6조 (연차)</td><td>annual_leave</td><td>부합 (green)</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <footer>
+    <small>본 리포트는 사실 비교만 제공합니다. 법률 판단은 변호사 자문이 필요합니다.</small>
+  </footer>
+</body>
+</html>

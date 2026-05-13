@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format:check": "prettier --check .",
-    "test": "vitest",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "gen": "echo TODO: openapi-typescript + json-schema-to-typescript + json-schema-to-zod (T3-20)"
   },
   "dependencies": {
@@ -42,6 +43,7 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.3",
+    "@vitest/coverage-v8": "2.1.9",
     "autoprefixer": "^10.4.20",
     "eslint": "^9.14.0",
     "eslint-plugin-react-hooks": "^5.0.0",

@@ -174,3 +174,14 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - `tests/test_migrations.py` 회귀 해소 (`80 passed`)
   - spec-3 §6 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
   - 후속 alembic migration 작성 시 본 0001 enum 멤버 = 10 stage (= `JobStage`) 가 baseline
+
+## D-14  T0-14 playwright baseURL = 4173 (vite preview 와 정합)
+
+- date: 2026-05-13
+- task: T0-14-vitest-playwright
+- spec_refs: [spec-16 §6]
+- 결정: T0-14 implementation pointer 가 `baseURL = 'http://localhost:5173'` (vite dev) + `webServer = pnpm preview port 4173` 으로 정합 깨짐. webServer 가 띄우는 포트와 baseURL 불일치 시 playwright 가 5173 으로 접속 시도 → fail. 본 controller 가 baseURL default 를 `http://localhost:4173` 로 통일. `PLAYWRIGHT_BASE_URL` env 로 override 가능 (dev 시 5173 등).
+- 영향:
+  - acceptance test 의 `pnpm exec playwright test --reporter=list` 가 webServer 자동 기동 (port 4173) + baseURL 4173 으로 정상 통과
+  - spec-16 §6 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+  - dev 시 vite dev 5173 사용 케이스는 `PLAYWRIGHT_BASE_URL=http://localhost:5173 pnpm exec playwright test` 로 명시 override

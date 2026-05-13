@@ -47,7 +47,7 @@ URL 의 host 가 `.go.kr` 또는 `.or.kr` suffix 로 끝나야 함. 학술 논�
 | 자료 | prefix | 예시 |
 |---|---|---|
 | 표준조항 | `std_` | `"std_regular_05"` |
-| 판례 | `case_` | `"case_2020_do_1234"` |
+| 판례 | `case_` | `"case_614479"` (법제처 일련번호 기반) |
 | 통계 | `stat_` | `"stat_wage_2023"` |
 
 자료 안에서 id 중복 금지. 중복 시 검증 스크립트가 abort.
@@ -269,18 +269,26 @@ python3 scripts/fetch_precedents.py --per-keyword 8
 4. 검수 게이트 5 룰 통과 row 만 commit (특히 룰 4 — 공공기관 외 출처 차단)
 5. 발표 시점 기준 *3년 이내* 가능하면 우선
 
-### 6.3 dataset 예시
+### 6.3 dataset 매핑 (조사 결과)
 
-| dimension | dataset 후보 |
-|---|---|
-| `wage_weekly_rest` | 고용노동부 고용형태별근로실태조사 → 평균 시간당 임금 (`laborstat.moel.go.kr`) |
-| `annual_leave` | 동 조사 → 평균 연차일수 |
-| `social_insurance` | 국민연금공단 (`nps.or.kr`) / 건강보험공단 (`nhis.or.kr`) 가입률 |
-| `contract_period` | 고용형태별근로실태조사 → 평균 계약기간 |
-| `overtime_premium` | 동 조사 → 시간외근로 시간·수당 |
-| `severance_pay` | 국세청 (`nts.go.kr`) 퇴직금 신고 통계 |
+가용 7 dimension / 미가용 3 dimension. 모든 URL `.go.kr` / `.or.kr` suffix 통과.
 
-**주의 — KOSIS (`kosis.kr`)**: 도메인이 `.go.kr` / `.or.kr` suffix 가 아니라 현재 검증 정책으로는 통과 안 됨. 동일 통계가 통계청 (`kostat.go.kr`) / 고용노동통계 (`laborstat.moel.go.kr`) / e-나라지표 (`index.go.kr`) 등에서 받을 수 있으면 그쪽 URL 사용. 대안 dataset 부재 시 보고 — 검증 정책 확장 필요 여부 별도 결정.
+| dimension | dataset 이름 | URL | 도메인 | 비고 |
+|---|---|---|---|---|
+| `wage_weekly_rest` | 고용형태별근로실태조사 (시간당 임금) | `https://laborstat.moel.go.kr/lsm/bbs/selectBbsDetail.do?bbsId=LSS106&bbsSn=1295` | laborstat.moel.go.kr | 2025-04-29 발표 (2024년 6월 기준). 시간당 임금총액 + 월 총근로시간. 주휴수당 발생률은 별도 집계 없음 — 시간당 임금으로 대리 |
+| `annual_leave` | 근로자휴가조사 (2024년판) | `https://www.mcst.go.kr/site/s_policy/dept/deptView.jsp?pSeq=2061&pDataCD=0417000000&pType=02` | mcst.go.kr | 문화체육관광부. 평균 부여 15.1일 / 사용 7.9일 / 소진율 52.3% |
+| `contract_period` | 사업체기간제근로자현황조사 | `https://laborstat.moel.go.kr/lsm/bbs/selectBbsDetail.do?bbsId=LSS106&bbsSn=1296` | laborstat.moel.go.kr | 기간제 비율·계약기간 분포. e-나라지표 연계: `https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1489` |
+| `overtime_premium` | 사업체노동력조사 (월별 초과근로) | `https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1485` | index.go.kr | 월평균 초과급여·초과근로시간. 상세 표: `https://stathtml.moel.go.kr/statHtml/statHtml.do?orgId=118&tblId=DT_118N_MON051` |
+| `social_insurance` | 고용보험 피보험자 / 국민연금 가입자 / 건강보험 적용인구 | (a) `https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1506` <br/> (b) `https://www.nps.or.kr/pnsinfo/statistics/getOHAF0111M0.do` <br/> (c) `https://www.nhis.or.kr/announce/wbhaec11401m01.do` | index.go.kr / nps.or.kr / nhis.or.kr | 4대 중 3 source. 산재보험은 별도 |
+| `severance_pay` | 퇴직연금 도입 현황 + 임금체불 통계 | (a) `https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1769` <br/> (b) `https://labor.moel.go.kr/arrstat/arrstat_list.do` | index.go.kr / labor.moel.go.kr | 사업장 규모별 도입률 + 체불 통계 조합 |
+| `dismissal` | 임금체불 (해고 관련 체불 포함) + 중앙노동위원회 부당해고 구제신청 | (a) `https://labor.moel.go.kr/arrstat/arrstat_list.do` <br/> (b) `https://nlrc.go.kr/nlrc/board/reportData/index.do` | labor.moel.go.kr / nlrc.go.kr | 해고예고 위반 단독 통계 없음 — 간접 통계만 |
+| `probation` | — | — | — | 공식 통계 없음 (수습 평균·감액률 집계 없음). row 자체 부재 |
+| `penalty_predetermined` | — | — | — | 공식 통계 없음. row 자체 부재 |
+| `non_compete` | — | — | — | 공식 통계 없음. row 자체 부재 |
+
+**효율 1순위 dataset**: `laborstat.moel.go.kr` 고용형태별근로실태조사 (1·6·8 dimension 한 PDF 커버) + `labor.moel.go.kr/arrstat` 임금체불 통계 (5·10 dimension).
+
+**주의 — KOSIS (`kosis.kr`)**: 도메인이 `.go.kr` / `.or.kr` suffix 가 아니라 검증 정책으로 통과 안 됨. 같은 통계가 `kostat.go.kr` / `laborstat.moel.go.kr` / `index.go.kr` 에 있으면 그쪽 우선. 대안 부재 시 보고 — 검증 정책 확장 별도 결정.
 
 ### 6.4 row 형식
 
@@ -329,13 +337,17 @@ dimension 별 1-2 row, 미가용 dimension (위약·경업금지) 은 row 자체
 
 ---
 
-## 8. 검증
+## 8. 검증·도구
 
-`scripts/validate_seed.py` 가 자료 3종을 로드 → Pydantic 검증 → cross-row id 중복 검사 → WARN/ERROR 출력.
+### 8.1 `scripts/fetch_precedents.py` (판례 자동 수집)
 
-(스크립트는 개발 진행 중. 준비되면 사용법 추가 예정.)
+가용. §5.2 경로 A 참고. raw 후보를 `backend/seed/_raw/precedents_raw.json` 에 dump → 사람/LLM 검수 → `backend/seed/precedents.json` 으로 정제 이관.
 
-검증이 자동으로 잡는 항목:
+### 8.2 `scripts/validate_seed.py` (Pydantic 검증)
+
+개발 중. 준비되면 사용법 추가.
+
+검증이 자동으로 잡을 항목:
 - 공통 5 필드 NOT NULL
 - `source_url` 의 host suffix (`.go.kr` / `.or.kr`)
 - `source_published_at` 의 ISO8601 파싱
@@ -344,8 +356,9 @@ dimension 별 1-2 row, 미가용 dimension (위약·경업금지) 은 row 자체
 - id prefix (`std_` / `case_` / `stat_`)
 - id 중복 (자료 안에서)
 
-검증이 잡지 않는 항목 (사람 검수 책임):
-- 텍스트 사실 정확성 (특히 판례 `summary` / `key_holding`)
+### 8.3 사람 검수 책임 (자동화 불가)
+
+- 텍스트 사실 정확성 (특히 판례 `summary` / `key_holding` 의 원문 충실도)
 - 표준조항의 *임의 수정* 여부
 - dimension 매핑의 의미적 적합도
 - 통계 수치의 *원본 dataset* 일치

@@ -1338,3 +1338,27 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - AnalyzePage (T4-20) 가 useAnalyze(jobId) + useTierOneFakeStream + useBlocker + useOptInGuard 조합
   - sseMapper 의 ErrorEvent.code === 'gone' 분기 = events.ts 의 ErrorEvent.code 가 generic Code type 이라 type assertion 필요 (string narrowing)
 
+## D-62  T4-07 useConfig/useSamples/useReport = spec-12 §4.1+§4.2 SSOT (api/queries.ts 단일 파일, snake_case openapi shape, queryKey 'report' 단수, main.tsx QueryClientProvider 추가)
+
+- date: 2026-05-13
+- task: T4-07-useconfig-samples-report
+- spec_refs: [spec-12 §4.1, spec-12 §4.2, spec-12 §6.4]
+- 충돌:
+  - (1) 파일 위치: task body = `frontend/src/hooks/{useConfig,useSamples,useReport}.ts` 3 파일 / spec-12 §4.2 SSOT = `frontend/src/api/queries.ts` 단일 파일 (named exports + CONFIG_FALLBACK)
+  - (2) queryKey for report: task body = `['reports', id]` (복수) / spec-12 §4.2 SSOT = `['report', id]` (단수, D-61 useAnalyze 의 `['report', id]` setQueryData 와 정합)
+  - (3) ConfigResponse shape: task body = camelCase `{maxFileSizeMb, maxPages, allowedExt}` / openapi.ts SSOT = snake_case `{allowed_extensions, api_base_prefix, max_pages, max_upload_mb}`. spec-12 §4.2 의 placeholder 의도 (5 ext + 30MB + 100p) 보존 + 실제 openapi 필드명 채택
+  - (4) CONFIG_FALLBACK 값: task body = ['pdf','docx','hwp','hwpx','jpg'] / 채택 값 = ['.pdf','.jpg','.jpeg','.png','.hwp','.hwpx'] (점 prefix + docx 제외 + .png/.jpeg 포함). 변호사 자문 계약돋보기 도메인 ext (spec-15 미언급 시 spec-12 §4.2 의도 따름)
+  - (5) fetch 방법: task body = raw `fetch().then(r=>r.json())` / spec-12 SSOT = `api.GET` (openapi-fetch + ProblemError middleware)
+  - (6) useConfig return shape: task body = `useQuery` 결과 (data 접근) / spec-12 §4.2 SSOT = `(): ConfigResponse` 직접 반환 (data ?? CONFIG_FALLBACK)
+  - (7) useReport retry 정책: task body 미정의 / spec-12 §4.2 = `404/410 → no retry, else count<1` 명시
+  - (8) main.tsx QueryClientProvider 미적용: 현재 main.tsx 가 RouterProvider 만 wrap. 본 task 가 QueryClientProvider + defaultOptions (staleTime: Infinity, retry 4xx skip 등 spec-12 §4.1) 추가 책임
+- 결정: spec-12 §4.1 + §4.2 SSOT 완전 채택 (D-04 spec 우선 + D-19 별칭 회피 + D-61 'report' 단수 정합). task body 의 hooks/ 3 파일 분리 폐기 = `api/queries.ts` 단일 파일. ConfigResponse 는 openapi 실제 shape 채택. main.tsx 갱신 포함
+- 실행:
+  - `frontend/src/api/queries.ts` = spec-12 §4.2 본체 (`useSamples` / `useReport(id)` / `CONFIG_FALLBACK` / `useConfig` named exports, openapi-fetch api.GET, staleTime Infinity, useReport 404/410 retry skip, useConfig placeholderData + retry 2)
+  - `frontend/src/main.tsx` 갱신 = `<QueryClientProvider client={queryClient}>` wrap + defaultOptions (spec-12 §4.1) — staleTime Infinity / gcTime 5분 / refetch off / 4xx no retry / 5xx 1 retry
+  - `frontend/src/api/__tests__/queries.test.tsx` = 6 test (useConfig placeholderData 즉시 반환 / useConfig 503 → retry 2 → fallback / useSamples staleTime Infinity = setQueryData 시 fetch 0 / useReport cache hit / useReport 404 retry skip / useReport disabled when no id)
+- 영향:
+  - LandingPage / ReportPage 가 본 hook 들 import (T4-12 / T4-21 가 사용)
+  - main.tsx 갱신 = smoke.test.tsx 영향 가능 (QueryClient wrap)
+  - 기존 router.test.tsx 의 QueryClientProvider 없는 환경은 영향 없음 (useQuery 미호출 시 wrap 불필요)
+

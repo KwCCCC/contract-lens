@@ -33,7 +33,7 @@ export function SamplesSection({ samples, isLoading }: Props) {
           또는 사전 분석된 샘플로 체험
         </span>
       </div>
-      <div className="grid grid-cols-3 gap-4 max-w-3xl mx-auto">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 max-w-3xl mx-auto">
         {isLoading
           ? Array.from({ length: 3 }).map((_, i) => <SampleCardSkeleton key={i} />)
           : samples.map((s) => <SampleCard key={s.id} sample={s} />)}

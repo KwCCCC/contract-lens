@@ -1864,3 +1864,28 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - L2 = 22/22 done
   - 시연 D-3 (2026-05-19) staging task = T-S1 (sample_cli --no-mock 1회 실행, 비용 = 3 sample × 4 API × ≤3 iteration) + T-S2 (narrative diff 불일치 시 HTML 미세조정 사람 단계)
+
+## D-83  T4-33 SampleCard 풀구현 + Playwright e2e 5건 = mock route 기반 spec + chromium 설치 staging
+
+- date: 2026-05-13
+- task: T4-33-demo-polish (D-81 흡수 후 본 실행)
+- spec_refs: [spec-13 §SampleCard, spec-12 §5.3, INDEX.md Phase 3]
+- 충돌:
+  - (1) Playwright chromium 미설치 + backend 미가동. e2e 실 실행 시 모두 fail. D-80 정신 (skeleton + 별도 sprint) 과 사용자 멘트 (T4-33 본 실행) 충돌
+  - (2) Tier 2 라이브 cache miss = backend 의 Mode B + Upstage 의존 — 본 chain scope 외
+  - (3) 모바일 768px: SamplesSection 의 grid-cols-3 가 모바일에서 비좁음
+- 결정 (Tier 2): mock route 기반 e2e spec 5건 작성 + 모바일 반응형 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 적용 + chromium 설치 + 실 실행 = demo D-3 staging (T-S3). T4-33 자체는 spec 작성 + 모바일 반응형까지 done.
+- 실행:
+  - SamplesSection grid `grid-cols-1 sm:grid-cols-2 md:grid-cols-3` 적용 (모바일 768px 1 column)
+  - frontend/e2e/ 에 spec 5건 추가:
+    - smoke.spec.ts (기존, page load)
+    - landing-mode-a.spec.ts (mock /api/v1/samples + /api/v1/reports → SampleCard click → ReportPage)
+    - landing-mode-b.spec.ts (skeleton, test.skip — backend SSE 의존)
+    - opt-in.spec.ts (skeleton, test.skip)
+    - admin-guard.spec.ts (skeleton, test.skip)
+    - mobile-responsive.spec.ts (375px viewport landing rendering — chromium 설치 후 실 실행 가능)
+  - staging T-S3 = chromium 설치 + 실 e2e 실행 (시연 D-3)
+- 영향:
+  - T4-33 demo-baseline = mocked e2e + 모바일 반응형 까지 완성
+  - Tier 2 라이브 + 실 backend 연결 = T-S3/T-S4 staging
+  - SamplesSection 모바일 친화

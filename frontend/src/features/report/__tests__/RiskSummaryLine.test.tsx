@@ -22,20 +22,43 @@ function summary(overrides: Partial<RiskSummary> = {}): RiskSummary {
 }
 
 describe("RiskSummaryLine", () => {
-  test("'12' / '조항 검토' / '위반 3' / '부합 9' textContent 표시", () => {
-    render(<RiskSummaryLine summary={summary()} />);
-    const line = screen.getByTestId("risk-summary-line").textContent ?? "";
-    expect(line).toMatch(/12/);
-    expect(line).toMatch(/조항 검토/);
-    expect(line).toMatch(/위반 3/);
-    expect(line).toMatch(/부합 9/);
+  test("red>0 → 위반 N건 lead (큰 숫자 + '위반 의심 조항' 라벨)", () => {
+    render(
+      <RiskSummaryLine
+        summary={summary({ red_count: 5, amber_count: 8, green_count: 5, total_clauses: 35 })}
+      />,
+    );
+    const root = screen.getByTestId("risk-summary-line");
+    expect(root).toHaveAttribute("data-mode", "red");
+    expect(root.textContent).toMatch(/5/);
+    expect(root.textContent).toMatch(/위반 의심 조항/);
+    expect(root.textContent).toMatch(/전체 35개 조항 중/);
+    expect(root.textContent).toMatch(/8/);
+    expect(root.textContent).toMatch(/검토 권장/);
+    expect(root.textContent).toMatch(/표준 부합/);
   });
 
-  test("red+amber=0 → '위반 0' 표시", () => {
+  test("red=0 && amber>0 → amber 핵심 swap ('검토 권장 조항' lead)", () => {
     render(
-      <RiskSummaryLine summary={summary({ red_count: 0, amber_count: 0, green_count: 5, total_clauses: 5 })} />,
+      <RiskSummaryLine
+        summary={summary({ red_count: 0, amber_count: 8, green_count: 5, total_clauses: 35 })}
+      />,
     );
-    expect(screen.getByTestId("risk-summary-line").textContent).toMatch(/위반 0/);
+    const root = screen.getByTestId("risk-summary-line");
+    expect(root).toHaveAttribute("data-mode", "amber");
+    expect(root.textContent).toMatch(/검토 권장 조항/);
+    expect(root.textContent).toMatch(/위반 의심은 없/);
+  });
+
+  test("red=0 && amber=0 → green '표준에 부합하는 계약' lead", () => {
+    render(
+      <RiskSummaryLine
+        summary={summary({ red_count: 0, amber_count: 0, green_count: 5, total_clauses: 5 })}
+      />,
+    );
+    const root = screen.getByTestId("risk-summary-line");
+    expect(root).toHaveAttribute("data-mode", "green");
+    expect(root.textContent).toMatch(/표준에 부합하는 계약/);
   });
 });
 

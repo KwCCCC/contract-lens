@@ -1,0 +1,100 @@
+# 새 세션 (옵션 B 단일 hybrid controller) 진입 가이드
+
+본 문서는 사용자가 옵션 B (단일 hybrid controller-direct) 채택 후 새 Claude Code 세션이 잔여 작업을 인계받기 위한 단일 진실 source. 본 controller (이전 세션) 는 본 인계 후 종료.
+
+## 현재 상태 (2026-05-13 인계 시점)
+
+| Layer | done | claimed | todo | 활성 worker | 비고 |
+|---|---:|---:|---:|---|---|
+| L0 | 12 | 1 | 5 | wt-418753 = T0-08 | T0-07 already done |
+| L1 | 4 | 1 | 19 | wt-4256b6 = T1-16 (재발행 본문) | T1-04 done, T1-15 done |
+| L2 | 0 | 0 | 21 | — | claimable 의존 = L1 산출 후 |
+| L3 | 0 | 1 | 22 | wt-427223 = T3-03 | |
+| L4 | 0 | 0 | 34 | — | |
+| **합계** | **16** | **3** | **101** | **3 활성 + 1 stale** | |
+
+stale worker = `wt-377912` (T1-16 block 했던 worker, worktree 만 살아있고 claimed 파일 없음, 정리 필요).
+
+## 새 세션 진입 절차
+
+### 1. 인계 단계 (5분)
+
+본 문서 + `docs/superpowers/plans/INDEX.md` + `docs/superpowers/plans/DECISIONS.md` (D-01~D-10) + `CLAUDE.md` §10 (Worker mode 가이드) 로드.
+
+### 2. 기존 worker 정리 (10-30분, 자율)
+
+옵션 (a): **자율 finish 대기** — 활성 3 worker (wt-418753, wt-4256b6, wt-427223) 가 chain mode 라 finish-task 시 worktree 자동 정리. 새 세션은 그동안 기존 worker 가 안 잡은 task 만 골라 진행 (cross-layer next-task). stale worker (wt-377912) 만 강제 정리.
+
+옵션 (b): **즉시 강제 정리** — 사용자 동의 후 `git worktree remove --force` 모두. 정리되는 worker 의 commit 은 wt-XXX/T-XX branch 에 보존되니 후에 cherry-pick 가능. claimed task 는 unclaim 처리 (`git mv claimed.md → todo.md`).
+
+권장: **(a)** — 진행 중 작업 손실 없음.
+
+### 3. 진행 모드 = hybrid controller-direct
+
+새 세션은 **단일 controller** 로서 모든 잔여 task 처리. worker dispatch 안 함. 흐름:
+
+```
+loop:
+  task = scripts/next-task.sh        # cross-layer claimable 1개
+  if no task: break
+  git mv <task>.todo.md <task>.claimed.wt-controller.md
+  git commit
+  spec_refs 정독 → TDD → DoD 4 게이트 → commit
+  scripts/release-task.sh <task> wt-controller done
+```
+
+본 controller (이전 세션) 가 T0-01~06, 17, 18 처리한 흐름과 동일.
+
+### 4. spec 정합 사전 patch (옵션 B 의 핵심 가치)
+
+worker block 사례 (D-08 PRAGMA / D-09 SSOT) 가 plan-step-2 task 본문의 정확성 부족에서 옴. 새 세션은 task 잡기 전에 spec_refs 미리 grep + 본문 정합 확인 후 implement. 불일치 발견 시 **그 자리에서 task 본문 patch + DECISIONS.md D-NN 추가 후 implement** (worker 처럼 block 안 함).
+
+### 5. 컨텍스트 폭주 시 인계
+
+새 세션도 ~10-15 task 후 토큰 부담. 인계 시점:
+- 본 `HANDOFF.md` 갱신 (진행 상태 + 마지막 task 번호)
+- 메모리 (`l0-execution-progress.md` 또는 새 `l1-execution-progress.md`) 갱신
+- 다음 세션이 본 가이드 그대로 인계받음
+
+## 인프라 기준점
+
+### 환경
+- macOS, uv 0.10.6, pnpm 9.15.9, node 25.9.0, Python 3.12.12, git init main
+- `backend/.env` = 4 키 (UPSTAGE_API_KEY=up_CVJsDk2kC7rAEECqOPY2oItlzw3Qd 등) 이미 배치
+- `data/seeds/samples/sources/sample-{1,2,3}-{normal,warn,violation}.pdf` 3건 배치 (HTML→Chrome headless 변환)
+
+### Tier 2 결정 누적 (D-01~D-10, `DECISIONS.md`)
+- D-01 sample 매핑 (정규직/단시간/외주위장)
+- D-02 LibreOffice 미설치 (HWP 시연 보류)
+- D-03 shellcheck 미설치
+- D-04 Upstage cap 변수명 `_CAP`
+- D-05 M-4 batch boundary 폐기 (cross-layer DAG)
+- D-06 M-4 cap 폐기 (운영자 판단)
+- D-07 spec-11 토큰 scale 확장 (cta 5단계, ink 7단계)
+- D-08 T0-07 PRAGMA foreign_keys 게이트 제외 (connection-scoped)
+- D-09 T0-06 JobStage 보정 + T1-16/T3-04 재발행 (spec-15 §4 / spec-10 §5.1.1 SSOT)
+- D-10 Pretendard subset 원본 = pretendard-std (KS X 1001 2350 음절)
+
+### DoD 4 게이트
+- G-1 acceptance (task 의 Acceptance test 직접 실행)
+- G-2 unit (`uv run pytest tests/test_*.py -v` / `pnpm test`)
+- G-3 lint+type (`uv run ruff check src/ tests/ && uv run mypy --strict src/ tests/` / `pnpm lint && pnpm typecheck`)
+- G-4 spec checklist (task 본문 G-4 항목)
+
+### Git 룰
+- Co-Authored-By: Claude / Generated with Claude Code 푸터 절대 금지 (CLAUDE.md §1, §7)
+- 이모지 절대 금지 (§5)
+- commit 메시지 = `feat(<task>): <한 줄>` 또는 `chore(tasks): claim/done <task>`
+
+### 핵심 스크립트
+- `scripts/next-task.sh` — cross-layer next claimable 1개 출력
+- `scripts/spawn-worktree.sh <task> <worker>` — claim + worktree 생성 (worker 모드용)
+- `scripts/release-task.sh <task> <worker> done|block "<reason>"` — claimed → done/blocked rename + commit
+- `scripts/finish-task.sh <task> <worker> done` — worktree 안에서 main rebase + ff merge + worktree 정리 (worker 모드 chain 종료용)
+- `scripts/verify-task.sh layer-N` — layer DoD 일괄 검증
+
+## 마감
+
+- D-2 = 2026-05-15 (제출). 인계 시점 = 2026-05-13 ~10:00 UTC. 남은 시간 ~48h
+- 잔여 101 task. controller-direct sequential 평균 5-7분/task = 8-12h 실작업 + 컨텍스트 인계 overhead 2-3h = 10-15h 총
+- 마감 안전 마진 충분

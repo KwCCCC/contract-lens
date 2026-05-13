@@ -178,6 +178,7 @@ async def run_comparing(
                 model="solar-pro3",
                 response_format=json_mode_response_format(),
                 seed=settings.compare_seed,
+                max_tokens=4096,
             )
         payload = json.loads(response.content)
         return SolarComparisonOutput.model_validate(payload)

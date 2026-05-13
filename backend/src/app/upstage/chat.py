@@ -46,6 +46,7 @@ async def chat(
     response_format: dict[str, Any] | None = None,
     seed: int | None = None,
     model: str | None = None,
+    max_tokens: int | None = None,
 ) -> ChatResponse:
     settings = get_settings()
     sem = SEMAPHORE_TABLE["chat"]
@@ -61,6 +62,8 @@ async def chat(
         body["response_format"] = response_format
     if seed is not None and SOLAR_SEED_SUPPORTED:
         body["seed"] = seed
+    if max_tokens is not None:
+        body["max_tokens"] = max_tokens
 
     last_error: httpx.HTTPStatusError | None = None
 

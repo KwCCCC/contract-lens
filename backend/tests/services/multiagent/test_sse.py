@@ -1,0 +1,28 @@
+import pytest
+
+from app.services.multiagent.sse import MultiAgentBroadcaster
+
+
+class _FakePublisher:
+    def __init__(self) -> None:
+        self.events: list = []
+
+    async def publish(self, job_id: str, event) -> None:
+        self.events.append((job_id, event))
+
+
+@pytest.mark.asyncio
+async def test_broadcaster_emits_agent_started():
+    pub = _FakePublisher()
+    bc = MultiAgentBroadcaster(publisher=pub, job_id="job_1", seq_factory=iter([10, 11]).__next__)
+    await bc.agent_started(cell_id="c1", agent_id="a")
+    assert pub.events[0][1].type == "agent_started"
+    assert pub.events[0][1].seq == 10
+
+
+@pytest.mark.asyncio
+async def test_broadcaster_emits_subtask_progress():
+    pub = _FakePublisher()
+    bc = MultiAgentBroadcaster(publisher=pub, job_id="job_1", seq_factory=iter([20]).__next__)
+    await bc.agent_subtask_progress(cell_id="c1", agent_id="verifier", subtask_id="validate_cases", current=2, total=3)
+    assert pub.events[0][1].current == 2

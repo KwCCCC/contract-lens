@@ -1362,3 +1362,23 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - main.tsx 갱신 = smoke.test.tsx 영향 가능 (QueryClient wrap)
   - 기존 router.test.tsx 의 QueryClientProvider 없는 환경은 영향 없음 (useQuery 미호출 시 wrap 불필요)
 
+## D-63  T4-08 error-fallbacks = spec-12 §6.4 SSOT (i18n/errors.ts errorMessage + FALLBACK map, spec-10 §9.4 backend code set)
+
+- date: 2026-05-13
+- task: T4-08-error-fallbacks
+- spec_refs: [spec-12 §6.4, spec-12 D-4, spec-10 §9.4]
+- 충돌:
+  - (1) 파일 위치: task body = `frontend/src/lib/error-fallbacks.ts` / spec-12 §6.4 + §7.1 SSOT = `frontend/src/i18n/errors.ts`
+  - (2) API shape: task body = `FALLBACKS: Record<code, {title, detail?, actionLabel?}>` + `resolveFallback(problem): {title, detail}` / spec-12 §6.4 = `FALLBACK: Record<code, string>` (단일 message 문자열) + `errorMessage(e: ProblemError): string` (title 우선 + code lookup + 최종 '오류가 발생했습니다.')
+  - (3) Code set: task body 9 code (file_too_large / invalid_extension / pdf_password_protected / parse_failed / analysis_no_clauses / upstream_unavailable / rate_limited / forbidden_admin / unknown) / 채택 = spec-10 §9.4 backend SSOT (18 code: validation_error / unsupported_format / unsupported_media_type / payload_too_large / forbidden_origin / not_found / conflict / gone / too_early / analysis_no_clauses / upstage_5xx / upstage_parse_failed / parse_timeout / extract_schema_mismatch / classify_failed / chat_failed / embed_failed / internal_error) + spec-12 §6.4 의 frontend-only 3 (network_error / sse_malformed / http_error). 합 21 entry
+  - (4) 입력 타입: task body = `resolveFallback({type, title?})` (RFC 7807 `type` 으로 lookup) / spec-12 §6.4 + spec-10 §9.4 = `e: ProblemError`, lookup 키 = `detail.code` (확장 필드, RFC 7807 §3.2). `type` 은 항상 'about:blank' placeholder 이므로 lookup 부적합
+  - (5) actionLabel: task body 별도 필드 / 채택 = 미도입 (spec-12 §6.4 SSOT 미정의 = 별도 UI 컴포넌트 책임)
+- 결정: spec-12 §6.4 + spec-10 §9.4 SSOT 완전 채택 (D-04 spec 우선 + D-19 별칭 회피). 파일 = `src/i18n/errors.ts`, 단일 export `errorMessage(e: ProblemError): string` + `FALLBACK: Readonly<Record<string, string>>` (테스트 위해 export). title 우선 + code lookup + 최종 generic
+- 실행:
+  - `frontend/src/i18n/errors.ts` = `FALLBACK` 21 entry (backend 18 + frontend-only 3) + `errorMessage(e)` (title trim 우선 → FALLBACK[code] → '오류가 발생했습니다.')
+  - `frontend/src/i18n/__tests__/errors.test.ts` = 6 test (21 code 모두 매핑 존재 / title 우선 / title 없고 code 있음 → FALLBACK / unknown code → generic / 빈 title 도 fallback / 메시지 snapshot stable)
+- 영향:
+  - SSE error / fetch error 모두 본 hook 사용 (T4-09 ErrorScreen / T4-19 InlineReportError 가 import)
+  - spec-10 §9.4 drift 시 본 파일 갱신 (CONTEXT 메모: 단일 진실은 backend `error_codes.py`)
+  - 기존 frontend code 의 error 메시지 직접 인용은 본 함수로 일원화 (점진적 마이그)
+

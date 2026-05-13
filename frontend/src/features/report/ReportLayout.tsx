@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 
 import type { components } from "@/api/openapi";
 
-import { ClauseViewer } from "./ClauseViewer";
+import { ClauseViewer, PageNav, pageRange } from "./ClauseViewer";
 import { LawyerCTAPanel } from "./LawyerCTAPanel";
 import { RiskList } from "./RiskList";
 import { RiskSummaryLine } from "./RiskSummaryLine";
+import { SectionHeader } from "./SectionHeader";
 
 type ReportResponse = components["schemas"]["ReportResponse"];
 
@@ -93,13 +94,19 @@ export function ReportLayout({ report }: { report: ReportResponse }) {
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-x-8 gap-y-8">
         <aside className="lg:col-span-5">
           <div className="sticky top-20" data-testid="clause-viewer-sticky">
-            <SectionLabel left="§01" right="원문" />
+            <SectionHeader title="계약서 원본">
+              <PageNav
+                currentPage={currentPage}
+                prevPage={pageRange(report.clauses, currentPage).prev}
+                nextPage={pageRange(report.clauses, currentPage).next}
+                totalPageCount={totalPageCount}
+                onChange={setCurrentPage}
+              />
+            </SectionHeader>
             <ClauseViewer
               clauses={report.clauses}
               activeClauseId={activeClauseId}
               currentPage={currentPage}
-              onPageChange={setCurrentPage}
-              totalPageCount={totalPageCount}
             />
           </div>
         </aside>

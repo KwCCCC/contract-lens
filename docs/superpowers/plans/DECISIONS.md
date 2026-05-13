@@ -1187,3 +1187,29 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - `.github/workflows/ci.yml` 에 `api-drift` job 추가 (uv + pnpm + node setup 결합)
   - `backend/tests/ci/test_drift_script.py` 2 test (drift 인위 시 fail / clean 시 pass)
 - 영향: backend / frontend 양쪽 install dep 모두 필요, CI 시간 증가 약 1-2 분
+
+## D-56  T2-20/T2-21 block — prebake module 사용자 체크포인트 (sample SSOT + PDF rebuild + 실 Upstage 비용)
+
+- date: 2026-05-13
+- task: T2-20-prebake-sample-iterative, T2-21-sample-html-tuning
+- spec_refs: [spec-15 §10.1, spec-15 §10.4, spec-15 §10.5, spec-5 §5]
+- 충돌 (T2-20):
+  - (1) Sample 식별자 SSOT 다중: spec-15 §10.1 = `sample_01/02/03` / D-01 + T1-25 = `sample-1-normal/2-warn/3-violation` / T2-20 task body = `sample-1-normal/2-caution/3-illegal`
+  - (2) 현재 `backend/seed/samples.yaml` = `sample_NN` (spec-15) 이나 HTML 파일명 = `sample-N-NAME` (D-01) 양립, html_path = 미존재 `scripts/sample_html/sample_NN.html`
+  - (3) build_samples.py 미존재 (spec-15 §10.4 Playwright headless Chromium 변환 도구)
+  - (4) `backend/seed/sample_pdfs/` 비어있음. 실 PDF = `data/seeds/samples/sources/sample-N-NAME.pdf` (출처/시점 불명)
+  - (5) `samples` DB 테이블 seed 코드 부재 (model 만 존재, yaml→DB 적재 코드 없음)
+  - (6) G-2 = 실 Upstage 호출 필수 (3 sample × 4 API 단계 × ≤3 iteration = 실 비용 발생)
+- 충돌 (T2-21): 본문이 명시적으로 "사람 단계 task". 자율 모드에서 `.blocked.md` 발행 패턴
+- 결정: Tier 3/4 처리 — 두 task 모두 block 처리. 사용자 체크포인트 발동. 다음 사용자 액션 필요:
+  - sample 식별자 SSOT 단일화 (D-01 vs spec-15 §10.1 채택)
+  - PDF rebuild 정책 (build_samples.py 작성 vs 기존 PDF 재배치/rename)
+  - samples DB seed 진입점 결정 (seed_cli 확장 vs 별도 CLI)
+  - 실 Upstage 호출 비용 명시 승인
+- 실행:
+  - T2-20/T2-21 `.blocked.md` 발행 (체크포인트 본문에 5+1 충돌 + 자료 위치 명시)
+  - controller-direct chain 은 본 entry 발행 후 L4 진입 (T2 closed-as-blocked, L4 dependency 영향 없음 — T4 task 의 depends_on 에 T2-20/21 미포함)
+- 영향:
+  - L2 = 20 done + 2 blocked (closed scope, L3/L4 영향 없음)
+  - Mode A 데모 (LandingPage SampleCard → /report/{prebaked_report_id}) 는 prebake 미실행 상태 = report row 부재 → T4-12 (landing) 또는 T4-21 (report-page) E2E 에서 fallback 필요. T4 진행 시 별도 결정
+

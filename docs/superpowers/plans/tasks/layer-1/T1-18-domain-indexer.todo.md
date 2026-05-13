@@ -33,7 +33,7 @@ def chroma_client(tmp_path):
 async def test_standard_row_replicates_per_dimension(chroma_client, monkeypatch):
     # spec-6 §5.2: 1 vector × N dim metadata 복제
     row = StandardSeed(id='s-1', base_id='base-1', contract_type='labor_regular',
-                      dimension_keys=['wage', 'overtime'], title='t', text='임금 200만원',
+                      dimension_keys=['wage_weekly_rest', 'overtime_premium'], title='t', text='임금 200만원',
                       source='https://www.law.go.kr/x')
     async def fake_embed(texts):
         return [[0.1] * 4]
@@ -45,7 +45,7 @@ async def test_standard_row_replicates_per_dimension(chroma_client, monkeypatch)
 @pytest.mark.asyncio
 async def test_base_id_metadata_carried(chroma_client, monkeypatch):
     row = StandardSeed(id='s-1', base_id='base-99', contract_type='labor_regular',
-                      dimension_keys=['wage'], title='t', text='x',
+                      dimension_keys=['wage_weekly_rest'], title='t', text='x',
                       source='https://www.law.go.kr/x')
     async def fake_embed(texts):
         return [[0.1] * 4]

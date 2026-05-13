@@ -226,3 +226,17 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - 후속 task (T1-18 seed 실데이터 작성, T2-* 비교 엔진) 는 정식 키 `wage_weekly_rest` 만 사용 권장. `wage` 별칭은 T1-17 acceptance test 호환을 위한 안전망.
   - spec-6 §3/§7.1 본문 갱신 필요 없음 (별칭은 loader-internal)
+- **번복: D-18 로 대체**
+
+## D-18  dimension_keys validator: DIMENSION_META 단일 소스 (별칭 폐기)
+
+- date: 2026-05-13
+- task: T1-18-domain-indexer 진입 직전 정리
+- spec_refs: [spec-6 §3, spec-6 §7.1]
+- 결정: D-17 의 `_DIMENSION_ALIASES` 도입을 번복한다. validator 는 `DIMENSION_META` (T1-16 정식 키) 만 허용. 비정식 키 `wage`/`overtime` 등은 `SeedValidationError`.
+  - `_DIMENSION_ALIASES` 제거, `_validate_dimension_key` 는 `v in DIMENSION_META` 단일 검사
+  - T1-17 test 의 `dimension_keys: ['wage']` 는 `['wage_weekly_rest']` 로 수정
+  - T1-18 test 의 `['wage', 'overtime']` 은 `['wage_weekly_rest', 'overtime_premium']` 로 수정
+- 영향:
+  - dimension key 단일 진실 공급원 = `DIMENSION_META`. 후속 task 는 정식 키만 사용. transitional artifact 제거로 후속 실수 차단.
+  - spec-6 §3/§7.1 본문 갱신 필요 없음 (별칭 자체가 spec 표면이 아님)

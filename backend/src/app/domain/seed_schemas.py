@@ -11,10 +11,6 @@ class SeedValidationError(Exception):
     pass
 
 
-_DIMENSION_ALIASES: dict[str, str] = {"wage": "wage_weekly_rest"}
-_ALLOWED_DIMENSION_KEYS: frozenset[str] = frozenset(DIMENSION_META) | frozenset(
-    _DIMENSION_ALIASES
-)
 _ALLOWED_SOURCE_SUFFIXES: tuple[str, ...] = (".go.kr", ".or.kr")
 
 
@@ -36,7 +32,7 @@ def _validate_source_url(v: str) -> str:
 
 
 def _validate_dimension_key(v: str) -> str:
-    if v not in _ALLOWED_DIMENSION_KEYS:
+    if v not in DIMENSION_META:
         raise SeedValidationError(f"unknown dimension_key: {v!r}")
     return v
 

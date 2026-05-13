@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Report polish v4 — KPI V5 edge cases + line-level mark animation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root {
+    --ink-900: #0F172A; --ink-700: #1E293B; --ink-600: #334155; --ink-500: #475569;
+    --ink-400: #64748B; --ink-300: #94A3B8; --ink-200: #CBD5E1; --ink-150: #DDE3EC;
+    --ink-100: #E2E8F0; --ink-50: #F1F5F9; --paper: #FAFBFD;
+
+    --risk-red:   #DC2626; --risk-red-50: #FEF2F2; --risk-red-100: #FEE2E2;
+    --risk-red-200: #FECACA; --risk-red-700: #B91C1C;
+    --risk-amber: #D97706; --risk-amber-50: #FFFBEB; --risk-amber-100: #FEF3C7;
+    --risk-amber-200: #FDE68A; --risk-amber-700: #B45309;
+    --risk-green: #059669; --risk-green-50: #ECFDF5; --risk-green-100: #D1FAE5;
+    --risk-green-200: #A7F3D0; --risk-green-700: #047857;
+
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--paper); color: var(--ink-900); line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; font-feature-settings: "tnum", "ss03"; }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+  .topbar { border-bottom: 1px solid var(--ink-100); background: rgba(250,251,253,0.88); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 50; }
+  .topbar .row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+  .topbar .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.018em; }
+  .topbar .brand .mark-b { width: 28px; height: 28px; border-radius: 7px; background: var(--ink-900); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .topbar nav { display: inline-flex; gap: 24px; }
+  .topbar nav a { font-size: 14px; color: var(--ink-500); text-decoration: none; font-weight: 500; }
+  .topbar nav a.active { color: var(--ink-900); }
+
+  /* ── KPI V5 — 3 edge cases ── */
+  .case-host { padding: 36px 0 0; }
+  .case-host h2 {
+    font-size: 13px; font-weight: 700; color: var(--ink-400);
+    letter-spacing: 0.08em; text-transform: uppercase;
+    margin: 0 0 12px;
+  }
+  .case-host h2 strong { color: var(--ink-900); }
+  .case-host .case-grid { display: grid; grid-template-columns: 1fr; gap: 14px; margin-bottom: 36px; }
+
+  .kpi-v5 {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border: 1px solid var(--ink-100); border-radius: 14px;
+    padding: 22px 26px; gap: 32px;
+  }
+  .kpi-v5 .lead { display: flex; align-items: baseline; gap: 14px; }
+  .kpi-v5 .lead .v {
+    font-size: 56px; font-weight: 800; line-height: 1;
+    letter-spacing: -0.035em; font-feature-settings: "tnum", "ss03";
+  }
+  .kpi-v5 .lead .txt .t1 {
+    font-size: 17px; font-weight: 700; color: var(--ink-900); letter-spacing: -0.015em;
+  }
+  .kpi-v5 .lead .txt .t2 { font-size: 13px; color: var(--ink-500); margin-top: 2px; }
+
+  .kpi-v5.red .lead .v { color: var(--risk-red); }
+  .kpi-v5.amber .lead .v { color: var(--risk-amber); }
+  .kpi-v5.green .lead .v { color: var(--risk-green); }
+
+  .kpi-v5 .rest { display: flex; gap: 28px; }
+  .kpi-v5 .rest .it { text-align: right; }
+  .kpi-v5 .rest .it .v { font-size: 20px; font-weight: 700; line-height: 1; font-feature-settings: "tnum", "ss03"; }
+  .kpi-v5 .rest .it.r .v { color: var(--risk-red); }
+  .kpi-v5 .rest .it.a .v { color: var(--risk-amber); }
+  .kpi-v5 .rest .it.g .v { color: var(--risk-green); }
+  .kpi-v5 .rest .it.n .v { color: var(--ink-900); }
+  .kpi-v5 .rest .it.muted .v { color: var(--ink-300); }
+  .kpi-v5 .rest .it .lbl { font-size: 12px; color: var(--ink-500); margin-top: 4px; }
+  .kpi-v5 .rest .it.muted .lbl { color: var(--ink-300); }
+
+  /* check icon for green case */
+  .kpi-v5 .lead .check-ic {
+    width: 56px; height: 56px; border-radius: 999px;
+    background: var(--risk-green-100); color: var(--risk-green-700);
+    display: inline-flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .kpi-v5 .lead .check-ic svg { width: 28px; height: 28px; }
+
+  /* ── ANIM DEMO ── */
+  .anim-host { padding: 40px 0 80px; border-top: 1px solid var(--ink-100); margin-top: 16px; }
+  .anim-host h2 { font-size: 13px; font-weight: 700; color: var(--ink-400); letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 8px; }
+  .anim-host h2 strong { color: var(--ink-900); }
+  .anim-host .sub { font-size: 13.5px; color: var(--ink-500); margin: 0 0 18px; }
+
+  .anim-toolbar { display: inline-flex; gap: 8px; margin-bottom: 16px; background: var(--ink-50); border-radius: 999px; padding: 4px; }
+  .anim-toolbar button {
+    background: transparent; border: none; padding: 8px 16px;
+    border-radius: 999px; font-family: var(--font); font-size: 13px; font-weight: 600;
+    color: var(--ink-500); cursor: pointer; transition: all 160ms ease;
+  }
+  .anim-toolbar button.active { background: var(--ink-900); color: #fff; }
+  .anim-toolbar button:hover:not(.active) { color: var(--ink-900); }
+
+  .demo-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; }
+  @media (max-width: 920px) { .demo-grid { grid-template-columns: 1fr; } }
+
+  /* simple section label */
+  .sec { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; min-height: 32px; }
+  .sec .t { font-size: 14px; font-weight: 700; color: var(--ink-900); letter-spacing: -0.015em; }
+
+  .clause-viewer {
+    background: #fff; border: 1px solid var(--ink-100); border-radius: 14px;
+    padding: 28px 28px 24px; max-height: 560px; overflow-y: auto;
+    font-size: 13.5px; line-height: 2.1; color: var(--ink-900);
+    box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    scroll-behavior: smooth;
+  }
+  .clause-viewer .article-title { font-weight: 700; color: var(--ink-900); margin: 18px 0 4px; }
+  .clause-viewer .article-title:first-child { margin-top: 0; }
+  .clause-viewer p { margin: 0 0 12px; }
+  .clause-viewer .clause-anchor { padding: 8px 12px; margin: 0 -12px 8px; border-radius: 8px; transition: background 200ms ease; }
+  .clause-viewer .clause-anchor[data-active="true"] { background: rgba(15,23,42,0.025); }
+
+  /* ── MARK base styles (existing static highlights from LLM) ── */
+  mark {
+    background-color: transparent;
+    color: inherit;
+    padding: 1px 3px;
+    border-radius: 4px;
+    font-weight: 600;
+    position: relative;
+    display: inline;
+    transition: background-color 240ms ease, color 240ms ease;
+  }
+  mark[data-severity="red"]   { background-color: var(--risk-red-50); color: var(--risk-red-700); }
+  mark[data-severity="amber"] { background-color: var(--risk-amber-50); color: var(--risk-amber-700); }
+  mark[data-severity="green"] { background-color: var(--risk-green-50); color: var(--risk-green-700); }
+
+  /* ── ANIM A : SWEEP (highlighter pen) ── */
+  body[data-anim="sweep"] mark.is-cued {
+    background: linear-gradient(90deg,
+      var(--mark-strong, var(--risk-red-200)) 50%,
+      var(--mark-soft, var(--risk-red-50)) 50%);
+    background-size: 200% 100%;
+    background-position: 100% 0;
+    animation: sweep 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  body[data-anim="sweep"] mark.is-cued[data-severity="red"]   { --mark-strong: var(--risk-red-200);   --mark-soft: var(--risk-red-50); }
+  body[data-anim="sweep"] mark.is-cued[data-severity="amber"] { --mark-strong: var(--risk-amber-200); --mark-soft: var(--risk-amber-50); }
+  body[data-anim="sweep"] mark.is-cued[data-severity="green"] { --mark-strong: var(--risk-green-200); --mark-soft: var(--risk-green-50); }
+  @keyframes sweep {
+    0%   { background-position: 100% 0; }
+    100% { background-position: 0 0; }
+  }
+
+  /* ── ANIM B : PULSE ── */
+  body[data-anim="pulse"] mark.is-cued { animation: pulse 1200ms cubic-bezier(0.4, 0, 0.6, 1) 2; }
+  body[data-anim="pulse"] mark.is-cued[data-severity="red"]   { animation-name: pulse-red; }
+  body[data-anim="pulse"] mark.is-cued[data-severity="amber"] { animation-name: pulse-amber; }
+  body[data-anim="pulse"] mark.is-cued[data-severity="green"] { animation-name: pulse-green; }
+  @keyframes pulse-red {
+    0%, 100% { background-color: var(--risk-red-50); }
+    50%      { background-color: var(--risk-red-200); }
+  }
+  @keyframes pulse-amber {
+    0%, 100% { background-color: var(--risk-amber-50); }
+    50%      { background-color: var(--risk-amber-200); }
+  }
+  @keyframes pulse-green {
+    0%, 100% { background-color: var(--risk-green-50); }
+    50%      { background-color: var(--risk-green-200); }
+  }
+
+  /* ── ANIM C : UNDERLINE DRAW ── */
+  body[data-anim="underline"] mark.is-cued {
+    background: transparent;
+    border-radius: 0;
+    padding: 0;
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0 2px;
+    animation: underline-draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    text-decoration: none;
+  }
+  body[data-anim="underline"] mark.is-cued[data-severity="red"]   { color: var(--risk-red); }
+  body[data-anim="underline"] mark.is-cued[data-severity="amber"] { color: var(--risk-amber); }
+  body[data-anim="underline"] mark.is-cued[data-severity="green"] { color: var(--risk-green); }
+  body[data-anim="underline"] mark.is-cued .text-inner { color: var(--ink-900); }
+  @keyframes underline-draw {
+    0%   { background-size: 0   2px; }
+    100% { background-size: 100% 2px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    mark.is-cued { animation: none !important; }
+  }
+
+  /* ── RISK list ── */
+  .risk-list { display: flex; flex-direction: column; gap: 10px; }
+  .risk-card { background: #fff; border: 1px solid var(--ink-100); border-radius: 12px; overflow: hidden; transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1); cursor: pointer; }
+  .risk-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px -16px rgba(15,23,42,0.16); border-color: var(--ink-200); }
+  .risk-card.is-selected { border-color: var(--ink-300); box-shadow: 0 12px 32px -16px rgba(15,23,42,0.14); }
+  .risk-trigger { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; }
+  .risk-trigger .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 600; flex-shrink: 0; }
+  .risk-trigger .badge.red { background: var(--risk-red-50); color: var(--risk-red-700); border: 1px solid var(--risk-red-100); }
+  .risk-trigger .badge.amber { background: var(--risk-amber-50); color: var(--risk-amber-700); border: 1px solid var(--risk-amber-100); }
+  .risk-trigger .badge .dot { width: 5px; height: 5px; border-radius: 999px; }
+  .risk-trigger .badge.red .dot { background: var(--risk-red); }
+  .risk-trigger .badge.amber .dot { background: var(--risk-amber); }
+  .risk-trigger .body { flex: 1; min-width: 0; }
+  .risk-trigger .body .clause { font-size: 14.5px; font-weight: 700; color: var(--ink-900); letter-spacing: -0.015em; margin: 1px 0 3px; }
+  .risk-trigger .body .summary { font-size: 13px; color: var(--ink-500); line-height: 1.55; word-break: keep-all; }
+
+  .ann { margin: 40px 0 24px; border-top: 1px dashed var(--ink-200); padding-top: 18px; font-size: 12.5px; color: var(--ink-500); line-height: 1.7; }
+  .ann strong { color: var(--ink-900); }
+  .ann code { background: var(--ink-50); padding: 1px 6px; border-radius: 4px; font-size: 11.5px; }
+
+  /* demo hint */
+  .demo-hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--ink-900); color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 12.5px; box-shadow: 0 12px 32px -12px rgba(15,23,42,0.4); z-index: 60;
+  }
+  .demo-hint kbd { background: rgba(255,255,255,0.15); padding: 1px 6px; border-radius: 4px; font-family: inherit; font-size: 11px; }
+</style>
+</head>
+<body data-anim="sweep">
+
+<header class="topbar">
+  <div class="container row">
+    <a class="brand" href="#"><span class="mark-b">계</span>계약돋보기</a>
+    <nav><a href="#" class="active">홈</a><a href="#">관리자</a></nav>
+  </div>
+</header>
+
+<!-- ─────────── KPI V5 edge cases ─────────── -->
+<section class="case-host container">
+  <h2>KPI V5 — <strong>edge cases (red>0 / red=0,amber>0 / red=0,amber=0)</strong></h2>
+  <div class="case-grid">
+
+    <!-- CASE 1 — 정상 위반 케이스 -->
+    <div class="kpi-v5 red">
+      <div class="lead">
+        <div class="v">5</div>
+        <div class="txt">
+          <div class="t1">위반 의심 조항</div>
+          <div class="t2">전체 35개 조항 중</div>
+        </div>
+      </div>
+      <div class="rest">
+        <div class="it a"><div class="v">8</div><div class="lbl">검토 권장</div></div>
+        <div class="it g"><div class="v">5</div><div class="lbl">표준 부합</div></div>
+        <div class="it n"><div class="v">17</div><div class="lbl">기타</div></div>
+      </div>
+    </div>
+
+    <!-- CASE 2 — 위반 0, 주의 있음 → amber 핵심으로 swap -->
+    <div class="kpi-v5 amber">
+      <div class="lead">
+        <div class="v">8</div>
+        <div class="txt">
+          <div class="t1">검토 권장 조항</div>
+          <div class="t2">위반 의심은 없지만, 표준과 차이가 있는 항목이 있어요</div>
+        </div>
+      </div>
+      <div class="rest">
+        <div class="it muted"><div class="v">0</div><div class="lbl">위반 의심</div></div>
+        <div class="it g"><div class="v">5</div><div class="lbl">표준 부합</div></div>
+        <div class="it n"><div class="v">22</div><div class="lbl">기타</div></div>
+      </div>
+    </div>
+
+    <!-- CASE 3 — 위반·주의 0 → green 부합 강조 -->
+    <div class="kpi-v5 green">
+      <div class="lead">
+        <div class="check-ic">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="txt">
+          <div class="t1">표준에 부합하는 계약입니다</div>
+          <div class="t2">위반 의심·검토 권장 항목 없음 · 전체 35개 조항</div>
+        </div>
+      </div>
+      <div class="rest">
+        <div class="it muted"><div class="v">0</div><div class="lbl">위반 의심</div></div>
+        <div class="it muted"><div class="v">0</div><div class="lbl">검토 권장</div></div>
+        <div class="it g"><div class="v">5</div><div class="lbl">표준 부합</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── LINE-LEVEL MARK ANIMATION DEMO ─────────── -->
+<section class="anim-host">
+  <div class="container">
+    <h2>라인 애니메이션 — <strong>LLM mark span 에 모션 (variant A / B / C)</strong></h2>
+    <p class="sub">우측 카드 클릭 시 좌측 원문의 <code>&lt;mark&gt;</code>(LLM 이 짚은 <code>text_span</code>) 만 애니메이션. 토글로 variant 전환.</p>
+
+    <div class="anim-toolbar">
+      <button data-anim="sweep" class="active">A · Sweep (형광펜)</button>
+      <button data-anim="pulse">B · Pulse (2회 반짝)</button>
+      <button data-anim="underline">C · Underline 그리기</button>
+    </div>
+
+    <div class="demo-grid">
+
+      <aside>
+        <div class="sec"><span class="t">계약서 원본</span></div>
+        <div class="clause-viewer" id="viewer">
+
+          <div class="clause-anchor" data-clause="c12">
+            <p class="article-title">제12조 (임금)</p>
+            <p>
+              월 보수 <mark data-severity="red" data-clause="c12">3,200,000원 (포괄임금)</mark> 으로 정한다.
+              위 보수에는 연장·야간·휴일근로에 따른 가산수당 일체가 포함되어 있으며,
+              <mark data-severity="red" data-clause="c12">별도의 가산수당은 지급하지 아니한다</mark>.
+            </p>
+          </div>
+
+          <div class="clause-anchor" data-clause="c15">
+            <p class="article-title">제15조 (수습)</p>
+            <p>
+              수습기간 중 평가 결과가 불량한 경우 사용자는
+              <mark data-severity="amber" data-clause="c15">즉시 근로계약을 해지할 수 있으며, 30일 전 예고 없이도 효력이 발생한다</mark>.
+            </p>
+          </div>
+
+          <div class="clause-anchor" data-clause="c22">
+            <p class="article-title">제22조 (경업금지·비밀유지)</p>
+            <p>
+              근로자는 퇴직일로부터
+              <mark data-severity="red" data-clause="c22">2년간 회사와 경쟁관계에 있는 사업체에 종사할 수 없으며</mark>,
+              회사의 영업비밀은 <mark data-severity="red" data-clause="c22">기간의 정함 없이 무기한으로</mark> 보호된다.
+            </p>
+          </div>
+
+          <div class="clause-anchor" data-clause="c28">
+            <p class="article-title">제28조 (연차)</p>
+            <p>
+              연차유급휴가의 사용 시기는
+              <mark data-severity="amber" data-clause="c28">회사의 업무 사정을 고려하여 사용자가 지정한다</mark>.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <article>
+        <div class="sec"><span class="t">조항별 분석 결과</span></div>
+        <div class="risk-list">
+          <div class="risk-card" data-target="c12">
+            <div class="risk-trigger">
+              <span class="badge red"><span class="dot"></span>판례상 위험</span>
+              <div class="body">
+                <div class="clause">제12조</div>
+                <div class="summary">포괄임금제 적용 시 주휴수당 미지급 가능성</div>
+              </div>
+            </div>
+          </div>
+          <div class="risk-card" data-target="c15">
+            <div class="risk-trigger">
+              <span class="badge amber"><span class="dot"></span>표준과 상이</span>
+              <div class="body">
+                <div class="clause">제15조</div>
+                <div class="summary">수습기간 중 평가 불량으로 인한 즉시 해지 가능 조항</div>
+              </div>
+            </div>
+          </div>
+          <div class="risk-card" data-target="c22">
+            <div class="risk-trigger">
+              <span class="badge red"><span class="dot"></span>판례상 위험</span>
+              <div class="body">
+                <div class="clause">제22조</div>
+                <div class="summary">경업금지 2년·비밀유지 무기한 조항</div>
+              </div>
+            </div>
+          </div>
+          <div class="risk-card" data-target="c28">
+            <div class="risk-trigger">
+              <span class="badge amber"><span class="dot"></span>표준과 상이</span>
+              <div class="body">
+                <div class="clause">제28조</div>
+                <div class="summary">연차 사용 시기 사용자 일방 지정 조항</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="ann">
+      <strong>핵심</strong>: paragraph 전체 박스가 아니라 <code>&lt;mark data-clause="..." data-severity="..."&gt;</code> (LLM 이 짚은 <code>text_span</code>) 에만 애니메이션. <code>Paragraph.marks[].text_span</code> 데이터를 그대로 활용.<br/>
+      <strong>variant 차이</strong>:
+      <strong>A Sweep</strong> = 형광펜이 좌→우로 그어지듯 채워짐 (900ms, 단일 사이클, 가장 친근).
+      <strong>B Pulse</strong> = 배경 채도가 두 번 깊어졌다 옅어짐 (2.4초, 시선 집중 강함).
+      <strong>C Underline</strong> = 텍스트 아래 2px 컬러 라인이 좌→우로 그어짐 (700ms, mark 배경 없이 텍스트만 강조 — 가장 절제됨).<br/>
+      <strong>접근성</strong>: <code>prefers-reduced-motion</code> 시 모든 variant 의 애니메이션 skip — 정적 색만 표시.
+    </div>
+
+  </div>
+</section>
+
+<div class="demo-hint">우측 카드 <kbd>클릭</kbd> · 상단 토글로 variant 전환</div>
+
+<script>
+  const viewer = document.getElementById('viewer');
+  const cards = document.querySelectorAll('.risk-card[data-target]');
+  const anims = document.querySelectorAll('.anim-toolbar button');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clearActive() {
+    viewer.querySelectorAll('.clause-anchor[data-active="true"]').forEach(el => el.setAttribute('data-active', 'false'));
+  }
+  function clearCued() {
+    viewer.querySelectorAll('mark.is-cued').forEach(el => el.classList.remove('is-cued'));
+  }
+  function trigger(clauseId) {
+    const anchor = viewer.querySelector(`.clause-anchor[data-clause="${clauseId}"]`);
+    if (!anchor) return;
+    const offset = anchor.offsetTop - viewer.offsetTop - 12;
+    viewer.scrollTo({ top: offset, behavior: reduced ? 'auto' : 'smooth' });
+    clearActive();
+    anchor.setAttribute('data-active', 'true');
+    clearCued();
+    // re-trigger animation by forcing reflow
+    const marks = viewer.querySelectorAll(`mark[data-clause="${clauseId}"]`);
+    marks.forEach(m => {
+      void m.offsetWidth;
+      m.classList.add('is-cued');
+    });
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.risk-card.is-selected').forEach(el => el.classList.remove('is-selected'));
+      card.classList.add('is-selected');
+      trigger(card.dataset.target);
+    });
+  });
+
+  anims.forEach(b => {
+    b.addEventListener('click', () => {
+      anims.forEach(o => o.classList.remove('active'));
+      b.classList.add('active');
+      document.body.setAttribute('data-anim', b.dataset.anim);
+      // re-trigger current cued
+      const cued = Array.from(viewer.querySelectorAll('mark.is-cued')).map(m => m);
+      cued.forEach(m => m.classList.remove('is-cued'));
+      cued.forEach(m => { void m.offsetWidth; m.classList.add('is-cued'); });
+    });
+  });
+</script>
+</body>
+</html>

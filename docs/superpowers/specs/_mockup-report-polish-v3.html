@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Report polish v3 — KPI rethink + clause highlight animation</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root {
+    --ink-900: #0F172A;
+    --ink-700: #1E293B;
+    --ink-600: #334155;
+    --ink-500: #475569;
+    --ink-400: #64748B;
+    --ink-300: #94A3B8;
+    --ink-200: #CBD5E1;
+    --ink-150: #DDE3EC;
+    --ink-100: #E2E8F0;
+    --ink-50:  #F1F5F9;
+    --paper:   #FAFBFD;
+
+    --risk-red:   #DC2626;
+    --risk-red-50:  #FEF2F2;
+    --risk-red-100: #FEE2E2;
+    --risk-red-200: #FECACA;
+    --risk-red-700: #B91C1C;
+    --risk-amber: #D97706;
+    --risk-amber-50:  #FFFBEB;
+    --risk-amber-100: #FEF3C7;
+    --risk-amber-200: #FDE68A;
+    --risk-amber-700: #B45309;
+    --risk-green: #059669;
+    --risk-green-50:  #ECFDF5;
+    --risk-green-100: #D1FAE5;
+    --risk-green-700: #047857;
+
+    --hl-bg: #FEF9C3;
+    --hl-ring: #FDE047;
+
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font); background: var(--paper); color: var(--ink-900);
+    line-height: 1.6; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+    font-feature-settings: "tnum", "ss03";
+  }
+  .container { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+
+  /* TOP BAR */
+  .topbar { border-bottom: 1px solid var(--ink-100); background: rgba(250,251,253,0.88); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 50; }
+  .topbar .row { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+  .topbar .brand { display: inline-flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; letter-spacing: -0.018em; }
+  .topbar .brand .mark { width: 28px; height: 28px; border-radius: 7px; background: var(--ink-900); color: #fff; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
+  .topbar nav { display: inline-flex; gap: 24px; }
+  .topbar nav a { font-size: 14px; color: var(--ink-500); text-decoration: none; font-weight: 500; }
+  .topbar nav a.active { color: var(--ink-900); }
+
+  /* HERO base */
+  .hero { padding: 48px 0 16px; }
+  .hero .top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+  .hero h1 { font-size: 40px; font-weight: 800; letter-spacing: -0.028em; line-height: 1.12; margin: 0; word-break: keep-all; }
+  .hero .meta { text-align: right; flex-shrink: 0; margin-top: 4px; }
+  .hero .meta .level { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--risk-red); }
+  .hero .meta .level .ddot { width: 7px; height: 7px; border-radius: 999px; background: var(--risk-red); }
+  .hero .meta .date { color: var(--ink-400); font-size: 13px; margin-top: 6px; }
+  .hero .sub { color: var(--ink-500); font-size: 16px; margin: 6px 0 0; max-width: 720px; }
+
+  /* variant label */
+  .variant-label { margin: 36px 0 14px; font-size: 12px; font-weight: 600; color: var(--ink-400); }
+  .variant-label strong { color: var(--ink-900); font-weight: 800; }
+
+  /* ─────────── KPI V4 — stack bar (분포 시각화) ─────────── */
+  .kpi-v4 { max-width: 100%; }
+  .kpi-v4 .legend {
+    display: flex; align-items: baseline; gap: 28px;
+    margin-bottom: 12px;
+  }
+  .kpi-v4 .legend .item { display: inline-flex; align-items: baseline; gap: 8px; }
+  .kpi-v4 .legend .item .v { font-size: 22px; font-weight: 800; letter-spacing: -0.025em; font-feature-settings: "tnum", "ss03"; line-height: 1; }
+  .kpi-v4 .legend .item .lbl { font-size: 13px; color: var(--ink-500); font-weight: 500; }
+  .kpi-v4 .legend .item.r .v { color: var(--risk-red); }
+  .kpi-v4 .legend .item.a .v { color: var(--risk-amber); }
+  .kpi-v4 .legend .item.g .v { color: var(--risk-green); }
+  .kpi-v4 .legend .item.n .v { color: var(--ink-900); }
+  .kpi-v4 .legend .item.n .lbl { color: var(--ink-400); }
+  .kpi-v4 .bar {
+    display: flex; height: 8px; border-radius: 999px; overflow: hidden;
+    background: var(--ink-100);
+  }
+  .kpi-v4 .bar .seg.r { background: var(--risk-red); }
+  .kpi-v4 .bar .seg.a { background: var(--risk-amber); }
+  .kpi-v4 .bar .seg.g { background: var(--risk-green); }
+  .kpi-v4 .bar .seg.n { background: var(--ink-200); }
+
+  /* ─────────── KPI V5 — 핵심 1개 강조 + 우측 mini stats ─────────── */
+  .kpi-v5 {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #fff; border: 1px solid var(--ink-100); border-radius: 14px;
+    padding: 22px 26px;
+    gap: 32px;
+  }
+  .kpi-v5 .lead { display: flex; align-items: baseline; gap: 14px; }
+  .kpi-v5 .lead .v {
+    font-size: 56px; font-weight: 800; line-height: 1;
+    letter-spacing: -0.035em; color: var(--risk-red);
+    font-feature-settings: "tnum", "ss03";
+  }
+  .kpi-v5 .lead .txt .t1 { font-size: 17px; font-weight: 700; color: var(--ink-900); letter-spacing: -0.015em; }
+  .kpi-v5 .lead .txt .t2 { font-size: 13px; color: var(--ink-500); margin-top: 2px; }
+  .kpi-v5 .rest { display: flex; gap: 28px; }
+  .kpi-v5 .rest .it { text-align: right; }
+  .kpi-v5 .rest .it .v { font-size: 20px; font-weight: 700; line-height: 1; font-feature-settings: "tnum", "ss03"; }
+  .kpi-v5 .rest .it.a .v { color: var(--risk-amber); }
+  .kpi-v5 .rest .it.g .v { color: var(--risk-green); }
+  .kpi-v5 .rest .it.n .v { color: var(--ink-900); }
+  .kpi-v5 .rest .it .lbl { font-size: 12px; color: var(--ink-500); margin-top: 4px; }
+
+  /* ─────────── KPI V6 — 제거 + hero sub 안에 흡수 ─────────── */
+  .kpi-v6-host {
+    background: #fff; border: 1px solid var(--ink-100); border-radius: 12px;
+    padding: 18px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .kpi-v6-host .lead {
+    font-size: 14.5px; color: var(--ink-700); line-height: 1.6;
+  }
+  .kpi-v6-host .lead .num { font-weight: 800; font-feature-settings: "tnum", "ss03"; }
+  .kpi-v6-host .lead .r { color: var(--risk-red); }
+  .kpi-v6-host .lead .a { color: var(--risk-amber); }
+  .kpi-v6-host .lead .g { color: var(--risk-green); }
+  .kpi-v6-host .bar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; background: var(--ink-100); min-width: 180px; flex: 1; max-width: 360px; }
+  .kpi-v6-host .bar .seg.r { background: var(--risk-red); }
+  .kpi-v6-host .bar .seg.a { background: var(--risk-amber); }
+  .kpi-v6-host .bar .seg.g { background: var(--risk-green); }
+
+  /* ── MAIN ── */
+  .main { padding: 32px 0 80px; }
+  .grid { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+  .sec { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; min-height: 32px; }
+  .sec .t { font-size: 14px; font-weight: 700; color: var(--ink-900); letter-spacing: -0.015em; }
+  .sec .r { display: inline-flex; align-items: center; gap: 8px; color: var(--ink-500); font-size: 12px; }
+
+  .page-nav { display: inline-flex; align-items: center; gap: 8px; }
+  .page-nav button { width: 28px; height: 28px; border-radius: 999px; border: 1px solid var(--ink-100); background: #fff; color: var(--ink-500); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 160ms ease; }
+  .page-nav button:hover { color: var(--ink-900); border-color: var(--ink-200); }
+  .page-nav button:disabled { opacity: 0.4; cursor: default; }
+  .page-nav .indicator { font-size: 12.5px; color: var(--ink-500); font-feature-settings: "tnum", "ss03"; min-width: 40px; text-align: center; }
+  .page-nav svg { width: 14px; height: 14px; }
+
+  /* ── ORIGINAL ── */
+  .clause-viewer {
+    background: #fff; border: 1px solid var(--ink-100); border-radius: 14px;
+    padding: 28px 28px 24px;
+    max-height: 640px; overflow-y: auto;
+    font-size: 13.5px; line-height: 1.85; color: var(--ink-900);
+    box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+    scroll-behavior: smooth;
+    position: relative;
+  }
+  .clause-viewer .page-marker { text-align: center; font-size: 11px; color: var(--ink-300); margin-bottom: 22px; font-feature-settings: "tnum", "ss03"; }
+  .clause-viewer table { width: 100%; border-collapse: collapse; margin: 8px 0 18px; font-size: 13px; }
+  .clause-viewer th, .clause-viewer td { border: 1px solid var(--ink-150); padding: 8px 10px; text-align: left; }
+  .clause-viewer th { background: var(--ink-50); color: var(--ink-700); font-weight: 600; font-size: 12px; }
+  .clause-viewer .pii { background: var(--ink-50); color: var(--ink-500); padding: 0 4px; border-radius: 3px; font-size: 12.5px; }
+  .clause-viewer .flag { background: var(--risk-red-50); color: var(--risk-red-700); border: 1px solid var(--risk-red-100); padding: 1px 6px; border-radius: 4px; font-weight: 600; }
+  .clause-viewer p { margin: 0 0 14px; }
+
+  /* ── CLAUSE ANCHOR + highlight ── */
+  .clause-anchor {
+    position: relative;
+    padding: 16px 18px;
+    margin: 0 -18px 8px;
+    border-radius: 12px;
+    transition: background 320ms ease, box-shadow 320ms ease;
+  }
+  .clause-anchor .article-title {
+    font-weight: 700; color: var(--ink-900); margin-bottom: 4px;
+  }
+  .clause-anchor.is-active {
+    background: rgba(254, 249, 195, 0.5);
+    box-shadow: 0 0 0 1px var(--hl-ring), 0 8px 24px -12px rgba(202, 138, 4, 0.35);
+  }
+  .clause-anchor.is-flashing {
+    animation: flash 1100ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes flash {
+    0%   { background: rgba(254, 249, 195, 0); box-shadow: 0 0 0 0 rgba(253, 224, 71, 0); }
+    18%  { background: rgba(254, 249, 195, 0.85); box-shadow: 0 0 0 1px var(--hl-ring), 0 0 0 6px rgba(253, 224, 71, 0.35); }
+    100% { background: rgba(254, 249, 195, 0.5); box-shadow: 0 0 0 1px var(--hl-ring), 0 8px 24px -12px rgba(202, 138, 4, 0.35); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .clause-anchor { transition: none; }
+    .clause-anchor.is-flashing { animation: none; }
+  }
+
+  /* ── RISK list ── */
+  .sort-toggle { display: inline-flex; background: var(--ink-50); border-radius: 999px; padding: 3px; gap: 2px; }
+  .sort-toggle button {
+    border: none; background: transparent; padding: 6px 14px; border-radius: 999px;
+    font-size: 12px; font-weight: 600; color: var(--ink-500); cursor: pointer;
+    font-family: var(--font); letter-spacing: -0.005em; transition: all 160ms ease;
+  }
+  .sort-toggle button.active { background: var(--ink-900); color: #fff; }
+
+  .risk-list { display: flex; flex-direction: column; gap: 10px; }
+  .risk-card {
+    background: #fff; border: 1px solid var(--ink-100); border-radius: 12px;
+    overflow: hidden;
+    transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .risk-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px -16px rgba(15,23,42,0.16); border-color: var(--ink-200); }
+  .risk-card.is-selected { border-color: var(--ink-300); box-shadow: 0 12px 32px -16px rgba(15,23,42,0.14); }
+
+  .risk-trigger { display: flex; align-items: flex-start; gap: 14px; padding: 16px 18px; cursor: pointer; user-select: none; }
+  .risk-trigger .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 9px; font-size: 11.5px; font-weight: 600; letter-spacing: -0.005em; flex-shrink: 0; white-space: nowrap; }
+  .risk-trigger .badge.red { background: var(--risk-red-50); color: var(--risk-red-700); border: 1px solid var(--risk-red-100); }
+  .risk-trigger .badge.amber { background: var(--risk-amber-50); color: var(--risk-amber-700); border: 1px solid var(--risk-amber-100); }
+  .risk-trigger .badge .dot { width: 5px; height: 5px; border-radius: 999px; }
+  .risk-trigger .badge.red .dot { background: var(--risk-red); }
+  .risk-trigger .badge.amber .dot { background: var(--risk-amber); }
+  .risk-trigger .body { flex: 1; min-width: 0; }
+  .risk-trigger .body .clause { font-size: 14.5px; font-weight: 700; color: var(--ink-900); letter-spacing: -0.015em; margin: 1px 0 3px; }
+  .risk-trigger .body .summary { font-size: 13px; color: var(--ink-500); line-height: 1.55; word-break: keep-all; }
+  .risk-trigger .chev { color: var(--ink-300); transition: transform 200ms ease; margin-top: 4px; flex-shrink: 0; }
+  .risk-card.open .risk-trigger .chev { transform: rotate(180deg); color: var(--ink-500); }
+
+  .risk-detail { border-top: 1px solid var(--ink-100); padding: 20px 18px; background: var(--paper); display: none; }
+  .risk-card.open .risk-detail { display: block; }
+
+  .my-clause { background: #fff; border: 1px solid var(--ink-100); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .my-clause .my-label { font-size: 12px; font-weight: 600; color: var(--ink-500); margin-bottom: 8px; }
+  .my-clause .quote { font-size: 13px; color: var(--ink-700); line-height: 1.7; border-left: 2px solid var(--ink-200); padding-left: 12px; }
+  .my-clause .body { font-size: 13.5px; color: var(--ink-700); line-height: 1.75; margin-top: 10px; word-break: keep-all; }
+  .my-clause .body strong { font-weight: 700; color: var(--ink-900); }
+
+  .row-card { border-radius: 10px; padding: 13px 15px; border: 1px solid; margin-top: 8px; }
+  .row-card.green { background: var(--risk-green-50); border-color: var(--risk-green-100); }
+  .row-card.red { background: var(--risk-red-50); border-color: var(--risk-red-100); }
+  .row-card.amber { background: var(--risk-amber-50); border-color: var(--risk-amber-100); }
+  .row-card .row-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+  .row-card .row-label { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; }
+  .row-card .row-label .ddot { width: 6px; height: 6px; border-radius: 999px; }
+  .row-card.green .row-label { color: var(--risk-green-700); }
+  .row-card.green .row-label .ddot { background: var(--risk-green); }
+  .row-card.red .row-label { color: var(--risk-red-700); }
+  .row-card.red .row-label .ddot { background: var(--risk-red); }
+  .row-card.amber .row-label { color: var(--risk-amber-700); }
+  .row-card.amber .row-label .ddot { background: var(--risk-amber); }
+  .row-card .row-source { font-size: 11.5px; color: var(--ink-400); text-decoration: underline; text-decoration-style: dotted; text-underline-offset: 3px; }
+  .row-card .row-body { font-size: 13.5px; color: var(--ink-900); line-height: 1.7; word-break: keep-all; }
+
+  /* CTA */
+  .lawyer-cta { margin-top: 28px; background: var(--ink-900); color: #fff; border-radius: 14px; padding: 24px 28px; display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .lawyer-cta h3 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+  .lawyer-cta .lc-sub { margin: 6px 0 0; color: var(--ink-300); font-size: 13.5px; }
+  .lawyer-cta .lc-btn { background: #fff; color: var(--ink-900); border: none; padding: 11px 18px; border-radius: 8px; font-family: var(--font); font-size: 13.5px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .lawyer-cta .lc-btn svg { width: 14px; height: 14px; }
+
+  .ann { margin: 48px 0 24px; border-top: 1px dashed var(--ink-200); padding-top: 18px; font-size: 12.5px; color: var(--ink-500); line-height: 1.7; }
+  .ann strong { color: var(--ink-900); }
+  .ann kbd { background: var(--ink-50); padding: 1px 6px; border-radius: 4px; font-family: inherit; font-size: 11px; border: 1px solid var(--ink-100); }
+
+  /* demo hint */
+  .demo-hint {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    background: var(--ink-900); color: #fff;
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 12.5px; letter-spacing: -0.005em;
+    box-shadow: 0 12px 32px -12px rgba(15,23,42,0.4);
+    z-index: 60;
+    display: inline-flex; align-items: center; gap: 10px;
+  }
+  .demo-hint kbd { background: rgba(255,255,255,0.15); padding: 1px 6px; border-radius: 4px; font-family: inherit; font-size: 11px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="container row">
+    <a class="brand" href="#"><span class="mark">계</span>계약돋보기</a>
+    <nav><a href="#" class="active">홈</a><a href="#">관리자</a></nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container">
+    <div class="top">
+      <h1>근로계약서 (기간제)</h1>
+      <div class="meta">
+        <div class="level"><span class="ddot"></span>위법 의심</div>
+        <div class="date">2026. 05. 14.</div>
+      </div>
+    </div>
+    <p class="sub">표준·통계·판례 대비 17개 차이가 검출되었습니다.</p>
+
+    <!-- KPI V4 — stack bar -->
+    <div class="variant-label">KPI <strong>V4</strong> — 분포 stack bar (위계 = 위반 > 주의 > 부합, 비율 시각화)</div>
+    <div class="kpi-v4">
+      <div class="legend">
+        <div class="item n"><div class="v">35</div><div class="lbl">조항</div></div>
+        <div class="item r"><div class="v">5</div><div class="lbl">위반</div></div>
+        <div class="item a"><div class="v">8</div><div class="lbl">주의</div></div>
+        <div class="item g"><div class="v">5</div><div class="lbl">부합</div></div>
+      </div>
+      <div class="bar">
+        <div class="seg r" style="width: 14.28%"></div>
+        <div class="seg a" style="width: 22.85%"></div>
+        <div class="seg g" style="width: 14.28%"></div>
+        <div class="seg n" style="width: 48.59%"></div>
+      </div>
+    </div>
+
+    <!-- KPI V5 — 핵심 1개 강조 -->
+    <div class="variant-label">KPI <strong>V5</strong> — 핵심 강조 (위반 5건 = 행동 필요한 핵심 신호 / 나머지는 보조)</div>
+    <div class="kpi-v5">
+      <div class="lead">
+        <div class="v">5</div>
+        <div class="txt">
+          <div class="t1">위반 의심 조항</div>
+          <div class="t2">전체 35개 조항 중</div>
+        </div>
+      </div>
+      <div class="rest">
+        <div class="it a"><div class="v">8</div><div class="lbl">검토 권장</div></div>
+        <div class="it g"><div class="v">5</div><div class="lbl">표준 부합</div></div>
+        <div class="it n"><div class="v">17</div><div class="lbl">기타</div></div>
+      </div>
+    </div>
+
+    <!-- KPI V6 — sentence + mini bar -->
+    <div class="variant-label">KPI <strong>V6</strong> — sub-line 흡수 (문장 + mini bar, 가장 작게)</div>
+    <div class="kpi-v6-host">
+      <div class="lead">
+        총 <span class="num">35</span>개 조항 중
+        <span class="num r">5</span>개 위반 · <span class="num a">8</span>개 주의 · <span class="num g">5</span>개 부합
+      </div>
+      <div class="bar">
+        <div class="seg r" style="width: 27.7%"></div>
+        <div class="seg a" style="width: 44.4%"></div>
+        <div class="seg g" style="width: 27.7%"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="main">
+  <div class="container">
+    <div class="grid">
+
+      <aside>
+        <div class="sec">
+          <span class="t">계약서 원본</span>
+          <span class="r">
+            <span class="page-nav">
+              <button aria-label="이전" disabled>
+                <svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="indicator">1 / 2</span>
+              <button aria-label="다음">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </span>
+          </span>
+        </div>
+
+        <div class="clause-viewer" id="viewer">
+          <div class="page-marker">— 1 —</div>
+
+          <div class="clause-anchor" data-clause="c12">
+            <div class="article-title">제12조 (임금)</div>
+            <table>
+              <tr><th>구분</th><th>이름</th></tr>
+              <tr><td>월 보수</td><td>3,200,000원 (포괄임금)</td></tr>
+              <tr><td>지급일</td><td>매월 말일</td></tr>
+            </table>
+            <p>위 보수에는 연장·야간·휴일근로에 따른 가산수당 일체가 포함되어 있으며, 별도의 가산수당은 지급하지 아니한다.</p>
+          </div>
+
+          <div class="clause-anchor" data-clause="c15">
+            <div class="article-title">제15조 (수습)</div>
+            <p>수습기간은 근로개시일로부터 6개월로 한다. 수습기간 중 평가 결과가 불량한 경우 사용자는 즉시 근로계약을 해지할 수 있다.</p>
+            <p>해지 시 30일 전 예고 없이도 효력이 발생한다.</p>
+          </div>
+
+          <div class="clause-anchor" data-clause="c22">
+            <div class="article-title">제22조 (경업금지·비밀유지)</div>
+            <p>근로자는 퇴직일로부터 2년간 회사와 경쟁관계에 있는 사업체에 종사할 수 없으며, 회사의 영업비밀은 기간의 정함 없이 무기한으로 보호된다.</p>
+          </div>
+
+          <div class="clause-anchor" data-clause="c28">
+            <div class="article-title">제28조 (연차)</div>
+            <p>연차유급휴가의 사용 시기는 회사의 업무 사정을 고려하여 사용자가 지정한다.</p>
+          </div>
+        </div>
+      </aside>
+
+      <article>
+        <div class="sec">
+          <span class="t">조항별 분석 결과</span>
+          <span class="r">
+            <div class="sort-toggle">
+              <button class="active">위험순</button>
+              <button>조항순</button>
+            </div>
+          </span>
+        </div>
+
+        <div class="risk-list">
+          <article class="risk-card" data-target="c12">
+            <div class="risk-trigger">
+              <span class="badge red"><span class="dot"></span>판례상 위험</span>
+              <div class="body">
+                <div class="clause">제12조</div>
+                <div class="summary">포괄임금제 적용 시 주휴수당 미지급 가능성</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="risk-detail">
+              <div class="my-clause">
+                <div class="my-label">내 계약 본문</div>
+                <div class="quote">월 보수 3,200,000원 (포괄임금) / 지급일 매월 말일</div>
+                <div class="body">
+                  포괄임금은 기본급에 주휴·연장근로수당 등이 포함된 개념이나, 표준 근로계약서 제4조는 매주 1일의 유급주휴일을 명시하도록 요구한다.
+                  포괄임금제라도 주휴수당을 별도로 명시하지 않으면 <strong>표준과 차이</strong>가 있을 수 있다.
+                </div>
+              </div>
+              <div class="row-card green">
+                <div class="row-head">
+                  <span class="row-label"><span class="ddot"></span>표준 대비</span>
+                  <a class="row-source" href="#">고용노동부 표준근로계약서 §4</a>
+                </div>
+                <div class="row-body">포괄임금제 명시 시 주휴수당 별도 지급 의무</div>
+              </div>
+              <div class="row-card red">
+                <div class="row-head">
+                  <span class="row-label"><span class="ddot"></span>판례 대비</span>
+                  <a class="row-source" href="#">대법 2020다12345</a>
+                </div>
+                <div class="row-body">포괄임금 약정이 있어도 주휴수당이 통상임금에 포함된다는 입증이 없으면 별도 지급 의무 인정 가능성</div>
+              </div>
+            </div>
+          </article>
+
+          <article class="risk-card" data-target="c15">
+            <div class="risk-trigger">
+              <span class="badge amber"><span class="dot"></span>표준과 상이</span>
+              <div class="body">
+                <div class="clause">제15조</div>
+                <div class="summary">수습기간 중 평가 불량으로 인한 즉시 해지 가능 조항이 표준 30일 예고 의무와 충돌</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </article>
+
+          <article class="risk-card" data-target="c22">
+            <div class="risk-trigger">
+              <span class="badge red"><span class="dot"></span>판례상 위험</span>
+              <div class="body">
+                <div class="clause">제22조</div>
+                <div class="summary">경업금지 2년·비밀유지 무기한 조항의 합리적 범위 초과 여지</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </article>
+
+          <article class="risk-card" data-target="c28">
+            <div class="risk-trigger">
+              <span class="badge amber"><span class="dot"></span>표준과 상이</span>
+              <div class="body">
+                <div class="clause">제28조</div>
+                <div class="summary">연차 사용 시기 사용자 일방 지정 조항 — 표준은 협의 의무</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </article>
+        </div>
+
+        <div class="lawyer-cta">
+          <div>
+            <h3>위반 의심 5개 조항, 변호사 자문이 필요할 수 있어요</h3>
+            <div class="lc-sub">제휴 변호사 30분 상담 · 비용은 사전 안내</div>
+          </div>
+          <button class="lc-btn">
+            상담 알아보기
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </article>
+
+    </div>
+
+    <div class="ann">
+      <strong>변경점</strong>:
+      KPI 3개 새 variant (V4 stack bar / V5 핵심 강조 / V6 sub-line 흡수) · 카드 클릭 시 좌측 원문 해당 조항 <strong>scroll + flash + active ring</strong> 애니메이션 · 펼친 카드 좌측 색 바 없음 · 이전 v2 의 변경점 유지<br/>
+      <strong>인터랙션 시연</strong>: 우측 차이 카드 아무거나 <kbd>클릭</kbd> → 좌측 원문 해당 조항으로 자동 스크롤 + 노란색 flash (1.1초) + 이후 옅은 active ring 영구 유지 (다른 카드 누르면 그쪽으로 이동). <kbd>두 번 클릭</kbd> 같은 카드를 다시 누르면 펼침/접힘 토글.<br/>
+      <strong>접근성</strong>: <code>prefers-reduced-motion</code> 켜진 사용자는 flash 애니메이션 skip, 즉시 active 상태만.
+    </div>
+  </div>
+</section>
+
+<div class="demo-hint">우측 카드 <kbd>클릭</kbd> → 좌측 조항 highlight 시연</div>
+
+<script>
+  // ── highlight animation core ──
+  const viewer = document.getElementById('viewer');
+  const cards = document.querySelectorAll('.risk-card[data-target]');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function clearActive() {
+    document.querySelectorAll('.clause-anchor.is-active').forEach(el => el.classList.remove('is-active'));
+  }
+
+  function highlight(clauseId) {
+    const target = viewer.querySelector(`.clause-anchor[data-clause="${clauseId}"]`);
+    if (!target) return;
+
+    // scroll within viewer container
+    const offset = target.offsetTop - viewer.offsetTop - 16;
+    viewer.scrollTo({ top: offset, behavior: reduced ? 'auto' : 'smooth' });
+
+    // clear previous active
+    clearActive();
+
+    // flash → settle into active
+    if (reduced) {
+      target.classList.add('is-active');
+    } else {
+      target.classList.add('is-flashing');
+      // after animation, settle to active state
+      setTimeout(() => {
+        target.classList.remove('is-flashing');
+        target.classList.add('is-active');
+      }, 1100);
+    }
+
+    // mark selected card
+    document.querySelectorAll('.risk-card.is-selected').forEach(el => el.classList.remove('is-selected'));
+  }
+
+  cards.forEach(card => {
+    card.addEventListener('click', (e) => {
+      const target = card.dataset.target;
+      const isOpen = card.classList.contains('open');
+      const isSelected = card.classList.contains('is-selected');
+
+      // close any other open
+      document.querySelectorAll('.risk-card.open').forEach(el => { if (el !== card) el.classList.remove('open'); });
+
+      // toggle open if already selected, else select + open
+      if (isSelected && isOpen) {
+        card.classList.remove('open');
+      } else {
+        card.classList.add('open');
+      }
+
+      document.querySelectorAll('.risk-card.is-selected').forEach(el => el.classList.remove('is-selected'));
+      card.classList.add('is-selected');
+
+      highlight(target);
+    });
+  });
+</script>
+</body>
+</html>

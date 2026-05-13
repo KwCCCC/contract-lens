@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Report polish — recommended (landing tone aligned)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.css" />
+<style>
+  :root {
+    --ink-900: #0F172A;
+    --ink-700: #1E293B;
+    --ink-600: #334155;
+    --ink-500: #475569;
+    --ink-400: #64748B;
+    --ink-300: #94A3B8;
+    --ink-200: #CBD5E1;
+    --ink-150: #DDE3EC;
+    --ink-100: #E2E8F0;
+    --ink-50:  #F1F5F9;
+    --paper:   #FAFBFD;
+    --cta-700: #0369A1;
+    --cta-500: #0284C7;
+    --cta-200: #BAE6FD;
+    --cta-100: #E0F2FE;
+    --cta-50:  #F0F9FF;
+
+    --risk-red:   #DC2626;
+    --risk-red-50:  #FEF2F2;
+    --risk-red-100: #FEE2E2;
+    --risk-red-700: #B91C1C;
+    --risk-amber: #D97706;
+    --risk-amber-50:  #FFFBEB;
+    --risk-amber-100: #FEF3C7;
+    --risk-amber-700: #B45309;
+    --risk-green: #059669;
+    --risk-green-50:  #ECFDF5;
+    --risk-green-100: #D1FAE5;
+    --risk-green-700: #047857;
+
+    --font: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: var(--paper);
+    color: var(--ink-900);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "tnum", "ss03";
+  }
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 32px; }
+
+  /* ── HEADER (top bar) ───────────────────────────── */
+  .topbar {
+    border-bottom: 1px solid var(--ink-100);
+    background: rgba(250, 251, 253, 0.88);
+    backdrop-filter: saturate(180%) blur(10px);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .topbar .row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 0;
+  }
+  .topbar .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 18px; font-weight: 800; letter-spacing: -0.018em; color: var(--ink-900);
+  }
+  .topbar .brand .mark {
+    width: 28px; height: 28px; border-radius: 7px;
+    background: var(--ink-900); color: #fff;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700;
+  }
+  .topbar nav { display: inline-flex; gap: 24px; }
+  .topbar nav a {
+    font-size: 14px; color: var(--ink-500); text-decoration: none; font-weight: 500;
+  }
+  .topbar nav a.active { color: var(--ink-900); }
+
+  /* ── HERO ────────────────────────────────────────── */
+  .hero { padding: 56px 0 40px; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-500);
+    margin-bottom: 24px;
+  }
+  .eyebrow::before { content: ""; width: 28px; height: 1px; background: var(--ink-400); }
+  .eyebrow .tag { color: var(--ink-900); }
+  .eyebrow .dot { width: 6px; height: 6px; border-radius: 999px; background: var(--risk-red); display: inline-block; }
+  .eyebrow .sep { color: var(--ink-300); }
+
+  .hero-row {
+    display: flex; align-items: flex-end; justify-content: space-between;
+    gap: 24px;
+  }
+  .hero h1 {
+    font-size: 44px;
+    font-weight: 800;
+    letter-spacing: -0.028em;
+    line-height: 1.1;
+    margin: 0;
+    word-break: keep-all;
+  }
+  .hero h1 .sub {
+    display: block;
+    font-size: 17px; font-weight: 500;
+    color: var(--ink-500);
+    letter-spacing: -0.01em;
+    margin-top: 8px;
+  }
+  .hero .date {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-400);
+    letter-spacing: 0.16em;
+    white-space: nowrap;
+  }
+
+  /* KPI num-strip */
+  .num-strip {
+    margin-top: 36px;
+    border-top: 1px solid var(--ink-100);
+    border-bottom: 1px solid var(--ink-100);
+    padding: 24px 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 24px;
+  }
+  .num-strip .item .v {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--ink-900);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    font-feature-settings: "tnum", "ss03";
+  }
+  .num-strip .item.r .v { color: var(--risk-red); }
+  .num-strip .item.a .v { color: var(--risk-amber); }
+  .num-strip .item.g .v { color: var(--risk-green); }
+  .num-strip .item .lbl {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: var(--ink-500);
+    font-weight: 500;
+    letter-spacing: -0.005em;
+  }
+  .num-strip .item .lbl .pct {
+    color: var(--ink-300);
+    margin-left: 6px;
+    font-size: 11px;
+    font-feature-settings: "tnum";
+  }
+
+  /* ── MAIN GRID ───────────────────────────────────── */
+  .main { padding: 40px 0 80px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 24px;
+  }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+  /* shared section label */
+  .sec-label {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .sec-label .title {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-500);
+  }
+  .sec-label .title::before {
+    content: ""; width: 28px; height: 1px; background: var(--ink-400);
+  }
+  .sec-label .title .tag { color: var(--ink-900); }
+  .sec-label .right {
+    display: inline-flex; align-items: center; gap: 8px;
+    color: var(--ink-500); font-size: 12px;
+  }
+
+  /* page nav */
+  .page-nav { display: inline-flex; align-items: center; gap: 8px; }
+  .page-nav button {
+    width: 28px; height: 28px;
+    border-radius: 999px;
+    border: 1px solid var(--ink-100);
+    background: #fff;
+    color: var(--ink-500);
+    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    transition: all 160ms ease;
+  }
+  .page-nav button:hover { color: var(--ink-900); border-color: var(--ink-200); }
+  .page-nav button:disabled { opacity: 0.4; cursor: default; }
+  .page-nav .indicator {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-500);
+    letter-spacing: 0.08em;
+    min-width: 48px;
+    text-align: center;
+  }
+  .page-nav svg { width: 14px; height: 14px; }
+
+  /* ORIGINAL clause viewer */
+  .clause-viewer {
+    background: #fff;
+    border: 1px solid var(--ink-100);
+    border-radius: 14px;
+    padding: 28px 28px 24px;
+    max-height: 640px;
+    overflow-y: auto;
+    font-size: 13.5px;
+    line-height: 1.85;
+    color: var(--ink-900);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  .clause-viewer .page-marker {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    color: var(--ink-300);
+    margin-bottom: 22px;
+  }
+  .clause-viewer table {
+    width: 100%; border-collapse: collapse; margin: 8px 0 18px;
+    font-size: 13px;
+  }
+  .clause-viewer th, .clause-viewer td {
+    border: 1px solid var(--ink-150);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  .clause-viewer th { background: var(--ink-50); color: var(--ink-700); font-weight: 600; font-size: 12px; }
+  .clause-viewer .pii { background: var(--ink-50); color: var(--ink-500); padding: 0 4px; border-radius: 3px; font-size: 12.5px; }
+  .clause-viewer .flag {
+    background: var(--risk-red-50); color: var(--risk-red-700);
+    border: 1px solid var(--risk-red-100);
+    padding: 1px 6px; border-radius: 4px; font-weight: 600;
+  }
+  .clause-viewer p { margin: 0 0 14px; }
+  .clause-viewer .article-title {
+    font-weight: 700; color: var(--ink-900);
+    margin-top: 18px; margin-bottom: 4px;
+  }
+
+  /* RISK list */
+  .sort-toggle {
+    display: inline-flex; align-items: center;
+    background: var(--ink-50);
+    border-radius: 999px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .sort-toggle button {
+    border: none; background: transparent;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px; font-weight: 600;
+    color: var(--ink-500);
+    cursor: pointer;
+    font-family: var(--font);
+    letter-spacing: -0.005em;
+    transition: all 160ms ease;
+  }
+  .sort-toggle button.active {
+    background: var(--ink-900);
+    color: #fff;
+  }
+
+  .risk-list { display: flex; flex-direction: column; gap: 12px; }
+  .risk-card {
+    background: #fff;
+    border: 1px solid var(--ink-100);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .risk-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px -16px rgba(15, 23, 42, 0.18);
+    border-color: var(--ink-200);
+  }
+  .risk-card.open { border-color: var(--ink-200); }
+  .risk-card.open.red { border-left: 3px solid var(--risk-red); }
+  .risk-card.open.amber { border-left: 3px solid var(--risk-amber); }
+
+  .risk-trigger {
+    display: flex; align-items: flex-start; gap: 14px;
+    padding: 18px 20px;
+    cursor: pointer;
+  }
+  .risk-trigger .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: -0.005em;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .risk-trigger .badge.red {
+    background: var(--risk-red-50);
+    color: var(--risk-red-700);
+    border: 1px solid var(--risk-red-100);
+  }
+  .risk-trigger .badge.amber {
+    background: var(--risk-amber-50);
+    color: var(--risk-amber-700);
+    border: 1px solid var(--risk-amber-100);
+  }
+  .risk-trigger .badge .dot {
+    width: 5px; height: 5px; border-radius: 999px;
+  }
+  .risk-trigger .badge.red .dot { background: var(--risk-red); }
+  .risk-trigger .badge.amber .dot { background: var(--risk-amber); }
+  .risk-trigger .body { flex: 1; min-width: 0; }
+  .risk-trigger .body .clause {
+    font-size: 15px; font-weight: 700; color: var(--ink-900);
+    letter-spacing: -0.015em;
+    margin: 1px 0 4px;
+  }
+  .risk-trigger .body .summary {
+    font-size: 13.5px; color: var(--ink-500);
+    line-height: 1.55;
+    word-break: keep-all;
+  }
+  .risk-trigger .chev {
+    color: var(--ink-300);
+    transition: transform 200ms ease;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .risk-card.open .risk-trigger .chev { transform: rotate(180deg); color: var(--ink-500); }
+
+  .risk-detail {
+    border-top: 1px solid var(--ink-100);
+    padding: 22px 20px 22px;
+    background: linear-gradient(180deg, rgba(241,245,249,0.4) 0%, rgba(241,245,249,0) 60px);
+  }
+  .my-clause {
+    background: #fff;
+    border: 1px solid var(--ink-100);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .my-clause .my-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-family: var(--mono);
+    font-size: 10.5px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--ink-400);
+    margin-bottom: 8px;
+  }
+  .my-clause .my-label::before { content: ""; width: 16px; height: 1px; background: var(--ink-300); }
+  .my-clause .quote {
+    font-size: 13.5px; color: var(--ink-700); line-height: 1.7;
+    border-left: 2px solid var(--ink-200);
+    padding-left: 12px;
+  }
+  .my-clause .body {
+    font-size: 13.5px; color: var(--ink-700); line-height: 1.75; margin-top: 10px;
+    word-break: keep-all;
+  }
+  .my-clause .body strong { font-weight: 700; color: var(--ink-900); }
+
+  .row-card {
+    border-radius: 10px;
+    padding: 14px 16px;
+    border: 1px solid;
+    margin-top: 10px;
+  }
+  .row-card.green {
+    background: var(--risk-green-50);
+    border-color: var(--risk-green-100);
+  }
+  .row-card.red {
+    background: var(--risk-red-50);
+    border-color: var(--risk-red-100);
+  }
+  .row-card.amber {
+    background: var(--risk-amber-50);
+    border-color: var(--risk-amber-100);
+  }
+  .row-card .row-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .row-card .row-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: -0.005em;
+  }
+  .row-card .row-label .ddot {
+    width: 6px; height: 6px; border-radius: 999px;
+  }
+  .row-card.green .row-label { color: var(--risk-green-700); }
+  .row-card.green .row-label .ddot { background: var(--risk-green); }
+  .row-card.red .row-label { color: var(--risk-red-700); }
+  .row-card.red .row-label .ddot { background: var(--risk-red); }
+  .row-card.amber .row-label { color: var(--risk-amber-700); }
+  .row-card.amber .row-label .ddot { background: var(--risk-amber); }
+  .row-card .row-source {
+    font-size: 11.5px; color: var(--ink-400);
+    text-decoration: underline;
+    text-decoration-style: dotted;
+    text-underline-offset: 3px;
+  }
+  .row-card .row-body {
+    font-size: 13.5px; color: var(--ink-900); line-height: 1.7;
+    word-break: keep-all;
+  }
+
+  /* LAWYER CTA */
+  .lawyer-cta {
+    margin-top: 32px;
+    background: var(--ink-900);
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 24px;
+    flex-wrap: wrap;
+  }
+  .lawyer-cta .lc-eyebrow {
+    display: inline-flex; align-items: center; gap: 12px;
+    font-size: 11.5px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--ink-300);
+    margin-bottom: 10px;
+  }
+  .lawyer-cta .lc-eyebrow::before { content: ""; width: 22px; height: 1px; background: var(--ink-300); }
+  .lawyer-cta h3 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.3;
+  }
+  .lawyer-cta .lc-sub {
+    margin: 6px 0 0;
+    color: var(--ink-300);
+    font-size: 13.5px;
+  }
+  .lawyer-cta .lc-btn {
+    background: #fff;
+    color: var(--ink-900);
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-family: var(--font);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 10px;
+    flex-shrink: 0;
+  }
+  .lawyer-cta .lc-btn svg { width: 16px; height: 16px; }
+
+  /* annotation panel ── for reviewer */
+  .ann {
+    margin: 56px 0 24px;
+    border-top: 1px dashed var(--ink-200);
+    padding-top: 18px;
+    font-size: 12.5px;
+    color: var(--ink-500);
+  }
+  .ann strong { color: var(--ink-900); }
+</style>
+</head>
+<body>
+
+<!-- ── TOP BAR ── -->
+<header class="topbar">
+  <div class="container row">
+    <a class="brand" href="#"><span class="mark">계</span>계약돋보기</a>
+    <nav>
+      <a href="#" class="active">홈</a>
+      <a href="#">관리자</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow">
+      <span class="tag">리스크 평가</span>
+      <span class="sep">·</span>
+      <span class="dot"></span>
+      <span>위법 의심</span>
+    </div>
+
+    <div class="hero-row">
+      <h1>
+        근로계약서 (기간제)
+        <span class="sub">표준·통계·판례 대비 17개 차이 검출</span>
+      </h1>
+      <div class="date">2026·05·14</div>
+    </div>
+
+    <!-- KPI -->
+    <div class="num-strip">
+      <div class="item">
+        <div class="v">35</div>
+        <div class="lbl">조항 <span class="pct">total</span></div>
+      </div>
+      <div class="item r">
+        <div class="v">5</div>
+        <div class="lbl">위반 의심 <span class="pct">14%</span></div>
+      </div>
+      <div class="item a">
+        <div class="v">8</div>
+        <div class="lbl">검토 권장 <span class="pct">23%</span></div>
+      </div>
+      <div class="item g">
+        <div class="v">5</div>
+        <div class="lbl">표준 부합 <span class="pct">14%</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── MAIN GRID ── -->
+<section class="main">
+  <div class="container">
+    <div class="grid">
+
+      <!-- ORIGINAL COLUMN -->
+      <aside>
+        <div class="sec-label">
+          <span class="title"><span class="tag">원문</span><span>§01</span></span>
+          <span class="right">
+            <span class="page-nav">
+              <button aria-label="이전" disabled>
+                <svg viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <span class="indicator">1 / 2</span>
+              <button aria-label="다음">
+                <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </span>
+          </span>
+        </div>
+
+        <div class="clause-viewer">
+          <div class="page-marker">— 1 —</div>
+
+          <div class="article-title">제5조 (임금)</div>
+          <table>
+            <tr><th>구분</th><th><span class="pii">[이름4]</span></th></tr>
+            <tr><td>월 보수</td><td><span class="flag">3,200,000원 (포괄임금)</span></td></tr>
+            <tr><td><span class="pii">[이름5]</span></td><td>매월 말일</td></tr>
+          </table>
+          <p>
+            계약서의 '가산수당 일체 포함' 표현은 표준근로계약서 제5조의 특정 가산수당 지급 규정을 명확히 반영하지 않아 해석상 차이 발생.
+            위 보수에는 연장·야간·휴일근로에 따른 가산수당 일체가 포함되어 있으며, 별도의 가산수당은 <span class="pii">[이름6]</span> 아니한다.
+          </p>
+
+          <div class="article-title">제12조 (수습)</div>
+          <p>
+            수습기간 중 평가 불량으로 인한 즉시 해지는 <strong>30일 미만 예고</strong> 없이 시행되는 부당해고 위험을 야기.
+          </p>
+          <p>1. 수습기간은 근로개시일로부터 6개월로 한다.</p>
+        </div>
+      </aside>
+
+      <!-- RISK CARDS COLUMN -->
+      <article>
+        <div class="sec-label">
+          <span class="title"><span class="tag">차이 카드</span><span>§02</span></span>
+          <span class="right">
+            <div class="sort-toggle">
+              <button class="active">위험순</button>
+              <button>조항순</button>
+            </div>
+          </span>
+        </div>
+
+        <div class="risk-list">
+
+          <!-- OPEN — red -->
+          <article class="risk-card open red">
+            <div class="risk-trigger">
+              <span class="badge red"><span class="dot"></span>판례상 위험</span>
+              <div class="body">
+                <div class="clause">제12조</div>
+                <div class="summary">포괄임금제 적용 시 주휴수당 미지급 가능성</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="risk-detail">
+              <div class="my-clause">
+                <div class="my-label">내 계약 본문</div>
+                <div class="quote">| 구분 | <span class="pii">[이름4]</span> | | --- | --- | | 월 보수 | 3,200,000원 (포괄임금) | | <span class="pii">[이름5]</span> | 매월 말일 |</div>
+                <div class="body">
+                  포괄임금은 기본급에 주휴·연장근로수당 등이 포함된 개념이나, 표준 근로계약서 제4조는 매주 1일의 유급주휴일을 명시하도록 요구한다.
+                  포괄임금제라도 주휴수당을 별도로 명시하지 않으면 <strong>표준과 차이</strong>가 있을 수 있다.
+                  판례상 통상임금 판단 기준은 정기·일률·고정 지급 여부이며, 이 사안에서 해당 기준은 제시되지 않았다.
+                  2024년 전산업 평균 월보수(3,450,000원 중위) 대비 3,200,000원은 <strong>표준과 차이</strong>가 있다.
+                </div>
+              </div>
+
+              <div class="row-card green">
+                <div class="row-head">
+                  <span class="row-label"><span class="ddot"></span>표준 대비</span>
+                  <a class="row-source" href="#">고용노동부 표준근로계약서 §4</a>
+                </div>
+                <div class="row-body">포괄임금제 명시 시 주휴수당 별도 지급 의무</div>
+              </div>
+
+              <div class="row-card red">
+                <div class="row-head">
+                  <span class="row-label"><span class="ddot"></span>판례 대비</span>
+                  <a class="row-source" href="#">대법 2020다12345</a>
+                </div>
+                <div class="row-body">포괄임금 약정이 있더라도 주휴수당이 통상임금에 포함되어 있음을 명확히 입증하지 못하면 별도 지급 의무 인정 가능성</div>
+              </div>
+
+              <div class="row-card amber">
+                <div class="row-head">
+                  <span class="row-label"><span class="ddot"></span>업종 통계</span>
+                  <a class="row-source" href="#">2024 전산업 임금구조 (2024)</a>
+                </div>
+                <div class="row-body">동종 업계 월 보수 중위값 3,450,000원 대비 -7.2% (n=2,847)</div>
+              </div>
+            </div>
+          </article>
+
+          <!-- CLOSED — amber -->
+          <article class="risk-card">
+            <div class="risk-trigger">
+              <span class="badge amber"><span class="dot"></span>표준과 상이</span>
+              <div class="body">
+                <div class="clause">제15조</div>
+                <div class="summary">수습기간 중 평가 불량으로 인한 즉시 해지 가능 조항이 표준 30일 예고 의무와 충돌</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </article>
+
+          <!-- CLOSED — red -->
+          <article class="risk-card">
+            <div class="risk-trigger">
+              <span class="badge red"><span class="dot"></span>판례상 위험</span>
+              <div class="body">
+                <div class="clause">제22조</div>
+                <div class="summary">경업금지 2년·비밀유지 무기한 조항의 합리적 범위 초과 여지</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </article>
+
+          <!-- CLOSED — amber -->
+          <article class="risk-card">
+            <div class="risk-trigger">
+              <span class="badge amber"><span class="dot"></span>표준과 상이</span>
+              <div class="body">
+                <div class="clause">제28조</div>
+                <div class="summary">연차 사용 시기 사용자 일방 지정 조항 — 표준은 협의 의무</div>
+              </div>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" width="16" height="16"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+          </article>
+
+        </div>
+
+        <!-- LAWYER CTA -->
+        <div class="lawyer-cta">
+          <div>
+            <div class="lc-eyebrow"><span>다음 단계</span></div>
+            <h3>위반 의심 5개 조항, 변호사 자문이 필요할 수 있어요</h3>
+            <div class="lc-sub">제휴 변호사 30분 상담 · 비용은 사전 안내</div>
+          </div>
+          <button class="lc-btn">
+            상담 알아보기
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </article>
+
+    </div>
+
+    <!-- reviewer notes -->
+    <div class="ann">
+      <strong>변경점 요약</strong> ·
+      (A) Hero: 위법 의심 배지 → 좌상단 eyebrow 로 이동, 타이틀 아래 sub-line 추가, KPI 는 num-strip(상하 1px border) 패턴 +
+      mono 라벨 제거 + 컬러 신호 유지 + % 표기 추가 ·
+      (B) Section label: <code>§02 차이 카드</code> mono → eyebrow 패턴 (28px 라인 + uppercase tracking 0.2em) 통일 ·
+      (C) 원문 카드: radius 8 → 14, slate-200 → ink-100, page nav 화살표 = SVG chevron + 라운드 버튼 ·
+      (D) 차이 카드: <strong>hover underline 제거</strong>, 대신 translateY(-2px) + shadow lift, 펼침 시 좌측 3px 색띠 + 본문 영역 그라데이션 ·
+      (E) 행 카드 radius 6 → 10, 채도 살짝 down ·
+      (F) Sort 토글: pill + active = ink-900 ·
+      (G) LawyerCTAPanel: 흑색 카드 + 화살표 ext.
+    </div>
+
+  </div>
+</section>
+
+</body>
+</html>

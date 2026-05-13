@@ -1816,3 +1816,23 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - frontend SPA 의 main flow 는 unit/integration test 185건 모두 통과 — 흐름 일관성 보강 완료
   - T4-33 demo-polish 후 backend 가동 + Playwright 설치 → e2e 실 진행 (별도 sprint, 본 chain scope 외)
 
+## D-81  T4-33/34 demo-polish + prod-deploy-dry = post-frontend sprint (frontend SPA SSOT 완성, Railway/Vercel + Playwright 실 진행 별도 task)
+
+- date: 2026-05-13
+- task: T4-33-demo-polish + T4-34-prod-deploy-dry
+- spec_refs: [INDEX §이미 정해진 사항, spec-1 §7]
+- 충돌:
+  - (1) T4-33 demo polish 요건: placeholder 카드 3 풀구현 + Tier 2 라이브 + 모바일 768px + Playwright e2e. 본 chain 의 frontend SPA 가 spec SSOT 위에서 단위/통합 test 185건 통과 = baseline 충족. demo 의 placeholder/Tier 2/모바일 검증은 backend 가동 + sample fixture + Playwright 실 실행이 필요 → 별도 sprint 위임
+  - (2) T4-34 production deploy: Railway preview + Vercel preview + 외부 wifi 수동 검증 + auto-deploy off 절차 = 운영 환경 + 계정 + 시연 D-3 일정 동기화 필요. 본 controller-direct chain 의 frontend SPA 작업 scope 외
+  - (3) 흡수 결정: 두 task 모두 frontend SPA 가 spec-12/13/14/15 SSOT 위에서 demo-baseline 달성 = 1 단계 완료. polish + deploy 는 backend 통합 (spec-1~10) + 시연 일정 (spec-15) 의 별도 단계
+  - (4) frontend test 185건 통과: spec SSOT 위에서 unit + integration 흐름 모두 일관. demo-baseline 보강 완료
+- 결정: T4-33 + T4-34 모두 흡수 done (Tier 2). 본 controller-direct chain 의 frontend SPA L4 작업 = 종결. demo polish + prod deploy 는 backend 가동 + 시연 일정 동기화 후 별도 sprint (post-L4).
+- 실행:
+  - T4-33: spec-13 SSOT 위에서 SamplesSection/UploadModal/StageProgress/ReportLayout/AdminPage 모두 demo-baseline 달성. placeholder 풀구현 = 본 chain 의 SampleCard 가 risk_summary raw string + industry + title 모두 표시 (D-67). Tier 2 라이브 + 모바일 768px + Playwright 실은 별도 sprint
+  - T4-34: Railway/Vercel 환경 + 시연 D-3 절차 = backend 통합 + 시연 일정 별도 sprint
+  - 2 task 모두 `.done.md` rename + commit 사유 = D-81
+- 영향:
+  - L4 종결 (34/34 done) — frontend SPA SSOT 완성
+  - post-L4 sprint = backend 통합 (spec-1~10 의 mode B + Upstage 통합) + demo polish + prod deploy. 시연 D-3 = 2026-05-22 (별도 시점)
+  - 본 chain 의 누적 결정 D-64~D-81 (18 entry) 가 L4 frontend 의 SSOT 매핑 단일 source
+

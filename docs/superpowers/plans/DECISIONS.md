@@ -134,3 +134,15 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - spec-11 §3.5 의 unicode-range 문구 (`AC00-D7AF` 전체) 와 size 목표 (55~70KB) 가 내부 모순. 본 결정은 size 목표·acceptance test < 200KB·spec 의 FCP 보호 의도를 우선. 본문 갱신은 마감 후 별도 처리 (Tier 3 격상 후보)
   - 데모용 일반 한국어 텍스트는 KS X 1001 (2350 자) 로 99% 커버. 희귀 한자/한글 음절은 system fallback (`-apple-system`, `Noto Sans KR`) 으로 처리
   - `scripts/gen-pretendard-subset.sh` 는 별도 subset 단계 없이 prebuilt 파일을 fetch+rename. `pyftsubset` 의존 제거
+
+## D-11  T3-03 CORS allow_headers/expose_headers = task body (spec-10 §10.1 본문 갱신 필요)
+
+- date: 2026-05-13
+- task: T3-03-cors-verify-origin
+- spec_refs: [spec-10 §10.1]
+- 결정: T3-03 task body (Acceptance test + Implementation pointer + DoD G-4) 가 `allow_headers=["content-type","x-admin-token","x-request-id"]` + `expose_headers=["x-request-id"]` 로 명시. 반면 spec-10 §10.1 본문 코드 블록은 `allow_headers=["Content-Type","Accept","Last-Event-ID"]` + `expose_headers=[]` 로 outdated. D-04 precedent (task acceptance test = 단일 진실) 적용 → task body 채택. (D-10 라벨 충돌 회피, D-11 로 정정)
+- 영향:
+  - 구현 = `backend/src/app/api/middleware.py` 의 `install_middleware()` 가 task body 의 3 header set 사용
+  - spec-10 §10.1 본문은 마감 후 별도 patch 필요 (Tier 3 격상 후보) — admin endpoint 가 `x-admin-token` 을 사용하고, request tracing 이 `x-request-id` 를 헤더로 echo 하는 결정과 정합
+  - SSE 의 `Last-Event-ID` 헤더는 본 데모 시연 scope 에서 cross-origin 재연결 미사용 (Vercel + Railway 동일 도메인 fanout 가정). 필요 시 후속 spec patch 에서 추가
+  - request_id 미들웨어 (`X-Request-ID` echo or `uuid.uuid4().hex` generate) 는 spec-10 §10.1 에 미명시 — task body 가 신설. spec patch 시 §10.1 코드 블록에 함께 반영

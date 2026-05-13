@@ -42,8 +42,6 @@ describe("ClauseViewer", () => {
         clauses={[c1, c2]}
         activeClauseId={null}
         currentPage={1}
-        onPageChange={() => {}}
-        totalPageCount={1}
       />,
     );
     expect(document.querySelector('[data-clause="c1"]')).toBeTruthy();
@@ -66,8 +64,6 @@ describe("ClauseViewer", () => {
         clauses={[c]}
         activeClauseId={null}
         currentPage={1}
-        onPageChange={() => {}}
-        totalPageCount={1}
       />,
     );
     const mark = document.querySelector('mark[data-severity="red"]');
@@ -92,8 +88,6 @@ describe("ClauseViewer", () => {
         clauses={[c]}
         activeClauseId="c1"
         currentPage={1}
-        onPageChange={() => {}}
-        totalPageCount={1}
       />,
     );
     expect(scrollSpy).toHaveBeenCalled();
@@ -110,8 +104,6 @@ describe("ClauseViewer", () => {
         clauses={[c]}
         activeClauseId={null}
         currentPage={1}
-        onPageChange={() => {}}
-        totalPageCount={1}
       />,
     );
     expect(scrollSpy).not.toHaveBeenCalled();

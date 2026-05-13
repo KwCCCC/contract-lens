@@ -1,74 +1,185 @@
 [
   {
-    "id": "stat-probation-2024",
-    "dimension_key": "probation",
+    "id": "stat-dismissal_arrears-2025",
+    "dimension_key": "dismissal",
     "industry": "전산업",
-    "year": 2024,
+    "year": 2025,
     "value": {
-      "average_days": 90,
-      "median_days": 90,
-      "sample_size": 12000
+      "total_arrears_100m_krw": 20679,
+      "affected_workers": 262304,
+      "resolution_rate_pct": 90.2,
+      "unresolved_100m_krw": 2035,
+      "yoy_change_pct": 1.1
     },
-    "source": "https://kosis.go.kr/statHtml/statHtml.do?orgId=118"
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
   },
   {
-    "id": "stat-annual_leave-2024",
-    "dimension_key": "annual_leave",
+    "id": "stat-social_insurance_health-2025",
+    "dimension_key": "social_insurance",
     "industry": "전산업",
-    "year": 2024,
+    "year": 2025,
     "value": {
-      "average_used_days": 11.6,
-      "average_granted_days": 16.2,
-      "sample_size": 32000
+      "workplace_general_thousands": 31975,
+      "workplace_civil_servant_teacher_thousands": 3444,
+      "regional_thousands": 15976,
+      "total_thousands": 51395
     },
-    "source": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20240800001"
+    "source": "https://www.nhis.or.kr/announce/wbhaec11401m01.do"
   },
   {
-    "id": "stat-wage_weekly_rest-2024",
+    "id": "stat-social_insurance_pension-2026",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2026,
+    "value": {
+      "workplace_subscribers": 14598051,
+      "regional_subscribers": 6238350,
+      "voluntary_subscribers": 342530,
+      "continued_voluntary_subscribers": 462135,
+      "total_subscribers": 21641066
+    },
+    "source": "https://www.nps.or.kr/pnsinfo/statistics/getOHAF0111M0.do"
+  },
+  {
+    "id": "stat-social_insurance_employment-2025",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "nonregular_total_coverage_pct": 53.7,
+      "nonregular_eligible_coverage_pct": 81.7
+    },
+    "source": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18500"
+  },
+  {
+    "id": "stat-minimum_wage-2026",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2026,
+    "value": {
+      "hourly_krw": 10320,
+      "monthly_209hr_krw": 2156880,
+      "daily_8hr_krw": 82560,
+      "increase_pct": 2.9
+    },
+    "source": "https://www.minimumwage.go.kr/minWage/policy/decisionMain.do"
+  },
+  {
+    "id": "stat-minimum_wage-2025",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "hourly_krw": 10030,
+      "monthly_209hr_krw": 2096270,
+      "increase_pct": 1.7
+    },
+    "source": "https://www.minimumwage.go.kr/minWage/policy/decisionMain.do"
+  },
+  {
+    "id": "stat-minimum_wage-2024",
     "dimension_key": "wage_weekly_rest",
     "industry": "전산업",
     "year": 2024,
     "value": {
-      "monthly_average_krw": 4030000,
-      "median_krw": 3450000,
-      "sample_size": 28000
+      "hourly_krw": 9860,
+      "monthly_209hr_krw": 2060740,
+      "increase_pct": 2.5
     },
-    "source": "https://kosis.go.kr/statHtml/statHtml.do?orgId=101"
+    "source": "https://www.minimumwage.go.kr/minWage/policy/decisionMain.do"
   },
   {
-    "id": "stat-overtime_premium-2023",
-    "dimension_key": "overtime_premium",
-    "industry": "제조업",
+    "id": "stat-wage_gap_nonregular-2025",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "nonregular_relative_wage_pct": 78.0,
+      "monthly_wage_gap_10k_krw": 180.8,
+      "relative_wage_trend": "2021:72.8 / 2022:75.0 / 2023:76.2 / 2024:77.9 / 2025:78.0"
+    },
+    "source": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18500"
+  },
+  {
+    "id": "stat-fixed_term_ratio-2024",
+    "dimension_key": "contract_period",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "total_workers": 15979175,
+      "fixed_term_workers": 1878085,
+      "fixed_term_ratio_pct": 11.8,
+      "reference_month": "2024-12"
+    },
+    "source": "https://laborstat.moel.go.kr/lsm/bbs/selectBbsDetail.do?bbsId=LSS106&bbsSn=1296"
+  },
+  {
+    "id": "stat-fixed_term_size-2024",
+    "dimension_key": "contract_period",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "size_5_299_ratio_pct": 9.3,
+      "size_300plus_ratio_pct": 19.6,
+      "size_5_299_workers": 1124793,
+      "size_300plus_workers": 753292,
+      "reference_month": "2024-12"
+    },
+    "source": "https://laborstat.moel.go.kr/lsm/bbs/selectBbsDetail.do?bbsId=LSS106&bbsSn=1296"
+  },
+  {
+    "id": "stat-nonregular_tenure-2025",
+    "dimension_key": "contract_period",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "avg_tenure_months": 35,
+      "voluntary_choice_pct": 67.8,
+      "written_contract_rate_pct": 80.5
+    },
+    "source": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=18500"
+  },
+  {
+    "id": "stat-annual_leave-2023",
+    "dimension_key": "annual_leave",
+    "industry": "전산업",
     "year": 2023,
     "value": {
-      "average_monthly_hours": 12.4,
-      "share_with_premium_pct": 78.5,
-      "sample_size": 9800
+      "avg_used_days": 13.1,
+      "avg_special_leave_days": 0.9,
+      "size_5_9_days": 11.2,
+      "size_10_19_days": 12.7,
+      "size_20_49_days": 13.3,
+      "size_50_99_days": 13.1,
+      "size_100plus_days": 13.9,
+      "autonomy_pct": 81.1
     },
-    "source": "https://kosis.go.kr/statHtml/statHtml.do?orgId=118"
+    "source": "https://www.mcst.go.kr/kor/s_policy/dept/deptView.jsp?pSeq=2061&pDataCD=0417000000"
   },
   {
-    "id": "stat-severance_pay-2023",
+    "id": "stat-annual_leave_payment-2023",
+    "dimension_key": "annual_leave",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "unused_compensated_pct": 67.0,
+      "fully_compensated_pct": 61.6,
+      "partially_compensated_pct": 5.4,
+      "unpaid_pct": 6.4,
+      "avg_leisure_cost_10k_krw": 172.2
+    },
+    "source": "https://www.mcst.go.kr/kor/s_policy/dept/deptView.jsp?pSeq=2061&pDataCD=0417000000"
+  },
+  {
+    "id": "stat-retirement_pension-2024",
     "dimension_key": "severance_pay",
     "industry": "전산업",
-    "year": 2023,
+    "year": 2024,
     "value": {
-      "average_months_per_year": 1.05,
-      "share_db_plan_pct": 53.2,
-      "share_dc_plan_pct": 46.8
+      "total_assets_trillion_krw": 431.7,
+      "share_of_private_pension_pct": 21.2,
+      "assets_trend_year_end": "2016:147.0 / 2017:168.4 / 2018:190.0 / 2019:221.2 / 2020:255.5 / 2021:295.6 / 2022:335.9 / 2023:382.4 / 2024:431.7"
     },
-    "source": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20231100002"
-  },
-  {
-    "id": "stat-dismissal-2023",
-    "dimension_key": "dismissal",
-    "industry": "전산업",
-    "year": 2023,
-    "value": {
-      "average_notice_days": 31.2,
-      "share_with_30day_notice_pct": 71.0,
-      "sample_size": 8400
-    },
-    "source": "https://www.moel.go.kr/policy/policydata/view.do?bbs_seq=20231200003"
+    "source": "https://www.fss.or.kr/fss/lifeplan/statsSvings/list.do?menuNo=201020"
   }
 ]

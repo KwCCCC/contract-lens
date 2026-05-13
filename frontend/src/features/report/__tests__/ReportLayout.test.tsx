@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { describe, expect, test, vi } from "vitest";
 
 import type { components } from "@/api/openapi";
@@ -49,9 +50,17 @@ function makeReport(overrides: Partial<ReportResponse> = {}): ReportResponse {
   } as ReportResponse;
 }
 
+function renderLayout(report = makeReport()) {
+  return render(
+    <MemoryRouter>
+      <ReportLayout report={report} />
+    </MemoryRouter>,
+  );
+}
+
 describe("ReportLayout", () => {
   test("sticky aside + clause-viewer + risk-list mount", () => {
-    render(<ReportLayout report={makeReport()} />);
+    renderLayout();
     expect(screen.getByTestId("clause-viewer-sticky").className).toMatch(/sticky/);
     expect(screen.getByTestId("clause-viewer")).toBeInTheDocument();
     expect(screen.getByTestId("risk-list")).toBeInTheDocument();
@@ -124,7 +133,7 @@ describe("ReportLayout", () => {
   });
 
   test("clauses=[] 안전 (mount 완료, page-indicator '1 / 1' 표시)", () => {
-    render(<ReportLayout report={makeReport({ clauses: [] })} />);
+    renderLayout(makeReport({ clauses: [] }));
     expect(screen.getByTestId("page-indicator").textContent).toMatch(/1 \/ 1/);
   });
 
@@ -162,13 +171,18 @@ describe("ReportLayout", () => {
         }),
       ],
     });
-    render(<ReportLayout report={report} />);
+    renderLayout(report);
     expect(screen.getByTestId("admin-cta-panel")).toBeInTheDocument();
   });
 
   test("AdminCTAPanel 미렌더 when 체불 dimension 없음", () => {
-    render(<ReportLayout report={makeReport()} />);
+    renderLayout();
     expect(screen.queryByTestId("admin-cta-panel")).not.toBeInTheDocument();
+  });
+
+  test("renders locked ChatbotBubble in analysis page", () => {
+    renderLayout();
+    expect(screen.getByTestId("chatbot-bubble")).toBeInTheDocument();
   });
 });
 
@@ -183,7 +197,9 @@ describe("ReportInlineWithOptIn", () => {
     } as unknown as Extract<AnalyzeState, { status: "opt_in_pending" }>;
     const onAnswer = vi.fn();
     render(
-      <ReportInlineWithOptIn state={state} onAnswer={onAnswer} pending={false} />,
+      <MemoryRouter>
+        <ReportInlineWithOptIn state={state} onAnswer={onAnswer} pending={false} />
+      </MemoryRouter>,
     );
     expect(screen.getByTestId("report-layout")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("radio", { name: /저장하고 보기/ }));
@@ -201,7 +217,9 @@ describe("ReportInlineWithOptIn", () => {
     } as unknown as Extract<AnalyzeState, { status: "opt_in_pending" }>;
     const onAnswer = vi.fn();
     render(
-      <ReportInlineWithOptIn state={state} onAnswer={onAnswer} pending={false} />,
+      <MemoryRouter>
+        <ReportInlineWithOptIn state={state} onAnswer={onAnswer} pending={false} />
+      </MemoryRouter>,
     );
     fireEvent.click(screen.getByRole("radio", { name: /이번만 보기/ }));
     fireEvent.click(screen.getByRole("button", { name: /진행/ }));

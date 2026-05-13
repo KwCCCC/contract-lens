@@ -3,6 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import type { components } from "@/api/openapi";
 
 import { AdminCTAPanel } from "@/features/admin-actions/AdminCTAPanel";
+import { ChatbotBubble } from "@/features/admin-actions/ChatbotBubble";
+import { PaymentModal } from "@/features/admin-actions/PaymentModal";
+import { usePaymentModal } from "@/features/admin-actions/usePaymentModal";
 
 import { ClauseViewer } from "./ClauseViewer";
 import { PageNav } from "./PageNav";
@@ -79,9 +82,7 @@ export function ReportLayout({ report }: { report: ReportResponse }) {
     () => report.clauses[0]?.page ?? 1,
   );
 
-  const openPaymentModal = () => {
-    alert("결제 모달은 곧 연결됩니다.");
-  };
+  const { open, openPaymentModal, closePaymentModal } = usePaymentModal();
 
   useEffect(() => {
     if (report.clauses.length > 0) {
@@ -132,6 +133,8 @@ export function ReportLayout({ report }: { report: ReportResponse }) {
           <AdminCTAPanel report={report} onOpenPayment={openPaymentModal} />
         </article>
       </section>
+      <ChatbotBubble mode="locked" onOpenPayment={openPaymentModal} />
+      <PaymentModal open={open} onClose={closePaymentModal} />
     </div>
   );
 }

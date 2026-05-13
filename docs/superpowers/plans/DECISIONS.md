@@ -1382,3 +1382,26 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - spec-10 §9.4 drift 시 본 파일 갱신 (CONTEXT 메모: 단일 진실은 backend `error_codes.py`)
   - 기존 frontend code 의 error 메시지 직접 인용은 본 함수로 일원화 (점진적 마이그)
 
+## D-64  T4-09 stage-progress = spec-13 §9 SSOT (analyze 영역 단일 파일, STAGE_ORDER 9 stage, AnalyzeState Extract Props, i18n/stage-labels.ts 재사용)
+
+- date: 2026-05-13
+- task: T4-09-stage-progress
+- spec_refs: [spec-13 §9.1, spec-13 §9.2, spec-13 §9.3, spec-13 §9.4, spec-13 §9.5, spec-13 §9.6, spec-13 D-4]
+- 충돌:
+  - (1) 파일 위치: task body = `frontend/src/features/stage/{StageProgress,StageTask,STAGE_LABEL_FALLBACK}.ts` 별도 폴더 / spec-13 §9 + spec-12 §7.1 SSOT = `frontend/src/features/analyze/StageProgress.tsx` (analyze 영역 안, StageRow/ItemDrilldown/Header/Footer 모두 동일 파일)
+  - (2) STAGE_LABEL_FALLBACK 파일 위치: task body = `features/stage/STAGE_LABEL_FALLBACK.ts` / spec-13 §9.6 + D-59 = `frontend/src/i18n/stage-labels.ts` (이미 존재, 9 stage + done = 10 entry). 본 task 가 재사용
+  - (3) STAGE_ORDER (UI 행) 개수: task body = 9 stage but key 임의 (queued/parsing/extracting/classifying/retrieving/comparing/finalizing/done/error) / spec-13 §9.1 SSOT = 9 stage (queued/format_conversion/validate_post_conversion/parsing/extracting/classifying/retrieving/comparing/assembling). 'finalizing' = 'assembling' / 'done' 과 'error' 는 STAGE_ORDER 미포함 (terminal state)
+  - (4) Props shape: task body = `{state: {kind, stage}}` adhoc / spec-13 §9.1 SSOT = `{state: Extract<AnalyzeState, {status: 'streaming'|'cancel_requested'|'tier1_fake'}>, onCancel?, cancelling?, tier1?}`
+  - (5) Tier 1 분기 discriminator: task body = `state.kind === 'tier1_fake_stream'` / spec-13 = `tier1` prop 별도 + state.status==='tier1_fake'. 본 task 는 spec SSOT 채택
+  - (6) Tier 1 라벨 문자열: task body = "이미 분석된 결과 확인 중" / spec-13 §9.4 = "분석 진행 중 (이미 분석된 결과 확인 중)" (Header header 안). 동일 의미라 별칭 회피 = spec 그대로 채택
+  - (7) data-testid: spec-13 미정의 / 채택 = task body 의 `stage-row-{stage}` + `data-expanded={'true'|'false'}` 채택 (테스트 fixture, 시각에 무해)
+  - (8) sub-component 분리: task body = StageTask 별도 파일 / spec-13 = 동일 파일 inline (StageRow + ItemDrilldown + Header + Footer 모두 같은 파일, 작은 view 라 의미 있음)
+- 결정: spec-13 §9 SSOT 완전 채택 (D-04 spec 우선 + D-19 별칭 회피 + D-59 stage-labels.ts 재사용). 파일 = `src/features/analyze/StageProgress.tsx` 단일, STAGE_LABEL_FALLBACK 미신규 (i18n/stage-labels.ts 재사용), Props = AnalyzeState Extract + tier1 prop
+- 실행:
+  - `frontend/src/features/analyze/StageProgress.tsx` = spec-13 §9.1~§9.5 본체 (STAGE_ORDER 9 stage, Header tier1 분기, StageRow 3-state, ItemDrilldown retrieving 시 progress.findLast running / recent done, Footer cancel 비활성 분기). i18n/stage-labels.ts 의 STAGE_LABEL_FALLBACK import. lucide-react 의 Check / Loader2 사용
+  - `frontend/src/features/analyze/__tests__/StageProgress.test.tsx` = 6 test (9 stage row 모두 render / 현재 stage data-expanded='true' / 이전 stage data-expanded='false' / tier1 라벨 "이미 분석된 결과 확인 중" 표시 / tier1=true 시 cancel 버튼 미렌더 / itemsDone/itemsTotal 표시)
+- 영향:
+  - T4-15 risk-list / T4-18 report-layout 등 다른 view 영역과 무관
+  - T4-20 analyze-page = StageProgress 마운트 + onCancel = useAnalyze.cancel 연결
+  - icon = lucide-react (frontend 기존 deps 에 존재, 0.468.0)
+

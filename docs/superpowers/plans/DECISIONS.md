@@ -123,3 +123,14 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - spec-3 §6 의 SQLModel 클래스 sketch 가 outdated (ERROR 포함, validate_post_conversion 없음). 마감 후 별도 spec patch 필요 (Tier 3 격상 후보)
   - 다른 worker 들의 import (Layer 1+ 의 stage 사용 task) 는 다음 finish-task 시점에 main rebase 로 자동 반영
   - T1-16 = `.blocked.md` → `.todo.md` 복구 (worker 가 다시 claim 가능)
+
+## D-10  Pretendard subset 원본 = pretendard-std (KS X 1001 2350 음절)
+
+- date: 2026-05-13
+- task: T0-11-pretendard-subset
+- spec_refs: [spec-11 §3.5]
+- 결정: T0-11 의 acceptance test 가 `Pretendard-400.woff2 < 200KB` 를 요구하나, spec-11 §3.5 unicode-range (`U+AC00-D7AF` 전체 = 11,184 한글 음절) + Latin Extended 조합은 weight 당 ~600KB 로 200KB 미달 불가능. 따라서 `orioncactus/pretendard` v1.3.9 `pretendard-std` 패키지의 prebuilt static woff2 (KS X 1001 2350 음절 + Latin) 를 그대로 self-host 원본으로 채택. 결과 weight 당 ~137KB.
+- 영향:
+  - spec-11 §3.5 의 unicode-range 문구 (`AC00-D7AF` 전체) 와 size 목표 (55~70KB) 가 내부 모순. 본 결정은 size 목표·acceptance test < 200KB·spec 의 FCP 보호 의도를 우선. 본문 갱신은 마감 후 별도 처리 (Tier 3 격상 후보)
+  - 데모용 일반 한국어 텍스트는 KS X 1001 (2350 자) 로 99% 커버. 희귀 한자/한글 음절은 system fallback (`-apple-system`, `Noto Sans KR`) 으로 처리
+  - `scripts/gen-pretendard-subset.sh` 는 별도 subset 단계 없이 prebuilt 파일을 fetch+rename. `pyftsubset` 의존 제거

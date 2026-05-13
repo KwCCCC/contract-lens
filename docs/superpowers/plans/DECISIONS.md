@@ -296,3 +296,20 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - T3-12, T3-18 이 next-task 큐에 정상 진입
   - 후속 chain 에서 claimable 로 잡힘
+
+## D-23  T3-18 record_job_error = ErrorCode 정식 이름 + INTERNAL_ERROR 추가, session.get(Job, id) 정정
+
+- date: 2026-05-13
+- task: T3-18-cost-recorder
+- spec_refs: [spec-14 Q1]
+- 결정: T3-18 task body 의 acceptance test 가 사용하는 ErrorCode 멤버 (`UPSTAGE_QUOTA`, `UPSTAGE_SCHEMA_MISMATCH`, `INTERNAL_ERROR`) 는 현 `app/upstage/errors.py` 의 정식 멤버 (`QUOTA_EXCEEDED`, `SCHEMA_MISMATCH`, 미정의) 와 불일치. SSOT (현 errors.py) 우선 + 미정의 `INTERNAL_ERROR` 추가 (default fallback 용).
+  - errors.py 에 `INTERNAL_ERROR = "internal_error"` 추가 + `_TITLES` 에도 추가
+  - test 는 정식 이름 (`ErrorCode.QUOTA_EXCEEDED`, `ErrorCode.SCHEMA_MISMATCH`, `ErrorCode.INTERNAL_ERROR`) 사용
+  - 별칭 도입 회피 (D-18 정신)
+- 추가 정정:
+  - task body 의 `session.get_job(job_id)` 는 stale (Session 에 그런 메서드 없음). 표준 `session.get(Job, job_id)` 채택
+  - `seeded_running_job` fixture 는 본 task 내부에서 신설 (status=RUNNING + last_error_type=None 1건)
+- 영향:
+  - T3-18 4 test pass
+  - 후속 T2-* catch site 가 record_job_error 호출 시 동일 default fallback (INTERNAL_ERROR) 사용
+  - errors.py 가 spec-9 에서 정의되었으나 INTERNAL_ERROR 신설은 spec 본문 갱신 트리거 (Tier 3 격상 후보, 마감 후 처리)

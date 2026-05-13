@@ -17,9 +17,8 @@ export interface UseRevealReturn<T extends HTMLElement> {
   "data-reveal": RevealVariant;
 }
 
-const DEFAULT_THRESHOLD: number[] = [0.15, 0.5];
+const DEFAULT_THRESHOLD = 0.15;
 const DEFAULT_ROOT_MARGIN = "0px 0px -50px 0px";
-const INSTANT_RATIO = 0.5;
 
 export function useReveal<T extends HTMLElement = HTMLDivElement>(
   opts: UseRevealOptions = {},
@@ -33,7 +32,6 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(
 
   const ref = useRef<T>(null);
   const [visible, setVisible] = useState(false);
-  const [instant, setInstant] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -57,9 +55,6 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(
         const entry = entries[0];
         if (!entry?.isIntersecting) return;
         setVisible(true);
-        if (entry.intersectionRatio >= INSTANT_RATIO) {
-          setInstant(true);
-        }
         observer.disconnect();
       },
       { threshold, rootMargin },
@@ -73,19 +68,11 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>(
     };
   }, [threshold, rootMargin]);
 
-  const className = [
-    "reveal",
-    visible ? "is-visible" : "",
-    instant ? "is-instant" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
   const style = { "--reveal-delay": `${delay}ms` } as CSSProperties;
 
   return {
     ref,
-    className,
+    className: visible ? "reveal is-visible" : "reveal",
     style,
     "data-reveal": variant,
   };

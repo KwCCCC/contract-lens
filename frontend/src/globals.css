@@ -124,8 +124,8 @@
     opacity: 0;
     transform: translateY(16px);
     transition:
-      opacity 400ms cubic-bezier(0.22, 1, 0.36, 1),
-      transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+      opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
     transition-delay: var(--reveal-delay, 0ms);
     will-change: opacity, transform;
   }
@@ -146,13 +146,6 @@
   }
   .reveal[data-reveal="scale"].is-visible {
     transform: scale(1);
-  }
-
-  .reveal.is-instant {
-    opacity: 1;
-    transform: none;
-    transition: none;
-    transition-delay: 0ms;
   }
 }
 

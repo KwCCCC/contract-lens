@@ -1,0 +1,52 @@
+from app.services.multiagent.schemas import (
+    AnalyzerAOut, AnalyzerBOut, CaseLawCite, JudgeOut, VerifierOut, LawArticle
+)
+
+
+def test_analyzer_a_out_validates():
+    out = AnalyzerAOut(
+        standard_ref="표준 근로계약서 §6 ②",
+        standard_quote="근로자 동의 시 1주 12시간 한도",
+        diff="한도 누락",
+        rationale="표준은 한도 명시. 본 조항은 누락.",
+    )
+    assert out.diff == "한도 누락"
+
+
+def test_analyzer_b_out_with_cited_cases():
+    out = AnalyzerBOut(
+        sample_size=124,
+        sample_match_pct=19.0,
+        cited_cases=[CaseLawCite(case_no="2024나2013287", relevance="한도 다툼")],
+        rationale="유사 표본 19%, 판례 1건",
+    )
+    assert out.cited_cases[0].case_no == "2024나2013287"
+
+
+def test_judge_out_severity_literal():
+    out = JudgeOut(
+        consensus="agree",
+        severity="amber",
+        summary="표준과 차이 + 실무 19%",
+        recommendation="한도 명시 권장",
+    )
+    assert out.severity == "amber"
+
+
+def test_verifier_out_verdict_literal():
+    out = VerifierOut(verdict="pass", flags=[], rewritten=None)
+    assert out.verdict == "pass"
+
+
+def test_law_article_schema():
+    a = LawArticle(
+        article_id="labor_53",
+        law_name="근로기준법",
+        article_number="§53",
+        label="연장근로의 한도",
+        body="사용자는 ...",
+        source_url="https://www.law.go.kr/...",
+        dimension_keys=["overtime_premium"],
+        category="labor_law",
+    )
+    assert a.dimension_keys == ["overtime_premium"]

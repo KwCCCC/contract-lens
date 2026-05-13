@@ -66,3 +66,7 @@ def test_analysis_result_parties_extracted(monkeypatch, tmp_path):
 - 호출 순서: Layer 1 parse → extract → contract type classify → T2-09 dimension classify → T2-10 retrieve → T2-11 compare → T2-12 assemble
 - prebake CLI (T2-20) 가 동일 함수 호출 — 코드 공유 = 순수성 보장의 직접 이유
 - `parties: list[str]` = extract 결과의 당사자 이름 — opt_in=true 시 restore_walker 입력 (PII leak 방어 = ReportResponse 안에 두지 않음)
+
+## Block reason (worker=controller-direct, 2026-05-13T07:24:58Z)
+
+spec-8 §2.2 SSOT 시그니처 (async, clients: UpstageClients, parties: dict[str,str]) 충돌 + T2-09~12 helper (_classify_dimensions, _run_retrieving, _run_comparing, assemble_report) 가 본 task 호출 site 의 의존. depends_on 순서 잘못 (T2-08 이 T2-09~12 후에 진입해야). Tier 3 block — T2-09~12 완료 후 T2-08 재진입 권장. 사용자 결정 대기.

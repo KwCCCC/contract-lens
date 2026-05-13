@@ -8,9 +8,27 @@ from fastapi import FastAPI
 from httpx import ASGITransport
 
 from app.config import get_settings
+from app.domain.seed_schemas import StandardSeed
 from tests.fixtures.chroma import chroma_client  # noqa: F401
 from tests.fixtures.db import engine, session  # noqa: F401
 from tests.fixtures.upstage_stub import upstage_stub  # noqa: F401
+
+_STUB_STANDARD = StandardSeed(
+    id="stub",
+    base_id="stub",
+    contract_type="labor_regular",
+    dimension_keys=["wage_weekly_rest"],
+    title="t",
+    text="x",
+    source="https://www.law.go.kr/x",
+)
+
+
+@pytest.fixture(autouse=True)
+def _stub_bm25_standards(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "app.domain.bm25._load_standards_for_bm25", lambda: [_STUB_STANDARD]
+    )
 
 
 @pytest.fixture

@@ -297,6 +297,26 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T3-12, T3-18 이 next-task 큐에 정상 진입
   - 후속 chain 에서 claimable 로 잡힘
 
+## D-24  T4-02 AnalyzeState = spec-12 §3.1 (`status` field, 12 정식 status) — task body 의 `kind`/tier1_fake_stream/tier2_* 명명 폐기
+
+- date: 2026-05-13
+- task: T4-02-analyze-state
+- spec_refs: [spec-12 §3.1, spec-12 §3.2, spec-12 §3.3, spec-12 §13]
+- 결정: T4-02 task body 의 acceptance test 가 사용하는 AnalyzeState 명명 (`kind: 'idle'`, `tier1_fake_stream`, `tier2_queued/running/done_pending_optin/done_opted_in/done_opted_out/cancelled/failed`, `tier1_completed`, `inline_report_error`) 은 spec-12 §3.1/§3.3 의 정식 12 status (`idle / uploading / tier1_fake / tier1_redirect / streaming / cancel_requested / opt_in_pending / opt_in_redirect / opt_in_declined / cancelled / failed / gone`) 와 완전히 다른 별개 명명 — task body 가 stale. SSOT (spec-12) 우선.
+  - state shape = `{ status: '...'; ... }` (kind 아님)
+  - 17 AnalyzeEvent (`SUBMIT / TIER1_HIT / TIER2_ACCEPTED / UPLOAD_FAILED / TIER1_FAKE_TICK / TIER1_FAKE_DONE / SSE_STAGE / SSE_PROGRESS / SSE_DONE_PERSISTED / SSE_DONE_INLINE / SSE_ERROR / SSE_CANCELLED / CANCEL_CLICKED / OPT_IN_SUBMITTED / OPT_IN_DECLINED / GONE`)
+  - reducer = spec-12 §3.3 의 `analyzeReducer` 구현 그대로 (mergeProgress helper 포함)
+  - 단일 파일 `state.ts` (spec) — task body 의 3-file 분리 (AnalyzeState.ts / events.ts / reducer.ts) 폐기. spec 의 import 경로 (`@/features/analyze/state`) 정합.
+  - test 는 spec 의 정식 transition 직접 검증 (idle→uploading on SUBMIT, uploading→tier1_fake on TIER1_HIT, streaming→opt_in_redirect on SSE_DONE_PERSISTED 등). transition matrix snapshot 은 12 status x 17 event 표.
+- 추가 정정:
+  - spec 의 `JobStage` / `ReportResponse` / `ErrorCode` import 가 `@/api/openapi` 인데 T3-21 미완 → 본 task 내부에 임시 local type alias 정의 (post-T3-21 시 openapi-fetch 로 치환)
+  - controller 의 `AbortController` 는 `lib.dom` 에 존재 (TS strict 통과)
+  - reducer 안 `new Date()` / `sessionStorage` 사용으로 순수성 위반 (spec §3.3 의 `SSE_DONE_INLINE` case 가 sessionStorage 읽음). test 가 jsdom 환경 + Date mock 으로 처리.
+- 영향:
+  - T4-02 test 4-5건 = spec 의 핵심 transition 검증 + transition matrix snapshot + unreachable event idempotency
+  - 후속 T4-* (analyze hook, SSE wiring, useAnalyze 조합) 가 본 state.ts import
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
 ## D-23  T3-18 record_job_error = ErrorCode 정식 이름 + INTERNAL_ERROR 추가, session.get(Job, id) 정정
 
 - date: 2026-05-13

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock
@@ -10,10 +11,12 @@ import pytest
 from sqlmodel import Session, SQLModel, create_engine
 
 from app.models.job import Job, JobStage, JobStatus
+from app.services.opt_in_store import OptInStore
 from app.services.pipeline import (
     SessionFactory,
     _analyze_with_stage_events,
     _bump_seq,
+    _complete_pipeline_pending_optin,
     _enter_stage,
     _fail_stage,
     _mark_cancelled,
@@ -324,6 +327,7 @@ async def test_run_pipeline_happy_path_done(
         cache_key="a" * 64,
         session_factory=session_factory,
         publisher=publisher,
+        opt_in_store=OptInStore(),
         bm25=_empty_bm25(),
         chroma=_empty_chroma(),
     )
@@ -370,6 +374,7 @@ async def test_run_pipeline_no_clauses_to_failed(
         cache_key="b" * 64,
         session_factory=session_factory,
         publisher=publisher,
+        opt_in_store=OptInStore(),
         bm25=_empty_bm25(),
         chroma=_empty_chroma(),
     )
@@ -412,6 +417,7 @@ async def test_run_pipeline_cancel_during_running(
             cache_key="c" * 64,
             session_factory=session_factory,
             publisher=publisher,
+            opt_in_store=OptInStore(),
             bm25=_empty_bm25(),
             chroma=_empty_chroma(),
         )
@@ -451,6 +457,7 @@ async def test_run_pipeline_unexpected_exception_to_failed(
         cache_key="d" * 64,
         session_factory=session_factory,
         publisher=publisher,
+        opt_in_store=OptInStore(),
         bm25=_empty_bm25(),
         chroma=_empty_chroma(),
     )
@@ -508,3 +515,206 @@ async def test_analyze_with_stage_events_db_first_then_publish(
     first_db = order.index("db")
     first_publish = order.index("publish")
     assert first_db < first_publish
+
+
+def _bare_report(report_id: str = "rep-1") -> Any:
+    from app.api.schemas.report import ReportResponse, RiskSummary
+
+    return ReportResponse(
+        id=report_id,
+        created_at=datetime(2026, 5, 13, tzinfo=UTC),
+        contract_type_label="근로계약서 (정규직)",
+        risk_summary=RiskSummary(
+            level="low",
+            total_clauses=0,
+            red_count=0,
+            amber_count=0,
+            green_count=0,
+            score=0,
+            lawyer_cta=False,
+        ),
+        clauses=[],
+    )
+
+
+def _report_with_placeholder_text(text: str) -> Any:
+    from app.api.schemas.report import (
+        ClauseCard,
+        ClauseMetadata,
+        Comparisons,
+        Paragraph,
+        PrecedentCell,
+        ReportResponse,
+        RiskSummary,
+        StandardCell,
+        StatCell,
+    )
+
+    return ReportResponse(
+        id="rep-1",
+        created_at=datetime(2026, 5, 13, tzinfo=UTC),
+        contract_type_label="근로계약서 (정규직)",
+        risk_summary=RiskSummary(
+            level="low",
+            total_clauses=1,
+            red_count=0,
+            amber_count=0,
+            green_count=1,
+            score=0,
+            lawyer_cta=False,
+        ),
+        clauses=[
+            ClauseCard(
+                id="c-1-1",
+                clause_order=1,
+                page=1,
+                dimension_keys=[],
+                severity="green",
+                summary=text,
+                source_text=text,
+                paragraphs=[Paragraph(text=text, marks=[])],
+                commentary_text="",
+                comparisons=Comparisons(
+                    standard=StandardCell(relevant=False),
+                    precedent=PrecedentCell(relevant=False),
+                    stat=StatCell(relevant=False),
+                ),
+                metadata=ClauseMetadata(),
+            )
+        ],
+    )
+
+
+async def test_complete_registers_in_optin_store(
+    session_factory: SessionFactory,
+) -> None:
+    from app.services.analyze import AnalysisResult
+
+    job_id = _insert_job(session_factory, status=JobStatus.RUNNING)
+    publisher = SsePublisher()
+    await publisher.subscribe(job_id)
+    store = OptInStore()
+    analysis = AnalysisResult(
+        report=_bare_report(),
+        parties={"<PARTY_1>": "홍길동"},
+    )
+
+    await _complete_pipeline_pending_optin(
+        session_factory, publisher, store, job_id, "k" * 64, analysis
+    )
+
+    entry = await store.get(job_id)
+    assert entry is not None
+    assert entry.job_id == job_id
+    assert entry.cache_key == "k" * 64
+    assert entry.parties == {"<PARTY_1>": "홍길동"}
+    assert entry.clean_report is analysis.report
+
+
+async def test_complete_clean_report_keeps_placeholders(
+    session_factory: SessionFactory,
+) -> None:
+    from app.services.analyze import AnalysisResult
+
+    job_id = _insert_job(session_factory, status=JobStatus.RUNNING)
+    publisher = SsePublisher()
+    await publisher.subscribe(job_id)
+    store = OptInStore()
+    report = _report_with_placeholder_text("<PARTY_1> 월 200만원")
+    analysis = AnalysisResult(
+        report=report,
+        parties={"<PARTY_1>": "홍길동"},
+    )
+
+    await _complete_pipeline_pending_optin(
+        session_factory, publisher, store, job_id, "k" * 64, analysis
+    )
+
+    entry = await store.get(job_id)
+    assert entry is not None
+    json_blob = entry.clean_report.model_dump_json()
+    assert "홍길동" not in json_blob
+    assert "<PARTY_1>" in json_blob
+
+
+async def test_complete_done_event_uses_restored_live_report(
+    session_factory: SessionFactory,
+) -> None:
+    from app.services.analyze import AnalysisResult
+
+    job_id = _insert_job(session_factory, status=JobStatus.RUNNING)
+    publisher = SsePublisher()
+    queue = await publisher.subscribe(job_id)
+    store = OptInStore()
+    report = _report_with_placeholder_text("<PARTY_1> 월 200만원")
+    analysis = AnalysisResult(
+        report=report,
+        parties={"<PARTY_1>": "홍길동"},
+    )
+
+    await _complete_pipeline_pending_optin(
+        session_factory, publisher, store, job_id, "k" * 64, analysis
+    )
+
+    done_events = [e for e in _drain(queue) if isinstance(e, DoneEvent)]
+    assert len(done_events) == 1
+    done = done_events[0]
+    assert done.report_id is None
+    live_json = done.report.model_dump_json()
+    assert "홍길동" in live_json
+    assert "<PARTY_1>" not in live_json
+
+
+async def test_complete_expires_at_30min_after_completed_at(
+    session_factory: SessionFactory,
+) -> None:
+    from app.services.analyze import AnalysisResult
+
+    job_id = _insert_job(session_factory, status=JobStatus.RUNNING)
+    publisher = SsePublisher()
+    await publisher.subscribe(job_id)
+    store = OptInStore()
+    analysis = AnalysisResult(report=_bare_report(), parties={})
+
+    before = datetime.now(UTC)
+    await _complete_pipeline_pending_optin(
+        session_factory, publisher, store, job_id, "k" * 64, analysis
+    )
+    after = datetime.now(UTC)
+
+    entry = await store.get(job_id)
+    assert entry is not None
+    job = _reload(session_factory, job_id)
+    assert job.completed_at is not None
+    span = entry.expires_at - _ensure_utc(job.completed_at)
+    assert span == timedelta(minutes=30)
+    assert before <= _ensure_utc(job.completed_at) <= after
+
+
+def _ensure_utc(value: datetime) -> datetime:
+    if value.tzinfo is None:
+        return value.replace(tzinfo=UTC)
+    return value
+
+
+async def test_complete_jobs_done_marking_only(
+    session_factory: SessionFactory,
+) -> None:
+    from app.services.analyze import AnalysisResult
+
+    job_id = _insert_job(session_factory, status=JobStatus.RUNNING)
+    publisher = SsePublisher()
+    await publisher.subscribe(job_id)
+    store = OptInStore()
+    analysis = AnalysisResult(report=_bare_report(), parties={})
+
+    await _complete_pipeline_pending_optin(
+        session_factory, publisher, store, job_id, "k" * 64, analysis
+    )
+
+    job = _reload(session_factory, job_id)
+    assert job.status == JobStatus.DONE
+    assert job.current_stage == JobStage.DONE
+    assert job.completed_at is not None
+    assert job.report_id is None
+    assert job.cache_key is None

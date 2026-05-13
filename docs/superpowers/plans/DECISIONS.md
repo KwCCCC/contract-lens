@@ -876,3 +876,41 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T2-18 = `_mark_done` 을 확장하여 (a) Report row write + (b) opt_in_store put + (c) DoneEvent.report_id 채움. signature 영향 없음
   - L3 GET /jobs/{id} 가 last_error_type/detail → RFC 7807 problem details wrapping
   - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 일괄)
+
+## D-43  T2-18 _complete_pipeline_pending_optin = spec-8 §7.1 SSOT 채택 (Report row write 미수반, restore_report_for_live 적용, D-42 의 Report row 후속 가정 폐기)
+
+- date: 2026-05-13
+- task: T2-18-pipeline-complete-optin (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-8 §7.1, spec-8 §6.1, spec-5 §6.1]
+- 충돌:
+  - 위치: task body = `backend/src/app/pipeline/runner.py` (디렉토리 미존재) / spec-8 §7.1 + D-31~42 = `backend/src/app/services/pipeline.py`
+  - signature: task body = `_complete_pipeline_pending_optin(job_id, analysis_result, store)` 3-arg sync / spec-8 §7.1 = `_complete_pipeline_pending_optin(deps, job_id, cache_key, analysis)` async. D-39/D-42 PipelineDeps 미도입 적용 시 = `(session_factory, publisher, opt_in_store, job_id, cache_key, analysis)` async
+  - PendingOptIn.clean_report 타입: task body = JSON string (model_dump_json) / spec-8 §6.1 = `ReportResponse` (dataclass). 실제 모델 `opt_in_store.PendingOptIn.clean_report: ReportResponse`. SSOT = ReportResponse (placeholder 미복원 보존, dataclass 직저장)
+  - parties 타입: task body acceptance test = `list[str]` (`parties.append("홍길동")`) / D-40 + spec-8 §6.1 + spec-9 §7.4 = `dict[str, str]` (placeholder ↔ 실제값). SSOT = dict[str, str]
+  - Report row write: D-42 영향 항목 "Report row + DoneEvent.report_id 채움" / spec-8 §7.1 line 848 명시 "report_id / cache_key 는 NULL 유지 — opt_in=true 시 set" + line 863 "DB 영속 = jobs done 마킹뿐". SSOT = jobs UPDATE 만, Report row 미생성, DoneEvent.report_id = None
+  - DoneEvent.report 콘텐츠: 기존 `_mark_done` = `analysis.report` (placeholder 그대로) / spec-8 §7.1 = `restore_report_for_live(analysis.report, analysis.parties)` (live 응답에 placeholder 복원). SSOT = restored live_report (T2-17 helper 가용)
+  - test 경로: task body = `backend/tests/pipeline/test_complete_optin.py` / 기존 컨벤션 = `backend/tests/services/test_pipeline.py`. SSOT = 기존 파일에 추가
+- 결정: **spec-8 §7.1 SSOT 본문 채택. `_mark_done` → `_complete_pipeline_pending_optin` rename + 확장**. D-42 의 "Report row write + DoneEvent.report_id" 후속 가정 폐기 (spec line 848 정합):
+  1. **rename**: `_mark_done` → `_complete_pipeline_pending_optin`. baseline (T2-14) 의 D-35 alias `_mark_done` 폐기 (단일 helper 만 호출 site)
+  2. **signature**: `async def _complete_pipeline_pending_optin(session_factory, publisher, opt_in_store, job_id, cache_key, analysis) -> None`. PipelineDeps wrapper 미도입 (D-39 정합)
+  3. **jobs UPDATE 흐름**: 기존 _mark_done 의 SQL + `completed_at=:ts` 명시 (spec §7.1 정합). datetime.now(UTC) 계산 → bind. RETURNING last_event_seq. status='RUNNING'→'DONE', current_stage='DONE'. AND status='RUNNING' guard
+  4. **OptInStore.put**: `PendingOptIn(job_id, cache_key, clean_report=analysis.report, parties=analysis.parties, expires_at=completed_at + timedelta(minutes=30))`. clean_report = ReportResponse (placeholder 미복원). parties = dict[str, str]
+  5. **DoneEvent**: `live_report = restore_report_for_live(analysis.report, analysis.parties)` → publish `DoneEvent(seq=N, job_id, report_id=None, report=live_report)`. report_id = None invariant (Report row 미생성). 이후 publisher.close
+  6. **Report row 미생성**: spec line 848/863 SSOT. Report row + cache_entries write 는 `_commit_opt_in_true` (T2-16, opt_in=true 결정 시점) 가 담당. T2-18 본 task 범위 밖
+  7. **run_pipeline signature**: `opt_in_store: OptInStore` 인자 추가 + `_complete_pipeline_pending_optin(..., opt_in_store, job_id, cache_key, analysis)` 호출. cache_key 는 기존에 이미 받고 있음 (D-42)
+  8. **test 위치**: `backend/tests/services/test_pipeline.py` 에 추가 (task body 의 `tests/pipeline/` 신규 디렉토리 미생성)
+- 근거:
+  - spec-8 §7.1 본문 line 848 + line 863 이 명시적으로 Report row 미생성 + report_id NULL 보존 — D-42 의 영향 항목은 spec 재독 누락. SSOT = spec
+  - PendingOptIn.clean_report 모델 타입 (T2-15) 이 이미 ReportResponse — JSON string 변환은 `_commit_opt_in_true` (T2-16) 가 model_dump_json() 으로 처리. T2-18 단계에서 JSON 변환은 책임 분리 위반
+  - parties dict[str,str] 은 D-40/spec-9 §7.4/restore_for_live 시그니처 정합 — placeholder → 실제값 mapping. list[str] 는 restore walker 가 동작 불가
+  - restore_report_for_live 는 T2-17 done — DoneEvent live 응답에 평문 PII 복원이 spec-5 §6.3 (분석 완료 시점 = expires_at 시작) + spec-13 Q9 (모달 표시 전 live preview) 정합
+- 실행 plan:
+  - `services/pipeline.py`: `_mark_done` → `_complete_pipeline_pending_optin` rename + signature 확장. `restore_report_for_live` import 추가. `OptInStore` / `PendingOptIn` / `timedelta` / `UTC` import 추가
+  - `services/pipeline.py`: `run_pipeline` 에 `opt_in_store: OptInStore` keyword 인자 추가. 호출 site update
+  - `tests/services/test_pipeline.py`: opt_in_store fixture 추가. 기존 happy_path / no_clauses / cancel / unexpected 4 test 에 opt_in_store 인자 전파. 신규 test 5 추가 — registers_in_store / parties_dict_stored / clean_report_keeps_placeholders / done_event_has_restored_live_report / done_event_report_id_is_none
+  - DoD G-4: PendingOptIn entry 등록 + clean_report=analysis.report 동일성 + parties dict + DoneEvent.report=live_report (placeholder 복원) + DoneEvent.report_id is None
+- 영향:
+  - L3 POST /jobs router (T3-*) = `task_manager.register(job_id, run_pipeline(..., opt_in_store=app.state.opt_in_store))` 인자 추가
+  - L3 POST /opt-in (T3-*) = `_commit_opt_in_true(session, entry)` 호출. entry.clean_report (ReportResponse) → model_dump_json() 으로 Report row write. cache_key = entry.cache_key
+  - D-42 의 영향 항목 중 "Report row write + DoneEvent.report_id 채움" 부분 무효화 (본 결정으로 덮어씀)
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 일괄)

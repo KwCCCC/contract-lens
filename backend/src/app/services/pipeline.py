@@ -4,7 +4,7 @@ import asyncio
 import logging
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Literal, cast
 
@@ -12,9 +12,11 @@ from sqlalchemy import CursorResult, text
 from sqlmodel import Session
 
 from app.models.job import Job, JobStage, JobStatus
+from app.pii.restore import restore_report_for_live
 from app.services.analyze import AnalysisResult, analyze_to_clean_report
 from app.services.classify import ClassifiedClause, NoClausesError
 from app.services.cleanup import Outcome, cleanup_after_pipeline
+from app.services.opt_in_store import OptInStore, PendingOptIn
 from app.services.retrieval import ChromaCollections
 from app.services.retrieval.bm25_index import Bm25Indexes
 from app.services.source import SourceKind, _detect_source_kind
@@ -239,12 +241,15 @@ async def _convert_if_needed(tmp_path: Path) -> Path:
     raise UpstageError(f"unsupported_source_kind: {kind.value}")
 
 
-async def _mark_done(
+async def _complete_pipeline_pending_optin(
     session_factory: SessionFactory,
     publisher: SsePublisher,
+    opt_in_store: OptInStore,
     job_id: str,
+    cache_key: str,
     analysis: AnalysisResult,
 ) -> None:
+    completed_at = datetime.now(UTC)
     with session_factory() as session:
         result = session.execute(
             text(
@@ -252,23 +257,33 @@ async def _mark_done(
                 UPDATE jobs
                 SET status='DONE',
                     current_stage='DONE',
-                    completed_at=CURRENT_TIMESTAMP,
+                    completed_at=:ts,
                     last_event_seq = last_event_seq + 1
                 WHERE id=:id AND status='RUNNING'
                 RETURNING last_event_seq
                 """
             ),
-            {"id": job_id},
+            {"ts": completed_at, "id": job_id},
         )
         new_seq = cast(int, result.scalar_one())
         session.commit()
+    await opt_in_store.put(
+        PendingOptIn(
+            job_id=job_id,
+            cache_key=cache_key,
+            clean_report=analysis.report,
+            parties=analysis.parties,
+            expires_at=completed_at + timedelta(minutes=30),
+        )
+    )
+    live_report = restore_report_for_live(analysis.report, analysis.parties)
     await publisher.publish(
         job_id,
         DoneEvent(
             seq=new_seq,
             job_id=job_id,
             report_id=None,
-            report=analysis.report,
+            report=live_report,
         ),
     )
     await publisher.close(job_id)
@@ -281,6 +296,7 @@ async def run_pipeline(
     *,
     session_factory: SessionFactory,
     publisher: SsePublisher,
+    opt_in_store: OptInStore,
     bm25: Bm25Indexes,
     chroma: ChromaCollections,
 ) -> None:
@@ -296,7 +312,14 @@ async def run_pipeline(
         analysis = await _analyze_with_stage_events(
             session_factory, publisher, job_id, pdf_path, bm25, chroma
         )
-        await _mark_done(session_factory, publisher, job_id, analysis)
+        await _complete_pipeline_pending_optin(
+            session_factory,
+            publisher,
+            opt_in_store,
+            job_id,
+            cache_key,
+            analysis,
+        )
     except asyncio.CancelledError:
         outcome = Outcome.CANCEL
         await _mark_cancelled(session_factory, job_id)

@@ -1647,3 +1647,28 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T4-20 analyze-page = state.status==='opt_in_pending' 시 ReportInlineWithOptIn 사용 (useAnalyze.optIn 직결)
   - 시각 폴리싱 (UpstageBadges + sticky header 다른 변형) 은 T4-33 demo-polish
 
+## D-74  T4-19 inline-report-error = spec-13 §13.5 + spec-10 §9.4 + D-63 SSOT (InlineMessage tone, ProblemError props, code 분기 = analysis_no_clauses/404/410/default, 변호사 CTA scope 외)
+
+- date: 2026-05-13
+- task: T4-19-inline-report-error
+- spec_refs: [spec-13 §13.5, spec-10 §9.4, D-63]
+- 충돌:
+  - (1) Props 이름: task body = `{ problem }` (plain object) / spec-13 §13.5 SSOT = `{ error: ProblemError }`. spec 채택 (ProblemError class — D-63 일관)
+  - (2) analysis_no_clauses 분기 → 변호사 CTA: task body = 변호사 CTA button / spec-13 §13.5 = `<InlineMessage tone="amber" title="분석 가능한 조항을 찾지 못했습니다" body="다른 계약서로 다시 시도해주세요." />`. 변호사 CTA 는 spec 본문 미포함 (LawyerCTAPanel = report 단위). spec 채택. test 의 변호사 CTA assertion → '다시 시도' 안내 검증으로 변경
+  - (3) 9종 code 분기: task body = parse_failed / pdf_password_protected / file_too_large / invalid_extension / upstream_unavailable / rate_limited / forbidden_admin / unknown 별 CTA / spec-13 §13.5 = analysis_no_clauses / 404 / 410 / default (errorMessage) 4 분기. spec 채택 — 9종 code 별 CTA 는 scope 외 (T4-33 demo-polish 시 확장 검토). i18n/errors.ts (D-63) 의 errorMessage 가 모든 code 별 한국어 fallback 표시
+  - (4) test 매칭 텍스트: task body = "다시 업로드" / "잠시 후 다시" / "커스텀 메시지" / 변호사 CTA / spec SSOT = "다시 시도" / 410/404 text / errorMessage(e) raw. test 다시 작성 — spec 분기 4 case (analysis_no_clauses / 404 / 410 / default)
+  - (5) InlineMessage 컴포넌트: spec-13 §13.5 = 별도 컴포넌트 (tone='red'|'amber', title, body). 본 task 에서 inline 으로 정의 (file 안)
+  - (6) ProblemError mock: ProblemError 인스턴스 생성 — `new ProblemError({type, title, status, code, detail?})`
+- 결정: spec-13 §13.5 + D-63 SSOT 완전 채택 (D-04 + D-19 + D-63 + D-71 일관). 파일 = `src/features/report/InlineReportError.tsx`. props = `{ error: ProblemError }`. 4 분기 (analysis_no_clauses amber / 404 amber / 410 amber / default red + errorMessage). 9종 code 확장은 T4-33 폴리싱.
+- 실행:
+  - `frontend/src/features/report/InlineReportError.tsx` = spec §13.5 본체. InlineMessage inline sub (tone='red'|'amber', title, body). 4 분기 (code='analysis_no_clauses' / status=404 / status=410 / default)
+  - `frontend/src/features/report/__tests__/InlineReportError.test.tsx` = 4 test:
+    - (a) code='analysis_no_clauses' → "분석 가능한 조항을 찾지 못했" + tone amber
+    - (b) status=404 → "리포트를 찾을 수 없습니다" + tone amber
+    - (c) status=410 → "리포트가 만료되었습니다" + tone amber
+    - (d) default (status=500, code='internal_error') → errorMessage(error) 표시 + tone red
+- 영향:
+  - T4-21 report-page = useReport error 분기 시 InlineReportError(error) mount (D-63 ProblemError 그대로)
+  - 변호사 CTA + 9종 code 확장 시각은 T4-33 demo-polish
+  - i18n/errors.ts (D-63) 의 errorMessage(e) 는 default 분기 fallback
+

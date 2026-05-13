@@ -8,26 +8,26 @@ status: todo
 
 # T1-22 — standard.json ≥18 row 실데이터 (정규/기간제/단시간 × 10 dimension)
 
-**Goal:** `data/seeds/standard.json` 에 정부 표준계약서 기반 ≥18 standard row 실데이터 적재. 정규직 / 기간제 / 단시간 3 contract_type × 10 dimension 매트릭스. 모든 row 의 source = `.go.kr` 출처.
+**Goal:** `seed/standard.json` 에 정부 표준계약서 기반 ≥18 standard row 실데이터 적재. 정규직 / 기간제 / 단시간 3 contract_type × 10 dimension 매트릭스. 모든 row 의 source = `.go.kr` 출처.
 
 ## Files
 
-- Create: `data/seeds/standard.json`
+- Create: `seed/standard.json`
 
 ## Acceptance test
 
 ```bash
 # 검증 명령
-test -f data/seeds/standard.json
-jq 'length' data/seeds/standard.json | awk '$1 >= 18'  # row ≥ 18
+test -f seed/standard.json
+jq 'length' seed/standard.json | awk '$1 >= 18'  # row ≥ 18
 # 모든 source 가 .go.kr 또는 .or.kr suffix
-jq -r '.[].source' data/seeds/standard.json | grep -v -E '\.go\.kr|\.or\.kr' && exit 1 || true
+jq -r '.[].source' seed/standard.json | grep -v -E '\.go\.kr|\.or\.kr' && exit 1 || true
 # contract_type 3종 모두 등장
-jq -r '.[].contract_type' data/seeds/standard.json | sort -u | wc -l | awk '$1 >= 3'
+jq -r '.[].contract_type' seed/standard.json | sort -u | wc -l | awk '$1 >= 3'
 # 모든 dimension_key 10종 등장
-jq -r '[.[].dimension_keys[]] | unique | length' data/seeds/standard.json | awk '$1 >= 10'
+jq -r '[.[].dimension_keys[]] | unique | length' seed/standard.json | awk '$1 >= 10'
 # id 중복 0
-jq -r '.[].id' data/seeds/standard.json | sort | uniq -d | wc -l | awk '$1 == 0'
+jq -r '.[].id' seed/standard.json | sort | uniq -d | wc -l | awk '$1 == 0'
 ```
 
 ```python
@@ -37,25 +37,25 @@ from app.domain.seed_loader import load_standards
 from app.domain.constants import DIMENSION_META
 
 def test_standard_seed_loadable():
-    rows = load_standards(Path('data/seeds/standard.json'))
+    rows = load_standards(Path('seed/standard.json'))
     assert len(rows) >= 18
 
 def test_all_three_contract_types():
-    rows = load_standards(Path('data/seeds/standard.json'))
+    rows = load_standards(Path('seed/standard.json'))
     types = {r.contract_type for r in rows}
     assert 'labor_regular' in types
     assert 'labor_fixed_term' in types
     assert 'labor_part_time' in types
 
 def test_all_ten_dimensions_covered():
-    rows = load_standards(Path('data/seeds/standard.json'))
+    rows = load_standards(Path('seed/standard.json'))
     seen_dims = set()
     for r in rows:
         seen_dims.update(r.dimension_keys)
     assert seen_dims == set(DIMENSION_META.keys())
 
 def test_no_duplicate_base_id_dim_pair():
-    rows = load_standards(Path('data/seeds/standard.json'))
+    rows = load_standards(Path('seed/standard.json'))
     pairs = [(r.base_id, tuple(sorted(r.dimension_keys))) for r in rows]
     # base_id + dim_set 조합이 의미적으로 중복되지 않음 (참고용 — 엄격하지 않음)
     assert len(pairs) >= 18

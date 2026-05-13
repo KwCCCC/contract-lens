@@ -1,0 +1,164 @@
+[
+  {
+    "id": "std-labor_regular-wage-001",
+    "base_id": "std-labor_regular-wage",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["wage_weekly_rest"],
+    "title": "임금 (정규직 표준근로계약서 제4조)",
+    "text": "사용자는 근로자에게 매월 정해진 임금을 통화로 직접 지급하며, 매주 1일의 유급주휴일을 부여한다. 임금 구성 항목과 계산 방법은 별지로 명시한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-overtime-001",
+    "base_id": "std-labor_regular-overtime",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["overtime_premium"],
+    "title": "가산수당 (정규직 표준근로계약서 제5조)",
+    "text": "연장근로·야간근로·휴일근로에 대하여는 통상임금의 100분의 50 이상을 가산하여 지급한다. 연장근로는 1주 12시간을 초과할 수 없다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-annual_leave-001",
+    "base_id": "std-labor_regular-annual_leave",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["annual_leave"],
+    "title": "연차유급휴가 (정규직 표준근로계약서 제6조)",
+    "text": "1년간 80% 이상 출근한 근로자에게는 15일의 유급휴가를 부여하며, 3년 이상 근속 시 매 2년마다 1일을 가산한다 (한도 25일).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-probation-001",
+    "base_id": "std-labor_regular-probation",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["probation"],
+    "title": "수습기간 (정규직 표준근로계약서 제3조)",
+    "text": "수습기간은 3개월 이내로 정하며, 수습기간 중 임금은 최저임금의 90% 이상으로 한다. 단순노무 직종은 수습기간에도 최저임금 전액을 적용한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-dismissal-001",
+    "base_id": "std-labor_regular-dismissal",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["dismissal"],
+    "title": "해고 (정규직 표준근로계약서 제10조)",
+    "text": "사용자는 정당한 이유 없이 해고할 수 없으며, 해고 시 30일 전에 예고하거나 30일분 이상의 통상임금을 지급한다 (근로기준법 제26조).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-contract_period-001",
+    "base_id": "std-labor_regular-contract_period",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["contract_period"],
+    "title": "계약기간 (정규직 표준근로계약서 제1조)",
+    "text": "근로계약 기간은 정하지 않는다 (기간의 정함이 없는 근로계약). 다만, 시업일자는 별도로 명시한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-social_insurance-001",
+    "base_id": "std-labor_regular-social_insurance",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["social_insurance"],
+    "title": "4대보험 (정규직 표준근로계약서 제8조)",
+    "text": "사용자는 근로자에 대하여 국민연금·건강보험·고용보험·산업재해보상보험에 가입하며, 보험료의 사용자 부담분을 부담한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-severance_pay-001",
+    "base_id": "std-labor_regular-severance_pay",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["severance_pay"],
+    "title": "퇴직금 (정규직 표준근로계약서 제9조)",
+    "text": "1년 이상 계속 근로한 근로자에게는 평균임금 30일분에 근속연수를 곱한 금액을 퇴직금으로 지급한다 (근로자퇴직급여 보장법).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-penalty-001",
+    "base_id": "std-labor_regular-penalty",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["penalty_predetermined"],
+    "title": "위약금 예정 금지 (근로기준법 제20조)",
+    "text": "사용자는 근로계약 불이행에 대한 위약금 또는 손해배상액을 예정하는 계약을 체결할 수 없다. 이는 강행규정으로 약정해도 무효이다.",
+    "source": "https://www.law.go.kr/lsInfoP.do?lsiSeq=222166"
+  },
+  {
+    "id": "std-labor_regular-non_compete-001",
+    "base_id": "std-labor_regular-non_compete",
+    "contract_type": "labor_regular",
+    "dimension_keys": ["non_compete"],
+    "title": "경업금지 (표준 가이드)",
+    "text": "근로자의 퇴직 후 경업금지 약정은 보호이익·기간·지역·대상 직종이 합리적 범위에서 인정되며, 보상 없이 과도한 제한은 무효일 수 있다 (대법원 2010다23425).",
+    "source": "https://www.law.go.kr/precInfoP.do?precSeq=120000"
+  },
+  {
+    "id": "std-labor_fixed_term-wage-001",
+    "base_id": "std-labor_fixed_term-wage",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["wage_weekly_rest"],
+    "title": "임금 (기간제 표준근로계약서 제4조)",
+    "text": "사용자는 기간제근로자에게 동종·유사 업무 정규직과 차별 없이 임금을 지급하며, 주휴일을 부여한다 (기간제 및 단시간근로자 보호법 제8조).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_fixed_term-contract_period-001",
+    "base_id": "std-labor_fixed_term-contract_period",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["contract_period"],
+    "title": "계약기간·갱신 (기간제 표준근로계약서 제1조)",
+    "text": "근로계약 기간은 시업일부터 ____ 까지로 한다. 2년을 초과하여 사용하는 경우 기간의 정함이 없는 근로계약으로 본다 (기간제법 제4조).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_fixed_term-annual_leave-001",
+    "base_id": "std-labor_fixed_term-annual_leave",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["annual_leave"],
+    "title": "연차유급휴가 (기간제 표준근로계약서 제6조)",
+    "text": "기간제근로자에게도 1개월 개근 시 1일의 유급휴가, 1년 80% 이상 출근 시 15일 휴가를 부여하며, 정규직과 차별하지 않는다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_fixed_term-probation-001",
+    "base_id": "std-labor_fixed_term-probation",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["probation"],
+    "title": "수습기간 (기간제 표준근로계약서 제3조)",
+    "text": "기간제근로자의 수습기간은 계약기간의 일부로 산정한다. 수습기간 임금 감액은 계약기간이 1년 이상인 경우에 한하여 90%까지 가능하다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_part_time-overtime-001",
+    "base_id": "std-labor_part_time-overtime",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["overtime_premium"],
+    "title": "초과근로 (단시간 표준근로계약서 제5조)",
+    "text": "단시간근로자가 소정근로시간을 초과하여 근로한 경우 통상임금의 100분의 50 이상 가산수당을 지급한다 (기간제 및 단시간근로자 보호법 제6조).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_part_time-wage-001",
+    "base_id": "std-labor_part_time-wage",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["wage_weekly_rest"],
+    "title": "임금 (단시간 표준근로계약서 제4조)",
+    "text": "사용자는 단시간근로자에게 시간급으로 임금을 지급하며, 4주를 평균하여 1주 소정근로시간이 15시간 이상이면 주휴수당을 지급한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_part_time-annual_leave-001",
+    "base_id": "std-labor_part_time-annual_leave",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["annual_leave"],
+    "title": "연차휴가 (단시간 표준근로계약서 제6조)",
+    "text": "단시간근로자의 연차휴가는 통상근로자 연차일수에 단시간근로자의 소정근로시간 비례하여 부여한다 (근로기준법 제18조).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_part_time-probation-001",
+    "base_id": "std-labor_part_time-probation",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["probation"],
+    "title": "수습기간 (단시간 표준근로계약서 제3조)",
+    "text": "단시간근로자에게도 수습기간을 정할 수 있으며, 수습기간 중 임금은 최저임금의 90% 이상으로 한다 (단순노무직 제외).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  }
+]

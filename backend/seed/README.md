@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 표준조항 | `backend/seed/standard.json` | ≥ 18 | 18 | 고용노동부 표준근로계약서 (정규직/기간제/단시간) |
 | 판례 | `backend/seed/precedents.json` | ≥ 25 | 55 | 법제처 LawSearch (`law.go.kr`) |
-| 통계 | `backend/seed/stat.json` | ≥ 14 | 6 | 고용노동통계 / KOSIS (`kosis.go.kr`) 등 |
+| 통계 | `backend/seed/stat.json` | ≥ 14 | 14 | 고용노동통계 / 금감원 / 국민건강보험 / 국민연금 / 최저임금위 등 (`*.go.kr` / `*.or.kr`) |
 
 3 파일 모두 *JSON array* (top-level `[ {...}, {...}, ... ]`).
 
@@ -75,18 +75,18 @@ prefix 형식이 자료별로 다르다 (standard / stat 은 dash, precedents �
 
 | dimension | 표준 | 판례 | 통계 |
 |---|---|---|---|
-| 임금·주휴 | O (3) | O (5) | O (1) |
-| 연차 | O (3) | O (3) | O (1) |
-| 수습 | O (3) | O (10) | O (1, audit 대상 — §6.6) |
+| 임금·주휴 | O (3) | O (5) | O (4) |
+| 연차 | O (3) | O (3) | O (2) |
+| 수습 | O (3) | O (10) | X |
 | 위약★ | O (1) | O (4) | X |
 | 해고★ | O (1) | O (7) | O (1) |
-| 계약기간 | O (2) | O (5) | X |
+| 계약기간 | O (2) | O (5) | O (3) |
 | 경업금지★ | O (1) | O (2) | X |
-| 가산수당 | O (2) | O (6) | O (1) |
-| 4대보험 | O (1) | O (9) | X |
+| 가산수당 | O (2) | O (6) | X |
+| 4대보험 | O (1) | O (9) | O (3) |
 | 퇴직금 | O (1) | O (4) | O (1) |
 
-`X` 셀은 *row 자체 부재* (JSON 에 entry 없음) 가 정답.
+`X` 셀은 *row 자체 부재* (JSON 에 entry 없음) 가 정답. probation / penalty_predetermined / non_compete 은 공식 통계 부재 (§6.3), overtime_premium 은 dataset 접근 제한으로 미수집 (후속 보강 대상).
 
 ---
 
@@ -221,7 +221,7 @@ dimension 별 분포 (현 기준): 수습 10 / 4대보험 9 / 해고 7 / 가산�
 
 ### 6.1 산출 파일
 
-`backend/seed/stat.json`. 현재 6 row (DoD ≥14 미달, 8 row 부족).
+`backend/seed/stat.json`. 현재 14 row.
 
 ### 6.2 수집 절차
 
@@ -251,16 +251,18 @@ dimension 별 분포 (현 기준): 수습 10 / 4대보험 9 / 해고 7 / 가산�
 
 ```json
 {
-  "id": "stat-probation-2024",
-  "dimension_key": "probation",
+  "id": "stat-dismissal_arrears-2025",
+  "dimension_key": "dismissal",
   "industry": "전산업",
-  "year": 2024,
+  "year": 2025,
   "value": {
-    "average_days": 90,
-    "median_days": 90,
-    "sample_size": 12000
+    "total_arrears_100m_krw": 20679,
+    "affected_workers": 262304,
+    "resolution_rate_pct": 90.2,
+    "unresolved_100m_krw": 2035,
+    "yoy_change_pct": 1.1
   },
-  "source": "https://kosis.go.kr/statHtml/statHtml.do?orgId=118"
+  "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
 }
 ```
 
@@ -279,22 +281,31 @@ dimension 별 분포 (현 기준): 수습 10 / 4대보험 9 / 해고 7 / 가산�
 
 | key | 단위 | 사용 dimension 예 |
 |---|---|---|
-| `average_days` / `median_days` | 일 | probation |
-| `average_used_days` / `average_granted_days` | 일 | annual_leave |
-| `monthly_average_krw` / `median_krw` | 원 | wage_weekly_rest |
-| `average_monthly_hours` | 시간 | overtime_premium |
-| `share_with_premium_pct` / `share_db_plan_pct` / `share_dc_plan_pct` / `share_with_30day_notice_pct` | % | overtime_premium / severance_pay / dismissal |
-| `average_months_per_year` | 개월 | severance_pay |
-| `average_notice_days` | 일 | dismissal |
-| `sample_size` | 정수 | (다수) |
+| `total_arrears_100m_krw` / `unresolved_100m_krw` | 억원 | dismissal (체불) |
+| `affected_workers` | 명 | dismissal |
+| `resolution_rate_pct` / `yoy_change_pct` | % | dismissal |
+| `workplace_*_thousands` / `regional_thousands` / `total_thousands` | 천명 | social_insurance (건강보험) |
+| `workplace_subscribers` / `regional_subscribers` / `voluntary_subscribers` / `total_subscribers` | 명 | social_insurance (국민연금) |
+| `nonregular_total_coverage_pct` / `nonregular_eligible_coverage_pct` | % | social_insurance (고용보험) |
+| `hourly_krw` / `daily_8hr_krw` / `monthly_209hr_krw` | 원 | wage_weekly_rest (최저임금) |
+| `increase_pct` | % | wage_weekly_rest |
+| `nonregular_relative_wage_pct` / `monthly_wage_gap_10k_krw` / `relative_wage_trend` | % / 만원 / 추이 | wage_weekly_rest (비정규직 임금) |
+| `total_workers` / `fixed_term_workers` / `fixed_term_ratio_pct` | 명 / % | contract_period (기간제 비율) |
+| `size_5_299_ratio_pct` / `size_300plus_ratio_pct` / `size_*_workers` | % / 명 | contract_period (사업체 규모별) |
+| `avg_tenure_months` / `voluntary_choice_pct` / `written_contract_rate_pct` | 개월 / % | contract_period (비정규직 근속) |
+| `avg_used_days` / `avg_special_leave_days` / `size_*_days` | 일 | annual_leave |
+| `autonomy_pct` / `unused_compensated_pct` / `fully_compensated_pct` / `partially_compensated_pct` / `unpaid_pct` | % | annual_leave |
+| `avg_leisure_cost_10k_krw` | 만원 | annual_leave |
+| `total_assets_trillion_krw` / `share_of_private_pension_pct` / `assets_trend_year_end` | 조원 / % / 추이 | severance_pay (퇴직연금) |
+| `reference_month` | YYYY-MM | (기간제 등 기준 시점 명시용) |
 
 dataset 별로 단위·key 가 다르므로 dict 표준화 없이 *원본 그대로* 저장. 후처리 (정규화·display) 는 prebake / Solar prompt 가 처리.
 
 ### 6.6 분량
 
-DoD ≥ 14. 현 6/14 (8 row 부족).
+DoD ≥ 14. 현 14/14 OK.
 
-`probation` row 는 §6.3 가 *공식 통계 부재* 명시한 dim 인데 row 가 존재 — 검수 5룰 룰 4 (공공기관 외 출처) 위반 가능성. 별도 audit 권장.
+dim 별 분포: `wage_weekly_rest` 4 / `social_insurance` 3 / `contract_period` 3 / `annual_leave` 2 / `dismissal` 1 / `severance_pay` 1. probation / penalty_predetermined / non_compete 은 공식 통계 부재 (§6.3). overtime_premium 은 dataset 접근 제한으로 현 미수집 — 후속 보강 시 추가 가능.
 
 ---
 
@@ -332,10 +343,10 @@ raw 후보를 `backend/seed/_raw/precedents_raw.json` 에 dump → 사람 검수
 |---|---|---|
 | `standard.json` | 존재 + row ≥ 18 | 18/18 OK |
 | `precedents.json` | 존재 + row ≥ 25 | 55/25 OK |
-| `stat.json` | 존재 + row ≥ 14 | 6/14 FAIL |
-| dimension × 자료 가용 셀 | 예상 23개 이상 채워짐 | §3.1 매트릭스 기준 충족 |
+| `stat.json` | 존재 + row ≥ 14 | 14/14 OK |
+| dimension × 자료 가용 셀 | 예상 23개 이상 채워짐 | §3.1 매트릭스 기준 충족 (현 24 셀 채워짐) |
 
-stat.json 8 row 부족 + probation row audit 은 별도 task.
+overtime_premium dim 은 dataset 접근 제한으로 stat row 미보유 — DoD 외 후속 보강 대상.
 
 ---
 

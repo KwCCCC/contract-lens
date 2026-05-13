@@ -31,7 +31,15 @@ def _parse_response(payload: dict[str, Any]) -> ChatResponse:
     choices = payload.get("choices")
     if not isinstance(choices, list) or not choices:
         raise UpstageSchemaMismatch("Solar chat 응답에 choices 가 없습니다")
-    message = choices[0].get("message") if isinstance(choices[0], dict) else None
+    first = choices[0] if isinstance(choices[0], dict) else None
+    if not isinstance(first, dict):
+        raise UpstageSchemaMismatch("Solar chat 응답에 choices[0] 가 없습니다")
+    finish_reason = first.get("finish_reason")
+    if finish_reason == "length":
+        raise UpstageSchemaMismatch(
+            "Solar chat 응답이 max_tokens 도달로 짤렸습니다 (finish_reason=length)"
+        )
+    message = first.get("message")
     if not isinstance(message, dict):
         raise UpstageSchemaMismatch("Solar chat 응답에 message 객체가 없습니다")
     content = message.get("content")

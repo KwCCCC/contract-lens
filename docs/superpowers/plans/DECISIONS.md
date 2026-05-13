@@ -562,3 +562,35 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
 - 영향:
   - 후속 T2-14 (run_pipeline) 의 finally 가 `cleanup_after_pipeline` 호출 site
   - task body 본문의 위치 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-33  T2-15 OptInStore = spec-8 §6.1 SSOT 채택 (async API, expires_at entry-level TTL, services/ 위치). sweeper module 함수는 T2-16 의존 → 본 task 범위 외
+
+- date: 2026-05-13
+- task: T2-15-optin-store (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-8 D-5, spec-8 §6.1, spec-10 Q1]
+- 충돌: task body acceptance test ↔ spec-8 §6.1 본문이 별개 설계.
+  - 위치: task body `backend/src/app/optin/store.py` ↔ spec `backend/src/app/services/opt_in_store.py` (D-31/32 services/ 컨벤션 정합)
+  - `PendingOptIn` 필드: task body `{clean_report: str, parties: list[str], created_at: datetime}` ↔ spec `{job_id, cache_key, clean_report: ReportResponse, parties: dict[str,str], expires_at: datetime}`
+  - API: task body sync `register/get/pop/sweep/run_sweeper` ↔ spec async `put/get/pop/expired_ids` + 별도 모듈 함수 `_opt_in_sweeper(app)`
+  - TTL: task body `ttl=timedelta(...)` constructor → store-wide ↔ spec `expires_at` entry 별 필드 (= analysis_completed_at + 30min)
+  - first-write-wins: task body store register level ↔ spec D-5 (iv) jobs UPDATE level (rowcount=0 short-circuit). store 는 last-write-wins (단순 dict overwrite)
+- 결정: **spec-8 §6.1 채택**. 근거:
+  - spec-8 §6.1 본문 코드가 완성형 (PendingOptIn 5필드 + OptInStore 4 async 메서드 + asyncio.Lock + lifespan singleton 명시)
+  - parties = `dict[str,str]` 이 spec-10 §12.3 / spec-9 §7.4 의 placeholder mapping 정합 (`restore_report_for_live(report, parties)` walker 인자 형식)
+  - expires_at entry-level 이 spec §6.4 의 "30분 시작 시점 = 분석 완료 시점" 명시 (constructor TTL 은 entry 생성 시점 차이 못 잡음)
+  - first-write-wins 의 store-level 도입은 spec D-5 (iv) 의 jobs UPDATE level 과 책임 중복. store 는 단순 thread-safe dict
+  - D-04 / D-19 / D-26~32 정신 (SSOT 우선)
+- 실행 plan (T2-15 본 task 진입 시):
+  - `backend/src/app/services/opt_in_store.py` 신규 — `PendingOptIn` (frozen dataclass, 5필드) + `OptInStore` (async put/get/pop/expired_ids + `self._lock = asyncio.Lock()`)
+  - sweeper module 함수 `_opt_in_sweeper(app)` 는 `_commit_opt_in_false(session, job_id)` 의존 → T2-16 (optin-persist) 의 책임으로 분리. 본 task 범위는 store + expired_ids helper 까지
+  - test 5건 rewrite:
+    - `test_put_then_get`: spec API + `expires_at = now + 30min`
+    - `test_last_write_wins_on_same_job_id`: put 2회 → 두 번째 entry 유지 (spec store level last-write-wins. first-write-wins 책임은 T2-16 jobs UPDATE)
+    - `test_pop_removes_entry`: pop 후 get None
+    - `test_expired_ids_returns_only_past_expires_at`: 2 entry (만료 / 미만료) → expired_ids(now) 가 만료된 것만 return
+    - `test_parties_is_dict_str_str_separate_from_clean_report`: PII leak 방어 검증. parties = `{"호스트": "홍길동"}` 가 clean_report 와 별개 필드, `to_dict(clean_report)` 안에 "홍길동" 미포함
+  - DoD G-4 변경: `len(fields(PendingOptIn)) == 5` + `PendingOptIn.parties` annotation = `dict[str, str]`
+- 영향:
+  - T2-16 (optin-persist) 가 `_opt_in_sweeper` 모듈 함수 + `_commit_opt_in_false(session, job_id)` 트랜잭션 helper 함께 작성
+  - T2-18 (pipeline-complete-optin) 가 `OptInStore.put(PendingOptIn(...))` 호출 site (analysis 완료 시점)
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

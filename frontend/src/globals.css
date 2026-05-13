@@ -181,7 +181,6 @@
 }
 
 mark[data-severity] {
-  position: relative;
   transition: background-color 240ms ease, color 240ms ease;
 }
 
@@ -197,7 +196,6 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
 
 @media (prefers-reduced-motion: reduce) {
   mark.is-cued {
-    animation: none;
-    background: var(--mark-strong, currentColor);
+    background: var(--mark-strong, transparent);
   }
 }

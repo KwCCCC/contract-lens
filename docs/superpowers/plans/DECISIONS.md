@@ -385,3 +385,42 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - T3-18 4 test pass
   - 후속 T2-* catch site 가 record_job_error 호출 시 동일 default fallback (INTERNAL_ERROR) 사용
   - errors.py 가 spec-9 에서 정의되었으나 INTERNAL_ERROR 신설은 spec 본문 갱신 트리거 (Tier 3 격상 후보, 마감 후 처리)
+
+## D-27  T2-02 SSE event 5 클래스 schema = spec-10 §5.1 SSOT 채택, task body acceptance test 폐기 + JobStage Enum 10 멤버 채택
+
+- date: 2026-05-13
+- task: T2-02-sse-events-models (G-0 spec-sync 적용 시점)
+- spec_refs: [spec-10 §5.1, spec-10 §5.1.1, spec-10 §5.2, spec-8 §3.1]
+- 충돌: task body 의 acceptance test schema ↔ spec-10 §5.1 의 정식 schema 가 *완전히 다른 별개 설계*.
+  - discriminator: task body `event` ↔ spec `type`
+  - 클래스명: task body `StageEnter/StageProgress/StageDone/StageError/StageCancelled` ↔ spec `StageEvent/ProgressEvent/DoneEvent/ErrorEvent/CancelledEvent`
+  - Union 이름: task body `StageEventUnion` ↔ spec `SseEvent`
+  - 공통 필드: task body 는 모든 모델 `{job_id, seq}` ↔ spec 은 `seq` 만 공통 (`job_id` 는 DoneEvent 만)
+  - StageEvent 필드: task body `{event, job_id, seq, stage}` ↔ spec `{type, seq, stage: JobStage, stage_label: str, total_items: int | None, started_at: datetime}`
+  - ProgressEvent: task body `{event, job_id, seq, stage, item_id, state: Literal["running","done"]}` ↔ spec `{type, seq, stage, item_id, item_label, item_status: Literal["queued","running","done","failed"], item_substep, items_done, items_total}` (모두 Optional)
+  - DoneEvent: task body `{event, job_id, seq, report_url: str}` ↔ spec `{type, seq, job_id, report_id: str | None, report: ReportResponse}`
+  - ErrorEvent: task body `{event, job_id, seq, problem: dict}` ↔ spec `{type, seq, code: str, stage: JobStage | None, item_id, message: str}`
+  - CancelledEvent: task body `{event, job_id, seq}` ↔ spec `{type, seq}`
+  - JobStage: task body 인용 (spec-8 §3.2 의 9 stage Literal `queued/parsing/classifying/extracting/retrieving/comparing/finalizing/done/failed/cancelled`) — spec-8 §3.2 실제 본문에는 9-stage Literal 미정의. spec-10 §5.1 의 10-멤버 Enum (QUEUED / FORMAT_CONVERSION / VALIDATE_POST_CONVERSION / PARSING / EXTRACTING / CLASSIFYING / RETRIEVING / COMPARING / ASSEMBLING / DONE) 가 실제 SSOT. spec-8 (line 76-189) 가 spec-10 의 JobStage import 해서 사용.
+- 결정: **spec-10 §5.1 채택**. 근거:
+  - spec-10 D-2 가 SSE event 모델 SSOT 명시 ("별개 Pydantic 모델 5종 + Annotated Discriminated Union `Field(discriminator='type')`")
+  - spec-10 §5.4 의 schema 동기화 흐름 (`backend/scripts/export_sse_schema.py` → `sse_schema.json` → frontend `events.ts` 생성) 이 spec schema 로 build → 후속 T2-13/14 + frontend 가 spec 의 클래스명·field 직접 사용
+  - spec-10 §5.1.1 STAGE_LABELS 가 JobStage Enum 10 멤버 매핑 → spec-8 의 `_enter_stage` 호출 매트릭스도 정합
+  - D-04 / D-19 / D-26 정신 (SSOT 우선, 별칭 폐기)
+- 실행 plan (T2-02 진입 시):
+  - `backend/src/app/sse/__init__.py` 생성 + `backend/src/app/sse/events.py` 에 6 정의 (JobStage Enum + 5 Pydantic 모델 + SseEvent Annotated Union)
+  - `JobStage` Enum 위치 = spec-10 §5.1 의 `app.sse.events` (Enum 을 events.py 안에 inline 정의 또는 별도 `app/sse/stages.py` 분리). 본 task: **events.py inline** (spec 코드 블록 그대로). 별도 분리는 spec 본문 갱신 트리거라 회피
+  - 모든 클래스 `model_config = ConfigDict(extra="forbid")`
+  - `DoneEvent.report: ReportResponse` import = `app.api.schemas.report.ReportResponse` (T2-01 결과물)
+  - test 6건 rewrite:
+    - `test_stage_event_roundtrip`: spec 명명 사용 (`StageEvent(type="stage", seq=1, stage=JobStage.PARSING, stage_label="...", started_at=datetime.now(UTC))`)
+    - `test_progress_event`: `ProgressEvent(type="progress", seq=2, stage=JobStage.RETRIEVING, item_id="card-1", item_status="running")` (`item_status` spec naming + 4 enum)
+    - `test_done_event_has_report`: `DoneEvent(type="done", seq=99, job_id="j-1", report_id="r-1", report=ReportResponse(...))` (`report_url` 폐기, `report: ReportResponse` full payload)
+    - `test_error_event_problem_details`: `ErrorEvent(type="error", seq=50, code="upstage.quota_exceeded", message="...")` (`problem: dict` 폐기, code+message+stage+item_id 필드 사용)
+    - `test_cancelled_event`: `CancelledEvent(type="cancelled", seq=51)`
+    - `test_discriminator_chooses_correct_subclass`: `TypeAdapter(SseEvent).validate_python({"type":"stage", ...})` 가 `StageEvent` instance 반환
+  - DoD G-4 변경: `grep -c "^class " events.py == 6` (JobStage Enum + 5 모델) — spec-10 §5.1 의 6 정의 갯수와 일치
+- 영향:
+  - 후속 T2-13/14 (stage-events-wrapper, run-pipeline) + T3-* (publisher / SSE GET endpoint) 가 spec schema import 정합
+  - frontend `gen:sse` script (spec-10 §5.4) 가 spec schema 로 TS 자동 생성 가능
+  - task body 본문 갱신 필요 (Tier 3 격상 후보, 마감 후 처리)

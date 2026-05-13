@@ -1,7 +1,10 @@
 from __future__ import annotations
 
 import asyncio
+import json
 from pathlib import Path
+from typing import Any
+from unittest.mock import AsyncMock
 
 import pytest
 from sqlmodel import Session, SQLModel, create_engine
@@ -9,14 +12,21 @@ from sqlmodel import Session, SQLModel, create_engine
 from app.models.job import Job, JobStage, JobStatus
 from app.services.pipeline import (
     SessionFactory,
+    _analyze_with_stage_events,
     _bump_seq,
     _enter_stage,
     _fail_stage,
     _mark_cancelled,
     _transition_running,
 )
-from app.sse.events import StageEvent
+from app.services.retrieval import ChromaCollections
+from app.services.retrieval.bm25_index import Bm25Indexes
+from app.sse.events import ProgressEvent, StageEvent
 from app.sse.pubsub import SsePublisher
+from app.upstage.chat import ChatResponse
+from app.upstage.extract import ExtractedFields
+from app.upstage.parse import Page, ParsedDocument
+from app.upstage.schemas import ContractType
 
 
 @pytest.fixture
@@ -138,3 +148,187 @@ async def test_fail_stage_ignores_non_running(session_factory: SessionFactory) -
 def test_job_stage_does_not_have_error_member() -> None:
     member_names = {m.name for m in JobStage}
     assert "ERROR" not in member_names
+
+
+def _doc(paragraphs: list[str]) -> ParsedDocument:
+    return ParsedDocument(
+        pages=[Page(paragraphs=[{"text": p} for p in paragraphs])],
+        has_table=False,
+        has_stamp=False,
+        has_handwriting=False,
+        raw={},
+    )
+
+
+def _chat_resp(payload: dict[str, Any]) -> ChatResponse:
+    return ChatResponse(content=json.dumps(payload), usage={}, raw=payload)
+
+
+def _compare_payload(severity: str = "amber") -> dict[str, Any]:
+    return {
+        "comparable": True,
+        "severity": severity,
+        "summary": "표준 미달",
+        "commentary": "변호사 상담을 권합니다.",
+        "comparisons": {
+            "standard": {"relevant": False, "reason": "미가용"},
+            "precedent": {"relevant": False, "reason": "미가용"},
+            "stat": {"relevant": False, "reason": "미가용"},
+        },
+        "highlights": [],
+    }
+
+
+class _FakeChromaCollection:
+    def query(self, **kwargs: Any) -> dict[str, Any]:
+        return {"ids": [[]], "metadatas": [[]], "documents": [[]]}
+
+
+def _empty_chroma() -> ChromaCollections:
+    return ChromaCollections(
+        standards=_FakeChromaCollection(),
+        precedents=_FakeChromaCollection(),
+        stats=_FakeChromaCollection(),
+    )
+
+
+def _empty_bm25() -> Bm25Indexes:
+    return Bm25Indexes()
+
+
+def _patch_pipeline_three_cards(monkeypatch: pytest.MonkeyPatch) -> None:
+    parse_mock = AsyncMock(
+        return_value=_doc(["김민수 월 200만원", "해고 30일 예고", "경업금지 1년"])
+    )
+    classify_mock = AsyncMock(return_value=ContractType.LABOR_REGULAR)
+    extract_mock = AsyncMock(return_value=ExtractedFields(fields={}, raw={}))
+    embed_mock = AsyncMock(return_value=[[0.1] * 8, [0.2] * 8, [0.3] * 8])
+
+    classify_payload = {
+        "clauses": [
+            {"id": "c-1-1", "dimension_keys_raw": ["wage_weekly_rest"]},
+            {"id": "c-1-2", "dimension_keys_raw": ["dismissal"]},
+            {"id": "c-1-3", "dimension_keys_raw": ["non_compete"]},
+        ]
+    }
+    chat_responses = [
+        _chat_resp(classify_payload),
+        _chat_resp(_compare_payload("amber")),
+        _chat_resp(_compare_payload("green")),
+        _chat_resp(_compare_payload("red")),
+    ]
+    chat_mock = AsyncMock(side_effect=chat_responses)
+
+    monkeypatch.setattr("app.services.analyze.parse", parse_mock)
+    monkeypatch.setattr("app.services.analyze.classify", classify_mock)
+    monkeypatch.setattr("app.services.analyze.extract", extract_mock)
+    monkeypatch.setattr("app.services.retrieval.embed_batch", embed_mock)
+    monkeypatch.setattr("app.services.classify.chat", chat_mock)
+    monkeypatch.setattr("app.services.comparison.chat", chat_mock)
+
+
+def _insert_running_job(factory: SessionFactory) -> str:
+    return _insert_job(factory, status=JobStatus.RUNNING, stage=JobStage.QUEUED)
+
+
+async def test_analyze_with_stage_events_emits_six_stages(
+    session_factory: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _patch_pipeline_three_cards(monkeypatch)
+    job_id = _insert_running_job(session_factory)
+    publisher = SsePublisher()
+    queue = await publisher.subscribe(job_id)
+    pdf = tmp_path / "x.pdf"
+    pdf.write_bytes(b"%PDF-1.4 fake")
+
+    await _analyze_with_stage_events(
+        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma()
+    )
+
+    stages_seen: list[JobStage] = []
+    while not queue.empty():
+        event = queue.get_nowait()
+        if isinstance(event, StageEvent):
+            stages_seen.append(event.stage)
+    expected = [
+        JobStage.PARSING,
+        JobStage.EXTRACTING,
+        JobStage.CLASSIFYING,
+        JobStage.RETRIEVING,
+        JobStage.COMPARING,
+        JobStage.ASSEMBLING,
+    ]
+    assert stages_seen == expected
+
+
+async def test_analyze_with_stage_events_per_card_running_and_done(
+    session_factory: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _patch_pipeline_three_cards(monkeypatch)
+    job_id = _insert_running_job(session_factory)
+    publisher = SsePublisher()
+    queue = await publisher.subscribe(job_id)
+    pdf = tmp_path / "x.pdf"
+    pdf.write_bytes(b"%PDF-1.4 fake")
+
+    await _analyze_with_stage_events(
+        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma()
+    )
+
+    running: list[ProgressEvent] = []
+    done: list[ProgressEvent] = []
+    while not queue.empty():
+        event = queue.get_nowait()
+        if isinstance(event, ProgressEvent) and event.stage == JobStage.RETRIEVING:
+            if event.item_status == "running":
+                running.append(event)
+            elif event.item_status == "done":
+                done.append(event)
+    assert len(running) == 3
+    assert len(done) == 3
+    assert {e.item_id for e in running} == {"c-1-1", "c-1-2", "c-1-3"}
+    assert sorted(e.items_done for e in done) == [1, 2, 3]
+    assert all(e.items_total == 3 for e in done)
+
+
+async def test_analyze_with_stage_events_db_first_then_publish(
+    session_factory: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _patch_pipeline_three_cards(monkeypatch)
+    job_id = _insert_running_job(session_factory)
+    publisher = SsePublisher()
+    await publisher.subscribe(job_id)
+    pdf = tmp_path / "x.pdf"
+    pdf.write_bytes(b"%PDF-1.4 fake")
+
+    order: list[str] = []
+    from app.services import pipeline as pipeline_mod
+
+    real_enter = pipeline_mod._enter_stage
+
+    async def _wrap_enter(*a: Any, **kw: Any) -> Any:
+        order.append("db")
+        return await real_enter(*a, **kw)
+
+    real_publish = publisher.publish
+
+    async def _wrap_publish(*a: Any, **kw: Any) -> Any:
+        order.append("publish")
+        return await real_publish(*a, **kw)
+
+    monkeypatch.setattr("app.services.pipeline._enter_stage", _wrap_enter)
+    publisher.publish = _wrap_publish  # type: ignore[method-assign]
+
+    await _analyze_with_stage_events(
+        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma()
+    )
+
+    first_db = order.index("db")
+    first_publish = order.index("publish")
+    assert first_db < first_publish

@@ -3,14 +3,19 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from pathlib import Path
 from typing import Literal, cast
 
 from sqlalchemy import CursorResult, text
 from sqlmodel import Session
 
 from app.models.job import Job, JobStage, JobStatus
+from app.services.analyze import AnalysisResult, analyze_to_clean_report
+from app.services.classify import ClassifiedClause
+from app.services.retrieval import ChromaCollections
+from app.services.retrieval.bm25_index import Bm25Indexes
 from app.services.task_manager import TaskManager
-from app.sse.events import StageEvent
+from app.sse.events import ProgressEvent, StageEvent
 from app.sse.pubsub import SsePublisher
 from app.sse.stage_labels import STAGE_LABELS
 
@@ -145,6 +150,76 @@ async def cancel_job(
         return CancelResult(status="conflict")
     task_manager.cancel(job_id)
     return CancelResult(status="cancelled")
+
+
+async def _emit_retrieve_item_start(
+    session_factory: SessionFactory,
+    publisher: SsePublisher,
+    job_id: str,
+    card: ClassifiedClause,
+) -> None:
+    new_seq = await _bump_seq(session_factory, job_id)
+    await publisher.publish(
+        job_id,
+        ProgressEvent(
+            seq=new_seq,
+            stage=JobStage.RETRIEVING,
+            item_id=card.clause.id,
+            item_label=card.clause.clause_text[:40],
+            item_status="running",
+        ),
+    )
+
+
+async def _emit_retrieve_item_done(
+    session_factory: SessionFactory,
+    publisher: SsePublisher,
+    job_id: str,
+    card: ClassifiedClause,
+    items_done: int,
+    items_total: int,
+) -> None:
+    new_seq = await _bump_seq(session_factory, job_id)
+    await publisher.publish(
+        job_id,
+        ProgressEvent(
+            seq=new_seq,
+            stage=JobStage.RETRIEVING,
+            item_id=card.clause.id,
+            item_status="done",
+            items_done=items_done,
+            items_total=items_total,
+        ),
+    )
+
+
+async def _analyze_with_stage_events(
+    session_factory: SessionFactory,
+    publisher: SsePublisher,
+    job_id: str,
+    pdf_path: Path,
+    bm25: Bm25Indexes,
+    chroma: ChromaCollections,
+) -> AnalysisResult:
+    async def _on_stage(stage: JobStage) -> None:
+        await _enter_stage(session_factory, publisher, job_id, stage)
+
+    async def _on_item_start(card: ClassifiedClause) -> None:
+        await _emit_retrieve_item_start(session_factory, publisher, job_id, card)
+
+    async def _on_item_done(card: ClassifiedClause, done: int, total: int) -> None:
+        await _emit_retrieve_item_done(
+            session_factory, publisher, job_id, card, done, total
+        )
+
+    return await analyze_to_clean_report(
+        pdf_path,
+        bm25,
+        chroma,
+        on_stage_enter=_on_stage,
+        on_retrieve_item_start=_on_item_start,
+        on_retrieve_item_done=_on_item_done,
+    )
 
 
 def _ensure_datetime(value: object) -> datetime:

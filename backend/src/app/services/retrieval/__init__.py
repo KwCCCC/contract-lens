@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -186,10 +187,17 @@ class ChromaCollections:
     stats: Any
 
 
+ItemStartHook = Callable[[ClassifiedClause], Awaitable[None]]
+ItemDoneHook = Callable[[ClassifiedClause, int, int], Awaitable[None]]
+
+
 async def run_retrieving(
     cards: list[ClassifiedClause],
     bm25: Bm25Indexes,
     chroma: ChromaCollections,
+    *,
+    on_item_start: ItemStartHook | None = None,
+    on_item_done: ItemDoneHook | None = None,
 ) -> list[RetrievedHits]:
     if not cards:
         return []
@@ -199,11 +207,16 @@ async def run_retrieving(
     qvec_map = dict(zip([c.clause.id for c in cards], query_vecs, strict=True))
 
     sem = asyncio.Semaphore(get_settings().retrieval_concurrency)
+    total = len(cards)
+    items_done = 0
 
     async def retrieve_one(card: ClassifiedClause) -> RetrievedHits:
+        nonlocal items_done
+        if on_item_start is not None:
+            await on_item_start(card)
         async with sem:
             qvec = qvec_map[card.clause.id]
-            return RetrievedHits(
+            hits = RetrievedHits(
                 standard=await _retrieve_one_collection(
                     "standards",
                     card,
@@ -232,6 +245,10 @@ async def run_retrieving(
                     chroma.stats,
                 ),
             )
+        items_done += 1
+        if on_item_done is not None:
+            await on_item_done(card, items_done, total)
+        return hits
 
     return await asyncio.gather(*[retrieve_one(c) for c in cards])
 
@@ -239,6 +256,8 @@ async def run_retrieving(
 __all__ = [
     "ChromaCollections",
     "CollectionHit",
+    "ItemDoneHook",
+    "ItemStartHook",
     "RetrievedHits",
     "_expand_standards_bm25",
     "_post_precedents",

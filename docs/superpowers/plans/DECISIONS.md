@@ -803,3 +803,36 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - `NoClausesError` 는 기존 `services/classify.py` 의 것 재사용 (filter_to_cards 가 raise)
   - task body 의 `analysis/{core,errors,types}.py` 경로/모듈명 폐기. 위치 = `services/`
   - T2-08 acceptance test 의 `result.parties: list` 가정 폐기 (dict[str,str])
+
+## D-41  T2-13 stage-events wrapper = spec-8 §2.5 SSOT 채택 + analyze_to_clean_report 재호출 (call-graph 풀어쓰기 미도입)
+
+- date: 2026-05-13
+- task: T2-13-stage-events-wrapper
+- spec_refs: [spec-8 §2.5, spec-13 Q9]
+- 충돌:
+  - 위치: task body = `analysis/stage_events.py` / spec-8 §2.5 = `services/pipeline.py` (helper 표면 표 명시)
+  - stage 수: task body 5 (parsing, classifying, extracting, retrieving, comparing) / spec-8 §2.5 + JobStage enum = 6 (PARSING → EXTRACTING → CLASSIFYING → RETRIEVING → COMPARING → ASSEMBLING). 단, T2-08 D-40 의 실제 호출 순서 = `parse → contract_type classify → extract → mask → classify_dim → retrieve → compare → assemble` (contract_type classify 는 silent — stage event 미발송, EXTRACTING stage 의 내부 step)
+  - event 이름: task body = `StageEnter` / `StageProgress` / 실제 events.py = `StageEvent` / `ProgressEvent` (D-35 의미 동일 rename 금지 적용)
+  - retrieving per-item: spec-8 §2.5 = `_emit_retrieve_item_start` / `_emit_retrieve_item_done` 의 양쪽 emit (spec-13 Q9 의 "검색 중"/"검색 완료" UI source). task body acceptance test 의 running/done 각 3 이벤트 가정 정합
+  - core 재호출 vs 풀어쓰기: spec-8 §2.5 본문은 wrapper 가 `analyze_to_clean_report` 의 6 step 을 풀어 쓰지만, 본 결정에서는 **풀어쓰기 미도입 + analyze_to_clean_report 의 callback hook 추가** 채택 (코드 중복 회피, 단일 SSOT)
+- 결정: **spec-8 §2.5 SSOT (위치 `services/pipeline.py`, 6 stage 명시) 채택. analyze_to_clean_report 에 stage hook + retrieval per-item hook 인자 추가. wrapper 는 hook 으로 event 발송만 담당**:
+  1. **위치**: `backend/src/app/services/pipeline.py` 에 `_analyze_with_stage_events`, `_emit_retrieve_item_start`, `_emit_retrieve_item_done` 추가. 신규 모듈 디렉토리 (`analysis/`) 미생성
+  2. **stage 발송 hook**: `analyze_to_clean_report` 에 optional `on_stage_enter: Callable[[JobStage], Awaitable[None]] | None = None` 인자 추가. 호출 지점 = PARSING (parse 직전), EXTRACTING (contract_type classify+build_schema+extract+mask 직전), CLASSIFYING (classify_dimensions 직전), RETRIEVING (run_retrieving 직전), COMPARING (run_comparing 직전), ASSEMBLING (assemble_report 직전). 6 stage. None 이면 default = no-op (prebake script 의 pure 사용 보존)
+  3. **retrieval per-item hook**: `run_retrieving` 에 optional `on_item_start: Callable[[ClassifiedClause], Awaitable[None]] | None = None` + `on_item_done: Callable[[ClassifiedClause, int, int], Awaitable[None]] | None = None` (인자 = card, items_done, items_total). wrapper 가 lambdas 로 `_emit_retrieve_item_*` 호출. asyncio.gather 동시성 유지. items_done counter 는 lock 없이 단조 증가 안전 (gather 의 task 종료 시점이 단일 thread)
+  4. **event 이름 = 기존 `StageEvent` / `ProgressEvent`** (D-35 의미 동일 rename 금지)
+  5. **AnalysisResult contract** = T2-08 의 `{ report, parties }` 그대로
+- 근거:
+  - 풀어쓰기 = 6 step 코드 중복 + 향후 step 추가 시 wrapper 갱신 누락 위험. hook 패턴 = 단일 SSOT 보존 + prebake 사용 영향 없음
+  - retrieval gather 의 per-item callback 은 task 별 await 순서가 직렬화되지 않음 — `items_done += 1` 은 asyncio single-thread 라 atomic
+  - spec-8 §2.5 본문의 풀어쓰기 형식은 명세 가독성용 — D-39 정신상 의도 (event-per-stage invariant) 만 채택, 구현 형식은 hook 자유. spec-16 contract test (stage event 1회씩) 통과 가능
+- 실행 plan (T2-13 본 task 진입):
+  - `services/analyze.py`: `analyze_to_clean_report` 시그니처 확장 — `on_stage_enter` 추가. parse 직전부터 6 stage hook 호출 site. 미전달 시 no-op
+  - `services/retrieval/__init__.py`: `run_retrieving` 시그니처 확장 — `on_item_start`, `on_item_done` 추가. `retrieve_one` 내부에서 호출
+  - `services/pipeline.py`: `_emit_retrieve_item_start`, `_emit_retrieve_item_done`, `_analyze_with_stage_events` 신규
+  - `tests/services/test_pipeline.py`: 3 test 추가 — (a) 6 stage event emit, (b) per-card running+done event, (c) DB-first 순서. monkeypatch 로 parse/classify/extract/embed/chat 모킹
+  - DoD G-4: 6 stage StageEvent emit + 3 card per-item ProgressEvent running/done emit + DB-first 순서
+- 영향:
+  - prebake script (T2-20) = `analyze_to_clean_report(..., on_stage_enter=None)` 으로 변경 없이 호출 가능
+  - T2-14 run_pipeline = `_analyze_with_stage_events(session_factory, publisher, job_id, pdf_path, bm25, chroma)` 호출
+  - task body 의 `analysis/stage_events.py` 경로 폐기 (Tier 3 격상 후보, 마감 후 일괄)
+  - acceptance test 의 5 stage 가정 → 6 stage 로 조정 (task body 본문 갱신 필요)

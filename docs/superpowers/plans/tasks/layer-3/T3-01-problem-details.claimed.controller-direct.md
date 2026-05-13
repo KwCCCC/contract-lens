@@ -27,13 +27,13 @@ def test_problem_details_minimal():
         type="about:blank",
         title="Upstage quota exceeded",
         status=503,
-        code=ErrorCode.UPSTAGE_QUOTA,
+        code=ErrorCode.QUOTA_EXCEEDED,
     )
     assert pd.status == 503
-    assert pd.code == "upstage_quota"
+    assert pd.code == "quota_exceeded"
 
 def test_problem_details_optional_fields():
-    pd = ProblemDetails(title="x", status=400, code=ErrorCode.ANALYSIS_NO_CLAUSES, detail="no clauses found", instance="/api/v1/jobs/abc")
+    pd = ProblemDetails(title="x", status=400, code=ErrorCode.NO_CLAUSES, detail="no clauses found", instance="/api/v1/jobs/abc")
     assert pd.detail == "no clauses found"
     assert pd.instance == "/api/v1/jobs/abc"
 
@@ -41,11 +41,11 @@ def test_extra_forbid():
     import pytest
     from pydantic import ValidationError
     with pytest.raises(ValidationError):
-        ProblemDetails(title="x", status=400, code=ErrorCode.ANALYSIS_NO_CLAUSES, foo="bar")  # type: ignore[call-arg]
+        ProblemDetails(title="x", status=400, code=ErrorCode.NO_CLAUSES, foo="bar")  # type: ignore[call-arg]
 
 def test_dump_content_type_hint():
     # RFC 7807 권장 Content-Type 은 exception_handler 가 부착, 본 모델은 shape 만 보장
-    pd = ProblemDetails(title="x", status=400, code=ErrorCode.ANALYSIS_NO_CLAUSES)
+    pd = ProblemDetails(title="x", status=400, code=ErrorCode.NO_CLAUSES)
     js = pd.model_dump(exclude_none=True)
     assert set(js.keys()) >= {"title", "status", "code"}
 ```

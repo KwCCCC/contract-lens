@@ -34,10 +34,15 @@ for dir in "${DIRS[@]}"; do
     all_done=1
     for dep in $deps; do
       [[ -z "$dep" ]] && continue
-      if ! grep -Fxq "$dep" "$DONE_FILE"; then
-        all_done=0
-        break
+      # full name 정확 일치 우선, 미일치 시 prefix 매칭 (`T3-21` ↔ `T3-21-openapi-fetch-client`)
+      if grep -Fxq "$dep" "$DONE_FILE"; then
+        continue
       fi
+      if grep -Eq "^${dep}(-|$)" "$DONE_FILE"; then
+        continue
+      fi
+      all_done=0
+      break
     done
     if [[ "$all_done" -eq 1 ]]; then
       echo "$base"

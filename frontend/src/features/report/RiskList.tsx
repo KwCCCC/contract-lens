@@ -55,23 +55,26 @@ export function RiskList({
 
   if (sorted.length === 0) {
     return (
-      <div
-        data-testid="risk-list-empty"
-        className="rounded-[12px] border border-risk-green/20 bg-risk-green/5 p-6 text-center"
-      >
-        <p className="text-sm text-risk-green font-semibold">
-          표준에 부합하는 계약입니다.
-        </p>
-        <p className="text-xs text-ink-500 mt-1">
-          위반 의심·검토 권장 항목이 검출되지 않았습니다.
-        </p>
+      <div data-testid="risk-list">
+        <SectionHeader title="계약서 분석 정보" />
+        <div
+          data-testid="risk-list-empty"
+          className="rounded-[12px] border border-risk-green/20 bg-risk-green/5 p-6 text-center"
+        >
+          <p className="text-sm text-risk-green font-semibold">
+            표준에 부합하는 계약입니다.
+          </p>
+          <p className="text-xs text-ink-500 mt-1">
+            위반 의심·검토 권장 항목이 검출되지 않았습니다.
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
     <div data-testid="risk-list">
-      <SectionHeader title="조항별 분석 결과">
+      <SectionHeader title="계약서 분석 정보">
         <SortToggle mode={sortMode} onChange={handleSortChange} />
       </SectionHeader>
       <Accordion

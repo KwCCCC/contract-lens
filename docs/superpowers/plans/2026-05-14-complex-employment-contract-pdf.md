@@ -191,10 +191,7 @@ def generate_stamp(
         width=max(3, size // 50),
     )
     font_size = max(12, size // 7)
-    try:
-        font = ImageFont.truetype(str(DEFAULT_FONT), font_size)
-    except OSError:
-        font = ImageFont.load_default()
+    font = ImageFont.truetype(str(DEFAULT_FONT), font_size)
     bbox = draw.textbbox((0, 0), text, font=font)
     text_w = bbox[2] - bbox[0]
     text_h = bbox[3] - bbox[1]
@@ -294,10 +291,7 @@ def generate_signature(
     """한글 손글씨 폰트로 사인 PNG 생성."""
     img = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(img)
-    try:
-        font = ImageFont.truetype(str(DEFAULT_FONT), font_size)
-    except OSError:
-        font = ImageFont.load_default()
+    font = ImageFont.truetype(str(DEFAULT_FONT), font_size)
     bbox = draw.textbbox((0, 0), name, font=font)
     text_w = bbox[2] - bbox[0]
     text_h = bbox[3] - bbox[1]
@@ -784,14 +778,18 @@ def test_render_produces_two_page_pdf(variant: str) -> None:
 
 @pytest.mark.parametrize("variant", ["A"])
 def test_render_pdf_contains_dummy_text(variant: str) -> None:
+    _run_render(variant)
     pdf_path = MOCK_DIR / f"sample-4-complex-{variant}.pdf"
     reader = PdfReader(str(pdf_path))
     full_text = "\n".join(p.extract_text() or "" for p in reader.pages)
+    normalized = "".join(full_text.split())
     for keyword in ["(주)스타티오", "이지영", "2,800,000", "임금명세표"]:
-        assert keyword in full_text, f"missing keyword in PDF: {keyword}"
+        assert keyword in normalized, f"missing keyword in PDF: {keyword}"
 ```
 
 B 변형 테스트는 외부 자산이 commit 된 후 (Task 7) 활성화되므로 Task 6 단계에선 A 만 parametrize.
+
+Chromium PDF 의 한국어 텍스트 추출 시 일부 문자 사이에 공백이 삽입되는 known issue 가 있어, `extract_text()` 결과의 모든 whitespace 를 제거한 `normalized` 문자열에 대해 substring 매치한다. spec §6 의 ground truth 원본 키워드 ("(주)스타티오") 는 그대로 유지.
 
 - [ ] **Step 2: 테스트 실행하여 실패 확인**
 
@@ -855,7 +853,7 @@ def render(variant: str) -> Path:
             try:
                 page = browser.new_page()
                 page.goto(tmp_html.as_uri())
-                page.pdf(path=str(pdf_path), format="A4", print_background=True)
+                page.pdf(path=str(pdf_path), format="A4", print_background=True, scale=0.72)
                 page.close()
             finally:
                 browser.close()
@@ -948,7 +946,7 @@ def test_render_produces_two_page_pdf(variant: str) -> None:
 
 @pytest.mark.parametrize("variant", ["A", "B"])
 def test_render_pdf_contains_dummy_text(variant: str) -> None:
-    ...
+    ...  # 본문 normalized substring 매치 (Task 6 §Step 1 그대로)
 ```
 
 - [ ] **Step 4: 테스트 실행하여 통과 확인**

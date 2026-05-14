@@ -366,3 +366,5 @@ overtime_premium dim 은 dataset 접근 제한으로 stat row 미보유 — DoD 
 `risk_tier` 는 `low` / `medium` / `high` 중 하나 (samples.yaml 에 명시).
 
 samples 는 본 도메인 자료 (표준·판례·통계) 와 별개 — 시연 시 *입력* 으로 쓰이고, 표준·판례·통계는 *비교 대상*.
+
+sample-4 (도장·사인·손글씨 혼재 — Upstage vs ChatGPT 벤치마크용) 는 본 디렉토리와 별개로 `mock_contract/` 폴더에 self-contained 로 격리. 자세한 내용은 `mock_contract/README.md` 참조.

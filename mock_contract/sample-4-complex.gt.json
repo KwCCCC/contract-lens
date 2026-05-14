@@ -1,0 +1,47 @@
+{
+  "sample_id": "sample-4-complex",
+  "difficulty": "L3",
+  "scenario": "회색지대",
+  "pages": 2,
+  "fields": {
+    "company_name": "(주)스타티오",
+    "ceo_name": "김민수",
+    "employee_name": "이지영",
+    "job_title": "마케팅 콘텐츠 매니저",
+    "monthly_wage": 2800000,
+    "work_hours": "09:00-18:00",
+    "break_minutes": 60,
+    "workplace": "서울특별시 강남구",
+    "contract_start": "2026-06-01",
+    "contract_end": "2027-05-31"
+  },
+  "handwritten_clauses": [
+    "수습기간 6개월, 수습 중 임금 80%",
+    "야간/주말 근무 시 추가수당은 별도 협의",
+    "퇴사 시 30일 전 서면 통보"
+  ],
+  "stamps": [
+    {"type": "회사직인", "page": 1, "label": "(주)스타티오", "position": "대표 서명란 옆", "overlaps_table": true},
+    {"type": "대표인장", "page": 1, "label": "김민수", "position": "대표 서명란 위", "overlaps_table": false},
+    {"type": "대표인장", "page": 2, "label": "김민수", "position": "임금명세표 우하단 셀", "overlaps_table": true}
+  ],
+  "signatures": [
+    {"signer": "대표 김민수", "page": 1},
+    {"signer": "근로자 이지영", "page": 1}
+  ],
+  "tables": [
+    {
+      "page": 2,
+      "title": "임금명세표",
+      "rows": [
+        {"항목": "기본급", "금액": 2800000},
+        {"항목": "식대", "금액": 100000},
+        {"항목": "교통비", "금액": 50000},
+        {"항목": "국민연금", "금액": -126000},
+        {"항목": "건강보험", "금액": -99000},
+        {"항목": "소득세", "금액": -30000},
+        {"항목": "실수령", "금액": 2695000}
+      ]
+    }
+  ]
+}

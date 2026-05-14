@@ -9,7 +9,7 @@ export type SampleMeta = components["schemas"]["SampleMeta"];
 export type ReportResponse = components["schemas"]["ReportResponse"];
 
 export const CONFIG_FALLBACK: ConfigResponse = {
-  allowed_extensions: [".pdf", ".jpg", ".jpeg", ".png", ".hwp", ".hwpx"],
+  allowed_extensions: [".pdf", ".png", ".jpg", ".jpeg", ".tiff"],
   api_base_prefix: "/api/v1",
   max_pages: 100,
   max_upload_mb: 30,

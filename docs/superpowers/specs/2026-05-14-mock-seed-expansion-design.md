@@ -66,7 +66,7 @@ risk-critical 3종 중 2종(`penalty_predetermined`, `non_compete`)은 통계 0�
 | severance_pay | 4 | +6 | 10 |
 | annual_leave | 3 | +4 | 7 |
 | non_compete ★ | 2 | +6 | 8 |
-| **합계** | **55** | **+60** | **115** |
+| **합계** | **55** | **+62** (≥60 buffer) | **117** |
 
 risk-critical 3종에 가중 (sample-3 시연 빈도 최고).
 
@@ -113,6 +113,7 @@ dim × industry × year 매트릭스로 확장.
 | 대법원 | 25% | `YYYY다NNNNN` (민사 상고) / `YYYY도NNNNN` (형사) / `YYYY두NNNN` (행정) | `2023다246985` |
 | 고등법원 | 35% | `YYYY나NNNNNN` | `2024나2013287` |
 | 지방법원 | 40% | `YYYY가합NNNNN` (합의부) / `YYYY가단NNNNN` (단독) / `YYYY노NNNNN` (형사 항소) | `2023가합512847` |
+| 행정법원 | (지법에 합산) | `YYYY구합NNNNN` (합의부) | `2023구합82134` |
 
 NNNNN 부분은 5-6자리 랜덤 정수. 같은 court·연도 안에서 중복 금지. 기존 시드 55건의 case_no 와도 중복 금지.
 

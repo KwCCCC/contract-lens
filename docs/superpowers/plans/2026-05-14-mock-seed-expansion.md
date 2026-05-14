@@ -299,9 +299,9 @@ git commit -m "feat(scripts): URL HEAD 응답 검증 도구 check_url_liveness.p
 - Modify: `backend/tests/domain/test_seed_data_case.py`
 
 **합성 규칙 (spec §4.1 + §5.1·5.2·5.4·5.5):**
-- 총 +60 건 분포: probation +5 / social_insurance +5 / dismissal +8 / overtime_premium +6 / wage_weekly_rest +7 / contract_period +6 / penalty_predetermined +9 / severance_pay +6 / annual_leave +4 / non_compete +6
+- 총 +62 건 이상 (≥60) 분포: probation +5 / social_insurance +5 / dismissal +8 / overtime_premium +6 / wage_weekly_rest +7 / contract_period +6 / penalty_predetermined +9 / severance_pay +6 / annual_leave +4 / non_compete +6 (합 62, 약간의 buffer 권장)
 - court 분포 25/35/40 (대법원/고법/지법)
-- case_no: `YYYY다NNNNN` (대법원 민사) / `YYYY도NNNNN` (대법원 형사) / `YYYY두NNNN` (대법원 행정) / `YYYY나NNNNNN` (고법) / `YYYY가합NNNNN` (지법 합의) / `YYYY가단NNNNN` (지법 단독) / `YYYY노NNNNN` (지법 형사 항소)
+- case_no: `YYYY다NNNNN` (대법원 민사) / `YYYY도NNNNN` (대법원 형사) / `YYYY두NNNN` (대법원 행정) / `YYYY나NNNNNN` (고법) / `YYYY가합NNNNN` (지법 합의) / `YYYY가단NNNNN` (지법 단독) / `YYYY노NNNNN` (지법 형사 항소) / `YYYY구합NNNNN` (행정법원 합의)
 - decided_at: 2018-2025, 2022-2025 가중 (60%)
 - summary: 200-300자 한국어, 사실관계 → 쟁점 → 결론
 - dramatic 패턴 ≥ 20 건 (§5.4 5 패턴 중 골고루): 무효·기각 / 반전 인정 / 거액 인정 / 통념 반전 / 칼같은 시한
@@ -362,7 +362,7 @@ def test_dim_distribution_meets_targets() -> None:
 def test_synth_cases_use_safe_law_go_kr_url() -> None:
     rows = load_cases(_CASE_JSON)
     synth = [r for r in rows if r.id.startswith("case_synth_")]
-    assert len(synth) == 60
+    assert len(synth) >= 60
     for r in synth:
         assert "law.go.kr" in r.source
 
@@ -372,7 +372,7 @@ def test_synth_case_no_pattern() -> None:
 
     rows = load_cases(_CASE_JSON)
     synth = [r for r in rows if r.id.startswith("case_synth_")]
-    pattern = re.compile(r"^20\d{2}(다|도|두|나|가합|가단|노)\d{4,6}$")
+    pattern = re.compile(r"^20\d{2}(다|도|두|나|가합|가단|노|구합)\d{4,6}$")
     for r in synth:
         assert pattern.match(r.case_no), f"비표준 case_no: {r.case_no}"
 

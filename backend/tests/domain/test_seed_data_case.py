@@ -57,7 +57,7 @@ def test_synth_case_no_pattern() -> None:
 
     rows = load_cases(_CASE_JSON)
     synth = [r for r in rows if r.id.startswith("case_synth_")]
-    pattern = re.compile(r"^20\d{2}(다|도|두|나|가합|가단|노)\d{4,6}$")
+    pattern = re.compile(r"^20\d{2}(다|도|두|나|가합|가단|노|구합)\d{4,6}$")
     for r in synth:
         assert pattern.match(r.case_no), f"비표준 case_no: {r.case_no}"
 

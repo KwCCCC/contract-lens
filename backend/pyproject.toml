@@ -63,6 +63,8 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 warn_unused_ignores = true
 exclude = ["alembic/versions/"]
+explicit_package_bases = true
+mypy_path = ["src", ".."]
 
 [[tool.mypy.overrides]]
 module = ["chromadb.*", "rank_bm25.*"]

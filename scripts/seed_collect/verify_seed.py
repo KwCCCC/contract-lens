@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from app.domain.seed_schemas import CaseSeed, StandardSeed, StatSeed
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 from scripts.check_url_liveness import check_urls
 
 Kind = Literal["precedents", "stat", "standard"]
@@ -149,7 +149,7 @@ def verify_pydantic(rows: list[dict[str, Any]], *, kind: Kind) -> VerifyResult:
     for r in rows:
         try:
             model.model_validate(r)
-        except Exception as exc:
+        except ValidationError as exc:
             rejected.append({"row": r, "reason": f"schema fail: {exc}"})
     return VerifyResult(ok=not rejected, rejected=rejected)
 

@@ -545,8 +545,6 @@ export interface components {
         ReportResponse: {
             /** Clauses */
             clauses: components["schemas"]["ClauseCard"][];
-            /** Contract Type Label */
-            contract_type_label?: string | null;
             /**
              * Created At
              * Format: date-time
@@ -554,6 +552,8 @@ export interface components {
             created_at: string;
             /** Id */
             id: string;
+            /** Original Filename */
+            original_filename?: string | null;
             risk_summary: components["schemas"]["RiskSummary"];
         };
         /** RiskSummary */

@@ -664,17 +664,6 @@
             "title": "Clauses",
             "type": "array"
           },
-          "contract_type_label": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Contract Type Label"
-          },
           "created_at": {
             "format": "date-time",
             "title": "Created At",
@@ -683,6 +672,17 @@
           "id": {
             "title": "Id",
             "type": "string"
+          },
+          "original_filename": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Original Filename"
           },
           "risk_summary": {
             "$ref": "#/components/schemas/RiskSummary"

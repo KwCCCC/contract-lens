@@ -806,7 +806,16 @@
           "title": "Clauses",
           "type": "array"
         },
-        "contract_type_label": {
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "original_filename": {
           "anyOf": [
             {
               "type": "string"
@@ -816,16 +825,7 @@
             }
           ],
           "default": null,
-          "title": "Contract Type Label"
-        },
-        "created_at": {
-          "format": "date-time",
-          "title": "Created At",
-          "type": "string"
-        },
-        "id": {
-          "title": "Id",
-          "type": "string"
+          "title": "Original Filename"
         },
         "risk_summary": {
           "$ref": "#/$defs/RiskSummary"

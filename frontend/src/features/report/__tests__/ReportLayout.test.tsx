@@ -35,7 +35,7 @@ function makeReport(overrides: Partial<ReportResponse> = {}): ReportResponse {
   return {
     id: "r1",
     created_at: "2026-05-13T00:00:00Z",
-    contract_type_label: "근로계약서",
+    original_filename: "근로계약서.pdf",
     clauses: [clause({ id: "c1" })],
     risk_summary: {
       total_clauses: 12,
@@ -120,8 +120,8 @@ describe("ReportLayout", () => {
     );
   });
 
-  test("contract_type_label null → '계약서 분석 결과' fallback", () => {
-    render(<ReportLayout report={makeReport({ contract_type_label: null })} />);
+  test("original_filename null → '계약서 분석 결과' fallback", () => {
+    render(<ReportLayout report={makeReport({ original_filename: null })} />);
     expect(screen.getByTestId("hero-summary").textContent).toMatch(
       /계약서 분석 결과/,
     );

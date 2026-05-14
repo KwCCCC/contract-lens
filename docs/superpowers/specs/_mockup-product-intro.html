@@ -1,0 +1,320 @@
+<style>
+  :root{
+    --paper:hsl(210 40% 98%); --ink900:hsl(222 47% 11%); --ink700:hsl(215 25% 27%);
+    --ink500:hsl(222 47% 31%); --ink400:hsl(215 20% 65%); --ink100:hsl(214 32% 91%);
+    --cta500:hsl(201 96% 32%); --cta400:hsl(198 93% 48%);
+    --red:hsl(0 72% 51%); --amber:hsl(32 95% 44%); --green:hsl(161 94% 30%);
+    --redbg:hsl(0 86% 97%); --amberbg:hsl(48 100% 96%); --greenbg:hsl(152 81% 96%);
+  }
+  .mf{font-family:Pretendard,-apple-system,sans-serif;line-height:1.5;color:var(--ink900);}
+  .mf .cap{font-size:12px;color:#64748b;margin:0 0 10px;text-align:center;}
+  .frame{border:1px solid var(--ink100);border-radius:12px;overflow:hidden;
+         box-shadow:0 30px 70px -30px rgba(15,23,42,.4);background:var(--paper);}
+  .bar{background:#f1f5f9;border-bottom:1px solid var(--ink100);padding:9px 14px;display:flex;gap:6px;align-items:center;}
+  .bar i{width:9px;height:9px;border-radius:50%;}
+  .bar .u{margin-left:10px;font-size:10px;color:#94a3b8;background:#fff;border:1px solid var(--ink100);border-radius:5px;padding:3px 12px;}
+
+  .nav{background:rgba(248,250,252,.92);border-bottom:1px solid var(--ink100);
+       padding:0 28px;height:54px;display:flex;align-items:center;justify-content:space-between;}
+  .nav .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;letter-spacing:-.02em;}
+  .nav .brand .logo{width:26px;height:26px;border-radius:7px;background:var(--ink900);}
+  .nav .navpills{display:flex;gap:2px;background:rgba(214,222,232,.55);border-radius:99px;padding:3px;}
+  .nav .navpills a{font-size:11px;padding:5px 12px;border-radius:99px;color:#64748b;text-decoration:none;}
+  .nav .navpills a.on{background:#fff;color:var(--ink900);font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.08);}
+
+  .hero{padding:60px 48px 64px;display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;inset:0;opacity:.5;
+    background-image:linear-gradient(hsl(214 32% 91%) 1px,transparent 1px),linear-gradient(90deg,hsl(214 32% 91%) 1px,transparent 1px);
+    background-size:50px 50px;-webkit-mask-image:linear-gradient(to bottom,black,transparent 65%);}
+  .hero>*{position:relative;}
+  .hero .eyebrow{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--cta500);font-weight:700;margin-bottom:16px;}
+  .hero h1{font-size:38px;line-height:1.16;font-weight:800;letter-spacing:-.03em;margin:0 0 16px;}
+  .hero h1 .hl{position:relative;}
+  .hero h1 .hl::after{content:'';position:absolute;left:0;right:0;bottom:2px;height:8px;background:hsl(198 93% 48% / .28);z-index:-1;}
+  .hero p.lede{font-size:14px;line-height:1.75;color:var(--ink700);margin:0 0 26px;max-width:30rem;}
+  .hero .btns{display:flex;gap:10px;}
+  .hero .btn{font-size:12.5px;font-weight:600;padding:11px 20px;border-radius:8px;text-decoration:none;}
+  .hero .btn.p{background:var(--ink900);color:#fff;}
+  .hero .btn.s{background:#fff;color:var(--ink700);border:1px solid var(--ink100);}
+
+  .figA{background:#fff;border:1px solid var(--ink100);border-radius:12px;box-shadow:0 24px 50px -22px rgba(15,23,42,.4);overflow:hidden;}
+  .figA .fbar{background:#f1f5f9;padding:7px 11px;display:flex;gap:5px;align-items:center;}
+  .figA .fbar i{width:7px;height:7px;border-radius:50%;}
+  .figA .fbody{padding:18px;}
+  .figA .eb{font-size:8px;letter-spacing:.12em;color:#94a3b8;font-weight:700;}
+  .figA .ft{font-size:13px;font-weight:800;margin:5px 0 14px;letter-spacing:-.02em;}
+  .figA .rail{display:flex;align-items:center;margin-bottom:14px;}
+  .figA .rail .st{flex:1;text-align:center;}
+  .figA .rail .nd{width:26px;height:26px;border-radius:8px;margin:0 auto 5px;display:flex;align-items:center;justify-content:center;font-size:11px;}
+  .figA .rail .nd.d{background:var(--greenbg);color:var(--green);}
+  .figA .rail .nd.a{background:var(--ink900);color:#fff;}
+  .figA .rail .nd.w{background:#f1f5f9;color:#cbd5e1;}
+  .figA .rail .st span{font-size:7.5px;color:#94a3b8;font-weight:600;}
+  .figA .rail .ln{width:12px;height:1.5px;background:var(--ink100);margin-bottom:16px;}
+  .figA .slot{border:1.5px solid var(--ink100);border-radius:9px;padding:13px;background:#fafbfc;}
+  .figA .badge{display:inline-block;font-size:7.5px;font-weight:700;color:var(--cta500);background:#f0f9ff;border-radius:4px;padding:2px 6px;margin-bottom:8px;}
+  .figA .bub{background:#fff;border:1px solid var(--ink100);border-radius:7px;padding:8px 10px;margin-bottom:5px;}
+  .figA .bub .who{font-size:7.5px;font-weight:700;color:var(--cta500);margin-bottom:4px;}
+  .figA .bub .ln2{height:5px;border-radius:3px;background:var(--ink100);margin-bottom:3px;}
+
+  .pintro{text-align:center;padding:46px 48px 8px;}
+  .pintro .tag{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cta500);}
+  .pintro h2{font-size:26px;font-weight:800;letter-spacing:-.025em;margin:10px 0 6px;}
+  .pintro p{font-size:13px;color:var(--ink500);margin:0;}
+
+  .steps{padding:30px 48px 56px;position:relative;}
+  .steps::before{content:'';position:absolute;left:50%;top:60px;bottom:60px;width:2px;background:var(--ink100);transform:translateX(-50%);}
+  .step{display:grid;grid-template-columns:1fr 56px 1fr;gap:0;align-items:center;margin-bottom:14px;}
+  .step .num{justify-self:center;width:38px;height:38px;border-radius:50%;background:#fff;border:2px solid var(--ink900);
+             color:var(--ink900);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;z-index:1;}
+  .step .txt{padding:18px 26px;}
+  .step .txt.l{text-align:right;}
+  .step .txt h3{font-size:18px;font-weight:800;letter-spacing:-.02em;margin:0 0 7px;}
+  .step .txt .badge{display:inline-block;font-size:9px;font-weight:700;color:var(--cta500);background:#f0f9ff;border-radius:5px;padding:3px 8px;margin-bottom:8px;}
+  .step .txt p{font-size:12px;line-height:1.75;color:var(--ink700);margin:0;}
+  .step .fig{padding:0 4px;}
+
+  .sf{background:#fff;border:1px solid var(--ink100);border-radius:9px;box-shadow:0 14px 32px -20px rgba(15,23,42,.45);overflow:hidden;}
+  .sf .sfb{background:#f1f5f9;padding:6px 10px;display:flex;gap:4px;}
+  .sf .sfb i{width:6px;height:6px;border-radius:50%;}
+  .sf .sfbody{padding:13px;font-size:8px;}
+  .sf .sfh{font-size:7.5px;font-weight:700;color:#94a3b8;letter-spacing:.06em;margin-bottom:9px;text-transform:uppercase;}
+  .pages{display:flex;gap:5px;margin-bottom:9px;}
+  .pages i{flex:1;height:42px;background:#fafbfc;border:1px solid var(--ink100);border-radius:3px;position:relative;}
+  .pages i.d{border-color:hsl(152 76% 80%);background:var(--greenbg);}
+  .pages i::after{content:'';position:absolute;left:4px;right:4px;top:5px;height:2px;background:var(--ink100);box-shadow:0 4px 0 var(--ink100),0 8px 0 var(--ink100);}
+  .subtrail{font-size:7px;color:#64748b;line-height:1.7;}
+  .subtrail b{color:var(--green);}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;}
+  .kv div{border:1px solid #eef2f6;border-radius:3px;padding:4px 5px;}
+  .kv div span{display:block;font-size:5.5px;color:#94a3b8;font-weight:700;text-transform:uppercase;letter-spacing:.04em;}
+  .kv div p{margin:1px 0 0;font-size:7px;color:#334155;font-weight:600;}
+  .pii{background:hsl(199 89% 64% / .1);border:1px solid hsl(199 89% 64% / .35);border-radius:5px;padding:6px 7px;}
+  .pii .ph{font-size:7px;font-weight:700;color:var(--cta500);margin-bottom:4px;}
+  .pii .pc{display:flex;gap:3px;flex-wrap:wrap;}
+  .pii .pc i{font-style:normal;font-size:6px;background:#fff;border:1px solid hsl(199 89% 64% / .4);color:var(--cta500);border-radius:99px;padding:1px 6px;}
+
+  .figB{border:1px solid var(--ink100);border-radius:9px;overflow:hidden;background:#fff;box-shadow:0 16px 38px -22px rgba(15,23,42,.45);}
+  .figB .fbar{background:#f1f5f9;border-bottom:1px solid var(--ink100);padding:6px 10px;display:flex;gap:4px;align-items:center;}
+  .figB .fbar i{width:6px;height:6px;border-radius:50%;}
+  .figB .fbar .u{margin-left:7px;font-size:7px;color:#94a3b8;}
+  .scr{padding:11px;background:#f8fafc;font-size:7.5px;}
+  .scr .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px;}
+  .scr .top b{font-size:9px;}
+  .scr .top em{font-style:normal;font-size:6.5px;color:#94a3b8;}
+  .scr .chips{display:flex;gap:2px;margin-bottom:7px;}
+  .scr .chips i{flex:1;font-style:normal;font-size:5.5px;text-align:center;padding:2.5px 1px;border-radius:3px;background:#fff;border:1px solid var(--ink100);color:#94a3b8;}
+  .scr .chips i.d{background:var(--greenbg);border-color:hsl(152 76% 80%);color:var(--green);}
+  .scr .chips i.a{background:var(--ink900);border-color:var(--ink900);color:#fff;}
+  .scr .grid{display:grid;grid-template-columns:70px 1fr;gap:5px;}
+  .scr .list{background:#fff;border:1px solid var(--ink100);border-radius:4px;padding:4px;}
+  .scr .li{font-size:6px;padding:2.5px 3px;border-radius:2px;color:#64748b;display:flex;gap:3px;align-items:flex-start;}
+  .scr .li.sel{background:#f1f5f9;color:var(--ink900);font-weight:600;}
+  .scr .li::before{content:'';width:3.5px;height:3.5px;border-radius:50%;background:#cbd5e1;margin-top:1px;flex:none;}
+  .scr .li.sel::before{background:var(--ink900);}
+  .scr .dt{background:#fff;border:1px solid var(--ink100);border-radius:4px;padding:6px;}
+  .scr .topo{display:flex;gap:3px;align-items:center;justify-content:center;margin-bottom:6px;}
+  .scr .topo i{width:18px;height:13px;border-radius:3px;background:#f1f5f9;font-style:normal;font-size:5px;color:#64748b;display:flex;align-items:center;justify-content:center;}
+  .scr .topo i.j{background:var(--ink900);color:#fff;}
+  .scr .topo u{width:6px;height:1px;background:#cbd5e1;}
+  .scr .msg{border:1px solid #eef2f6;border-radius:3px;padding:4px 5px;margin-bottom:3px;}
+  .scr .msg .h{font-size:5.5px;font-weight:700;color:var(--cta500);display:flex;justify-content:space-between;}
+  .scr .msg .h em{font-style:normal;color:var(--amber);}
+  .scr .msg p{margin:2px 0 0;font-size:6px;color:#475569;line-height:1.5;}
+
+  .rep{padding:11px;background:#f8fafc;font-size:7.5px;}
+  .rep .rh{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+  .rep .rh b{font-size:9px;}
+  .rep .rh em{font-style:normal;font-size:6px;color:#94a3b8;}
+  .rep .sum{display:flex;gap:4px;margin-bottom:8px;}
+  .rep .sum i{flex:1;font-style:normal;border-radius:5px;padding:5px 4px;text-align:center;font-size:6px;font-weight:600;}
+  .rep .sum i b{display:block;font-size:12px;}
+  .rep .sum i.r{background:var(--redbg);color:var(--red);}
+  .rep .sum i.am{background:var(--amberbg);color:var(--amber);}
+  .rep .sum i.g{background:var(--greenbg);color:var(--green);}
+  .rep .cardc{background:#fff;border:1px solid var(--ink100);border-radius:6px;padding:7px;margin-bottom:4px;border-left:3px solid var(--red);}
+  .rep .cardc.am{border-left-color:var(--amber);}
+  .rep .cardc .ch{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;}
+  .rep .cardc .ch b{font-size:7.5px;}
+  .rep .cardc .ch i{font-style:normal;font-size:5.5px;font-weight:700;padding:2px 6px;border-radius:99px;}
+  .rep .cardc .ch i.r{background:var(--redbg);color:var(--red);}
+  .rep .cardc .ch i.am{background:var(--amberbg);color:var(--amber);}
+  .rep .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;}
+  .rep .cols div{border:1px solid #eef2f6;border-radius:3px;padding:3px 4px;}
+  .rep .cols div span{display:block;font-size:5px;color:#94a3b8;font-weight:700;margin-bottom:2px;text-transform:uppercase;}
+  .rep .cols div p{margin:0;font-size:5.5px;color:#475569;line-height:1.45;}
+  .rep .cols div.mine{background:#fafbfc;}
+
+  /* simple footer (landing parity) */
+  .ft-foot{border-top:1px solid var(--ink100);padding:36px 48px 44px;font-size:11px;color:#64748b;
+           display:flex;flex-direction:column;gap:7px;}
+  .ft-foot .l1 strong{color:var(--ink900);font-weight:800;}
+  .ft-foot .disc{font-size:10px;font-family:ui-monospace,monospace;color:#94a3b8;max-width:34rem;line-height:1.6;margin-top:5px;}
+</style>
+
+<div class="mf">
+  <p class="cap">제품 소개 페이지 — 파이프라인 스토리</p>
+  <div class="frame">
+    <div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span class="u">계약돋보기 · 제품 소개</span></div>
+
+    <div class="nav">
+      <div class="brand"><span class="logo"></span>계약돋보기</div>
+      <div class="navpills"><a href="#">홈</a><a href="#" class="on">제품 소개</a><a href="#">관리자</a></div>
+    </div>
+
+    <div class="hero">
+      <div>
+        <div class="eyebrow">Upstage AI · 4종 API 파이프라인</div>
+        <h1>계약서 한 장이<br><span class="hl">리포트가 되기까지</span>,<br>4단계.</h1>
+        <p class="lede">업로드한 계약서가 어떤 과정을 거쳐 비교 리포트로 바뀌는지, 단계별로 따라가며 보여드립니다. 각 단계에서 어떤 AI가 무슨 일을 하는지 그대로 드러납니다.</p>
+        <div class="btns"><a class="btn p" href="#">계약서 올려보기</a><a class="btn s" href="#">샘플 리포트 보기</a></div>
+      </div>
+      <div class="figA">
+        <div class="fbar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+        <div class="fbody">
+          <div class="eb">AGENTIC LOOP</div>
+          <div class="ft">4개 에이전트가 조항을 함께 검토합니다</div>
+          <div class="rail">
+            <div class="st"><div class="nd d">✓</div><span>문서 읽기</span></div><div class="ln"></div>
+            <div class="st"><div class="nd d">✓</div><span>항목 추출</span></div><div class="ln"></div>
+            <div class="st"><div class="nd a">◆</div><span>표준 대조</span></div><div class="ln"></div>
+            <div class="st"><div class="nd w">○</div><span>리포트</span></div>
+          </div>
+          <div class="slot">
+            <span class="badge">Solar Pro 3 · RAG</span>
+            <div class="bub"><div class="who">행동 · 기준 검토</div><div class="ln2" style="width:80%"></div><div class="ln2" style="width:55%"></div></div>
+            <div class="bub"><div class="who" style="color:var(--amber)">검증 · 표현 점검</div><div class="ln2" style="width:72%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pintro">
+      <span class="tag">작동 원리</span>
+      <h2>업로드부터 리포트까지, 4단계</h2>
+      <p>각 단계가 화면에 그대로 펼쳐집니다. 숨겨진 처리는 없습니다.</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="txt l">
+          <span class="badge">Upstage Document Parse</span>
+          <h3>문서 읽기</h3>
+          <p>한국 계약서의 표·도장·손글씨 특약·다중 페이지 구조를 보존하며 파싱합니다. 페이지 레이아웃과 조항 경계를 인식해 분석 단위를 만듭니다.</p>
+        </div>
+        <div class="num">1</div>
+        <div class="fig">
+          <div class="sf">
+            <div class="sfb"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+            <div class="sfbody">
+              <div class="sfh">문서 읽기 · Document Parse</div>
+              <div class="pages"><i class="d"></i><i class="d"></i><i></i></div>
+              <div class="subtrail">페이지 레이아웃 인식 <b>3/3</b><br>표 구조 추출 <b>2개</b> · 조항 경계 분할 <b>12개</b> 발견</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="fig">
+          <div class="sf">
+            <div class="sfb"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i></div>
+            <div class="sfbody">
+              <div class="sfh">항목 추출 · Information Extract</div>
+              <div class="kv">
+                <div><span>임대인</span><p>홍○○</p></div>
+                <div><span>임차인</span><p>김○○</p></div>
+                <div><span>보증금</span><p>3,000만원</p></div>
+                <div><span>월 차임</span><p>180만원</p></div>
+              </div>
+              <div class="pii">
+                <div class="ph">개인정보를 가린 뒤 분석합니다</div>
+                <div class="pc"><i>이름</i><i>주소</i><i>연락처</i><i>주민번호</i></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="num">2</div>
+        <div class="txt">
+          <span class="badge">Upstage Information Extract</span>
+          <h3>항목 추출</h3>
+          <p>계약 종류별 스키마로 임대인·임차인·보증금·갱신·위약금·관할법원 같은 핵심 항목을 정형 데이터로 뽑습니다. 개인정보는 가린 뒤 분석하고, 리포트 생성 시 복원합니다.</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="txt l">
+          <span class="badge">Solar Pro 3 · RAG</span>
+          <h3>표준·판례 대조</h3>
+          <p>4개 에이전트가 행동·판단·검증·개선 loop으로 조항을 함께 검토합니다. RAG로 표준계약서·판례·통계·법령 근거를 모으고, 검증 에이전트가 단정적 표현을 잡아 재작성합니다.</p>
+        </div>
+        <div class="num">3</div>
+        <div class="fig">
+          <div class="figB">
+            <div class="fbar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span class="u">analyze/a3f2-9c</span></div>
+            <div class="scr">
+              <div class="top"><b>표준·판례 대조</b><em>제 4 조 검토 · 경과 18s</em></div>
+              <div class="chips"><i class="d">준비</i><i class="d">문서 읽기</i><i class="d">항목 추출</i><i class="d">근거 매칭</i><i class="a">표준 대조</i><i>리포트</i></div>
+              <div class="grid">
+                <div class="list">
+                  <div class="li">제1조 목적</div><div class="li">제2조 계약기간</div><div class="li">제3조 보증금</div>
+                  <div class="li sel">제4조 위약금 !</div><div class="li">제5조 갱신</div><div class="li">제6조 수선의무</div>
+                  <div class="li" style="color:#cbd5e1">제7조 대기</div>
+                </div>
+                <div class="dt">
+                  <div class="topo"><i>기준</i><u></u><i class="j">종합</i><u></u><i style="background:var(--amberbg);color:var(--amber)">점검</i><i style="margin-left:-20px;margin-top:13px">사례</i></div>
+                  <div class="msg"><div class="h"><span>행동 · 기준 검토</span><span>RAG ×3</span></div><p>표준계약서 제12조와 비교하면 위약금 비율이 통상 범위를 상회합니다.</p></div>
+                  <div class="msg"><div class="h"><span>판단 · 종합 검토</span></div><p>위약금 조항이 임차인에게 불리하게 설정돼 있습니다.</p></div>
+                  <div class="msg"><div class="h"><span style="color:var(--amber)">검증 · 표현 점검</span><em>재작성 요청</em></div><p>단정적 표현 감지 — 비교 사실 위주로 재작성 필요.</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="fig">
+          <div class="figB">
+            <div class="fbar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span class="u">report/r-77b1</span></div>
+            <div class="rep">
+              <div class="rh"><b>상가 임대차계약서 · 비교 리포트</b><em>조항 12개</em></div>
+              <div class="sum"><i class="r"><b>2</b>주의</i><i class="am"><b>3</b>확인 권장</i><i class="g"><b>7</b>표준 유사</i></div>
+              <div class="cardc">
+                <div class="ch"><b>제4조 · 위약금</b><i class="r">주의</i></div>
+                <div class="cols">
+                  <div class="mine"><span>내 계약서</span><p>월 차임의 3배</p></div>
+                  <div><span>표준</span><p>1배 이내</p></div>
+                  <div><span>판례</span><p>과다 감액 사례</p></div>
+                  <div><span>통계</span><p>평균 1.2배</p></div>
+                </div>
+              </div>
+              <div class="cardc am">
+                <div class="ch"><b>제6조 · 수선의무</b><i class="am">확인 권장</i></div>
+                <div class="cols">
+                  <div class="mine"><span>내 계약서</span><p>전부 임차인</p></div>
+                  <div><span>표준</span><p>대규모는 임대인</p></div>
+                  <div><span>판례</span><p>구조부 임대인</p></div>
+                  <div><span>통계</span><p>분담 다수</p></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="num">4</div>
+        <div class="txt">
+          <span class="badge">Solar Pro 3</span>
+          <h3>리포트 정리</h3>
+          <p>검토 결과를 위험도별로 정렬하고, 내 계약서·표준·판례·통계를 4단으로 비교한 리포트를 한국어 해설과 함께 조립합니다. 위법 판단은 하지 않고 비교 사실만 제시합니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIMPLE FOOTER (landing parity) -->
+    <div class="ft-foot">
+      <div class="l1"><strong>계약돋보기</strong> · 연고전 AI 해커톤 Business Track</div>
+      <div>위탁 고지 · Upstage AI · 자동 폐기</div>
+      <p class="disc">※ 본 서비스는 비교 사실만 제공합니다. 위법 여부 판단은 변호사법 §109 에 따라 하지 않으며, 구체적 사안은 변호사 자문이 필요합니다.</p>
+    </div>
+  </div>
+</div>

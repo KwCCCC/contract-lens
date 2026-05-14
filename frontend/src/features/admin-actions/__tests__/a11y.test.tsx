@@ -16,11 +16,11 @@ const emptyComparisons: ClauseCard["comparisons"] = {
   stat: { relevant: false },
 };
 
-const wageClause: ClauseCard = {
+const riskClause: ClauseCard = {
   id: "c1",
   clause_order: 1,
   page: 1,
-  dimension_keys: ["wage_weekly_rest"],
+  dimension_keys: ["dismissal"],
   severity: "red",
   summary: "",
   source_text: "",
@@ -46,10 +46,8 @@ const baseReport = (clauses: ClauseCard[] = []): ReportResponse => ({
 
 describe("a11y — AdminCTAPanel", () => {
   test("CTA 버튼은 accessible name 을 가진다", () => {
-    render(
-      <AdminCTAPanel report={baseReport([wageClause])} onOpenPayment={() => {}} />,
-    );
-    const btn = screen.getByRole("button", { name: /패키지 받기/ });
+    render(<AdminCTAPanel report={baseReport([riskClause])} />);
+    const btn = screen.getByRole("button", { name: /빈칸 채우고 문서 받기/ });
     expect(btn).toHaveAccessibleName();
   });
 });

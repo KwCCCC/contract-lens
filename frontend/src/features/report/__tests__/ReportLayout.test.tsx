@@ -150,7 +150,7 @@ describe("ReportLayout", () => {
           clause({ id: "c2", page: 2, severity: "red", clause_order: 2 }),
         ],
       });
-      render(<ReportLayout report={report} />);
+      renderLayout(report);
       // 초기 currentPage = 1 → page-2 조항 c2 는 ClauseViewer 에 미렌더
       expect(document.querySelector('[data-clause="c1"]')).toBeTruthy();
       expect(document.querySelector('[data-clause="c2"]')).toBeFalsy();
@@ -162,22 +162,13 @@ describe("ReportLayout", () => {
     }
   });
 
-  test("AdminCTAPanel renders when 체불 위험 있음", () => {
-    const report = makeReport({
-      clauses: [
-        clause({
-          id: "c-wage",
-          dimension_keys: ["wage_weekly_rest"],
-          severity: "red",
-        }),
-      ],
-    });
-    renderLayout(report);
+  test("AdminCTAPanel renders when non-green 조항 있음", () => {
+    renderLayout(makeReport({ clauses: [clause({ severity: "red" })] }));
     expect(screen.getByTestId("admin-cta-panel")).toBeInTheDocument();
   });
 
-  test("AdminCTAPanel 미렌더 when 체불 dimension 없음", () => {
-    renderLayout();
+  test("AdminCTAPanel 미렌더 when 모든 조항 green", () => {
+    renderLayout(makeReport({ clauses: [clause({ severity: "green" })] }));
     expect(screen.queryByTestId("admin-cta-panel")).not.toBeInTheDocument();
   });
 

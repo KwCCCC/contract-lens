@@ -130,7 +130,7 @@ export function ReportLayout({ report }: { report: ReportResponse }) {
             onActiveClauseChange={setActiveClauseId}
             onPageJump={setCurrentPage}
           />
-          <AdminCTAPanel report={report} onOpenPayment={openPaymentModal} />
+          <AdminCTAPanel report={report} />
         </article>
       </section>
       <ChatbotBubble mode="locked" onOpenPayment={openPaymentModal} />

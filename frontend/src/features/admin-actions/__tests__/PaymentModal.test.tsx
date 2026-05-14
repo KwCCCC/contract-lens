@@ -49,6 +49,26 @@ test("confirm posts order and navigates with token", async () => {
   await waitFor(() => expect(navigate).toHaveBeenCalledWith("/package?token=abc123"));
 });
 
+test("fetch 실패 시 navigate 미호출 + 에러 메시지 표시", async () => {
+  const navigate = vi.fn();
+  (useNavigate as unknown as ReturnType<typeof vi.fn>).mockReturnValue(navigate);
+  vi.spyOn(global, "fetch").mockResolvedValueOnce({
+    ok: false,
+    json: async () => ({}),
+  } as Response);
+
+  render(
+    <MemoryRouter>
+      <PaymentModal open={true} onClose={() => {}} />
+    </MemoryRouter>,
+  );
+  fireEvent.click(screen.getByRole("button", { name: /패키지 받기.*9,900/ }));
+  await waitFor(() =>
+    expect(screen.getByText(/결제 처리 중 오류/)).toBeInTheDocument(),
+  );
+  expect(navigate).not.toHaveBeenCalled();
+});
+
 test("nothing-button closes modal", () => {
   const onClose = vi.fn();
   render(

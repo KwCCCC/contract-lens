@@ -1,161 +1,241 @@
-# 분석 페이지 리디자인 — Agentic Loop 가시화
+# 분석 페이지 리디자인 — 세로 스텝 리스트
 
-## 1. 배경과 동기
+## 1. 배경
 
-분석 페이지(`frontend/src/features/analyze/`)는 사용자가 계약서 분석 중 30초가량 보는 화면이고, 해커톤 데모에서 심사위원이 파이프라인 동작을 확인하는 핵심 화면이다. 현재 페이지의 문제:
+분석 페이지(`frontend/src/features/analyze/`)는 사용자가 계약서 분석 중 약 30초간 보는 화면이자, 해커톤 데모에서 파이프라인 동작을 보여주는 핵심 화면이다.
 
-- comparing 단계에서만 화면이 채워지고, 그 앞 단계(parsing·extracting·retrieving)는 stage rail만 보여 휑하다.
-- 에이전트 message의 raw 필드(`..._text`, JSON 덤프)가 사용자에게 그대로 노출된다.
-- "MULTI-AGENT TOPOLOGY · CELL 2 OF 5" 같은 장식 텍스트가 의미 없이 자리를 차지한다.
-- 셀 페이저(1~12 칩)는 선택 불가능하고, 조항이 병렬 분석되며 `active_cell_index`가 계속 튀어 시선이 멀미난다.
-- parsing / extract / classify / Analyzer A / Judge / Verifier 등 내부 용어가 그대로 노출돼 사용자가 의미를 모른다.
-- 토폴로지 SVG에서 Analyzer A/B 노드 간격이 좁아 라벨이 겹친다.
+직전 리디자인("고정 슬롯 컨베이어")은 16-task + fidelity 갭까지 구현됐으나 UI 디자인 전체가 반려됐다. 반려 지점은 4가지로 좁혀졌다:
 
-추가로, 백엔드 파이프라인을 Agentic Loop 기준(판단·행동·검증·개선 구조 / 흐름의 논리성 / 기술 접근의 구체성)으로 감사한 결과 **파이프라인은 이미 agentic loop 구조**임을 확인했다. 문제는 구조가 아니라 그 loop이 UI에 드러나지 않는다는 것이다. 특히 검증 실패 시 도는 개선(rewrite) loop은 SSE 이벤트 자체가 없어 완전히 비가시 상태다.
+- **컨베이어 레이아웃** — 단계가 가로로 늘어선 필름스트립, 현재 단계만 가운데 핀 되는 공간 모델 자체가 헷갈림.
+- **comparing 마스터-디테일** — 조항 리스트를 클릭해 대화를 보는 인터랙션.
+- **애니메이션 퀄리티** — staggered reveal·컨베이어 슬라이드·타이핑 점 등의 모션 완성도.
+- **시각 스타일 마감** — 색·타이포·그림자·아이콘 등 정적 비주얼 마감.
+
+반대로 **단계마다 풍부한 콘텐츠를 보여주는 컨셉**(페이지 썸네일·필드 그리드·PII 박스·출처 칩·에이전트 활동)은 살릴 가치가 있다고 확인했다. 즉 이번 작업은 "다 버리고 단순화"가 아니라 **콘텐츠 밀도는 유지하고 컨테이너·인터랙션·애니메이션·시각 마감을 다시 만드는 것**이다.
+
+백엔드 SSE 이벤트와 프론트 상태 레이어는 직전 작업에서 동작이 검증됐으므로 그대로 둔다.
 
 ## 2. 목표와 범위
 
 ### 목표
 
-- 분석 페이지를 "고정 슬롯 컨베이어" 구조로 재설계해 모든 파이프라인 단계가 화면에 드러나게 한다.
-- comparing 단계에서 4개 에이전트의 협업을 행동 → 판단 → 검증 → 개선 loop으로 가시화한다.
-- 개선(rewrite) loop을 SSE 이벤트로 노출해 화면에 명시한다.
-- 내부 용어를 사용자 친화적 한국어 표시 라벨로 바꾼다. 코드 식별자는 변경하지 않는다.
-- raw 필드 노출 제거, 셀 페이저 폐기.
+- 가로 컨베이어를 **세로 스텝 리스트**로 교체한다. 완료 단계는 결과 요약 칩으로 접히고, 진행 중 단계만 펼쳐져 풍부한 콘텐츠를 보여준다 — 한 화면에 하나만 시끄럽다.
+- comparing 단계의 SVG 토폴로지 + 조항 클릭 마스터-디테일을 폐기하고, 바깥 스텝 리스트와 동일한 "스텝 + 펼침" 패턴을 한 겹 안에 반복하는 구조로 다시 만든다.
+- 단계 전환과 진행 상태에 의도적으로 표현적인 애니메이션을 입히되, 정적 비주얼 마감을 spec-11 토큰에 맞춰 다시 잡는다.
 
 ### 범위에 포함
 
-- `frontend/src/features/analyze/` 전체 재구성.
-- 백엔드: SSE 이벤트 2종 추가(verdict, rewrite) + `MultiAgentBroadcaster` 메서드 2개 + `orchestrator.py`의 rewrite loop에서 emit.
-- 프론트 SSE 수신 계층(`api/events.ts`, `api/events.zod.ts`, `features/analyze/sseMapper.ts`, `agentState.ts`, `state.ts`) 신규 이벤트 반영.
+- `frontend/src/features/analyze/` 의 **UI 컴포넌트 전면 교체** (§9).
+- `frontend/src/i18n/stage-labels.ts` 의 표시 단계 매핑 갱신 (§4).
+- `frontend/src/globals.css` — 폐기 컴포넌트의 토큰 제거 + 스텝 리스트·애니메이션 토큰 신규.
 
-### 범위에서 제외 (별도 spec)
+### 범위에서 제외
 
-- 랜딩 헤더에 추가할 제품 기능 소개 페이지. 별개 라우트·별개 화면이므로 본 작업 종료 후 별도 brainstorming으로 진행한다.
-- 리포트 페이지(`features/report/`) 디자인. 분석 완료 후 화면은 본 작업 범위 밖이다.
-- 파이프라인의 처리 로직·에이전트 프롬프트·RAG 구성 변경. 백엔드는 SSE 이벤트 추가만 한다.
+- **백엔드 변경 없음.** SSE 이벤트·broadcaster·orchestrator·파이프라인 전부 그대로.
+- **프론트 상태 레이어 변경 없음.** `state.ts`(reducer·`AnalyzeState`·`AnalyzeEvent`), `agentState.ts`(`CellSlice`·`AgentSlice`), `sseMapper.ts`, `useAnalyze.ts`, `useTierOneFakeStream.ts`, `api/sse.ts`, `api/events.zod.ts` 전부 그대로. UI 는 이 레이어가 노출하는 상태를 읽기만 한다.
+- 리포트 페이지(`features/report/`)·opt-in 모달·랜딩. 분석 완료 이후 화면은 범위 밖.
+- 백엔드가 추가로 emit 할 수 있는 데이터(페이지 수·추출 필드·분류 결과 등 — §10)의 실시간 노출. 별도 결정 사항.
 
-## 3. 전체 구조 — 고정 슬롯 컨베이어
+## 3. 전체 구조 — 세로 스텝 리스트
 
-분석 페이지의 본문은 "고정 슬롯 컨베이어"다.
+분석 진행 화면의 본문은 세로 스텝 리스트다. Perplexity / ChatGPT Deep Research / Vercel 배포 화면이 쓰는, AI 에이전트 제품에서 검증된 패턴이다.
 
-- **고정 슬롯**: 화면 가운데에 못박힌 영역. 위치가 절대 움직이지 않는 무대.
-- **완료 더미**: 슬롯 왼쪽. 끝난 단계 카드들이 작고 흐릿하게 쌓인다.
-- **대기 더미**: 슬롯 오른쪽. 남은 단계 카드들이 작고 더 흐릿하게(멀수록 더) 놓인다.
-- **화살표**: 카드 사이를 잇는다. 진행 중 슬롯으로 들어가는 화살표만 강조색.
-- **전환**: 단계가 끝나면 슬롯 안 카드가 작아지며 왼쪽으로 빠져 완료 더미에 합류하고, 다음 카드가 오른쪽에서 슬롯으로 커지며 진입한다. 약 0.3~0.4s. 슬롯 자체는 움직이지 않으므로 디테일을 읽는 시선이 흔들리지 않는다.
+- **페이지 헤더**: eyebrow(`AI 검토팀 검토 중` + liveblip 도트) + 파일명 h1 + 분석 취소 버튼. `tier1_fake` 상태에서는 취소 버튼을 숨긴다(기존 `PageHead` 의 `tier1` 분기 계승).
+- **스텝 리스트**: 6개 표시 단계가 세로로 배열. 각 단계는 좌측 레일(상태 도트 + 연결선) + 우측 본문(단계명 + 상태)으로 구성.
+  - **완료 단계**: 접힘. 단계명 옆에 결과 요약 칩 하나(`3페이지 · 표 2개 · 도장 1개`). 레일 연결선은 완료색.
+  - **진행 중 단계**: 펼침. 단계명 아래로 리치 디테일 카드가 인라인 확장(§5).
+  - **대기 단계**: 접힘. 회색 단계명만.
+- 한 시점에 펼쳐지는 단계는 하나다(`comparing` 의 펼침 카드는 내부에 자체 구조를 가진다 — §6). 컨베이어처럼 무대가 가로로 이동하지 않으므로 시선이 흔들리지 않는다.
 
-레일은 사용자 친화적 단계 단위로 표시한다. 내부 `JobStage`와의 매핑:
+## 4. 표시 단계 ↔ JobStage 매핑
 
-| 표시 단계 | 매핑되는 `JobStage` | 슬롯 콘텐츠 |
+백엔드 `JobStage` 는 9단계지만 사용자에게는 6개 표시 단계로 묶는다.
+
+| 표시 단계 | 매핑되는 `JobStage` | 펼침 콘텐츠 |
 |---|---|---|
-| 준비 중 | `queued`, `format_conversion`, `validate_post_conversion` | 접힌 칩 하나 (현재 PrepChip 계승) |
-| 문서 읽기 | `parsing` | Document Parse — 페이지·표·조항 인식 |
-| 항목 추출 | `extracting` | Information Extract — 정형 항목 추출 + 개인정보 보호 |
-| 근거 매칭 | `classifying`, `retrieving` | RAG — 표준·통계·판례·법령 검색, 출처 누적 |
-| 표준·판례 대조 | `comparing` | 마스터-디테일 + Agentic Loop (§5) |
-| 리포트 정리 | `assembling` | Solar Pro 3 — 비교 리포트 조립 |
-| 분석 완료 | `done` | 리포트 페이지로 전환 |
+| 문서 읽기 | `queued`, `format_conversion`, `validate_post_conversion`, `parsing` | 페이지 썸네일 + subtrail (§5.1) |
+| 항목 추출 · 개인정보 보호 | `extracting` | 필드 그리드 + PII 박스 (§5.2) |
+| 조항 분류 | `classifying` | 조항별 쟁점 태그 (§5.3) |
+| 근거 검색 | `retrieving` | 출처 칩 + 실시간 진행률 (§5.4) |
+| 대조 분석 | `comparing` | B 패턴 3섹션 (§6) |
+| 리포트 작성 | `assembling` | subtrail (§5.5) |
+| (전환) | `done` | 리포트 페이지로 리다이렉트 / opt-in |
 
-`classifying`과 `retrieving`은 사용자 관점에서 "근거를 모으는 한 가지 일"이므로 표시 단계 하나로 묶는다. `JobStage` enum 값과 백엔드 emit은 변경하지 않고, 프론트에서 그룹핑만 한다.
+직전 설계의 `toDisplayStage` 는 `classifying` + `retrieving` 을 "근거 매칭" 하나로 묶어 5단계였다. 본 설계는 둘을 "조항 분류"·"근거 검색"으로 분리해 6단계로 한다 — 사용자 검토에서 이 분리를 승인했고, 두 단계의 일이 사용자 관점에서 충분히 구분된다. `JobStage` enum 값과 백엔드 emit 은 변경하지 않고 `stage-labels.ts` 의 프론트 그룹핑만 바꾼다. `stage-labels.ts` 의 유일한 소비자였던 `StageConveyor` 가 폐기되므로 이 갱신은 격리돼 있다.
 
-## 4. 단계별 슬롯 콘텐츠
+주의: `classifying` 단계는 실행 시간이 매우 짧을 수 있다(조항 분류는 단일/소수 LLM 호출). 그 경우 "조항 분류" 단계가 잠깐 스쳐 지나갈 수 있으나, A+B 콘텐츠(§5.3, §8)는 짧게라도 자기 콘텐츠를 렌더한 뒤 접히면 된다.
 
-각 슬롯 카드는 동일한 디자인 언어(globals.css의 흰 카드·slate 보더·eyebrow·subtrail)를 쓴다. 단계마다 콘텐츠가 다르다.
+## 5. 데이터 부족 단계의 펼침 콘텐츠
 
-- **문서 읽기**: 페이지 썸네일이 인식되며 채워진다. `subtrail`로 하위 진행(페이지 레이아웃 인식 N/M, 표 구조 추출 N개, 조항 경계 분할 N개 발견). 기술 배지 "Upstage Document Parse".
-- **항목 추출**: "계약 핵심 항목을 정형 데이터로 뽑는 중" 안내 + 개인정보 보호 박스 — "개인정보를 가린 뒤 분석을 진행합니다", 마스킹 후 리포트 생성 시 복원 고지, 보호 대상 종류 칩(이름·주소·연락처·주민번호). 기술 배지 "Upstage Information Extract".
-  - 근거: PII 마스킹은 `analyze.py`에서 `pre_mask_for_external_many`로 extract와 classify 사이에 수행된다. 별도 `JobStage`가 아니므로 "항목 추출" 슬롯 안에서 보여준다.
-  - 제약: 현재 SSE 스트림은 추출된 계약 필드 값이나 PII 개수를 싣지 않는다(§6은 백엔드 변경을 verdict/rewrite 이벤트로 한정). 따라서 이 슬롯은 실시간 수치 없이 정적 안내 카피로 개인정보 보호 과정을 알린다. 라이브 PII 개수가 필요하면 별도 SSE 이벤트 추가가 필요하며 이는 별도 결정 사항이다.
-- **근거 매칭**: `subtrail`로 조항 토픽 분류·근거 검색 진행. 출처 칩이 누적된다(표준계약서·판례·업종 통계·법령, +N). 기술 배지 "RAG · Chroma + BM25".
-- **표준·판례 대조**: §5 참조.
-- **리포트 정리**: `subtrail`로 위험도별 정렬·4단 비교 구성·한국어 해설 생성 진행. 기술 배지 "Solar Pro 3".
+`문서 읽기` · `항목 추출` · `조항 분류` · `리포트 작성` 네 단계는 백엔드 SSE 가 단계 진입 신호만 보내고 단계 내부 수치를 주지 않는다. 이 네 단계의 펼침 콘텐츠는 **정적 목업 콘텐츠(고정 샘플 값) + 애니메이션**으로 구성한다.
 
-기술 배지(Document Parse / Information Extract / RAG / Solar Pro 3)는 어떤 기술이 어느 단계에서 도는지 드러내기 위한 것이다 — Agentic Loop 기준 3.3(기술 접근의 구체성)의 가시화.
+이는 직전 반려 메모의 "장식적 가짜 데이터" 지적을 **의도적으로 뒤집은 결정**이다. 사용자 검토에서 정교·장식적 콘텐츠 자체는 좋았고 애니메이션·UI/UX 크래프트가 문제였다고 정정했다. 따라서 콘텐츠 밀도는 유지하되:
 
-## 5. 표준·판례 대조 단계 — 마스터-디테일 + Agentic Loop
+- 가짜 콘텐츠는 **근로계약 도메인으로 일관**되게 한다(직전 `ExtractionSlot` 의 주택임대차 예시처럼 도메인이 섞이지 않게).
+- 실명·주소 등 **PII 성격 필드는 마스킹된 형태(`███`)로만** 렌더한다 — 추출하지도 않은 구체 사실을 지어내지 않고, 동시에 PII 마스킹 과정 자체를 보여준다.
+- 비-PII 필드(계약 종류·근무 시작일·월 급여 등)는 도메인상 그럴듯한 샘플 값을 쓴다.
 
-대조 단계 슬롯은 마스터-디테일 레이아웃이다.
+### 5.1 문서 읽기
 
-- **마스터(조항 리스트)**: 슬롯 왼쪽. 12개 조항의 안정된 리스트. 상태 점(완료/검토 중/대기)과, 검증에서 걸려 개선 loop을 돈 조항은 `!` 표시. 자동 점프 없음 — 사용자가 누를 때만 선택이 바뀐다. 기본 선택은 가장 최근 완료된 조항. 셀 페이저(자동 전환)를 폐기하고 이 리스트가 내비게이션을 대신한다.
-- **디테일(loop 패널)**: 슬롯 오른쪽. 선택한 조항의 검토 과정이 Agentic Loop으로 펼쳐진다.
+- 기술 배지: `Upstage Document Parse`. 안내 카피: "페이지 레이아웃과 표·도장을 보존하며 문서를 읽는 중".
+- 페이지 썸네일 행 — 작은 페이지 사각형에 텍스트 라인 바, 일부는 표 블록으로 표시. 마지막 페이지는 "인식 중" 상태.
+- subtrail 체크리스트 — 페이지 레이아웃 인식 / 표·도장 구조 추출 / 조항 경계 분할.
+- 완료 칩: `3페이지 · 표 2개 · 도장 1개`.
 
-### 5.1 loop 토폴로지
+### 5.2 항목 추출 · 개인정보 보호
 
-디테일 패널 상단의 미니 그래프. 현재 `Topology.tsx`를 계승하되:
+- 기술 배지: `Upstage Information Extract`. 안내 카피: "핵심 항목을 뽑고, 개인정보는 Upstage AI 에 보내기 전 가립니다".
+- 필드 그리드 — 계약 종류 · 근무 시작일 · 월 급여(비-PII 샘플 값) / 사용자 · 근로자(`███` 마스킹) / 근무 장소(추출 중).
+- PII 박스 — "개인정보 N건을 가린 뒤 분석을 진행합니다" + 마스킹·복원 고지 + 보호 대상 칩(이름·주소·연락처).
+- 완료 칩: `핵심 항목 6개 · 개인정보 5건 보호`.
 
-- 노드 4개: 기준 검토 / 사례 검토(왼쪽, 병렬, 간격 충분히 벌림) → 종합 검토(가운데) → 표현 점검(오른쪽).
-- 종합 검토 → 표현 점검에서 종합 검토로 되돌아가는 개선(rewrite) 엣지를 추가한다. 평소엔 흐릿, rewrite 발생 시 강조.
-- 노드 아래 loop 역할 라벨: 행동 / 판단 / 검증 / 개선.
-- "MULTI-AGENT TOPOLOGY · CELL N OF M" eyebrow 텍스트는 제거하고, "표준·판례 대조" + 조항 진행("제N조 검토 · 경과 Ns · 4 에이전트")만 남긴다.
+### 5.3 조항 분류
 
-### 5.2 loop 대화 피드
+- 기술 배지: `Solar Pro 3`. 안내 카피: "각 조항을 근로기준법 쟁점별로 분류".
+- 조항별 쟁점 태그 리스트 — `제5조 → 근로시간·휴게`, `제6조 → 임금`, `제8조 → 위약금 예정` … 일부는 "분류 중", 일부는 "대기".
+- 완료 칩: `12개 조항 분류`.
 
-디테일 패널 본문. 선택한 조항에 대한 4개 에이전트의 발화를 시간순으로 보여준다. 각 발화는 `msg-row`/`bubble` 디자인을 쓰고, `bubble-head`에 **loop 역할 태그**를 단다:
+### 5.4 근거 검색
 
-- 행동 — 기준 검토·사례 검토(Analyzer A/B). RAG 검색 횟수를 부가 표시.
-- 판단 — 종합 검토(Judge).
-- 검증 — 표현 점검(Verifier). rule engine 검사임을 역할 라벨로 명시. verdict 배지(통과/재작성 요청).
-- 개선 — 종합 검토가 검증 지적을 반영해 재작성(rewrite_judge). 개선 발화 앞에 구분선("개선 — 검증 지적을 반영해 다시 작성").
+이 단계는 `retrieving` 의 `progress` SSE 가 **실시간 조항별 진행률**(`items_done`/`items_total`)을 준다 — 가짜가 아니다.
 
-검증 한 번에 통과한 조항은 행동·행동·판단·검증 4발화로 끝난다. 검증에서 걸린 조항은 행동·행동·판단(초안)·검증(재작성 요청)·개선(재작성)·검증(통과) 순으로 전체 loop이 대화로 드러난다. 발화별 행동/판단/검증/개선 태그가 곧 Agentic Loop 기준 3.1의 시각화다.
+- 기술 배지: `RAG · Chroma + BM25`. 안내 카피: "각 조항에 맞는 표준조항·판례·업종 통계·법령을 검색".
+- 출처 칩 — 표준계약서 · 판례 · 업종 통계 · 법령(정적).
+- 진행률 줄 — `N / 12` (실데이터).
+- 완료 칩: `조항별 근거 매칭 완료`.
 
-### 5.3 raw 필드 제거
+### 5.5 리포트 작성
 
-현재 `AgentBubble`의 `MessageBody`는 `summary`/`recommendation`이 없으면 `JSON.stringify(body)`를 `<pre>`로 덤프한다. 새 대화 피드는 각 에이전트의 message body에서 사람이 읽을 텍스트 필드만 골라 렌더한다. 알 수 없는 형태의 body는 발화를 비워두거나 "결과 정리 중" 플레이스홀더로 둔다 — raw JSON은 절대 노출하지 않는다.
+- 기술 배지: `Solar Pro 3`. 안내 카피: "12개 조항의 검토 결과를 위험도순으로 묶고 한국어 해설을 답니다".
+- subtrail — 위험도별 조항 정렬 / 표준·판례·통계 비교 구성 / 한국어 해설 생성.
+- 완료 칩 없음 — 완료 시 `done` 으로 전환되어 리포트 리다이렉트 / opt-in 흐름으로 넘어간다.
 
-## 6. 백엔드 변경 — 개선 loop 가시화
+## 6. 대조 분석 단계 — B 패턴 + 병렬 3
 
-`orchestrator.py`의 `compare_cell_multi`는 `ver_out.verdict == "rewrite"`일 때 `rewrite_judge`로 되돌아가 재검증하는 closed loop을 이미 갖고 있다(최대 2회). 그러나 `MultiAgentBroadcaster`에는 verdict나 rewrite를 알리는 메서드가 없어 이 loop이 SSE로 전혀 나가지 않는다.
+`comparing` 단계의 펼침 카드는 백엔드에서 실데이터를 받는다:
 
-추가할 것:
+- `progress` SSE — 조항별 진행률(`items_done`/`items_total`).
+- `agent_*` SSE — 조항(cell)마다 4개 에이전트(`a` 기준 검토 / `b` 사례 검토 / `judge` 종합 검토 / `verifier` 표현 점검)의 started·message·done, verdict(pass/rewrite/fail) + flags, rewrite attempt. `agent_message.body` 에 실제 분석가 산출물이 들어있다.
 
-- **SSE 이벤트 2종** (`app/sse/events.py`):
-  - `AgentVerdictEvent` — `cell_id`, `verdict`(`pass`|`rewrite`|`fail`), `flags`(검증 지적 라벨 배열).
-  - `AgentRewriteEvent` — `cell_id`, `attempt`(개선 회차, 1부터).
-- **`MultiAgentBroadcaster` 메서드 2개** (`app/services/multiagent/sse.py`): `agent_verdict(...)`, `agent_rewrite_started(...)`.
-- **`orchestrator.py` emit**: Verifier 결과가 나올 때마다 `agent_verdict`, rewrite로 진입할 때 `agent_rewrite_started`를 호출한다.
+이 데이터는 이미 `agentState.ts` 의 `CellSlice[]` 와 `state.ts` 의 streaming 상태에 누적되어 있다(상태 레이어 변경 없음).
 
-이 외 백엔드 변경은 없다. 에이전트 로직·프롬프트·RAG·rewrite 횟수 한도는 그대로다.
+### 6.1 병렬 구조
 
-프론트는 신규 이벤트를 `events.zod.ts` 스키마에 추가하고, `sseMapper.ts`에서 `AnalyzeEvent`로 변환하고, `agentState.ts`의 `CellSlice`/`AgentSlice`에 verdict·rewrite 상태를 반영한다. 대화 피드는 이 상태로 검증 배지와 개선 발화를 렌더한다.
+백엔드 `run_comparing_multi` 는 모든 조항을 `asyncio.gather` 하되 세마포어로 **동시 3개**만 실제 검토한다(`multi_agent_cell_inflight = 3`). `progress` 의 item-start 는 모든 조항이 거의 즉시 뜨지만, `agent_*` 활동은 세마포어를 잡은 3개에서만 발생한다. 따라서 프론트의 `CellSlice` 는 자연히 세 상태로 갈린다:
 
-## 7. 컴포넌트 구조
+- **완료** — `status === "done"` (CELL_DONE 수신).
+- **검토 중** — 에이전트 중 하나라도 `pending` 이 아님(실제 검토 진행 중, 최대 3개).
+- **대기** — CELL_STARTED 됐지만 모든 에이전트가 `pending`(세마포어 대기 중).
 
-기존 단위가 한 파일에 여러 책임을 안고 있어(`ComparingDeluxe`가 토폴로지·페이저·버블·푸터를 모두 포함) 재구성하면서 경계를 다시 긋는다.
+### 6.2 펼침 카드 — 3섹션
 
-- `AnalyzePage.tsx` — 상태 분기 유지. 본문을 `StageConveyor`로 교체.
-- `StageConveyor.tsx` (신규) — 완료 더미 / 고정 슬롯 / 대기 더미 + 화살표 + 슬라이드 전환. 표시 단계 ↔ `JobStage` 매핑을 가진다.
-- `slots/DocumentReadingSlot.tsx`, `slots/ExtractionSlot.tsx`, `slots/EvidenceMatchingSlot.tsx`, `slots/ReportAssemblySlot.tsx` (신규) — §4의 단계별 슬롯 콘텐츠. 각 슬롯은 자기 단계의 progress 데이터만 입력으로 받는다.
-- `slots/ComparingSlot.tsx` (신규) — 마스터-디테일 컨테이너.
-  - `ClauseList.tsx` (신규) — 마스터. 안정 리스트, 선택 상태 관리, 자동 점프 없음.
-  - `ClauseLoopDetail.tsx` (신규) — 디테일. 선택 조항의 loop 토폴로지 + 대화 피드.
-  - `LoopTopology.tsx` (`Topology.tsx` 계승) — 4노드 그래프 + 개선 엣지.
-  - `LoopConversation.tsx` (`AgentBubble.tsx` 계승) — loop 역할 태그 대화 피드, raw 필드 제거.
-- 폐기: `CellPager.tsx`, `StageProgress.tsx`(컨베이어로 대체), `ComparingDeluxe.tsx`(슬롯 구조로 분해).
-- `i18n/stage-labels.ts` — 표시 단계 라벨 갱신. 에이전트 표시 라벨·loop 역할 라벨은 `i18n`에 신규 파일로 둔다. 코드 식별자(`a`/`b`/`judge`/`verifier`, `JobStage` 값)는 변경하지 않는다 — 표시 라벨만 i18n 계층에서 매핑한다.
+펼침 카드는 바깥 스텝 리스트와 동일한 "스텝 + 펼침" 패턴을 한 겹 안에 반복한다. 새 메타포가 없다.
 
-각 슬롯 컴포넌트는 자기 단계 데이터만 의존하고 독립적으로 테스트 가능하다.
+- 헤더: `대조 분석` + `N / 12 조항 · 동시 3` + 진행바.
+- **완료 섹션**: 완료 조항을 한 줄로 접어 판정 배지와 함께 표시(`제6조 — 임금 · 통과`, `제7조 — 휴게시간 · 재작성 1회 → 통과`). 목록이 길어지면(최대 12개) 최근 N개만 보이고 접기 — 세부는 구현 단계에서.
+- **검토 중 섹션**: 검토 중인 조항(최대 3개)을 각각 펼쳐, 4개 에이전트 턴을 상태 아이콘 + 실제 한 줄 출력(`agent_message.body` 에서 사람이 읽을 텍스트 필드만 추출)과 함께 보여준다. `agent_message.body` 가 알 수 없는 형태면 발화를 비우거나 "정리 중" 플레이스홀더 — raw JSON 절대 노출 금지.
+- **대기 섹션**: 대기 조항 카운트 한 줄(`제11조, 제12조 — 2개 조항 대기 중`).
 
-## 8. 상태·엣지 케이스
+### 6.3 tier1_fake fallback
 
-`AnalyzePage`의 기존 상태 분기(`reconnecting`, `reconnect-fail`, `cancelled`, `failed`, `gone`, `tier1_fake`, `opt_in_*`)는 그대로 유지한다. 컨베이어는 `streaming`/`cancel_requested` 상태에서만 본문으로 쓰인다.
+`tier1_fake` 상태(캐시 히트 가짜 스트림)는 `cells` 필드가 없어 `comparing` 단계에서 `cells=[]` 가 전달된다. 이 경우 펼침 카드는 진행률 줄만 표시하는 단순 fallback 으로 둔다(검토 중·대기 섹션 없음).
 
-- catch-up(재연결) 중에는 컨베이어를 그릴 데이터가 부족할 수 있다 — 기존 `ReconnectingSpinner` 흐름 유지.
-- `tier1_fake`(캐시 히트 가짜 스트림)도 컨베이어를 쓰되, 대조 단계의 마스터-디테일은 가짜 데이터로 채워지므로 단순화된 형태여도 된다 — 구현 단계에서 확정.
-- 조항 0개로 분석이 끝나는 경우(`no_clauses`)는 기존 에러 화면 유지.
+## 7. 애니메이션
 
-## 9. 디자인 토큰
+직전 디자인의 애니메이션 퀄리티가 명시적 반려 지점이었고, 사용자는 표현적인 방향("더 세게")을 명시적으로 선택했다. 따라서 분석 페이지는 spec-11 의 "motion 최소"(§4.4 — 페이지 로드 staggered reveal 100ms 만) 기준을 **의도적으로 벗어나는 예외**다. 단 spec-11 §4.4 / §7.3 의 `prefers-reduced-motion` 가드는 그대로 적용된다 — 이 가드 아래에서는 아래 모션이 전부 차단되고 상태 전이만 즉시 반영된다.
 
-전부 `frontend/src/globals.css`의 기존 토큰을 쓴다 — Pretendard, slate 팔레트, navy `#0F172A`, 에이전트 아바타 색(`a` `#075985` / `b` `#047857` / `judge` `#0F172A` / `verifier` `#A16207`), `topology`/`bubble`/`subtrail`/`eyebrow` 스타일. 아이콘은 SVG만 쓴다(AI 보라/핑크 그라데이션 배제). loop 역할 태그 색: 행동 `#0369A1` / 판단 `#0F172A` / 검증 `#A16207` / 개선 `#D97706`.
+### 7.1 진행 중 모션 ("더 세게")
 
-## 10. 테스트
+- 활성 펼침 카드 — breathing glow(은은한 box-shadow 호흡).
+- 진행바 — 채워짐 + sheen 스윕.
+- 진행 숫자 — 증가 시 count-up + 짧은 강조 pop.
+- 진행 중 상태 도트 — pulse 링.
+- 진행 중 에이전트 출력 텍스트 — shimmer.
+- 에이전트/하위 항목 행 — staggered reveal.
+- 에이전트 완료 — 체크 pop + 행 플래시.
+- 판정 배지 — pop-in.
 
-- 컨베이어 단계 전환 — 단계 진입 시 카드가 슬롯으로/슬롯에서 이동하는지.
-- 표시 단계 ↔ `JobStage` 매핑 — `classifying`/`retrieving`이 "근거 매칭" 하나로 묶이는지.
-- 마스터-디테일 — 조항 리스트가 자동 점프하지 않는지, 선택 시 디테일이 바뀌는지.
-- loop 대화 피드 — 검증 통과 조항과 개선 loop을 돈 조항의 발화 순서가 각각 맞는지, raw JSON이 노출되지 않는지.
-- 신규 SSE 이벤트 — `AgentVerdictEvent`/`AgentRewriteEvent`가 `agentState`에 반영되고 검증 배지·개선 발화로 렌더되는지.
-- 백엔드 — `orchestrator.py`의 rewrite loop이 verdict·rewrite 이벤트를 emit하는지.
+### 7.2 단계 전환 안무 ("순차 베이턴")
 
-기존 `frontend/src/features/analyze/__tests__` 및 e2e 테스트 중 폐기 컴포넌트(`CellPager` 등)에 묶인 것은 신규 구조에 맞게 다시 쓴다.
+한 단계가 완료되어 접히고 다음 단계가 열리는 순간은 동시 전환이 아니라 순차 안무로 한다:
+
+1. 진행 중 펼침 카드가 접힌다.
+2. 완료 도트의 체크가 그려진다(SVG stroke draw).
+3. 결과 요약 칩이 pop-in.
+4. 레일 연결선이 완료색으로 채워진다(위→아래).
+5. 다음 단계 도트가 켜진다(살짝 지연).
+6. 다음 단계 펼침 카드가 열린다.
+
+각 비트는 약간씩 스태거된다. 베이턴이 넘어가는 게 느껴지도록.
+
+## 8. 시각 토큰
+
+전부 spec-11 토큰을 쓴다 — Pretendard, ink scale, cta `#0369A1`(`--cta-700`), risk red/amber/green, `shadow-card`/`cardHover`/`popover`, radius 8px, 아이콘은 lucide outline(stroke 1.75).
+
+상태 도트("도트안 2 — 소프트 틴트 채움"). 색은 spec-11 토큰을 참조하고 raw hex 를 박지 않는다:
+
+- **완료** — `riskBg.green` 배경 + `risk.green` 얇은 SVG 체크 stroke. 채도 높은 채움 + 글자 "v" 는 폐기.
+- **진행 중** — `cta.700` 채움 + 흰 코어 도트 + pulse 링.
+- **대기** — `--muted`(slate-100) 배경 + `ink.400` 작은 코어 도트.
+
+체크 stroke 와 pulse 링은 SVG/CSS 로만 — spec-11 §6 의 outline-only·AI 그라데이션 배제 규약 준수.
+
+폐기되는 globals.css 토큰: conveyor / slot / topology / md-bar / deluxe 계열 전부. 신규: 스텝 리스트 레일·도트·칩, 펼침 카드, §7 애니메이션 keyframe.
+
+## 9. 컴포넌트 구조
+
+`AnalyzePage` 의 상태 분기는 유지하고, `streaming` / `cancel_requested` / `tier1_fake` 의 본문 렌더만 새 컴포넌트로 교체한다. 그 외 상태(idle/uploading 리다이렉트, opt-in, ephemeral, cancelled/failed/gone center 화면, 재연결 스피너)는 그대로 둔다 — 필요 시 spec-11 토큰 정렬만.
+
+### 폐기
+
+`StageConveyor.tsx`, `slots/`(`DocumentReadingSlot`·`ExtractionSlot`·`EvidenceMatchingSlot`·`ComparingSlot`·`ReportAssemblySlot`), `LoopTopology.tsx`, `LoopConversation.tsx`, `ClauseLoopDetail.tsx`, `ClauseList.tsx`.
+
+### 신규
+
+- `StageList.tsx` — 세로 스텝 리스트 컨테이너. 표시 단계 ↔ `JobStage` 매핑(§4)을 가지고, 각 단계의 완료/진행/대기 상태를 판정해 행을 렌더.
+- `StageRow.tsx` — 단계 행 하나. 레일(도트 + 연결선) + 본문(단계명 + 완료 칩 또는 펼침 카드). §7.2 단계 전환 안무를 담당.
+- 단계별 디테일 컴포넌트 — `문서 읽기`·`항목 추출`·`조항 분류`·`근거 검색`·`리포트 작성` 각각의 펼침 콘텐츠(§5). 각 컴포넌트는 자기 단계 데이터만 입력으로 받고 독립 테스트 가능.
+- `ComparingDetail.tsx` — `comparing` 펼침 카드. 완료/검토 중/대기 3섹션(§6). `cells=[]` fallback 포함.
+- `ClauseTrace.tsx` — 검토 중 조항 하나의 4-에이전트 트레이스. `ComparingDetail` 의 검토 중 섹션에서 사용.
+
+### 유지
+
+상태 레이어 전부(`state.ts`·`agentState.ts`·`sseMapper.ts`·`useAnalyze.ts`·`useTierOneFakeStream.ts`·`api/sse.ts`·`api/events.zod.ts`), `OptInModal.tsx`·`useOptInGuard.ts`, `AnalyzePage.tsx`(본문 렌더만 `StageList` 로 재배선), `i18n/agent-labels.ts`(4 에이전트·loop 역할 라벨).
+
+## 10. 데이터 출처 명세
+
+UI 가 그리는 각 정보가 실데이터인지 정적 목업인지:
+
+| 정보 | 출처 |
+|---|---|
+| 단계 전이 / 단계명 | 실데이터 (`stage` SSE) |
+| 근거 검색 진행률 `N/12` | 실데이터 (`progress` SSE, `retrieving`) |
+| 대조 분석 진행률 `N/12` | 실데이터 (`progress` SSE, `comparing`) |
+| 대조 분석 — 조항별 4-에이전트 활동·출력·판정·rewrite | 실데이터 (`agent_*` SSE → `CellSlice`) |
+| 문서 읽기 / 항목 추출 / 조항 분류 / 리포트 작성 펼침 콘텐츠 | 정적 목업 (§5, A+B) |
+| 완료 요약 칩 값 (페이지 수·표 개수 등) | 정적 목업 |
+
+정적 목업으로 둔 항목 중 일부(페이지 수·표 유무·추출 필드 수·계약 종류·조항 수)는 백엔드 소폭 수정으로 실데이터화가 가능하다(난이도 낮음). 본 작업 범위 밖이며, 후속 결정 사항으로 남긴다.
+
+## 11. 테스트
+
+- 표시 단계 ↔ `JobStage` 매핑 — 9개 `JobStage` 가 6개 표시 단계로 올바로 그룹핑되는지(특히 `classifying`·`retrieving` 분리).
+- 스텝 리스트 — 완료 단계가 칩으로 접히고, 진행 단계만 펼쳐지고, 대기 단계가 회색인지.
+- `ComparingDetail` — `CellSlice[]` 가 완료/검토 중/대기 3섹션으로 갈리는지. `cells=[]` 일 때 fallback 이 나오는지.
+- `ClauseTrace` — 검증 통과 조항과 rewrite loop 을 돈 조항의 4-에이전트 턴이 각각 맞게 렌더되는지. `agent_message.body` 의 raw JSON 이 노출되지 않는지.
+- 상태 분기 — `streaming`/`cancel_requested`/`tier1_fake` 가 `StageList` 를 쓰고, 그 외 상태(cancelled/failed/gone/opt-in/재연결)는 기존 화면을 유지하는지.
+- `prefers-reduced-motion` — 가드 아래에서 §7 애니메이션이 차단되고 상태 전이는 그대로 반영되는지.
+
+기존 `frontend/src/features/analyze/__tests__/` 중 폐기 컴포넌트에 묶인 테스트는 신규 구조에 맞게 다시 쓴다. 상태 레이어 테스트(`state.ts`·`agentState.ts`·`sseMapper.ts`·`useAnalyze.ts`)는 변경 없으므로 그대로 통과해야 한다.
+
+## 12. 결정 요약
+
+| ID | 결정 |
+|---|---|
+| D-1 | 컨테이너 = 세로 스텝 리스트. 완료 접힘(요약 칩) / 진행 펼침 / 대기 회색. 가로 컨베이어 폐기 |
+| D-2 | 표시 단계 6개. `classifying`·`retrieving` 을 "조항 분류"·"근거 검색"으로 분리 (직전 5단계에서 변경). `stage-labels.ts` 갱신 |
+| D-3 | 데이터 부족 4단계(문서 읽기·항목 추출·조항 분류·리포트 작성)는 정적 목업 콘텐츠 + 애니메이션. "장식적 가짜 데이터" 반려를 의도적으로 뒤집은 결정. PII 필드는 마스킹 형태로만 |
+| D-4 | comparing = B 패턴(바깥과 동일한 "스텝 + 펼침"). 병렬 3을 완료/검토 중·3/대기 3섹션으로. SVG 토폴로지·마스터-디테일 폐기 |
+| D-5 | 애니메이션 = 표현적("더 세게"). 단계 전환은 순차 베이턴 안무. spec-11 "motion 최소"의 의도적 예외이나 `prefers-reduced-motion` 가드는 준수 |
+| D-6 | 상태 도트 = 소프트 틴트 채움 + 얇은 SVG 체크. 채도 높은 채움 + 글자 "v" 폐기 |
+| D-7 | 백엔드·프론트 상태 레이어 변경 0. UI 컴포넌트만 교체 |

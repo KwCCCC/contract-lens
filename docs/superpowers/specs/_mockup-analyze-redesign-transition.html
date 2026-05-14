@@ -1,0 +1,169 @@
+<h2>단계 전환 애니메이션 — 안무 고르기</h2>
+<p class="subtitle">한 단계가 끝나 접히고 다음 단계가 열리는 순간. 좌 = 깔끔한 동시 전환, 우 = 순차 안무(체크 그려짐 &rarr; 칩 pop &rarr; 레일 채워짐 &rarr; 다음 열림). 6초 루프.</p>
+
+<style>
+  .tw { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  .tcol { font-family:-apple-system,"Pretendard",sans-serif; }
+  .tcap { font-size:11px; font-weight:700; color:#64748B; margin-bottom:9px; text-align:center; }
+  .tbox { background:#F8FAFC; border-radius:11px; padding:16px 16px 6px; }
+
+  .stp { display:flex; gap:11px; }
+  .rl { display:flex; flex-direction:column; align-items:center; padding-top:1px; }
+  .dt { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .dt svg { width:11px; height:11px; }
+  .dt-done { background:#ECFDF3; }
+  .dt-now  { background:#0369A1; }
+  .dt-now .core { width:7px; height:7px; border-radius:50%; background:#fff; }
+  .dt-wait { background:#F1F5F9; }
+  .dt-wait .core { width:5px; height:5px; border-radius:50%; background:#CBD5E1; }
+  .line { width:1.5px; flex:1; background:#E2E8F0; margin:3px 0; min-height:13px; position:relative; overflow:hidden; }
+  .line .grn { position:absolute; left:0; right:0; top:0; height:0; background:#16A34A; }
+
+  .bd { flex:1; padding-bottom:11px; }
+  .tp { display:flex; align-items:center; gap:9px; min-height:18px; }
+  .nm { font-size:13px; font-weight:600; }
+  .nm.now { color:#0369A1; } .nm.wait { color:#CBD5E1; font-weight:500; }
+  .chip { font-size:10.5px; color:#475569; background:#EEF2F6; border-radius:5px; padding:2px 8px; }
+  .det { margin-top:9px; background:#fff; border:1px solid #E2E8F0; border-radius:9px; padding:11px 12px; overflow:hidden; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  .det-l { font-size:11px; color:#475569; line-height:1.6; }
+  .det-l.mut { color:#94A3B8; }
+
+  /* ===== COLUMN A: 동시 전환 ===== */
+  .colA .s2-det { animation:aCollapse 6s ease-in-out infinite; }
+  .colA .s2-chip { animation:aFade 6s ease-in-out infinite; }
+  .colA .s2-dotwrap > .dt-now { animation:aOut 6s ease-in-out infinite; }
+  .colA .s2-dotwrap > .dt-done { animation:aIn 6s ease-in-out infinite; }
+  .colA .s2-line .grn { animation:aLine 6s ease-in-out infinite; }
+  .colA .s2-name { animation:aDim 6s step-end infinite; }
+  .colA .s3-dotwrap > .dt-wait { animation:aOut 6s ease-in-out infinite; }
+  .colA .s3-dotwrap > .dt-now { animation:aIn 6s ease-in-out infinite; }
+  .colA .s3-name { animation:aLit 6s step-end infinite; }
+  .colA .s3-det { animation:aExpand 6s ease-in-out infinite; }
+
+  @keyframes aCollapse { 0%,38%{max-height:90px;opacity:1} 46%,100%{max-height:0;opacity:0;margin-top:0;padding-top:0;padding-bottom:0;border-width:0} }
+  @keyframes aExpand { 0%,38%{max-height:0;opacity:0} 46%,100%{max-height:90px;opacity:1} }
+  @keyframes aFade { 0%,40%{opacity:0} 48%,100%{opacity:1} }
+  @keyframes aOut { 0%,40%{opacity:1} 44%,100%{opacity:0} }
+  @keyframes aIn { 0%,40%{opacity:0} 44%,100%{opacity:1} }
+  @keyframes aLine { 0%,40%{height:0} 48%,100%{height:100%} }
+  @keyframes aDim { 0%{color:#0369A1} 42%{color:#0F172A} }
+  @keyframes aLit { 0%{color:#CBD5E1} 42%{color:#0369A1} }
+
+  /* ===== COLUMN B: 순차 안무 ===== */
+  .colB .s2-det { animation:bCollapse 6s ease-in-out infinite; }
+  .colB .s2-dotwrap > .dt-now { animation:bOut 6s ease-in-out infinite; }
+  .colB .s2-dotwrap > .dt-done { animation:bIn 6s ease-in-out infinite; }
+  .colB .s2-check { stroke-dasharray:14; stroke-dashoffset:14; animation:bDraw 6s ease-in-out infinite; }
+  .colB .s2-chip { animation:bPop 6s ease-in-out infinite; }
+  .colB .s2-name { animation:bDim 6s step-end infinite; }
+  .colB .s2-line .grn { animation:bLine 6s ease-in-out infinite; }
+  .colB .s3-dotwrap > .dt-wait { animation:bOut2 6s ease-in-out infinite; }
+  .colB .s3-dotwrap > .dt-now { animation:bIn2 6s ease-in-out infinite; }
+  .colB .s3-dotwrap > .dt-now { /* pulse after lit */ }
+  .colB .s3-name { animation:bLit 6s step-end infinite; }
+  .colB .s3-det { animation:bExpand 6s ease-in-out infinite; }
+
+  /* B beats:  collapse 38-44 | check 44-52 | chip 50-56 | line 54-62 | next dot 60-66 | next expand 64-74 */
+  @keyframes bCollapse { 0%,38%{max-height:90px;opacity:1} 44%,100%{max-height:0;opacity:0;margin-top:0;padding-top:0;padding-bottom:0;border-width:0} }
+  @keyframes bOut  { 0%,43%{opacity:1} 46%,100%{opacity:0} }
+  @keyframes bIn   { 0%,43%{opacity:0} 46%,100%{opacity:1} }
+  @keyframes bDraw { 0%,45%{stroke-dashoffset:14} 53%,100%{stroke-dashoffset:0} }
+  @keyframes bPop  { 0%,50%{opacity:0;transform:scale(.5)} 55%{opacity:1;transform:scale(1.25)} 59%,100%{opacity:1;transform:scale(1)} }
+  @keyframes bDim  { 0%{color:#0369A1} 45%{color:#0F172A} }
+  @keyframes bLine { 0%,54%{height:0} 63%,100%{height:100%} }
+  @keyframes bOut2 { 0%,60%{opacity:1} 64%,100%{opacity:0} }
+  @keyframes bIn2  { 0%,60%{opacity:0} 64%{opacity:1;transform:scale(.7)} 70%{transform:scale(1.15)} 74%,100%{transform:scale(1)} }
+  @keyframes bLit  { 0%{color:#CBD5E1} 63%{color:#0369A1} }
+  @keyframes bExpand { 0%,65%{max-height:0;opacity:0} 75%,100%{max-height:90px;opacity:1} }
+</style>
+
+<div class="tw">
+
+  <!-- COLUMN A -->
+  <div class="tcol">
+    <div class="tcap">A · 동시 전환 (깔끔)</div>
+    <div class="tbox colA">
+      <div class="stp">
+        <div class="rl"><span class="dt dt-done"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="line" style="background:#16A34A"></span></div>
+        <div class="bd"><div class="tp"><span class="nm">문서 읽기</span><span class="chip">3페이지 · 표 2개</span></div></div>
+      </div>
+      <div class="stp">
+        <div class="rl">
+          <span class="dt s2-dotwrap" style="position:relative">
+            <span class="dt dt-now" style="position:absolute;inset:0"><span class="core"></span></span>
+            <span class="dt dt-done" style="position:absolute;inset:0;opacity:0"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+          <span class="line s2-line"><span class="grn"></span></span>
+        </div>
+        <div class="bd">
+          <div class="tp"><span class="nm now s2-name">항목 추출 · 개인정보 보호</span><span class="chip s2-chip" style="opacity:0">핵심 항목 6개 · 개인정보 5건</span></div>
+          <div class="det s2-det"><div class="det-l">계약 핵심 항목을 정형 데이터로 추출 중...<br>개인정보 5건 마스킹 처리.</div></div>
+        </div>
+      </div>
+      <div class="stp">
+        <div class="rl">
+          <span class="dt s3-dotwrap" style="position:relative">
+            <span class="dt dt-wait" style="position:absolute;inset:0"><span class="core"></span></span>
+            <span class="dt dt-now" style="position:absolute;inset:0;opacity:0"><span class="core"></span></span>
+          </span>
+        </div>
+        <div class="bd">
+          <div class="tp"><span class="nm wait s3-name">조항 분류</span></div>
+          <div class="det s3-det" style="max-height:0;opacity:0"><div class="det-l mut">각 조항을 근로기준법 쟁점별로 분류 중...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLUMN B -->
+  <div class="tcol">
+    <div class="tcap">B · 순차 안무 (베이턴 전달)</div>
+    <div class="tbox colB">
+      <div class="stp">
+        <div class="rl"><span class="dt dt-done"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="line" style="background:#16A34A"></span></div>
+        <div class="bd"><div class="tp"><span class="nm">문서 읽기</span><span class="chip">3페이지 · 표 2개</span></div></div>
+      </div>
+      <div class="stp">
+        <div class="rl">
+          <span class="dt s2-dotwrap" style="position:relative">
+            <span class="dt dt-now" style="position:absolute;inset:0"><span class="core"></span></span>
+            <span class="dt dt-done" style="position:absolute;inset:0;opacity:0"><svg viewBox="0 0 12 12"><path class="s2-check" d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+          <span class="line s2-line"><span class="grn"></span></span>
+        </div>
+        <div class="bd">
+          <div class="tp"><span class="nm now s2-name">항목 추출 · 개인정보 보호</span><span class="chip s2-chip" style="opacity:0">핵심 항목 6개 · 개인정보 5건</span></div>
+          <div class="det s2-det"><div class="det-l">계약 핵심 항목을 정형 데이터로 추출 중...<br>개인정보 5건 마스킹 처리.</div></div>
+        </div>
+      </div>
+      <div class="stp">
+        <div class="rl">
+          <span class="dt s3-dotwrap" style="position:relative">
+            <span class="dt dt-wait" style="position:absolute;inset:0"><span class="core"></span></span>
+            <span class="dt dt-now" style="position:absolute;inset:0;opacity:0"><span class="core"></span></span>
+          </span>
+        </div>
+        <div class="bd">
+          <div class="tp"><span class="nm wait s3-name">조항 분류</span></div>
+          <div class="det s3-det" style="max-height:0;opacity:0"><div class="det-l mut">각 조항을 근로기준법 쟁점별로 분류 중...</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="options" style="margin-top:18px">
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content"><h3>순차 안무 (권장)</h3><p>체크 그려짐 &rarr; 칩 pop &rarr; 레일 초록 채워짐 &rarr; 다음 도트 켜짐 &rarr; 다음 카드 열림. "더 세게" 방향과 일관. 베이턴 넘어가는 게 느껴짐.</p></div>
+  </div>
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content"><h3>동시 전환 (깔끔)</h3><p>접힘·펼침·도트·칩이 한 번에. 빠르고 군더더기 없음.</p></div>
+  </div>
+  <div class="option" data-choice="tune" onclick="toggleSelect(this)">
+    <div class="letter">~</div>
+    <div class="content"><h3>속도/순서 조정</h3><p>B 기반에 더 빠르게/느리게, 베이턴 순서 바꾸기 등. 터미널에.</p></div>
+  </div>
+</div>

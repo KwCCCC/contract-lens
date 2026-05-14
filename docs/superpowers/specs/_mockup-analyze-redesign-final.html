@@ -1,0 +1,178 @@
+<h2>최종 목업 — 분석 진행 화면 전체</h2>
+<p class="subtitle">6단계 세로 스텝 리스트 · 완료 4개 접힘(요약 칩) · "대조 분석" 진행 중(B 패턴 3섹션) · "더 세게" 애니메이션 라이브. 8초 루프.</p>
+
+<style>
+  .pg { font-family:-apple-system,"Pretendard",sans-serif; background:#F8FAFC; border-radius:14px; padding:26px 30px; color:#0F172A; }
+
+  .pg-head { display:flex; justify-content:space-between; align-items:flex-end; padding-bottom:18px; border-bottom:1px solid #E2E8F0; margin-bottom:20px; }
+  .pg-eyebrow { font-size:11px; letter-spacing:.07em; text-transform:uppercase; color:#64748B; display:flex; align-items:center; gap:7px; margin-bottom:6px; }
+  .blip { width:6px; height:6px; border-radius:50%; background:#0369A1; animation:blip 1.8s ease-in-out infinite; }
+  .pg-file { font-size:21px; font-weight:700; letter-spacing:-0.025em; }
+  .pg-cancel { font-size:12px; color:#64748B; border:1px solid #E2E8F0; background:#fff; border-radius:8px; padding:8px 14px; cursor:pointer; }
+
+  .step { display:flex; gap:13px; }
+  .rail { display:flex; flex-direction:column; align-items:center; padding-top:1px; }
+  .dot { width:21px; height:21px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; position:relative; }
+  .dot-done { background:#16A34A; color:#fff; }
+  .dot-now  { background:#0369A1; color:#fff; }
+  .dot-now::after { content:""; position:absolute; inset:-4px; border-radius:50%; border:2px solid #0369A1; animation:pulse 1.5s ease-out infinite; }
+  .dot-wait { background:#fff; border:1.5px solid #E2E8F0; color:#CBD5E1; }
+  .ln { width:1.5px; flex:1; background:#E2E8F0; margin:3px 0; min-height:14px; }
+  .ln.done { background:#16A34A; }
+
+  .body { flex:1; padding-bottom:11px; }
+  .top { display:flex; align-items:center; gap:10px; min-height:21px; }
+  .nm { font-size:14.5px; font-weight:600; }
+  .nm.now { color:#0369A1; }
+  .nm.wait { color:#CBD5E1; font-weight:500; }
+  .chip { font-size:11px; color:#475569; background:#EEF2F6; border-radius:6px; padding:3px 9px; }
+  .spin { font-size:11px; color:#0369A1; font-weight:500; }
+
+  /* comparing detail card */
+  .card { margin-top:12px; background:#fff; border:1px solid #E2E8F0; border-radius:12px; padding:17px; box-shadow:0 1px 3px rgba(15,23,42,.05); animation:breathe 3.4s ease-in-out infinite; }
+  .card-h { display:flex; justify-content:space-between; align-items:baseline; }
+  .card-t { font-size:13px; font-weight:700; }
+  .card-prog { font-size:11.5px; color:#0369A1; font-weight:700; }
+  .count { display:inline-block; animation:countpop 8s ease-in-out infinite; }
+  .bar { height:4px; background:#F1F5F9; border-radius:3px; margin:10px 0 4px; overflow:hidden; position:relative; }
+  .bar > i { display:block; height:100%; background:#0369A1; border-radius:3px; animation:fill 8s ease-in-out infinite; }
+  .bar::after { content:""; position:absolute; top:0; height:100%; width:38%; left:-38%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent); animation:sheen 1.7s linear infinite; }
+
+  .sec { font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:#94A3B8; margin:14px 0 6px; }
+  .done-row { display:flex; justify-content:space-between; align-items:center; font-size:11.5px; padding:6px 2px; color:#475569; border-bottom:1px solid #F1F5F9; }
+  .vd { font-size:9.5px; font-weight:700; border-radius:5px; padding:2px 8px; }
+  .vd-ok { color:#16A34A; background:#F0FDF4; border:1px solid #BBF7D0; }
+  .vd-rw { color:#D97706; background:#FFFBEB; border:1px solid #FDE68A; }
+  .vd-pop { animation:badgepop 8s ease-out infinite; }
+
+  .live { border:1px solid #E2E8F0; border-radius:9px; padding:11px 12px; margin-bottom:8px; background:#FCFCFD; }
+  .live-t { font-size:12px; font-weight:700; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; }
+  .live-badge { font-size:9px; color:#0369A1; background:#EFF6FF; border:1px solid #DBEAFE; border-radius:5px; padding:2px 7px; font-weight:600; }
+  .tr { display:flex; gap:8px; padding:3.5px 0; align-items:flex-start; }
+  .tic { width:15px; height:15px; border-radius:50%; flex-shrink:0; font-size:7.5px; display:flex; align-items:center; justify-content:center; margin-top:1px; position:relative; }
+  .tic-done { background:#DCFCE7; color:#16A34A; }
+  .tic-now { background:#DBEAFE; color:#0369A1; }
+  .tic-now::after { content:""; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid #0369A1; animation:pulse 1.4s ease-out infinite; }
+  .tic-wait { background:#F1F5F9; color:#CBD5E1; }
+  .tnm { font-size:11px; font-weight:600; }
+  .tnm.wait { color:#CBD5E1; }
+  .tbd { font-size:11px; color:#475569; line-height:1.5; }
+  .tbd.run { background:linear-gradient(90deg,#475569 25%,#0369A1 50%,#475569 75%); background-size:200% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; animation:shim 1.6s linear infinite; }
+  .tts { font-size:9px; color:#94A3B8; margin-left:5px; }
+  .wait-line { font-size:11.5px; color:#94A3B8; padding:7px 2px; }
+
+  /* staggered reveal for live clause cards */
+  .live { animation:rise 8s ease-out infinite; }
+  .live.c2 { animation-delay:.13s; }
+  .live.c3 { animation-delay:.26s; }
+  /* one agent completing */
+  .live.c1 .tr3 .tic { animation:checkpop 8s ease-out infinite; }
+  .live.c1 .tr3 .tbd, .live.c1 .tr3 .tnm { animation:rowflash 8s ease-out infinite; }
+
+  @keyframes blip { 0%,100%{opacity:1} 50%{opacity:.35} }
+  @keyframes pulse { 0%{opacity:.5;transform:scale(.85)} 100%{opacity:0;transform:scale(1.75)} }
+  @keyframes breathe { 0%,100%{box-shadow:0 1px 3px rgba(15,23,42,.05)} 50%{box-shadow:0 0 0 3px rgba(3,105,161,.07),0 3px 14px rgba(3,105,161,.10)} }
+  @keyframes fill { 0%{width:48%} 100%{width:75%} }
+  @keyframes sheen { 0%{left:-38%} 100%{left:100%} }
+  @keyframes countpop { 0%,55%{transform:scale(1)} 62%{transform:scale(1.4);color:#16A34A} 70%,100%{transform:scale(1)} }
+  @keyframes rise { 0%,2%{opacity:0;transform:translateY(6px)} 11%,100%{opacity:1;transform:translateY(0)} }
+  @keyframes shim { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+  @keyframes checkpop { 0%,42%{transform:scale(0);background:#DBEAFE} 50%{transform:scale(1.45)} 58%,100%{transform:scale(1);background:#DCFCE7} }
+  @keyframes rowflash { 0%,44%{background:transparent} 52%{background:#FEFCE8} 72%,100%{background:transparent} }
+  @keyframes badgepop { 0%,60%{opacity:0;transform:scale(.5)} 68%{opacity:1;transform:scale(1.3)} 76%,100%{opacity:1;transform:scale(1)} }
+</style>
+
+<div class="mockup">
+  <div class="mockup-header">분석 진행 화면 · streaming 상태 · 대조 분석 단계</div>
+  <div class="mockup-body" style="background:#F8FAFC;padding:0">
+    <div class="pg">
+
+      <div class="pg-head">
+        <div>
+          <div class="pg-eyebrow"><span class="blip"></span> AI 검토팀 검토 중</div>
+          <div class="pg-file">표준근로계약서_2024.pdf</div>
+        </div>
+        <div class="pg-cancel">분석 취소</div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot dot-done">v</div><div class="ln done"></div></div>
+        <div class="body"><div class="top"><span class="nm">문서 읽기</span><span class="chip">3페이지 · 표 2개 · 도장 1개</span></div></div>
+      </div>
+      <div class="step">
+        <div class="rail"><div class="dot dot-done">v</div><div class="ln done"></div></div>
+        <div class="body"><div class="top"><span class="nm">항목 추출 · 개인정보 보호</span><span class="chip">핵심 항목 6개 · 개인정보 5건 보호</span></div></div>
+      </div>
+      <div class="step">
+        <div class="rail"><div class="dot dot-done">v</div><div class="ln done"></div></div>
+        <div class="body"><div class="top"><span class="nm">조항 분류</span><span class="chip">12개 조항 분류</span></div></div>
+      </div>
+      <div class="step">
+        <div class="rail"><div class="dot dot-done">v</div><div class="ln done"></div></div>
+        <div class="body"><div class="top"><span class="nm">근거 검색</span><span class="chip">조항별 근거 매칭 완료</span></div></div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot dot-now">&#9679;</div><div class="ln"></div></div>
+        <div class="body">
+          <div class="top"><span class="nm now">대조 분석</span><span class="spin">검토 중...</span></div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">표준계약서·판례 대조</span><span class="card-prog"><span class="count">7</span> / 12 조항 · 동시 3</span></div>
+            <div class="bar"><i></i></div>
+
+            <div class="sec">완료</div>
+            <div class="done-row"><span>제5조 — 근로시간</span><span class="vd vd-ok">통과</span></div>
+            <div class="done-row"><span>제6조 — 임금</span><span class="vd vd-ok">통과</span></div>
+            <div class="done-row"><span>제7조 — 휴게시간</span><span class="vd vd-rw vd-pop">재작성 1회 &rarr; 통과</span></div>
+
+            <div class="sec">검토 중 · 3</div>
+
+            <div class="live c1">
+              <div class="live-t"><span>제8조 — 위약금 예정 조항</span><span class="live-badge">검토 중</span></div>
+              <div class="tr tr1"><div class="tic tic-done">v</div><div><span class="tnm">기준 검토</span><span class="tts">+1.2s</span><div class="tbd">표준근로계약서에는 위약금 예정 조항이 없습니다.</div></div></div>
+              <div class="tr tr2"><div class="tic tic-done">v</div><div><span class="tnm">사례 검토</span><span class="tts">+1.9s</span><div class="tbd">근로기준법 20조 위반으로 본 판례 다수.</div></div></div>
+              <div class="tr tr3"><div class="tic tic-done">v</div><div><span class="tnm">종합 검토</span><span class="tts">+2.4s</span><div class="tbd">표준·판례 모두와 상이 — 확인 필요로 분류.</div></div></div>
+              <div class="tr tr4"><div class="tic tic-now">&#9679;</div><div><span class="tnm">표현 점검</span><div class="tbd run">법률 단정 표현 검사 중...</div></div></div>
+            </div>
+
+            <div class="live c2">
+              <div class="live-t"><span>제9조 — 수습기간</span><span class="live-badge">검토 중</span></div>
+              <div class="tr"><div class="tic tic-done">v</div><div><span class="tnm">기준 검토</span><span class="tts">+1.4s</span><div class="tbd">표준계약서는 수습 3개월·급여 90% 이상 권고.</div></div></div>
+              <div class="tr"><div class="tic tic-now">&#9679;</div><div><span class="tnm">사례 검토</span><div class="tbd run">관련 판례 2건 검토 중...</div></div></div>
+              <div class="tr"><div class="tic tic-wait">&#9675;</div><div><span class="tnm wait">종합 검토</span></div></div>
+              <div class="tr"><div class="tic tic-wait">&#9675;</div><div><span class="tnm wait">표현 점검</span></div></div>
+            </div>
+
+            <div class="live c3">
+              <div class="live-t"><span>제10조 — 계약 갱신</span><span class="live-badge">검토 중</span></div>
+              <div class="tr"><div class="tic tic-now">&#9679;</div><div><span class="tnm">기준 검토</span><div class="tbd run">표준계약서 갱신 조항과 대조 중...</div></div></div>
+              <div class="tr"><div class="tic tic-now">&#9679;</div><div><span class="tnm">사례 검토</span><div class="tbd run">업종 통계 조회 중...</div></div></div>
+              <div class="tr"><div class="tic tic-wait">&#9675;</div><div><span class="tnm wait">종합 검토</span></div></div>
+              <div class="tr"><div class="tic tic-wait">&#9675;</div><div><span class="tnm wait">표현 점검</span></div></div>
+            </div>
+
+            <div class="sec">대기</div>
+            <div class="wait-line">제11조, 제12조 — 2개 조항 대기 중</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="rail"><div class="dot dot-wait">&#9675;</div></div>
+        <div class="body"><div class="top"><span class="nm wait">리포트 작성</span></div></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="options" style="margin-top:18px">
+  <div class="option" data-choice="ok" onclick="toggleSelect(this)">
+    <div class="letter">O</div>
+    <div class="content"><h3>이대로 스펙 작성</h3><p>설계 확정. docs/superpowers/specs/ 에 스펙 문서 작성 후 리뷰 요청.</p></div>
+  </div>
+  <div class="option" data-choice="tweak" onclick="toggleSelect(this)">
+    <div class="letter">~</div>
+    <div class="content"><h3>고칠 게 있음</h3><p>터미널에 적어주세요.</p></div>
+  </div>
+</div>

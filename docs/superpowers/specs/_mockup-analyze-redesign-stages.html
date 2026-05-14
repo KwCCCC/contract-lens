@@ -1,0 +1,199 @@
+<h2>나머지 단계 콘텐츠 + 도트 다시</h2>
+<p class="subtitle">데이터 없는 4개 단계의 펼침 콘텐츠(A+B). 그리고 촌스러웠던 done 도트 — 채도 높은 초록 + 글자 "v" 를 버리고 2가지 새 안. 먼저 도트부터 골라주세요.</p>
+
+<style>
+  .ms { font-family:-apple-system,"Pretendard",sans-serif; color:#0F172A; }
+
+  /* ---- dot styles ---- */
+  .dotcmp { display:flex; gap:28px; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:16px 20px; margin-bottom:8px; }
+  .dotset { display:flex; align-items:center; gap:14px; }
+  .dotset-lbl { font-size:11px; font-weight:700; color:#64748B; }
+  .d { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .d svg { width:11px; height:11px; }
+  /* style 1: refined ring */
+  .s1-done { background:#fff; border:1.5px solid #16A34A; }
+  .s1-now  { background:#0369A1; }
+  .s1-now-w { width:7px; height:7px; border-radius:50%; background:#fff; }
+  .s1-wait { background:#fff; border:1.5px solid #E2E8F0; }
+  /* style 2: solid muted */
+  .s2-done { background:#ECFDF3; }
+  .s2-now  { background:#0369A1; }
+  .s2-wait { background:#F1F5F9; }
+  .s2-wait-d { width:5px; height:5px; border-radius:50%; background:#CBD5E1; }
+
+  /* ---- stage cards ---- */
+  .stage { background:#F8FAFC; border-radius:12px; padding:16px 18px; margin-top:10px; }
+  .stage-rail { display:flex; gap:11px; }
+  .st-nm { font-size:14px; font-weight:600; color:#0369A1; }
+  .st-spin { font-size:11px; color:#0369A1; margin-left:8px; }
+  .det { margin-top:10px; background:#fff; border:1px solid #E2E8F0; border-radius:11px; padding:15px; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  .det-h { font-size:12.5px; font-weight:700; }
+  .det-tech { font-size:9.5px; color:#94A3B8; font-weight:500; margin-left:6px; }
+  .det-sub { font-size:11px; color:#64748B; margin:3px 0 12px; }
+
+  /* page thumbnails */
+  .pages { display:flex; gap:9px; margin-bottom:12px; }
+  .page { width:62px; height:80px; background:#fff; border:1px solid #E2E8F0; border-radius:5px; padding:7px 6px; display:flex; flex-direction:column; gap:3.5px; }
+  .page.run { border-color:#0369A1; box-shadow:0 0 0 2px rgba(3,105,161,.08); }
+  .pl { height:3px; background:#EEF2F6; border-radius:2px; }
+  .pl.tbl { background:#DBEAFE; height:9px; }
+  /* subtrail */
+  .subtrail { list-style:none; padding:0; margin:0; }
+  .subtrail li { display:flex; align-items:center; gap:8px; padding:4px 0; font-size:11.5px; }
+  .stick { width:14px; height:14px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+  .stick.done { background:#ECFDF3; } .stick.done svg { width:8px; height:8px; }
+  .stick.run { background:#DBEAFE; position:relative; }
+  .stick.run::after { content:""; position:absolute; inset:-3px; border-radius:50%; border:1.5px solid #0369A1; animation:pulse 1.5s ease-out infinite; }
+  .stick.run i { width:4px; height:4px; border-radius:50%; background:#0369A1; }
+  .sub-l { flex:1; color:#334155; }
+  .sub-m { font-size:11px; color:#64748B; } .sub-m b { color:#0F172A; }
+
+  /* field grid */
+  .fields { display:grid; grid-template-columns:1fr 1fr 1fr; gap:7px; margin-bottom:11px; }
+  .field { background:#F8FAFC; border:1px solid #EEF2F6; border-radius:7px; padding:7px 9px; }
+  .field.pend { border-style:dashed; }
+  .fk { font-size:9.5px; color:#94A3B8; margin-bottom:2px; }
+  .fv { font-size:11.5px; font-weight:600; }
+  .fv .msk { background:#FEE2E2; color:#B91C1C; border-radius:3px; padding:0 5px; letter-spacing:1.5px; font-size:10px; }
+  .fv.pend { color:#CBD5E1; font-weight:500; }
+  .pii { background:#FFFBEB; border:1px solid #FDE68A; border-radius:8px; padding:10px 12px; }
+  .pii-h { font-size:11.5px; font-weight:600; color:#92400E; margin-bottom:3px; }
+  .pii-t { font-size:10.5px; color:#A16207; line-height:1.55; margin-bottom:7px; }
+  .pii-chips { display:flex; gap:5px; flex-wrap:wrap; }
+  .pii-chip { font-size:9.5px; background:#fff; border:1px solid #FDE68A; color:#92400E; border-radius:5px; padding:2.5px 7px; }
+
+  /* clause classify */
+  .clz { display:flex; flex-direction:column; gap:5px; }
+  .clz-row { display:flex; align-items:center; gap:8px; font-size:11.5px; }
+  .clz-no { width:42px; color:#64748B; flex-shrink:0; }
+  .clz-tag { font-size:10px; border-radius:5px; padding:2px 8px; background:#EEF2F6; color:#475569; }
+  .clz-tag.run { background:#DBEAFE; color:#0369A1; }
+  .clz-tag.pend { background:#F8FAFC; color:#CBD5E1; border:1px dashed #E2E8F0; }
+
+  @keyframes pulse { 0%{opacity:.5;transform:scale(.85)} 100%{opacity:0;transform:scale(1.7)} }
+</style>
+
+<div class="ms">
+
+  <div class="options" style="margin-bottom:14px">
+    <div class="option" data-choice="dot1" onclick="toggleSelect(this)">
+      <div class="letter">1</div>
+      <div class="content">
+        <h3>도트안 1 — 가는 링 + 얇은 체크</h3>
+        <div class="dotset" style="margin-top:7px">
+          <span class="d s1-done"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="d s1-now"><span class="s1-now-w"></span></span>
+          <span class="d s1-wait"></span>
+          <span class="dotset-lbl">완료 / 진행 / 대기 &mdash; 흰 배경, 절제됨</span>
+        </div>
+      </div>
+    </div>
+    <div class="option" data-choice="dot2" onclick="toggleSelect(this)">
+      <div class="letter">2</div>
+      <div class="content">
+        <h3>도트안 2 — 소프트 틴트 채움</h3>
+        <div class="dotset" style="margin-top:7px">
+          <span class="d s2-done"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="d s2-now"><span class="s1-now-w"></span></span>
+          <span class="d s2-wait"><span class="s2-wait-d"></span></span>
+          <span class="dotset-lbl">완료 / 진행 / 대기 &mdash; 연한 채움, 부드러움</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <p class="subtitle" style="margin:0 0 4px">아래 단계 카드들엔 도트안 1을 적용해 뒀습니다. 둘 다 글자 "v" 대신 얇은 SVG 체크, 채도 낮춤.</p>
+
+  <!-- 문서 읽기 -->
+  <div class="stage">
+    <div class="stage-rail">
+      <span class="d s1-now" style="margin-top:1px"><span class="s1-now-w"></span></span>
+      <div style="flex:1">
+        <span class="st-nm">문서 읽기</span><span class="st-spin">인식 중...</span>
+        <div class="det">
+          <div><span class="det-h">계약서의 페이지·표·조항 구조 인식</span><span class="det-tech">Upstage Document Parse</span></div>
+          <div class="det-sub">페이지 레이아웃과 표·도장을 보존하며 문서를 읽는 중입니다.</div>
+          <div class="pages">
+            <div class="page"><div class="pl" style="width:88%"></div><div class="pl tbl"></div><div class="pl" style="width:66%"></div><div class="pl" style="width:80%"></div></div>
+            <div class="page"><div class="pl" style="width:75%"></div><div class="pl" style="width:92%"></div><div class="pl tbl" style="width:70%"></div><div class="pl" style="width:60%"></div></div>
+            <div class="page run"><div class="pl" style="width:70%"></div><div class="pl" style="width:48%"></div></div>
+          </div>
+          <ul class="subtrail">
+            <li><span class="stick done"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sub-l">페이지 레이아웃 인식</span><span class="sub-m"><b>3</b> / 3</span></li>
+            <li><span class="stick done"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sub-l">표·도장 구조 추출</span><span class="sub-m">표 <b>2</b>개 · 도장 <b>1</b>개</span></li>
+            <li><span class="stick run"><i></i></span><span class="sub-l">조항 경계 분할 중</span><span class="sub-m"><b>12</b>개 발견</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 항목 추출 -->
+  <div class="stage">
+    <div class="stage-rail">
+      <span class="d s1-now" style="margin-top:1px"><span class="s1-now-w"></span></span>
+      <div style="flex:1">
+        <span class="st-nm">항목 추출 · 개인정보 보호</span><span class="st-spin">추출 중...</span>
+        <div class="det">
+          <div><span class="det-h">계약 핵심 항목을 정형 데이터로</span><span class="det-tech">Upstage Information Extract</span></div>
+          <div class="det-sub">핵심 항목을 뽑고, 개인정보는 Upstage AI 에 보내기 전 가립니다.</div>
+          <div class="fields">
+            <div class="field"><div class="fk">계약 종류</div><div class="fv">표준근로계약</div></div>
+            <div class="field"><div class="fk">근무 시작일</div><div class="fv">2024-03-01</div></div>
+            <div class="field"><div class="fk">월 급여</div><div class="fv">2,400,000원</div></div>
+            <div class="field"><div class="fk">사용자</div><div class="fv"><span class="msk">&#9608;&#9608;&#9608;</span></div></div>
+            <div class="field"><div class="fk">근로자</div><div class="fv"><span class="msk">&#9608;&#9608;&#9608;</span></div></div>
+            <div class="field pend"><div class="fk">근무 장소</div><div class="fv pend">추출 중</div></div>
+          </div>
+          <div class="pii">
+            <div class="pii-h">개인정보 5건을 가린 뒤 분석을 진행합니다</div>
+            <div class="pii-t">이름·주소·연락처는 분석 파이프라인과 Upstage AI 에 전달되기 전 마스킹되고, 리포트를 만들 때 원래 값으로 복원됩니다.</div>
+            <div class="pii-chips"><span class="pii-chip">이름 2</span><span class="pii-chip">주소 1</span><span class="pii-chip">연락처 2</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 조항 분류 -->
+  <div class="stage">
+    <div class="stage-rail">
+      <span class="d s1-now" style="margin-top:1px"><span class="s1-now-w"></span></span>
+      <div style="flex:1">
+        <span class="st-nm">조항 분류</span><span class="st-spin">분류 중...</span>
+        <div class="det">
+          <div><span class="det-h">각 조항을 근로기준법 쟁점별로 분류</span><span class="det-tech">Solar Pro 3</span></div>
+          <div class="det-sub">조항마다 어떤 법적 쟁점에 해당하는지 매칭해 검토 대상을 정합니다.</div>
+          <div class="clz">
+            <div class="clz-row"><span class="clz-no">제5조</span><span class="clz-tag">근로시간·휴게</span></div>
+            <div class="clz-row"><span class="clz-no">제6조</span><span class="clz-tag">임금</span></div>
+            <div class="clz-row"><span class="clz-no">제8조</span><span class="clz-tag">위약금 예정</span></div>
+            <div class="clz-row"><span class="clz-no">제9조</span><span class="clz-tag run">수습기간 · 분류 중...</span></div>
+            <div class="clz-row"><span class="clz-no">제10조</span><span class="clz-tag pend">대기</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 리포트 작성 -->
+  <div class="stage">
+    <div class="stage-rail">
+      <span class="d s1-now" style="margin-top:1px"><span class="s1-now-w"></span></span>
+      <div style="flex:1">
+        <span class="st-nm">리포트 작성</span><span class="st-spin">정리 중...</span>
+        <div class="det">
+          <div><span class="det-h">검토 결과를 비교 리포트로</span><span class="det-tech">Solar Pro 3</span></div>
+          <div class="det-sub">12개 조항의 검토 결과를 위험도순으로 묶고 한국어 해설을 답니다.</div>
+          <ul class="subtrail">
+            <li><span class="stick done"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sub-l">위험도별 조항 정렬</span><span class="sub-m">확인 필요 <b>2</b></span></li>
+            <li><span class="stick done"><svg viewBox="0 0 12 12"><path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="#16A34A" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sub-l">표준·판례·통계 비교 구성</span><span class="sub-m"></span></li>
+            <li><span class="stick run"><i></i></span><span class="sub-l">한국어 해설 생성 중</span><span class="sub-m"><b>9</b> / 12</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<p class="subtitle" style="margin-top:14px">근거 검색은 출처 칩 + 실데이터 N/12 진행으로 이미 보셨고, 여긴 생략. 도트안(1/2) 클릭해 골라주시고, 단계 콘텐츠에서 고칠 것 있으면 터미널에.</p>

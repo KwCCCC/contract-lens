@@ -1,0 +1,90 @@
+<h2>대조 분석 — 병렬 3개 반영한 B</h2>
+<p class="subtitle">백엔드가 동시 3개 조항을 검토(<code>multi_agent_cell_inflight = 3</code>). "활성 조항 1개 펼침" 대신 <strong>검토 중인 조항(최대 3개)을 동시에 펼침</strong>. 완료는 위에 판정 배지로 접히고, 대기는 아래 카운트로. cap이 3이라 펼침 블록은 최대 3개로 유한.</p>
+
+<style>
+  .cd { font-family:-apple-system,sans-serif; background:#fff; border:1px solid #E2E8F0; border-radius:10px; padding:15px; color:#0F172A; box-shadow:0 1px 3px rgba(15,23,42,.05); }
+  .cd-h { display:flex; justify-content:space-between; align-items:baseline; }
+  .cd-t { font-size:13px; font-weight:700; }
+  .cd-prog { font-size:11px; color:#0369A1; font-weight:600; }
+  .cd-bar { height:3px; background:#F1F5F9; border-radius:2px; margin:9px 0 12px; overflow:hidden; }
+  .cd-bar > i { display:block; height:100%; background:#0369A1; }
+  .cd-section { font-size:10px; letter-spacing:.05em; text-transform:uppercase; color:#94A3B8; margin:10px 0 5px; }
+
+  .clause-done { display:flex; justify-content:space-between; font-size:11px; padding:5px 2px; color:#64748B; border-bottom:1px solid #F1F5F9; }
+  .verdict-ok { color:#16A34A; font-weight:600; }
+  .verdict-rw { color:#D97706; font-weight:600; }
+
+  .clause-live { border:1px solid #E2E8F0; border-radius:8px; padding:10px 11px; margin-bottom:7px; background:#FCFCFD; }
+  .clause-live-t { font-size:12px; font-weight:700; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; }
+  .live-badge { font-size:9px; color:#0369A1; background:#EFF6FF; border-radius:4px; padding:2px 6px; font-weight:600; }
+  .trace-row { display:flex; gap:7px; padding:3px 0; align-items:flex-start; }
+  .trace-ic { width:14px; height:14px; border-radius:50%; flex-shrink:0; font-size:7px; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .ti-done { background:#DCFCE7; color:#16A34A; }
+  .ti-now { background:#DBEAFE; color:#0369A1; }
+  .ti-wait { background:#F1F5F9; color:#CBD5E1; }
+  .trace-nm { font-size:10.5px; font-weight:600; }
+  .trace-nm.wait { color:#CBD5E1; }
+  .trace-body { font-size:10.5px; color:#475569; line-height:1.45; }
+  .trace-ts { font-size:8.5px; color:#94A3B8; margin-left:4px; }
+  .clause-wait { font-size:11px; color:#94A3B8; padding:6px 2px; }
+</style>
+
+<div class="mockup">
+  <div class="mockup-header">"대조 분석" 펼침 카드 · 7/12 완료, 3개 동시 검토 중</div>
+  <div class="mockup-body" style="background:#F8FAFC">
+    <div class="cd">
+      <div class="cd-h"><span class="cd-t">대조 분석</span><span class="cd-prog">7 / 12 조항 · 동시 3</span></div>
+      <div class="cd-bar"><i style="width:58%"></i></div>
+
+      <div class="cd-section">완료</div>
+      <div class="clause-done"><span>제6조 — 임금</span><span class="verdict-ok">통과</span></div>
+      <div class="clause-done"><span>제7조 — 휴게시간</span><span class="verdict-rw">재작성 1회 &rarr; 통과</span></div>
+
+      <div class="cd-section">검토 중 · 3</div>
+
+      <div class="clause-live">
+        <div class="clause-live-t"><span>제8조 — 위약금 예정 조항</span><span class="live-badge">검토 중</span></div>
+        <div class="trace-row"><div class="trace-ic ti-done">v</div><div><span class="trace-nm">기준 검토</span><span class="trace-ts">+1.2s</span><div class="trace-body">표준근로계약서에는 위약금 예정 조항이 없습니다.</div></div></div>
+        <div class="trace-row"><div class="trace-ic ti-done">v</div><div><span class="trace-nm">사례 검토</span><span class="trace-ts">+1.9s</span><div class="trace-body">근로기준법 20조 위반으로 본 판례 다수.</div></div></div>
+        <div class="trace-row"><div class="trace-ic ti-now">&#9679;</div><div><span class="trace-nm">종합 검토</span><div class="trace-body">표준·판례 모두와 상이 — 확인 필요로 정리 중...</div></div></div>
+        <div class="trace-row"><div class="trace-ic ti-wait">&#9675;</div><div><span class="trace-nm wait">표현 점검</span></div></div>
+      </div>
+
+      <div class="clause-live">
+        <div class="clause-live-t"><span>제9조 — 수습기간</span><span class="live-badge">검토 중</span></div>
+        <div class="trace-row"><div class="trace-ic ti-done">v</div><div><span class="trace-nm">기준 검토</span><span class="trace-ts">+1.4s</span><div class="trace-body">표준계약서는 수습 3개월·급여 90% 이상 권고.</div></div></div>
+        <div class="trace-row"><div class="trace-ic ti-now">&#9679;</div><div><span class="trace-nm">사례 검토</span><div class="trace-body">관련 판례 2건 검토 중...</div></div></div>
+        <div class="trace-row"><div class="trace-ic ti-wait">&#9675;</div><div><span class="trace-nm wait">종합 검토</span></div></div>
+        <div class="trace-row"><div class="trace-ic ti-wait">&#9675;</div><div><span class="trace-nm wait">표현 점검</span></div></div>
+      </div>
+
+      <div class="clause-live">
+        <div class="clause-live-t"><span>제10조 — 계약 갱신</span><span class="live-badge">검토 중</span></div>
+        <div class="trace-row"><div class="trace-ic ti-now">&#9679;</div><div><span class="trace-nm">기준 검토</span><div class="trace-body">표준계약서 갱신 조항과 대조 중...</div></div></div>
+        <div class="trace-row"><div class="trace-ic ti-now">&#9679;</div><div><span class="trace-nm">사례 검토</span><div class="trace-body">업종 통계 조회 중...</div></div></div>
+        <div class="trace-row"><div class="trace-ic ti-wait">&#9675;</div><div><span class="trace-nm wait">종합 검토</span></div></div>
+        <div class="trace-row"><div class="trace-ic ti-wait">&#9675;</div><div><span class="trace-nm wait">표현 점검</span></div></div>
+      </div>
+
+      <div class="cd-section">대기</div>
+      <div class="clause-wait">제11조, 제12조 — 2개 조항 대기 중</div>
+    </div>
+  </div>
+</div>
+
+<div class="options" style="margin-top:16px">
+  <div class="option" data-choice="ok" onclick="toggleSelect(this)">
+    <div class="letter">O</div>
+    <div class="content"><h3>이걸로</h3><p>검토 중 3개 동시 펼침 + 완료 접힘 + 대기 카운트. 병렬 그대로 정직하게.</p></div>
+  </div>
+  <div class="option" data-choice="compact" onclick="toggleSelect(this)">
+    <div class="letter">2</div>
+    <div class="content"><h3>검토 중도 1개만 펼치고 나머지 2개는 한 줄로</h3><p>높이를 더 줄이고 싶다. 가장 최근 활동 조항만 4-에이전트 트레이스, 나머지 inflight 는 "제9조 — 사례 검토 중" 한 줄.</p></div>
+  </div>
+  <div class="option" data-choice="no" onclick="toggleSelect(this)">
+    <div class="letter">X</div>
+    <div class="content"><h3>아직 아님</h3><p>터미널에 적어주세요.</p></div>
+  </div>
+</div>
+
+<p class="subtitle" style="margin-top:13px">완료 섹션이 길어지면(최대 12개) 최근 N개만 보이고 접기, 또는 그냥 카운트로 — 그건 디테일이라 구현 때 정해도 됩니다. 핵심 질문은 "검토 중 3개"를 다 펼칠지 1개만 펼칠지입니다.</p>

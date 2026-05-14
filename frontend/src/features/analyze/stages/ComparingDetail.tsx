@@ -56,7 +56,7 @@ export function ComparingDetail({ cells, itemsDone, itemsTotal }: Props) {
       className="relative h-[3px] rounded-full bg-ink-100 overflow-hidden mt-2.5 mb-1"
       role="progressbar"
       aria-valuenow={itemsTotal != null ? doneN : undefined}
-      aria-valuemin={0}
+      aria-valuemin={itemsTotal != null ? 0 : undefined}
       aria-valuemax={itemsTotal != null ? total : undefined}
     >
       <div

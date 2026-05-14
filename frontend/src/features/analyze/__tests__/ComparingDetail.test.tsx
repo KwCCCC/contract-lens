@@ -51,4 +51,41 @@ describe("ComparingDetail", () => {
     expect(text).toContain("제7조");
     expect(text).toContain("재작성 1회 → 통과");
   });
+
+  test("완료 4개 초과 시 오래된 항목은 접고 '외 N개 완료' 요약", () => {
+    const sixDoneCells = [1, 2, 3, 4, 5, 6].map((n) =>
+      cell({
+        cell_id: `d${n}`,
+        cell_index: n - 1,
+        title: `제${n}조`,
+        status: "done",
+        loop_turns: [{ role: "verify", agent_id: "verifier", verdict: "pass", flags: [] }],
+      }),
+    );
+    const text = render(
+      <ComparingDetail cells={sixDoneCells} itemsDone={6} itemsTotal={6} />,
+    ).container.textContent ?? "";
+    expect(text).toContain("외");
+    expect(text).toContain("완료");
+    expect(text).toContain("외 2개 완료");
+    expect(text).toContain("제6조");
+    expect(text).not.toContain("제1조");
+  });
+
+  test("검토 실패 완료 조항은 '검토 실패' 빨강 배지", () => {
+    const failedCell = cell({
+      cell_id: "f",
+      title: "제9조",
+      status: "done",
+      loop_turns: [{ role: "verify", agent_id: "verifier", verdict: "fail", flags: [] }],
+    });
+    const { container } = render(
+      <ComparingDetail cells={[failedCell]} itemsDone={1} itemsTotal={1} />,
+    );
+    expect(container.textContent ?? "").toContain("검토 실패");
+    const badge = Array.from(container.querySelectorAll("span")).find(
+      (el) => el.textContent === "검토 실패",
+    );
+    expect(badge?.className).toContain("text-risk-red");
+  });
 });

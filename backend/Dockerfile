@@ -15,4 +15,4 @@ RUN uv sync --no-dev --frozen
 
 ENV PATH="/app/.venv/bin:$PATH"
 
-CMD uvicorn app.main:app --workers 1 --host 0.0.0.0 --port $PORT
+CMD ["sh", "entrypoint.sh"]

@@ -5,7 +5,6 @@ builder = "DOCKERFILE"
 healthcheckPath = "/healthz"
 healthcheckTimeout = 30
 restartPolicyType = "ON_FAILURE"
-preDeployCommand = "alembic upgrade head"
 
 [[mounts]]
 mountPath = "/data"

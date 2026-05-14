@@ -66,6 +66,9 @@ async def compare_cell_multi(
                 judge_out = await rewrite_judge(
                     judge_out=judge_out, ver_out=ver_out, llm_call=llm_call,
                 )
+                await broadcaster.agent_message(
+                    cell_id=cell_id, agent_id="judge", body=judge_out.model_dump(),
+                )
                 ver_out = await run_agent_verifier(
                     cell=cell, judge_out=judge_out, a_out=a_out, b_out=b_out,
                     standards_top3=[s.get("document_text", "") for s in context.get("standards", [])],

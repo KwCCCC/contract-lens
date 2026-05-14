@@ -116,6 +116,14 @@ async def test_compare_cell_emits_verdict_and_rewrite_events(
     rewrites = [e for e in pub.events if e.type == "agent_rewrite"]
     assert [e.attempt for e in rewrites] == [1]
 
+    rewrite_idx = next(i for i, e in enumerate(pub.events) if e.type == "agent_rewrite")
+    judge_msgs_after = [
+        e
+        for e in pub.events[rewrite_idx:]
+        if e.type == "agent_message" and e.agent_id == "judge"
+    ]
+    assert judge_msgs_after
+
 
 @pytest.mark.asyncio
 async def test_compare_cell_fails_if_analyzer_a_raises(monkeypatch: pytest.MonkeyPatch) -> None:

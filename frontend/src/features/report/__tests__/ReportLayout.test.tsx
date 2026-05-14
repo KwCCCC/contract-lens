@@ -127,7 +127,7 @@ describe("ReportLayout", () => {
   });
 
   test("original_filename null → '계약서 분석 결과' fallback", () => {
-    render(<ReportLayout report={makeReport({ original_filename: null })} />);
+    renderLayout(makeReport({ original_filename: null }));
     expect(screen.getByTestId("hero-summary").textContent).toMatch(
       /계약서 분석 결과/,
     );

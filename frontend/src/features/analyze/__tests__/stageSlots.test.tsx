@@ -32,4 +32,10 @@ describe("stage slots", () => {
     expect(text).toContain("리포트 정리");
     expect(text).toContain("Solar Pro 3");
   });
+
+  test("EvidenceMatchingSlot shows the fallback when totals are null", () => {
+    const text = render(<EvidenceMatchingSlot itemsDone={null} itemsTotal={null} />).container.textContent ?? "";
+    expect(text).toContain("근거 매칭");
+    expect(text).toContain("근거 자료를 찾는 중");
+  });
 });

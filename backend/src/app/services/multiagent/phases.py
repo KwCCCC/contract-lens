@@ -33,7 +33,8 @@ ANALYZER_A_PHASES: list[Phase] = [
         max_turns=2,
         manual=(
             "이번 phase 목표: cell.clause_text 와 가져온 표준 본문 사이의 차이점 추출 (도구 없이 본인 추론만 사용).\n"
-            "- diff 는 1~2 문장 (150자 이내). 무엇이 누락·차이 나는지 사실 위주로.\n"
+            "- 먼저 본문이 표준과 실질적으로 같은지 본다. 같으면 diff='실질적 차이 없음'.\n"
+            "- 실제 차이가 있을 때만 1~2 문장 (150자 이내). 법정 사항 미재기술·용어 차이는 차이 아님.\n"
             "- '위법', '무효' 같은 단정 금지. '표준 대비 ... 누락', '표준은 ..., 본문은 ...' 형태.\n"
             "- 이번 phase 에서 submit_analyzer_a 호출 금지."
         ),
@@ -112,7 +113,9 @@ JUDGE_PHASES: list[Phase] = [
         max_turns=2,
         manual=(
             "이번 phase 목표: Analyzer A 의 출력 (standard_ref, diff, rationale) 을 도구 없이 본인 추론만으로 검토.\n"
-            "- A 가 제시한 표준과의 차이 (diff) 가 실제로 본문과 부합하는지 확인.\n"
+            "- A 의 diff 가 (1) 본문에 실제 근거가 있는지 (없는 내용을 '누락' 이라 하지 않았는지),\n"
+            "  (2) 법정 사항 미재기술·용어 차이 같은 '차이 아닌 것' 을 차이로 적지 않았는지 확인.\n"
+            "  그런 지적은 기각하고 해당 항목은 green 으로 본다.\n"
             "- submit_judge 호출 금지."
         ),
     ),
@@ -151,6 +154,7 @@ JUDGE_PHASES: list[Phase] = [
             "- highlights[].text_span 은 cell.clause_text 의 substring 그대로 발췌 (paraphrase 금지).\n"
             "  PII placeholder (`<NAME_1>` 등) 도 원형 유지. severity 는 'red'|'amber'|'green'.\n"
             "  reason 은 왜 짚었는지 한 줄 (50자 이내). 위험 근거가 없으면 빈 배열.\n"
+            "- severity 가 green 이면 highlights 는 반드시 빈 배열, summary 는 '표준·법에 부합' 취지로.\n"
             "- args 를 다른 객체 (예: {'judge': {...}}) 로 wrapping 금지.\n"
             "- 'consensus, severity, summary, recommendation, highlights' 5개 키만."
         ),

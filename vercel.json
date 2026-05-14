@@ -3,6 +3,6 @@
   "rewrites": [
     { "source": "/(.*)", "destination": "/index.html" }
   ],
-  "buildCommand": "cd frontend && corepack enable && pnpm install --frozen-lockfile && pnpm gen && pnpm build",
+  "buildCommand": "cd frontend && npx --yes pnpm@9.15.9 install --frozen-lockfile && npx --yes pnpm@9.15.9 run gen && npx --yes pnpm@9.15.9 run build",
   "outputDirectory": "frontend/dist"
 }

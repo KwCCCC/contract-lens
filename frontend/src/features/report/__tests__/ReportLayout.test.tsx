@@ -131,6 +131,30 @@ describe("ReportLayout", () => {
     render(<ReportLayout report={makeReport({ clauses: [] })} />);
     expect(screen.getByTestId("page-indicator").textContent).toMatch(/1 \/ 1/);
   });
+
+  test("다른 페이지 조항 RiskCard hover → ClauseViewer 가 그 조항 페이지로 전환", () => {
+    // jsdom 은 Element.scrollTo 미구현 — ClauseViewer 의 scroll 효과가 같이 돈다
+    const originalScrollTo = HTMLElement.prototype.scrollTo;
+    HTMLElement.prototype.scrollTo =
+      vi.fn() as unknown as typeof HTMLElement.prototype.scrollTo;
+    try {
+      const report = makeReport({
+        clauses: [
+          clause({ id: "c1", page: 1, severity: "red", clause_order: 1 }),
+          clause({ id: "c2", page: 2, severity: "red", clause_order: 2 }),
+        ],
+      });
+      render(<ReportLayout report={report} />);
+      // 초기 currentPage = 1 → page-2 조항 c2 는 ClauseViewer 에 미렌더
+      expect(document.querySelector('[data-clause="c1"]')).toBeTruthy();
+      expect(document.querySelector('[data-clause="c2"]')).toBeFalsy();
+      // c2 카드 hover → activeClauseId=c2 → currentPage 가 2 로 동기화
+      fireEvent.mouseEnter(screen.getByTestId("risk-card-c2"));
+      expect(document.querySelector('[data-clause="c2"]')).toBeTruthy();
+    } finally {
+      HTMLElement.prototype.scrollTo = originalScrollTo;
+    }
+  });
 });
 
 describe("ReportInlineWithOptIn", () => {

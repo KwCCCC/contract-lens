@@ -80,8 +80,13 @@ def _generate_a_variant(out_root: Path) -> None:
     generate_stamp("(주)스타티오", stamps_dir / "company.png", size=180)
     generate_stamp("김민수", stamps_dir / "ceo.png", size=140)
     generate_stamp("김민수", stamps_dir / "ceo-table.png", size=120)
+    generate_stamp("인사부장", stamps_dir / "hr-manager.png", size=130)
+    generate_stamp("관리부", stamps_dir / "admin.png", size=110)
+    generate_stamp("확인", stamps_dir / "confirmed.png", size=90)
     generate_signature("김민수", sigs_dir / "ceo.png", width=240, height=70)
     generate_signature("이지영", sigs_dir / "employee.png", width=240, height=70)
+    generate_signature("박지훈", sigs_dir / "hr-manager.png", width=220, height=65)
+    generate_signature("최영수", sigs_dir / "witness.png", width=220, height=65)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -94,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     args = parser.parse_args(argv)
     _generate_a_variant(args.out_root)
-    print(f"OK 5 PNG generated under {args.out_root}")
+    print(f"OK 10 PNG generated under {args.out_root}")
     return 0
 
 

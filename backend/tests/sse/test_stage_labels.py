@@ -16,7 +16,7 @@ def test_korean_labels_match_spec_10_5_1_1() -> None:
     assert STAGE_LABELS[JobStage.FORMAT_CONVERSION] == "문서 형식 변환 중"
     assert STAGE_LABELS[JobStage.VALIDATE_POST_CONVERSION] == "변환 무결성 검증 중"
     assert STAGE_LABELS[JobStage.PARSING] == "표·조항 구조 인식 중"
-    assert STAGE_LABELS[JobStage.EXTRACTING] == "근로 조건 항목 추출 중"
+    assert STAGE_LABELS[JobStage.EXTRACTING] == "계약 당사자 정보 추출 중"
     assert STAGE_LABELS[JobStage.CLASSIFYING] == "조항 토픽 분류 중"
     assert STAGE_LABELS[JobStage.RETRIEVING] == "표준조항·판례·업종 통계 매칭 중"
     assert STAGE_LABELS[JobStage.COMPARING] == "표준·판례 대비 차이 해석 중"

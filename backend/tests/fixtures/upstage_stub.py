@@ -12,10 +12,6 @@ MOCK_RESPONSES: dict[tuple[str, str], dict[str, Any]] = {
         "choices": [{"message": {"content": "{}"}}],
         "model": "extract-stub",
     },
-    ("POST", "/v1/document-classification"): {
-        "choices": [{"message": {"content": "labor_regular"}}],
-        "model": "document-classify-stub",
-    },
     ("POST", "/v1/chat/completions"): {
         "choices": [{"message": {"role": "assistant", "content": "stub"}}],
         "model": "solar-pro-stub",

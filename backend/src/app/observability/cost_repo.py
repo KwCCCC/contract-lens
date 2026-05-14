@@ -13,7 +13,6 @@ CANONICAL_APIS: tuple[str, ...] = (
     "document_parse",
     "information_extraction",
     "solar_pro_3",
-    "document_classification",
 )
 
 _SHORT_TO_CANONICAL: dict[str, str] = {
@@ -21,7 +20,6 @@ _SHORT_TO_CANONICAL: dict[str, str] = {
     "extract": "information_extraction",
     "chat": "solar_pro_3",
     "embed": "solar_pro_3",
-    "classify": "document_classification",
 }
 
 

@@ -7,7 +7,7 @@ import pytest
 from app.upstage import extract as extract_module
 from app.upstage.errors import UpstageSchemaMismatch
 from app.upstage.extract import ExtractedFields, extract
-from app.upstage.schemas import ContractType, build_extract_schema
+from app.upstage.schemas import EXTRACT_SCHEMA
 
 
 async def test_extract_returns_fields(
@@ -22,38 +22,26 @@ async def test_extract_returns_fields(
             json={
                 "fields": {
                     "employer_name": "주식회사 가나다",
-                    "monthly_salary": "3000000",
+                    "employee_name": "홍길동",
                 }
             },
         )
 
     monkeypatch.setattr(extract_module, "_transport", httpx.MockTransport(handler))
-    schema = build_extract_schema(ContractType.LABOR_REGULAR)
-    result = await extract(sample, schema)
+    result = await extract(sample)
     assert isinstance(result, ExtractedFields)
     assert result.fields["employer_name"] == "주식회사 가나다"
+    assert result.fields["employee_name"] == "홍길동"
 
 
-def test_build_schema_for_labor_regular() -> None:
-    schema = build_extract_schema(ContractType.LABOR_REGULAR)
-    assert "employer_name" in schema["properties"]
-    assert "monthly_salary" in schema["properties"]
-    assert "working_hours" in schema["properties"]
-
-
-def test_build_schema_for_labor_fixed_term() -> None:
-    schema = build_extract_schema(ContractType.LABOR_FIXED_TERM)
-    assert "contract_period_end" in schema["properties"]
-
-
-def test_build_schema_for_labor_part_time() -> None:
-    schema = build_extract_schema(ContractType.LABOR_PART_TIME)
-    assert "hourly_wage" in schema["properties"]
-    assert "weekly_hours" in schema["properties"]
+def test_extract_schema_is_fixed_common() -> None:
+    assert set(EXTRACT_SCHEMA["properties"]) == {"employer_name", "employee_name"}
+    assert EXTRACT_SCHEMA["required"] == ["employer_name", "employee_name"]
 
 
 def test_extract_signature() -> None:
     sig = inspect.signature(extract)
+    assert list(sig.parameters) == ["file_path"]
     assert sig.parameters["file_path"].annotation is Path
 
 
@@ -67,9 +55,8 @@ async def test_extract_raises_schema_mismatch_when_fields_missing(
         return httpx.Response(200, json={"unexpected": True})
 
     monkeypatch.setattr(extract_module, "_transport", httpx.MockTransport(handler))
-    schema = build_extract_schema(ContractType.LABOR_REGULAR)
     with pytest.raises(UpstageSchemaMismatch):
-        await extract(sample, schema)
+        await extract(sample)
 
 
 async def test_extract_retries_on_5xx(
@@ -86,7 +73,6 @@ async def test_extract_retries_on_5xx(
 
     monkeypatch.setattr(extract_module, "_transport", httpx.MockTransport(handler))
     monkeypatch.setattr(extract_module, "_RATE_LIMIT_BACKOFF_BASE_SEC", 0.0)
-    schema = build_extract_schema(ContractType.LABOR_REGULAR)
     with pytest.raises(httpx.HTTPStatusError):
-        await extract(sample, schema)
+        await extract(sample)
     assert count == 4

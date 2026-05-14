@@ -227,7 +227,6 @@ def assemble_report(
     return ReportResponse(
         id=uuid4().hex,
         created_at=datetime.now(UTC),
-        contract_type_label="근로계약서",
         risk_summary=risk_summary,
         clauses=full_clauses,
     )

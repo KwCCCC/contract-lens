@@ -49,15 +49,7 @@ def seeded_cost_events_3_apis(tmp_path: Path) -> SessionOverride:
     with Session(eng) as s:
         s.add(CostEvent(stage="parsing", mode="A", api="parse", model="m", cost_usd=0.5))
         s.add(CostEvent(stage="extracting", mode="A", api="extract", model="m", cost_usd=0.3))
-        s.add(
-            CostEvent(
-                stage="classifying",
-                mode="A",
-                api="classify",
-                model="m",
-                cost_usd=0.2,
-            )
-        )
+        s.add(CostEvent(stage="comparing", mode="A", api="chat", model="m", cost_usd=0.2))
         s.commit()
     return _seeded_session_override(eng)
 
@@ -70,7 +62,6 @@ def seeded_cost_events_known(tmp_path: Path) -> dict[str, Any]:
         ("parse", 0.20),
         ("extract", 0.05),
         ("chat", 0.40),
-        ("classify", 0.15),
         ("embed", 0.07),
     ]
     total = sum(c for _, c in events)
@@ -97,7 +88,7 @@ async def test_cost_distribution_unauthorized(monkeypatch: pytest.MonkeyPatch) -
 
 
 @pytest.mark.asyncio
-async def test_cost_distribution_all_4_apis_present(
+async def test_cost_distribution_all_3_apis_present(
     monkeypatch: pytest.MonkeyPatch,
     seeded_cost_events_3_apis: SessionOverride,
 ) -> None:
@@ -123,11 +114,10 @@ async def test_cost_distribution_all_4_apis_present(
         "document_parse",
         "information_extraction",
         "solar_pro_3",
-        "document_classification",
     }
-    assert len(body["items"]) == 4
+    assert len(body["items"]) == 3
     by_api = {it["api"]: it["cost_usd"] for it in body["items"]}
-    assert by_api["solar_pro_3"] == 0.0
+    assert by_api["solar_pro_3"] == 0.2
 
 
 @pytest.mark.asyncio

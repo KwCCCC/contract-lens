@@ -64,7 +64,7 @@ def _report(clause: ClauseCard | None = None) -> ReportResponse:
     return ReportResponse(
         id="rep-1",
         created_at=_utcnow(),
-        contract_type_label="employment",
+        original_filename="employment",
         risk_summary=_risk(),
         clauses=[clause or _clause()],
     )

@@ -48,7 +48,7 @@ def test_report_response_minimal_roundtrip() -> None:
     rr = ReportResponse(
         id="r-1",
         created_at=datetime(2026, 5, 13, 12, 0, 0, tzinfo=UTC),
-        contract_type_label="근로계약서",
+        original_filename="근로계약서",
         risk_summary=RiskSummary(
             level="low",
             total_clauses=1,

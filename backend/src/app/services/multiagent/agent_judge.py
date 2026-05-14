@@ -18,6 +18,7 @@ SYSTEM_PROMPT_JUDGE = (
     "- 둘을 종합하여 사용자가 행동 가능한 권장을 제시합니다\n"
     "- 변호사법 §109 회피: '위법', '무효' 단어 사용 금지. '표준과 차이', '위반 의심' 만 사용\n"
     "- consensus 충돌 시 보수 우선 (severity 한 단 위)\n"
+    "- highlights: cell.clause_text 에서 위험 근거가 되는 핵심 구절을 그대로 발췌해 짚어줍니다\n"
 )
 
 

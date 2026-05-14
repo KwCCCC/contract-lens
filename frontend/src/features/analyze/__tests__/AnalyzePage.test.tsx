@@ -60,7 +60,7 @@ function dummyReport(): unknown {
   return {
     id: "r1",
     created_at: "2026-05-13T00:00:00Z",
-    contract_type_label: "임대차계약서",
+    original_filename: "임대차계약서.pdf",
     clauses: [],
     risk_summary: {
       total_clauses: 0,

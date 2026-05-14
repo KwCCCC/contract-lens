@@ -29,5 +29,5 @@ def to_legacy_output(*, judge_out: JudgeOut, a_out: AnalyzerAOut, b_out: Analyze
                 "reason": b_out.rationale,
             },
         },
-        "highlights": [],
+        "highlights": [h.model_dump() for h in judge_out.highlights],
     }

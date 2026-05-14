@@ -54,7 +54,6 @@ def seeded_cost_events_known(tmp_path: Path) -> dict[str, Any]:
         ("extract", 150, 0.05),
         ("chat", 800, 0.40),
         ("chat", 1200, 0.50),
-        ("classify", 250, 0.15),
         ("embed", 50, 0.07),
     ]
     with Session(eng) as s:
@@ -113,7 +112,6 @@ async def test_per_api_shape(
         "document_parse",
         "information_extraction",
         "solar_pro_3",
-        "document_classification",
     } <= apis
 
 
@@ -145,7 +143,7 @@ async def test_per_api_avg_latency_matches(
 
 
 @pytest.mark.asyncio
-async def test_per_api_empty_db_4_apis_zero(
+async def test_per_api_empty_db_3_apis_zero(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     eng = _make_engine(tmp_path / "empty.db")
@@ -165,7 +163,7 @@ async def test_per_api_empty_db_4_apis_zero(
         app.dependency_overrides.clear()
 
     items = r.json()["items"]
-    assert len(items) == 4
+    assert len(items) == 3
     for it in items:
         assert it["count"] == 0
         assert it["avg_latency_ms"] == 0.0

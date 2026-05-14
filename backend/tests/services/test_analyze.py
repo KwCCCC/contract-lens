@@ -14,7 +14,8 @@ from app.services.retrieval.bm25_index import Bm25Indexes
 from app.upstage.chat import ChatResponse
 from app.upstage.extract import ExtractedFields
 from app.upstage.parse import Page, ParsedDocument
-from app.upstage.schemas import ContractType
+
+_FILENAME = "내 근로계약서.pdf"
 
 
 def _doc(paragraphs: list[str]) -> ParsedDocument:
@@ -67,13 +68,21 @@ def _empty_bm25() -> Bm25Indexes:
     return Bm25Indexes()
 
 
-def _patch_pipeline_two_clauses(monkeypatch: pytest.MonkeyPatch) -> dict[str, AsyncMock]:
-    """parse → 2 paragraph, classify → LABOR_REGULAR, extract → 빈 fields,
-    chat call: 1st = classify_dimensions, 2nd~ = compare_card (per card 1 chat).
+def _patch_pipeline_two_clauses(
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    paragraphs: list[str] | None = None,
+    extract_fields: dict[str, Any] | None = None,
+) -> dict[str, AsyncMock]:
+    """parse → 2 paragraph, extract → fields, chat call: 1st = classify_dimensions,
+    2nd~ = compare_card (per card 1 chat).
     """
-    parse_mock = AsyncMock(return_value=_doc(["김민수 월 200만원", "해고 30일 예고"]))
-    classify_mock = AsyncMock(return_value=ContractType.LABOR_REGULAR)
-    extract_mock = AsyncMock(return_value=ExtractedFields(fields={}, raw={}))
+    parse_mock = AsyncMock(
+        return_value=_doc(paragraphs or ["김민수 월 200만원", "해고 30일 예고"])
+    )
+    extract_mock = AsyncMock(
+        return_value=ExtractedFields(fields=extract_fields or {}, raw={})
+    )
     embed_mock = AsyncMock(return_value=[[0.1] * 8, [0.2] * 8])
 
     classify_payload = {
@@ -91,14 +100,12 @@ def _patch_pipeline_two_clauses(monkeypatch: pytest.MonkeyPatch) -> dict[str, As
     chat_mock = AsyncMock(side_effect=chat_responses)
 
     monkeypatch.setattr("app.services.analyze.parse", parse_mock)
-    monkeypatch.setattr("app.services.analyze.classify", classify_mock)
     monkeypatch.setattr("app.services.analyze.extract", extract_mock)
     monkeypatch.setattr("app.services.retrieval.embed_batch", embed_mock)
     monkeypatch.setattr("app.services.classify.chat", chat_mock)
     monkeypatch.setattr("app.services.comparison.chat", chat_mock)
     return {
         "parse": parse_mock,
-        "classify": classify_mock,
         "extract": extract_mock,
         "embed": embed_mock,
         "chat": chat_mock,
@@ -109,10 +116,6 @@ def _patch_pipeline_no_clauses(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         "app.services.analyze.parse",
         AsyncMock(return_value=_doc([])),
-    )
-    monkeypatch.setattr(
-        "app.services.analyze.classify",
-        AsyncMock(return_value=ContractType.LABOR_REGULAR),
     )
     monkeypatch.setattr(
         "app.services.analyze.extract",
@@ -127,22 +130,26 @@ async def test_analyze_returns_result_with_parties_mapping(
     pdf.write_bytes(b"%PDF-1.4 fake")
     _patch_pipeline_two_clauses(monkeypatch)
 
-    result = await analyze_to_clean_report(pdf, _empty_bm25(), _empty_chroma())
+    result = await analyze_to_clean_report(
+        pdf, _empty_bm25(), _empty_chroma(), original_filename=_FILENAME
+    )
     assert isinstance(result, AnalysisResult)
     # 김민수 = NAME 마스킹 대상
     assert any(v == "김민수" for v in result.parties.values())
     assert all(k.startswith("<") and k.endswith(">") for k in result.parties)
 
 
-async def test_analyze_contract_type_label_from_classify(
+async def test_analyze_injects_original_filename(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     pdf = tmp_path / "ok.pdf"
     pdf.write_bytes(b"%PDF-1.4 fake")
     _patch_pipeline_two_clauses(monkeypatch)
 
-    result = await analyze_to_clean_report(pdf, _empty_bm25(), _empty_chroma())
-    assert result.report.contract_type_label == "근로계약서 (정규직)"
+    result = await analyze_to_clean_report(
+        pdf, _empty_bm25(), _empty_chroma(), original_filename=_FILENAME
+    )
+    assert result.report.original_filename == _FILENAME
 
 
 async def test_analyze_no_clauses_raises(
@@ -153,20 +160,26 @@ async def test_analyze_no_clauses_raises(
     _patch_pipeline_no_clauses(monkeypatch)
 
     with pytest.raises(NoClausesError):
-        await analyze_to_clean_report(pdf, _empty_bm25(), _empty_chroma())
+        await analyze_to_clean_report(
+            pdf, _empty_bm25(), _empty_chroma(), original_filename=_FILENAME
+        )
 
 
-async def test_analyze_calls_parse_classify_extract_in_order(
+async def test_analyze_calls_parse_and_extract(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     pdf = tmp_path / "ok.pdf"
     pdf.write_bytes(b"%PDF-1.4 fake")
     mocks = _patch_pipeline_two_clauses(monkeypatch)
 
-    await analyze_to_clean_report(pdf, _empty_bm25(), _empty_chroma())
+    await analyze_to_clean_report(
+        pdf, _empty_bm25(), _empty_chroma(), original_filename=_FILENAME
+    )
     assert mocks["parse"].await_count == 1
-    assert mocks["classify"].await_count == 1
     assert mocks["extract"].await_count == 1
+    # extract 는 고정 스키마를 내부에서 쓰므로 file_path 외 인자가 없다
+    assert mocks["extract"].call_args.args[1:] == ()
+    assert mocks["extract"].call_args.kwargs == {}
 
 
 async def test_analyze_passes_masked_text_to_classify_dimensions(
@@ -176,7 +189,9 @@ async def test_analyze_passes_masked_text_to_classify_dimensions(
     pdf.write_bytes(b"%PDF-1.4 fake")
     mocks = _patch_pipeline_two_clauses(monkeypatch)
 
-    await analyze_to_clean_report(pdf, _empty_bm25(), _empty_chroma())
+    await analyze_to_clean_report(
+        pdf, _empty_bm25(), _empty_chroma(), original_filename=_FILENAME
+    )
     classify_call = mocks["chat"].call_args_list[0]
     user_msg = next(
         m for m in classify_call.kwargs["messages"] if m["role"] == "user"
@@ -186,16 +201,25 @@ async def test_analyze_passes_masked_text_to_classify_dimensions(
     assert "<NAME_" in user_msg
 
 
-async def test_analyze_extract_schema_matches_classify_result(
+async def test_analyze_extract_names_feed_pii_whitelist(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
+    """extract 의 employer/employee_name 은 흔한 성씨 휴리스틱을 우회해 마스킹된다."""
     pdf = tmp_path / "ok.pdf"
     pdf.write_bytes(b"%PDF-1.4 fake")
-    mocks = _patch_pipeline_two_clauses(monkeypatch)
+    # "탄지로" 의 성씨 "탄" 은 흔한 성씨 화이트리스트에 없어 regex 만으로는 안 잡힌다.
+    mocks = _patch_pipeline_two_clauses(
+        monkeypatch,
+        paragraphs=["탄지로 대표와 체결한다", "해고 30일 예고"],
+        extract_fields={"employer_name": "탄지로", "employee_name": "김민수"},
+    )
 
-    await analyze_to_clean_report(pdf, _empty_bm25(), _empty_chroma())
-    extract_call = mocks["extract"].call_args
-    schema = extract_call.args[1]
-    assert "employer_name" in schema["properties"]
-    # LABOR_REGULAR 라 monthly_salary 가 포함
-    assert "monthly_salary" in schema["properties"]
+    result = await analyze_to_clean_report(
+        pdf, _empty_bm25(), _empty_chroma(), original_filename=_FILENAME
+    )
+    assert "탄지로" in result.parties.values()
+    classify_call = mocks["chat"].call_args_list[0]
+    user_msg = next(
+        m for m in classify_call.kwargs["messages"] if m["role"] == "user"
+    )["content"]
+    assert "탄지로" not in user_msg

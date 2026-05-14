@@ -19,16 +19,15 @@ describe("MissionSection", () => {
   });
 
   it.each([
-    ["mission-tile-01", "01", "2조 678", "억 원", "2025년 임금체불 신고액 · 3년 연속 사상 최대"],
-    ["mission-tile-02", "02", "1만 9,577", "건", "연간 부당해고 구제신청"],
-    ["mission-tile-03", "03", "26.9", "%", "부당해고 인정률 · 4건 중 1건만 인정"],
-    ["mission-tile-04", "04", "50", "%↑", "매년 5인 미만 사업장 사유로 각하 증가"],
+    ["mission-tile-01", "2조 678", "억 원", "2025년 임금체불 신고액 · 3년 연속 사상 최대"],
+    ["mission-tile-02", "1만 9,577", "건", "연간 부당해고 구제신청"],
+    ["mission-tile-03", "26.9", "%", "부당해고 인정률 · 4건 중 1건만 인정"],
+    ["mission-tile-04", "50", "%↑", "매년 5인 미만 사업장 사유로 각하 증가"],
   ])(
-    "tile %s shows index %s, num %s, unit %s, label %s",
-    (testid, index, num, unit, label) => {
+    "tile %s shows num %s, unit %s, label %s",
+    (testid, num, unit, label) => {
       render(<MissionSection />);
       const tile = screen.getByTestId(testid);
-      expect(within(tile).getByText(index)).toBeInTheDocument();
       expect(within(tile).getByText(num)).toBeInTheDocument();
       expect(within(tile).getByText(unit)).toBeInTheDocument();
       expect(within(tile).getByText(label)).toBeInTheDocument();

@@ -17,7 +17,7 @@ def _empty_report(report_id: str = "rep-1") -> ReportResponse:
     return ReportResponse(
         id=report_id,
         created_at=_utcnow(),
-        contract_type_label=None,
+        original_filename=None,
         risk_summary=RiskSummary(
             level="low",
             total_clauses=0,

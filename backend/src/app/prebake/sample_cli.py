@@ -188,7 +188,7 @@ def _build_mock_report(sample_id: str, report_id: str) -> ReportResponse:
     return ReportResponse(
         id=report_id,
         created_at=datetime.now(UTC),
-        contract_type_label="근로계약서",
+        original_filename=f"{sample_id}.pdf",
         risk_summary=risk,
         clauses=clauses,
     )
@@ -268,7 +268,9 @@ def _process_sample_real(
         raise FileNotFoundError(f"sample PDF not found: {pdf_path}")
 
     bm25, chroma = _get_real_deps()
-    result = asyncio.run(analyze_to_clean_report(pdf_path, bm25, chroma))
+    result = asyncio.run(
+        analyze_to_clean_report(pdf_path, bm25, chroma, original_filename=pdf_path.name)
+    )
     report = result.report.model_copy(update={"id": report_id})
     raw_json = report.model_dump_json()
     party_strings = [v for v in result.parties.values() if v]

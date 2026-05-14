@@ -38,7 +38,7 @@ def test_extract_usage_chat() -> None:
 
 
 def test_price_table_covers_all_apis() -> None:
-    for api in ("parse", "extract", "classify", "chat", "embed"):
+    for api in ("parse", "extract", "chat", "embed"):
         assert api in PRICE_TABLE
 
 

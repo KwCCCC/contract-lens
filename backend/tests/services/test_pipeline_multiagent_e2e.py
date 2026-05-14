@@ -120,7 +120,6 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
     from app.services.retrieval.bm25_index import Bm25Indexes
     from app.upstage.extract import ExtractedFields
     from app.upstage.parse import Page, ParsedDocument
-    from app.upstage.schemas import ContractType
 
     called = {"legacy": False, "multi": False}
 
@@ -151,7 +150,6 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
     }
 
     monkeypatch.setattr("app.services.analyze.parse", AsyncMock(return_value=_doc(["김민수 월 200만원"])))
-    monkeypatch.setattr("app.services.analyze.classify", AsyncMock(return_value=ContractType.LABOR_REGULAR))
     monkeypatch.setattr("app.services.analyze.extract", AsyncMock(return_value=ExtractedFields(fields={}, raw={})))
     monkeypatch.setattr("app.services.retrieval.embed_batch", AsyncMock(return_value=[[0.1] * 8]))
     monkeypatch.setattr("app.services.classify.chat", AsyncMock(return_value=_chat_resp(classify_payload)))
@@ -181,7 +179,7 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
         pdf_path = Path(f.name)
 
     result = await analyze_to_clean_report(
-        pdf_path, bm25, chroma, broadcaster=None
+        pdf_path, bm25, chroma, original_filename="contract.pdf", broadcaster=None
     )
     assert called["legacy"] is True
     assert result.report is not None

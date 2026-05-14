@@ -11,7 +11,7 @@ export function MissionSection() {
   return (
     <section
       data-testid="mission-section"
-      className="py-24"
+      className="mt-32 sm:mt-44"
     >
       <h2
         ref={heading.ref}
@@ -25,11 +25,11 @@ export function MissionSection() {
         </em>
       </h2>
 
-      <div className="grid grid-cols-1 min-[520px]:grid-cols-2 min-[880px]:grid-cols-[1.55fr_1fr] gap-4">
+      <div className="grid grid-cols-1 min-[520px]:grid-cols-2 min-[880px]:grid-cols-3 gap-4">
         <Tile
           reveal={t1}
           testid="mission-tile-01"
-          index="01"
+          span="min-[880px]:col-span-2 min-[880px]:min-h-[220px]"
           tone="bg-ink-900 text-white"
           num="2조 678"
           unit="억 원"
@@ -37,17 +37,17 @@ export function MissionSection() {
         />
         <Tile
           reveal={t2}
-          testid="mission-tile-02"
-          index="02"
-          tone="bg-white border border-ink-100 text-ink-900"
-          num="1만 9,577"
-          unit="건"
-          label="연간 부당해고 구제신청"
+          testid="mission-tile-04"
+          span="min-[880px]:min-h-[220px]"
+          tone="bg-ink-100 text-ink-900"
+          num="50"
+          unit="%↑"
+          label="매년 5인 미만 사업장 사유로 각하 증가"
         />
         <Tile
           reveal={t3}
           testid="mission-tile-03"
-          index="03"
+          span="min-[880px]:min-h-[220px]"
           tone="bg-cta-700 text-white"
           num="26.9"
           unit="%"
@@ -55,27 +55,27 @@ export function MissionSection() {
         />
         <Tile
           reveal={t4}
-          testid="mission-tile-04"
-          index="04"
-          tone="bg-ink-50 text-ink-900"
-          num="50"
-          unit="%↑"
-          label="매년 5인 미만 사업장 사유로 각하 증가"
+          testid="mission-tile-02"
+          span="min-[880px]:col-span-2 min-[880px]:min-h-[220px]"
+          tone="bg-white border border-ink-100 text-ink-900"
+          num="1만 9,577"
+          unit="건"
+          label="연간 부당해고 구제신청"
         />
       </div>
 
       <div
         ref={closing.ref}
-        className={`${closing.className} border-t border-ink-100 pt-[22px] mt-7 flex justify-between flex-wrap gap-6`}
+        className={`${closing.className} border-t border-ink-100 pt-[22px] mt-7 flex flex-col gap-3`}
         style={closing.style}
         data-reveal={closing["data-reveal"]}
       >
-        <p className="text-[15px] leading-[1.7] text-ink-700 max-w-[680px] break-keep">
+        <p className="text-[15px] leading-[1.7] text-ink-700 break-keep">
           <strong className="font-bold text-ink-900">
             계약서가 있다면 차이부터 확인하세요.
           </strong>{" "}
-          표준·통계·판례와 조항별로 맞춰 차이만 추려 드립니다. 위법 여부는
-          가리지 않습니다.
+          표준·통계·판례와 조항별로 맞춰 차이만 추려 드립니다. 위법 여부는 가리지
+          않습니다.
         </p>
         <span className="text-[11.5px] text-ink-400 self-end">
           고용노동부 · 중앙노동위원회
@@ -88,26 +88,23 @@ export function MissionSection() {
 interface TileProps {
   reveal: ReturnType<typeof useReveal<HTMLElement>>;
   testid: string;
-  index: string;
+  span: string;
   tone: string;
   num: string;
   unit: string;
   label: string;
 }
 
-function Tile({ reveal, testid, index, tone, num, unit, label }: TileProps) {
+function Tile({ reveal, testid, span, tone, num, unit, label }: TileProps) {
   return (
     <article
       ref={reveal.ref}
       data-testid={testid}
       data-reveal={reveal["data-reveal"]}
       style={reveal.style}
-      className={`${reveal.className} ${tone} relative rounded-[20px] p-8 min-h-[180px] min-[880px]:min-h-[220px] flex flex-col justify-between`}
+      className={`${reveal.className} ${tone} ${span} relative rounded-[20px] p-8 min-h-[180px] flex flex-col justify-between`}
     >
-      <span className="absolute top-5 right-5 text-[11px] font-semibold tracking-[0.14em] uppercase opacity-50">
-        {index}
-      </span>
-      <div className="font-extrabold tracking-[-0.04em] leading-[0.95] tabular-nums break-keep">
+      <div className="font-extrabold tracking-[-0.04em] leading-[0.95] tabular-nums whitespace-nowrap">
         <span className="text-[48px] min-[880px]:text-[64px]">{num}</span>
         <span className="text-[22px] min-[880px]:text-[28px] font-bold tracking-[-0.02em] ml-0.5">
           {unit}

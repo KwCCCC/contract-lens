@@ -2,6 +2,7 @@ from app.services.multiagent.schemas import (
     AnalyzerAOut,
     AnalyzerBOut,
     CaseLawCite,
+    Highlight,
     JudgeOut,
     LawArticle,
     VerifierOut,
@@ -36,6 +37,25 @@ def test_judge_out_severity_literal():
         recommendation="한도 명시 권장",
     )
     assert out.severity == "amber"
+
+
+def test_judge_out_highlights_field():
+    out = JudgeOut(
+        consensus="agree",
+        severity="red",
+        summary="위약금 명시로 표준과 차이",
+        recommendation="변호사 상담 권장",
+        highlights=[
+            Highlight(text_span="위약금 300만원", severity="red", reason="표준은 위약금 명시 금지"),
+        ],
+    )
+    assert out.highlights[0].text_span == "위약금 300만원"
+    assert out.highlights[0].severity == "red"
+
+
+def test_judge_out_highlights_defaults_empty():
+    out = JudgeOut(consensus="agree", severity="green", summary="s", recommendation="r")
+    assert out.highlights == []
 
 
 def test_verifier_out_verdict_literal():

@@ -43,7 +43,6 @@ async def test_retry_one_attempt_on_5xx() -> None:
 async def test_semaphore_caps_concurrent_parse_to_1() -> None:
     assert SEMAPHORE_TABLE["parse"]._value == 1
     assert SEMAPHORE_TABLE["extract"]._value == 2
-    assert SEMAPHORE_TABLE["classify"]._value == 2
     assert SEMAPHORE_TABLE["chat"]._value == 5
     assert SEMAPHORE_TABLE["embed"]._value == 1
 

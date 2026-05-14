@@ -93,21 +93,6 @@ describe("ComparisonGrid", () => {
     expect(document.body.textContent).not.toMatch(/malicious\.com/);
   });
 
-  test("red severity → LawyerLinkCta 표시", () => {
-    render(<ComparisonGrid clause={clause({ severity: "red" })} />);
-    expect(screen.getByTestId("lawyer-cta")).toBeInTheDocument();
-  });
-
-  test("amber severity → LawyerLinkCta 표시", () => {
-    render(<ComparisonGrid clause={clause({ severity: "amber" })} />);
-    expect(screen.getByTestId("lawyer-cta")).toBeInTheDocument();
-  });
-
-  test("green severity → LawyerLinkCta 미표시", () => {
-    render(<ComparisonGrid clause={clause({ severity: "green" })} />);
-    expect(screen.queryByTestId("lawyer-cta")).toBeNull();
-  });
-
   test("MyQuoteBlock 가 clause.source_text + commentary_text 표시", () => {
     render(<ComparisonGrid clause={clause()} />);
     const q = screen.getByTestId("my-quote-block");

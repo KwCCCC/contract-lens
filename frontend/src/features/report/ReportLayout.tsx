@@ -34,7 +34,7 @@ const TIER_LABEL: Record<
 };
 
 function ReportHeader({ report }: { report: ReportResponse }) {
-  const title = report.contract_type_label ?? "계약서 분석 결과";
+  const title = report.original_filename ?? "계약서 분석 결과";
   const tier = TIER_LABEL[report.risk_summary.level];
   const date = new Date(report.created_at).toLocaleDateString("ko-KR", {
     year: "numeric",

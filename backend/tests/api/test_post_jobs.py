@@ -28,7 +28,7 @@ def _bare_report_json() -> tuple[str, str]:
     rep = ReportResponse(
         id="rep-tier1",
         created_at=datetime(2026, 5, 13, tzinfo=UTC),
-        contract_type_label="근로계약서 (정규직)",
+        original_filename="근로계약서 (정규직)",
         risk_summary=RiskSummary(
             level="low",
             total_clauses=0,

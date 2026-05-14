@@ -84,9 +84,9 @@ export type Severity1 = "red" | "amber" | "green";
 export type SourceText = string;
 export type Summary = string;
 export type Clauses = ClauseCard[];
-export type ContractTypeLabel = string | null;
 export type CreatedAt = string;
 export type Id1 = string;
+export type OriginalFilename = string | null;
 export type AmberCount = number;
 export type GreenCount = number;
 export type LawyerCta = boolean;
@@ -169,9 +169,9 @@ export interface DoneEvent {
 }
 export interface ReportResponse {
   clauses: Clauses;
-  contract_type_label?: ContractTypeLabel;
   created_at: CreatedAt;
   id: Id1;
+  original_filename?: OriginalFilename;
   risk_summary: RiskSummary;
 }
 export interface ClauseCard {

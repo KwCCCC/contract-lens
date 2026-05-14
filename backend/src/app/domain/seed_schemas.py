@@ -37,7 +37,15 @@ def _validate_dimension_key(v: str) -> str:
     return v
 
 
-ContractTypeLiteral = Literal["labor_regular", "labor_fixed_term", "labor_part_time"]
+ContractTypeLiteral = Literal[
+    "labor_regular",
+    "labor_fixed_term",
+    "labor_part_time",
+    "labor_foreign_worker",
+    "labor_construction_daily",
+    "labor_minor",
+    "labor_simple_labor",
+]
 
 
 class StandardSeed(BaseModel):

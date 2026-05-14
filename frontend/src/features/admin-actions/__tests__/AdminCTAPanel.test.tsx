@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, test } from "vitest";
 
 import type { components } from "@/api/openapi";
@@ -65,17 +65,8 @@ describe("AdminCTAPanel", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  test("기본 분기 = 계약 전 — 조항 수정 요청서 + 5,000원", () => {
+  test("계약 후 처리 — 시정 요구 내용증명 + 9,900원", () => {
     render(<AdminCTAPanel report={baseReport({ clauses: [clause("red")] })} />);
-    expect(screen.getByText("조항 수정 요청서 만들기")).toBeInTheDocument();
-    expect(screen.getByTestId("admin-cta-price").textContent).toContain(
-      "5,000",
-    );
-  });
-
-  test("토글 → 계약 후 — 시정 요구 내용증명 + 9,900원", () => {
-    render(<AdminCTAPanel report={baseReport({ clauses: [clause("red")] })} />);
-    fireEvent.click(screen.getByRole("button", { name: /네 — 계약 후/ }));
     expect(screen.getByText("시정 요구 내용증명 만들기")).toBeInTheDocument();
     expect(screen.getByTestId("admin-cta-price").textContent).toContain(
       "9,900",
@@ -97,12 +88,13 @@ describe("AdminCTAPanel", () => {
     ).toBeDisabled();
   });
 
-  test("browse '계약 후 처리 보기' 클릭 시 분기 전환", () => {
+  test("전/후 토글 버튼이 더 이상 렌더되지 않음", () => {
     render(<AdminCTAPanel report={baseReport({ clauses: [clause("red")] })} />);
-    expect(screen.getByText("조항 수정 요청서 만들기")).toBeInTheDocument();
-    fireEvent.click(
-      screen.getByRole("button", { name: /계약 후 처리 보기/ }),
-    );
-    expect(screen.getByText("시정 요구 내용증명 만들기")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /계약 전/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /계약 후/ }),
+    ).not.toBeInTheDocument();
   });
 });

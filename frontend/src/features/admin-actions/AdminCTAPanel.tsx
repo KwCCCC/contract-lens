@@ -1,11 +1,9 @@
-import { useState } from "react";
-
 import { Check } from "lucide-react";
 
 import type { components } from "@/api/openapi";
 
 import { countContractRisks, hasContractRisk } from "./dimensions";
-import { type Branch, browseScenarios, recommendedContent } from "./scenarios";
+import { browseScenarios, recommendedContent } from "./scenarios";
 
 type Props = {
   report: components["schemas"]["ReportResponse"];
@@ -16,52 +14,25 @@ const NOISE_BG =
 const AMBER_600 = "#D97706";
 
 export function AdminCTAPanel({ report }: Props) {
-  const [branch, setBranch] = useState<Branch>("pre");
-
   if (!hasContractRisk(report)) return null;
 
   const count = countContractRisks(report);
-  const content = recommendedContent(branch, count);
-  const others = browseScenarios(branch);
-  const otherBranch: Branch = branch === "pre" ? "post" : "pre";
+  const content = recommendedContent(count);
+  const others = browseScenarios();
 
   return (
     <div
       data-testid="admin-cta-panel"
       className="mt-8 rounded-[14px] overflow-hidden border border-slate-200 bg-white shadow-[0_1px_0_rgba(15,23,42,0.04),_0_8px_24px_-16px_rgba(15,23,42,0.16)]"
     >
-      {/* 전/후 토글 바 */}
-      <div className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-slate-100 px-5 py-[13px]">
+      {/* 정적 헤더 */}
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-slate-200 bg-slate-100 px-5 py-[13px]">
         <span className="text-[13px] font-bold text-ink-900">
-          이 계약서, 이미 서명하셨나요?
+          이미 서명한 계약서라면
         </span>
         <span className="text-[11.5px] text-slate-500">
-          서명 전/후에 따라 할 수 있는 행정 처리가 달라집니다
+          서명 후에도 할 수 있는 행정 처리가 있습니다
         </span>
-        <div className="ml-auto inline-flex overflow-hidden rounded-lg border border-slate-300">
-          <button
-            type="button"
-            onClick={() => setBranch("pre")}
-            className={`px-3.5 py-[7px] text-[12.5px] font-semibold ${
-              branch === "pre"
-                ? "bg-[#15203A] text-white"
-                : "bg-white text-ink-500"
-            }`}
-          >
-            아직 — 계약 전
-          </button>
-          <button
-            type="button"
-            onClick={() => setBranch("post")}
-            className={`border-l border-slate-300 px-3.5 py-[7px] text-[12.5px] font-semibold ${
-              branch === "post"
-                ? "bg-[#15203A] text-white"
-                : "bg-white text-ink-500"
-            }`}
-          >
-            네 — 계약 후
-          </button>
-        </div>
       </div>
 
       {/* 추천 시나리오 본문 */}
@@ -162,15 +133,6 @@ export function AdminCTAPanel({ report }: Props) {
             </span>
           </span>
         ))}
-        <button
-          type="button"
-          onClick={() => setBranch(otherBranch)}
-          className="rounded-full border border-slate-300 bg-white px-[11px] py-[5px] text-[12px] text-ink-700 hover:border-[#F59E0B] hover:text-[#D97706]"
-        >
-          {otherBranch === "post"
-            ? "계약 후 처리 보기 →"
-            : "계약 전 처리 보기 →"}
-        </button>
       </div>
     </div>
   );

@@ -1,7 +1,18 @@
 import type { SseSchema as SseEvent } from "./events";
 import { ProblemError, type ProblemDetails } from "./problem";
 
-type SseEventName = "stage" | "progress" | "done" | "error" | "cancelled";
+type SseEventName =
+  | "stage"
+  | "progress"
+  | "done"
+  | "error"
+  | "cancelled"
+  | "agent_started"
+  | "agent_subtask_started"
+  | "agent_subtask_progress"
+  | "agent_subtask_done"
+  | "agent_message"
+  | "agent_done";
 
 const TERMINAL_EVENTS: ReadonlySet<SseEventName> = new Set([
   "done",
@@ -52,7 +63,19 @@ export function openSseStream(
     onEvent(parsed);
   };
 
-  const names: readonly SseEventName[] = ["stage", "progress", "done", "error", "cancelled"];
+  const names: readonly SseEventName[] = [
+    "stage",
+    "progress",
+    "done",
+    "error",
+    "cancelled",
+    "agent_started",
+    "agent_subtask_started",
+    "agent_subtask_progress",
+    "agent_subtask_done",
+    "agent_message",
+    "agent_done",
+  ];
   for (const name of names) {
     es.addEventListener(name, handle(name) as EventListener);
   }

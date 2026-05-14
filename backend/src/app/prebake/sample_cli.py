@@ -45,6 +45,8 @@ from app.models.sample import Sample
 from app.prebake.narrative_diff import DiffResult, compute_diff, format_diff_table
 from app.prebake.redact import redact_report
 from app.services.analyze import analyze_to_clean_report
+from app.services.multiagent.law_index import load_law_index
+from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.retrieval import ChromaCollections
 from app.services.retrieval.bm25_index import Bm25Indexes, build_bm25_indexes
 
@@ -65,6 +67,9 @@ def _resolve_seed_path(rel: str) -> Path:
 
 
 SAMPLES_YAML = BACKEND_DIR / "seed" / "samples.yaml"
+# --no-mock 실행이 생성하고 커밋하는 prebaked report seed. 배포 startup 의
+# load_prebaked 가 이 파일을 prod DB 에 upsert 한다.
+PREBAKED_REPORTS_PATH = BACKEND_DIR / "seed" / "prebaked_reports.json"
 
 # spec-15 §10.5.1: 가공 인적 정보 (redact 검증용)
 _PARTY_INFO: dict[str, dict[str, str]] = {
@@ -243,12 +248,26 @@ def _process_sample_mock(
     return compute_diff(sid, actual)
 
 
+class _NoopPublisher:
+    """prebake 는 SSE 구독자가 없다 — multiagent 이벤트를 버린다."""
+
+    async def publish(self, job_id: str, event: Any) -> None:
+        return None
+
+
+async def _zero_seq() -> int:
+    return 0
+
+
 _REAL_BM25: Bm25Indexes | None = None
 _REAL_CHROMA: ChromaCollections | None = None
+_REAL_LAW_INDEX: Any = None
+_REAL_CASE_NO_SET: frozenset[str] | None = None
 
 
-def _get_real_deps() -> tuple[Bm25Indexes, ChromaCollections]:
-    global _REAL_BM25, _REAL_CHROMA
+def _get_real_deps() -> tuple[Bm25Indexes, ChromaCollections, Any, frozenset[str]]:
+    """multiagent 분석 의존성 — 라이브 pipeline.py / main.py lifespan 과 동일 구성."""
+    global _REAL_BM25, _REAL_CHROMA, _REAL_LAW_INDEX, _REAL_CASE_NO_SET
     if _REAL_BM25 is None:
         _REAL_BM25 = build_bm25_indexes()
     if _REAL_CHROMA is None:
@@ -256,15 +275,28 @@ def _get_real_deps() -> tuple[Bm25Indexes, ChromaCollections]:
         init_collections(chroma_path)
         verify_collections(chroma_path)
         _REAL_CHROMA = load_chroma_collections(chroma_path)
-    return _REAL_BM25, _REAL_CHROMA
+    if _REAL_CASE_NO_SET is None:
+        settings = get_settings()
+        law_path = _resolve_seed_path(settings.multi_agent_law_articles_path)
+        _REAL_LAW_INDEX = load_law_index(law_path) if law_path.exists() else None
+        prec_path = _resolve_seed_path(settings.seeds_dir) / "precedents.json"
+        if prec_path.exists():
+            raw = json.loads(prec_path.read_text(encoding="utf-8"))
+            _REAL_CASE_NO_SET = frozenset(
+                r["case_no"] for r in raw if "case_no" in r
+            )
+        else:
+            _REAL_CASE_NO_SET = frozenset()
+    return _REAL_BM25, _REAL_CHROMA, _REAL_LAW_INDEX, _REAL_CASE_NO_SET
 
 
 async def _process_sample_real(
     session: Session, sample: dict[str, Any], *, rerun_only: bool
 ) -> DiffResult:
-    """실 Upstage 호출 모드 (staging T-S1). bm25+chroma 환경 + .env 필수.
+    """실 Upstage 호출 + multiagent 경로 (라이브 pipeline.py 와 동일).
 
-    본 chain 의 default scope 밖. CLI 에서 --no-mock 시에만 호출.
+    bm25+chroma+law_index+precedents 환경 + .env 필수. 본 chain 의 default
+    scope 밖 — CLI 에서 --no-mock 시에만 호출.
     """
     sid = str(sample["id"])
     report_id = str(sample["prebaked_report_id"])
@@ -281,9 +313,18 @@ async def _process_sample_real(
     if not pdf_path.exists():
         raise FileNotFoundError(f"sample PDF not found: {pdf_path}")
 
-    bm25, chroma = _get_real_deps()
+    bm25, chroma, law_index, case_no_set = _get_real_deps()
+    broadcaster = MultiAgentBroadcaster(
+        publisher=_NoopPublisher(), job_id=report_id, seq_factory=_zero_seq
+    )
     result = await analyze_to_clean_report(
-        pdf_path, bm25, chroma, original_filename=pdf_path.name
+        pdf_path,
+        bm25,
+        chroma,
+        original_filename=pdf_path.name,
+        law_index=law_index,
+        case_no_set=case_no_set,
+        broadcaster=broadcaster,
     )
     report = result.report.model_copy(update={"id": report_id})
     raw_json = report.model_dump_json()
@@ -292,6 +333,25 @@ async def _process_sample_real(
     _upsert_report(session, report_id, redacted_json)
     actual = json.loads(redacted_json)
     return compute_diff(sid, actual)
+
+
+def _export_prebaked_seed(
+    session: Session, path: Path = PREBAKED_REPORTS_PATH
+) -> int:
+    """DB 의 prebaked report row 를 배포용 seed JSON 으로 내보낸다.
+
+    load_prebaked 가 배포 startup 에서 이 파일을 prod DB 에 upsert 한다.
+    """
+    rows: list[dict[str, str]] = []
+    for s in _load_samples_yaml():
+        rid = str(s["prebaked_report_id"])
+        rep = session.exec(select(Report).where(Report.id == rid)).first()
+        if rep is not None:
+            rows.append({"id": rep.id, "clean_report": rep.clean_report})
+    path.write_text(
+        json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return len(rows)
 
 
 async def _run_samples(
@@ -358,6 +418,9 @@ def main(argv: list[str] | None = None) -> int:
         )
         # reports 적재 후 samples 테이블 (FK 제약 만족)
         _seed_samples_table(session, samples)
+        if args.no_mock:
+            n = _export_prebaked_seed(session)
+            print(f"OK exported {n} prebaked reports -> {PREBAKED_REPORTS_PATH}")
     table = format_diff_table(results)
     print(table)
     failed = [r for r in results if not r.is_aligned()]

@@ -163,6 +163,9 @@ def test_no_mock_runs_all_samples_in_single_event_loop(
         chroma: object,
         *,
         original_filename: str,
+        law_index: object = None,
+        case_no_set: object = None,
+        broadcaster: object = None,
     ) -> SimpleNamespace:
         seen_loop_ids.append(id(asyncio.get_running_loop()))
         sid = pdf_path.stem
@@ -172,10 +175,32 @@ def test_no_mock_runs_all_samples_in_single_event_loop(
         )
 
     monkeypatch.setattr(sample_cli, "analyze_to_clean_report", _fake_analyze)
-    monkeypatch.setattr(sample_cli, "_get_real_deps", lambda: (None, None))
+    monkeypatch.setattr(
+        sample_cli, "_get_real_deps", lambda: (None, None, None, frozenset())
+    )
+    monkeypatch.setattr(sample_cli, "_export_prebaked_seed", lambda session: 0)
 
     rc = sample_cli.main(["--no-mock"])
 
     assert rc == 0
     assert len(seen_loop_ids) == 3
     assert len(set(seen_loop_ids)) == 1, "모든 sample 이 동일 event loop 에서 처리돼야 함"
+
+
+def test_export_prebaked_seed_writes_json(
+    _patch_engine: Engine, tmp_path: Path
+) -> None:
+    """_export_prebaked_seed 가 DB 의 prebaked report 를 seed JSON 으로 내보낸다."""
+    assert sample_cli.main([]) == 0  # mock 모드로 3 report 적재
+    out = tmp_path / "prebaked_reports.json"
+    with Session(_patch_engine) as s:
+        n = sample_cli._export_prebaked_seed(s, out)
+    assert n == 3
+    rows = json.loads(out.read_text(encoding="utf-8"))
+    assert {r["id"] for r in rows} == {
+        "rpt_sample-1-normal",
+        "rpt_sample-2-warn",
+        "rpt_sample-3-violation",
+    }
+    for r in rows:
+        json.loads(r["clean_report"])  # 유효한 JSON 문자열

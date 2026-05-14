@@ -16,7 +16,7 @@ def check_urls(urls: Iterable[str], timeout: float = 10.0) -> list[dict[str, Any
             entry: dict[str, Any] = {"url": url}
             try:
                 resp = client.head(url)
-                if resp.status_code == 405:
+                if resp.status_code in (404, 405, 403) or resp.status_code >= 500:
                     resp = client.get(url)
                 entry["status"] = resp.status_code
                 entry["ok"] = 200 <= resp.status_code < 400

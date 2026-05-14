@@ -42,6 +42,7 @@ jobs:
         with:
           enable-cache: true
       - run: cd backend && uv sync
+      - run: cp .env.example backend/.env
       - run: cd backend && uv run pytest --cov=src --cov-report=term
 
   frontend-lint:
@@ -92,4 +93,5 @@ jobs:
           cache: pnpm
           cache-dependency-path: frontend/pnpm-lock.yaml
       - run: cd backend && uv sync
+      - run: cp .env.example backend/.env
       - run: bash scripts/ci-drift-check.sh

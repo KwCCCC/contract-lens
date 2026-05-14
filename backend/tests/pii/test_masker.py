@@ -30,7 +30,7 @@ def test_no_pii_returns_original_and_empty_mapping() -> None:
 
 def test_multiple_categories() -> None:
     text = "홍길동 010-1234-5678 hong@example.com 900101-1234567"
-    _masked, mapping = pre_mask_for_external(text)
+    _masked, mapping = pre_mask_for_external(text, name_whitelist=["홍길동"])
     keys = set(mapping.keys())
     assert any("PHONE" in k for k in keys)
     assert any("EMAIL" in k for k in keys)
@@ -65,8 +65,8 @@ def test_name_whitelist_masks_uncommon_surname() -> None:
     assert mapping == {"<NAME_1>": "탄지로"}
 
 
-def test_name_whitelist_dedup_with_regex_name() -> None:
-    # 화이트리스트로 먼저 마스킹된 이름이 regex NAME 패스에서 재발견돼도 같은 placeholder.
+def test_name_whitelist_dedup_same_name_repeated() -> None:
+    # 같은 화이트리스트 이름이 한 텍스트에 여러 번 나오면 동일 placeholder 재사용.
     masked, mapping = pre_mask_for_external(
         "김민수 그리고 김민수", name_whitelist=["김민수"]
     )
@@ -86,3 +86,11 @@ def test_name_whitelist_longer_name_applied_first() -> None:
     )
     assert masked == "<NAME_1> <NAME_2>"
     assert mapping == {"<NAME_1>": "탄지로", "<NAME_2>": "탄지"}
+
+
+def test_common_noun_not_masked_without_whitelist() -> None:
+    # 이름 정규식 휴리스틱 제거: 계약서 일반 용어는 NAME 으로 마스킹되지 않는다.
+    text = "지급일 주휴수당 지급방법"
+    masked, mapping = pre_mask_for_external(text)
+    assert masked == text
+    assert mapping == {}

@@ -1,10 +1,5 @@
 import re
 
-NAME_PATTERN: re.Pattern[str] = re.compile(
-    r"(?<![가-힣])[가-힣]{2,4}(?![가-힣])",
-    re.UNICODE,
-)
-
 PHONE_PATTERN: re.Pattern[str] = re.compile(
     r"\b(?:01[016789]|02|0[3-9]\d)-\d{3,4}-\d{4}\b",
     re.UNICODE,

@@ -1,9 +1,9 @@
 from app.pii import patterns as P
 
 
-def test_exactly_10_patterns() -> None:
+def test_exactly_9_patterns() -> None:
     names = [n for n in dir(P) if n.endswith("_PATTERN") and not n.startswith("_")]
-    assert len(names) == 10, names
+    assert len(names) == 9, names
 
 
 def test_phone_match() -> None:
@@ -50,10 +50,6 @@ def test_false_positive_employee_id() -> None:
 def test_false_positive_amount() -> None:
     assert not P.ACCOUNT_PATTERN.search("급여 1,000,000원")
     assert not P.CARD_PATTERN.search("급여 1,000,000원")
-
-
-def test_name_pattern_korean() -> None:
-    assert P.NAME_PATTERN.search("홍길동")
 
 
 def test_address_pattern() -> None:

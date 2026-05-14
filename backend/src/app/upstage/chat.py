@@ -60,6 +60,7 @@ async def chat(
     model: str | None = None,
     max_tokens: int | None = None,
     stage: str = "classifying",
+    temperature: float = 0.0,
 ) -> ChatResponse:
     settings = get_settings()
     sem = SEMAPHORE_TABLE["chat"]
@@ -67,9 +68,11 @@ async def chat(
         "Authorization": f"Bearer {settings.upstage_api_key}",
         "Content-Type": "application/json",
     }
+    # temperature 기본 0 — 법률 분석·추출은 결정적이어야 한다.
     body: dict[str, Any] = {
         "model": model or _DEFAULT_MODEL,
         "messages": messages,
+        "temperature": temperature,
     }
     if response_format is not None:
         body["response_format"] = response_format

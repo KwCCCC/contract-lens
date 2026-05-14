@@ -100,6 +100,32 @@ def _parse_chat_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return {"content": content, "tool_calls": tool_calls}
 
 
+def _build_request_body(
+    messages: list[dict[str, Any]],
+    tool_schemas: list[dict[str, Any]],
+    force_tool: str | None,
+) -> dict[str, Any]:
+    """Solar chat completion 요청 body. temperature=0 — 법률 분석은 결정적이어야
+    하며 비-0 temperature 가 prebake 샘플의 run-to-run variance 의 주원인이었다.
+    """
+    body: dict[str, Any] = {
+        "model": _MODEL,
+        "messages": messages,
+        "max_tokens": _MAX_TOKENS,
+        "temperature": 0,
+    }
+    if tool_schemas:
+        body["tools"] = tool_schemas
+        if force_tool:
+            body["tool_choice"] = {
+                "type": "function",
+                "function": {"name": force_tool},
+            }
+        else:
+            body["tool_choice"] = "auto"
+    return body
+
+
 def make_solar_chat_caller(timeout_sec: float) -> LlmCall:
     """OpenAI-compatible function calling. Solar native tools parameter.
 
@@ -119,20 +145,7 @@ def make_solar_chat_caller(timeout_sec: float) -> LlmCall:
             "Authorization": f"Bearer {settings.upstage_api_key}",
             "Content-Type": "application/json",
         }
-        body: dict[str, Any] = {
-            "model": _MODEL,
-            "messages": messages,
-            "max_tokens": _MAX_TOKENS,
-        }
-        if tool_schemas:
-            body["tools"] = tool_schemas
-            if force_tool:
-                body["tool_choice"] = {
-                    "type": "function",
-                    "function": {"name": force_tool},
-                }
-            else:
-                body["tool_choice"] = "auto"
+        body = _build_request_body(messages, tool_schemas, force_tool)
 
         async with (
             sem,

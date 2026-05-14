@@ -72,6 +72,25 @@ def test_parse_response_sanitizes_tool_args_before_json_parse() -> None:
     assert tc["args"] == {"summary": "근태 불량"}
 
 
+def test_request_body_sets_temperature_zero() -> None:
+    """multiagent Solar 호출은 temperature=0 — run-to-run variance 제거."""
+    from app.services.multiagent.solar_llm import _build_request_body
+
+    body = _build_request_body([{"role": "user", "content": "x"}], [], None)
+    assert body["temperature"] == 0
+
+
+def test_request_body_includes_tools_and_choice() -> None:
+    from app.services.multiagent.solar_llm import _build_request_body
+
+    schemas = [{"type": "function", "function": {"name": "t"}}]
+    auto = _build_request_body([], schemas, None)
+    assert auto["tools"] == schemas
+    assert auto["tool_choice"] == "auto"
+    forced = _build_request_body([], schemas, "t")
+    assert forced["tool_choice"] == {"type": "function", "function": {"name": "t"}}
+
+
 def test_parse_response_broken_json_args_fallback_is_clean() -> None:
     from app.services.multiagent.solar_llm import _parse_chat_payload
 

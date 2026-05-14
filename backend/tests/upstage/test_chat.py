@@ -82,6 +82,28 @@ async def test_seed_included_when_supported(monkeypatch: pytest.MonkeyPatch) -> 
     assert body.get("seed") == 42
 
 
+async def test_temperature_zero_in_request_body_by_default(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """기본 temperature 는 0 — 법률 분석은 결정적이어야 한다."""
+    captured: dict[str, bytes] = {}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        captured["body"] = request.read()
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": "{}"}}],
+                "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+            },
+        )
+
+    monkeypatch.setattr(chat_module, "_transport", httpx.MockTransport(handler))
+    await chat(messages=[{"role": "user", "content": "x"}])
+    body = json.loads(captured["body"])
+    assert body["temperature"] == 0
+
+
 async def test_chat_missing_content_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(200, json={"choices": [{"message": {}}], "usage": {}})

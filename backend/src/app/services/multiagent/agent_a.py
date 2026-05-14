@@ -9,13 +9,13 @@ from app.services.multiagent.phases import ANALYZER_A_PHASES
 from app.services.multiagent.schemas import AnalyzerAOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
-
 SYSTEM_PROMPT_A = (
     "당신은 한국 근로계약서 조항을 *표준계약서* 와 비교하는 법무 분석 도우미입니다.\n"
     "- 위법 / 무효 / 처벌 / 불법 단어 사용 금지. '표준과 차이', '위반 의심' 만 사용.\n"
     "- standard_quote 는 본문 그대로 1~2 문장 발췌. paraphrase 금지.\n"
     "- 비교 사실만 제공. 법적 판정 금지.\n"
     "- 각 phase 에서 사용 가능한 tool 을 적극 호출. 충분히 정보 모은 후 submit_analyzer_a 호출.\n"
+    "- diff, rationale 은 각 150자 이내로 간결하게.\n"
 )
 
 

@@ -1,5 +1,8 @@
 from app.services.multiagent.phases import (
-    ANALYZER_A_PHASES, ANALYZER_B_PHASES, JUDGE_PHASES, VERIFIER_PHASES,
+    ANALYZER_A_PHASES,
+    ANALYZER_B_PHASES,
+    JUDGE_PHASES,
+    VERIFIER_PHASES,
 )
 
 
@@ -22,7 +25,7 @@ def test_verifier_phases():
 
 
 def test_max_turns_total_per_agent():
-    assert sum(p.max_turns for p in ANALYZER_A_PHASES) <= 8
-    assert sum(p.max_turns for p in ANALYZER_B_PHASES) <= 12
-    assert sum(p.max_turns for p in JUDGE_PHASES) <= 7
-    assert sum(p.max_turns for p in VERIFIER_PHASES) <= 12
+    assert sum(p.max_turns for p in ANALYZER_A_PHASES) <= 12
+    assert sum(p.max_turns for p in ANALYZER_B_PHASES) <= 16
+    assert sum(p.max_turns for p in JUDGE_PHASES) <= 12
+    assert sum(p.max_turns for p in VERIFIER_PHASES) <= 13

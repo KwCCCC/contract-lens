@@ -21,20 +21,19 @@ async def test_run_agent_a_with_mocked_llm():
 
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
 
-    responses = iter([
-        {"type": "tool", "name": "lookup_standard_clause", "args": {"query": "연장근로"}},
-        {"type": "tool", "name": "lookup_standard_section", "args": {"section_id": "§6"}},
-        {"type": "tool", "name": "lookup_standard_section", "args": {"section_id": "§6"}},
-        {"type": "terminal", "name": "submit_analyzer_a", "args": {
+    from tests.services.multiagent.conftest import scripted_llm
+
+    llm = scripted_llm([
+        ("lookup_standard_clause", {"query": "연장근로"}),
+        ("lookup_standard_section", {"section_id": "§6"}),
+        ("lookup_standard_section", {"section_id": "§6"}),
+        ("submit_analyzer_a", {
             "standard_ref": "표준 §6 ②",
             "standard_quote": "1주 12시간 한도",
             "diff": "한도 누락",
             "rationale": "표준은 한도 명시. 본 조항 누락.",
-        }},
+        }),
     ])
-
-    async def llm(messages, tools):
-        return next(responses)
 
     cell = {"id": "c1", "clause_text": "연장근로 ...", "dimension_keys": ["overtime_premium"]}
     context = {"standards": [{"document_text": "표준 §6 ② ..."}], "stats": [], "precedents": []}

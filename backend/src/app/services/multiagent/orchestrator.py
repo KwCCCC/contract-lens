@@ -55,7 +55,9 @@ async def compare_cell_multi(
                 broadcaster=broadcaster, cell_id=cell_id, llm_call=llm_call,
             )
 
-            if ver_out.verdict == "rewrite":
+            rewrite_attempts = 0
+            while ver_out.verdict == "rewrite" and rewrite_attempts < 2:
+                rewrite_attempts += 1
                 judge_out = await rewrite_judge(
                     judge_out=judge_out, ver_out=ver_out, llm_call=llm_call,
                 )
@@ -71,4 +73,6 @@ async def compare_cell_multi(
 
             return to_legacy_output(judge_out=judge_out, a_out=a_out, b_out=b_out)
         except (CellFailedError, AgentFinalResponseError):
+            return None
+        except Exception:
             return None

@@ -1,5 +1,8 @@
 from app.services.multiagent.tools import (
-    check_legal_terms, normalize_for_substring, validate_case_id, validate_quote_in_context,
+    check_legal_terms,
+    normalize_for_substring,
+    validate_case_id,
+    validate_quote_in_context,
 )
 
 

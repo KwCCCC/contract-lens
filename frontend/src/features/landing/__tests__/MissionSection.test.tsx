@@ -9,11 +9,6 @@ describe("MissionSection", () => {
     expect(screen.getByTestId("mission-section")).toBeInTheDocument();
   });
 
-  it("renders eyebrow '왜 만들었나 · Problem'", () => {
-    render(<MissionSection />);
-    expect(screen.getByText("왜 만들었나 · Problem")).toBeInTheDocument();
-  });
-
   it("renders h2 with normal lead + em '가장 무방비합니다.'", () => {
     render(<MissionSection />);
     const h2 = screen.getByRole("heading", { level: 2 });

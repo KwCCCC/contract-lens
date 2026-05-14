@@ -9,12 +9,13 @@ from app.services.multiagent.phases import ANALYZER_B_PHASES
 from app.services.multiagent.schemas import AnalyzerBOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
-
 SYSTEM_PROMPT_B = (
     "당신은 한국 근로계약서 조항을 *실무 통계 + 판례* 시각에서 분석하는 도우미입니다.\n"
     "- 위법 / 무효 / 처벌 / 불법 단어 사용 금지.\n"
     "- 통계 수치 (sample_size, sample_match_pct) 는 prompt 또는 tool 결과 그대로 인용.\n"
     "- cited_cases 의 case_no 는 fixture 에 있는 값만 사용. 추측 금지.\n"
+    "- rationale 은 150자 이내로 간결하게.\n"
+    "- cited_cases 는 최대 3건.\n"
 )
 
 
@@ -73,7 +74,7 @@ def _format_cell_prompt(cell: dict[str, Any], context: dict[str, Any]) -> str:
 
 
 def _build_tool_registry(context: dict[str, Any], chroma: Any) -> dict[str, Callable]:
-    from app.services.multiagent.collection_query import get_by_id, query_collection
+    from app.services.multiagent.collection_query import query_collection
 
     async def lookup_statistics(query: str, limit: int = 3) -> str:
         seed = [s.get("document_text", "") for s in context.get("stats", [])]

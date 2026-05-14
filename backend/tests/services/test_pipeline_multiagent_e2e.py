@@ -116,7 +116,7 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
     from unittest.mock import AsyncMock
 
     from app.services.analyze import analyze_to_clean_report
-    from app.services.retrieval import ChromaCollections, RetrievedHits
+    from app.services.retrieval import ChromaCollections
     from app.services.retrieval.bm25_index import Bm25Indexes
     from app.upstage.extract import ExtractedFields
     from app.upstage.parse import Page, ParsedDocument
@@ -154,8 +154,6 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
     monkeypatch.setattr("app.services.retrieval.embed_batch", AsyncMock(return_value=[[0.1] * 8]))
     monkeypatch.setattr("app.services.classify.chat", AsyncMock(return_value=_chat_resp(classify_payload)))
     monkeypatch.setattr("app.services.comparison.chat", AsyncMock(return_value=_chat_resp(compare_payload)))
-
-    original_run_comparing = None
 
     async def _fake_run_comparing(cards, retrieved, **_kwargs):
         called["legacy"] = True

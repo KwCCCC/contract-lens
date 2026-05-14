@@ -20,9 +20,9 @@ from app.chroma_init import init_collections, load_chroma_collections, verify_co
 from app.config import get_settings
 from app.db import engine
 from app.logging import configure_logging, get_logger
+from app.services.multiagent.law_index import load_law_index
 from app.services.opt_in_handler import _opt_in_sweeper
 from app.services.opt_in_store import OptInStore
-from app.services.multiagent.law_index import load_law_index
 from app.services.retrieval.bm25_index import build_bm25_indexes
 from app.services.task_manager import TaskManager
 from app.sse import stage_labels  # noqa: F401 — init-time invariant assert

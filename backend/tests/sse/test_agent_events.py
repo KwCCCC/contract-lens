@@ -4,7 +4,6 @@ from app.sse.events import (
     AgentDoneEvent,
     AgentMessageEvent,
     AgentStartedEvent,
-    AgentSubtaskDoneEvent,
     AgentSubtaskProgressEvent,
     AgentSubtaskStartedEvent,
 )

@@ -30,7 +30,7 @@ def _async_seq():
 
 @pytest.mark.asyncio
 async def test_multi_agent_emits_agent_events_per_cell(monkeypatch):
-    """3 cell × (analyzer A/B parallel + judge + verifier) flow → 각 cell 에 4종 agent_* 이벤트 발생."""
+    """3 cell x (analyzer A/B parallel + judge + verifier) flow → 각 cell 에 4종 agent_* 이벤트 발생."""
 
     async def fake_a(*, cell, context, broadcaster, cell_id, llm_call, chroma=None):
         await broadcaster.agent_started(cell_id=cell_id, agent_id="a")

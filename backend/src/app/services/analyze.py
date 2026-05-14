@@ -167,6 +167,4 @@ __all__ = [
     "_cell_dict",
     "_fail_placeholder",
     "analyze_to_clean_report",
-    "_cell_dict",
-    "_fail_placeholder",
 ]

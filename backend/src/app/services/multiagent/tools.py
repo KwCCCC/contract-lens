@@ -20,10 +20,7 @@ def validate_quote_in_context(quote: str, contexts: Iterable[str]) -> bool:
     needle = normalize_for_substring(quote)
     if not needle:
         return False
-    for ctx in contexts:
-        if needle in normalize_for_substring(ctx):
-            return True
-    return False
+    return any(needle in normalize_for_substring(ctx) for ctx in contexts)
 
 
 def validate_case_id(case_no: str, fixture_set: Iterable[str]) -> bool:

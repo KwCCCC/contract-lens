@@ -10,8 +10,8 @@ import asyncio
 import pytest
 
 from app.services.multiagent.orchestrator import compare_cell_multi
-from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.multiagent.schemas import AnalyzerAOut
+from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
 def _async_seq():

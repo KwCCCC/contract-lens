@@ -281,3 +281,11 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
 .topology-svg.cell-resetting .topology-edge {
   transition-duration: 250ms;
 }
+
+@keyframes deluxe-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.deluxe-enter {
+  animation: deluxe-enter 250ms ease-out;
+}

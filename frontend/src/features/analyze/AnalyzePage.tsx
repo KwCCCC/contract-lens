@@ -76,6 +76,47 @@ function Spinner() {
   );
 }
 
+function PageHead({
+  state,
+  cancel,
+  cancelling,
+  tier1,
+}: {
+  state: Extract<AnalyzeState, { status: "streaming" | "cancel_requested" | "tier1_fake" }>;
+  cancel: () => void;
+  cancelling: boolean;
+  tier1: boolean;
+}) {
+  const fileName = "fileName" in state && state.fileName ? state.fileName : "업로드한 파일";
+  return (
+    <div
+      data-testid="page-head"
+      className="flex items-end justify-between gap-6 mb-7 pb-[22px] border-b border-slate-200"
+    >
+      <div>
+        <div className="eyebrow flex items-center gap-2.5 mb-2">
+          <span className="w-1.5 h-1.5 rounded-full bg-blue-600 liveblip" />
+          분석 진행 중 · MULTI-AGENT HARNESS
+        </div>
+        <h1 className="text-[26px] font-bold tracking-[-0.025em] text-slate-900 m-0">
+          {fileName}
+        </h1>
+      </div>
+      {!tier1 && (
+        <button
+          type="button"
+          data-testid="stage-cancel-button"
+          onClick={cancel}
+          disabled={cancelling}
+          className="cancel-btn"
+        >
+          {cancelling ? "취소 중..." : "분석 취소"}
+        </button>
+      )}
+    </div>
+  );
+}
+
 function ReportInlineEphemeral({
   state,
 }: {
@@ -155,7 +196,8 @@ export function AnalyzePage() {
     case "tier1_fake":
       return (
         <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
-          <StageProgress state={state} tier1 />
+          <PageHead state={state} cancel={cancel} cancelling={false} tier1={true} />
+          <StageProgress state={state} />
         </div>
       );
     case "streaming":
@@ -163,7 +205,8 @@ export function AnalyzePage() {
       if (state.isCatchUpPending) return <ReconnectingSpinner />;
       return (
         <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
-          <StageProgress state={state} onCancel={cancel} />
+          <PageHead state={state} cancel={cancel} cancelling={false} tier1={false} />
+          <StageProgress state={state} />
           {state.stage === "comparing" && (
             <ComparingDeluxe
               cells={state.cells}
@@ -176,7 +219,8 @@ export function AnalyzePage() {
     case "cancel_requested":
       return (
         <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
-          <StageProgress state={state} cancelling />
+          <PageHead state={state} cancel={cancel} cancelling={true} tier1={false} />
+          <StageProgress state={state} />
           {state.stage === "comparing" && (
             <ComparingDeluxe
               cells={state.cells}

@@ -89,7 +89,7 @@ describe("AnalyzePage state 분기", () => {
     useAnalyzeMock.mockReset();
   });
 
-  test("status='streaming' + isCatchUpPending=false → stage-progress + cancel button", () => {
+  test("streaming 단계에서 page-head 우측에 cancel btn 노출", () => {
     setState({
       status: "streaming",
       jobId: "job-abc",
@@ -107,10 +107,14 @@ describe("AnalyzePage state 분기", () => {
     });
     render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
     expect(screen.getByTestId("page-analyze")).toBeInTheDocument();
-    expect(screen.getByTestId("stage-cancel-button")).toBeInTheDocument();
+    expect(screen.getByTestId("page-head")).toBeInTheDocument();
+    const btn = screen.getByTestId("stage-cancel-button");
+    expect(btn).toBeInTheDocument();
+    expect(btn.closest('[data-testid="page-head"]')).toBeTruthy();
+    expect(btn).not.toBeDisabled();
   });
 
-  test("status='tier1_fake' → stage-progress 표시, cancel button 미렌더 (tier1)", () => {
+  test("tier1_fake 상태에서 cancel btn 미렌더", () => {
     setState({
       status: "tier1_fake",
       jobId: "job-abc",
@@ -126,7 +130,28 @@ describe("AnalyzePage state 분기", () => {
     });
     render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
     expect(screen.getByTestId("page-analyze")).toBeInTheDocument();
+    expect(screen.getByTestId("page-head")).toBeInTheDocument();
     expect(screen.queryByTestId("stage-cancel-button")).toBeNull();
+  });
+
+  test("cancel_requested 단계에서 cancel btn 의 disabled + '취소 중...'", () => {
+    setState({
+      status: "cancel_requested",
+      jobId: "job-abc",
+      stage: "parsing",
+      stageLabel: "표·조항 구조 인식 중",
+      progress: [],
+      isCatchUpPending: false,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: 0,
+      prep_ended_at: null,
+      prep_duration_ms: null,
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    const btn = screen.getByTestId("stage-cancel-button");
+    expect(btn).toBeDisabled();
+    expect(btn.textContent).toContain("취소 중");
   });
 
   test("status='cancelled' → '분석이 취소되었습니다' 표시", () => {

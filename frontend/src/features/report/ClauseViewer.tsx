@@ -3,6 +3,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { components } from "@/api/openapi";
 
 import { AnchoredClause } from "./AnchoredClause";
+import { centerOffset } from "./centerOffset";
 
 type ClauseCard = components["schemas"]["ClauseCard"];
 
@@ -23,7 +24,12 @@ export function ClauseViewer({ clauses, activeClauseId, currentPage }: Props) {
       `.clause-anchor[data-clause="${activeClauseId}"]`,
     );
     if (!target) return;
-    const offset = target.offsetTop - c.offsetTop - 20;
+    const offset = centerOffset(
+      target.offsetTop,
+      c.offsetTop,
+      c.clientHeight,
+      target.offsetHeight,
+    );
     c.scrollTo({ top: offset, behavior: "smooth" });
   }, [activeClauseId, currentPage]);
 

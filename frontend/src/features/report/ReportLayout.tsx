@@ -85,6 +85,12 @@ export function ReportLayout({ report }: { report: ReportResponse }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [report.id]);
 
+  useEffect(() => {
+    if (!activeClauseId) return;
+    const active = report.clauses.find((c) => c.id === activeClauseId);
+    if (active) setCurrentPage(active.page);
+  }, [activeClauseId, report.clauses]);
+
   const totalPageCount = useMemo(
     () => Math.max(1, ...report.clauses.map((c) => c.page)),
     [report.clauses],

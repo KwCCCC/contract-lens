@@ -5,7 +5,7 @@
     python scripts/fetch_precedents.py
 
 옵션:
-    --per-keyword N       키워드당 keep 목표 수 (기본 3, 필터 통과 row 기준)
+    --per-keyword N       키워드당 keep 목표 수 (기본 5, 필터 통과 row 기준)
     --sleep S             호출 간 sleep 초 (기본 1.0)
     --output PATH         출력 경로 (기본 backend/seed/_raw/precedents_raw.json)
     --dimensions D1 D2... 특정 dimension 만 처리

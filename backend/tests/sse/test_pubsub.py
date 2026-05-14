@@ -92,3 +92,31 @@ async def test_close_pushes_eof_to_all() -> None:
     item2 = await asyncio.wait_for(q2.get(), timeout=0.5)
     assert item1 is _EOF_SENTINEL
     assert item2 is _EOF_SENTINEL
+
+
+@pytest.mark.asyncio
+async def test_history_accumulates_published_events() -> None:
+    p = SsePublisher()
+    await p.publish("j-h", _stage_event(1))
+    await p.publish("j-h", _stage_event(2))
+    history = await p.get_history("j-h")
+    assert [e.seq for e in history] == [1, 2]
+
+
+@pytest.mark.asyncio
+async def test_history_replayable_by_late_subscriber() -> None:
+    p = SsePublisher()
+    await p.publish("j-late", _stage_event(1))
+    await p.publish("j-late", _stage_event(2))
+    # 늦게 구독해도 history 로 과거 event 를 받을 수 있어야 한다
+    await p.subscribe("j-late")
+    history = await p.get_history("j-late")
+    assert [e.seq for e in history] == [1, 2]
+
+
+@pytest.mark.asyncio
+async def test_close_clears_history() -> None:
+    p = SsePublisher()
+    await p.publish("j-hc", _stage_event(1))
+    await p.close("j-hc")
+    assert await p.get_history("j-hc") == []

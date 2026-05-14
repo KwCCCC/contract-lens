@@ -113,6 +113,15 @@ def _is_terminal(event: SseEvent) -> bool:
     return event.type in ("done", "error", "cancelled")
 
 
+def _parse_last_event_id(raw: str | None) -> int:
+    if raw is None:
+        return 0
+    try:
+        return int(raw)
+    except ValueError:
+        return 0
+
+
 @router.get("/jobs/{job_id}/events")
 async def stream_events(
     job_id: str,
@@ -135,32 +144,47 @@ async def stream_events(
     async def _gen() -> AsyncIterator[ServerSentEvent]:
         queue = await publisher.subscribe(job_id)
         try:
-            with session_factory() as session:
-                snapshot = session.get(Job, job_id)
-                report_row: Report | None = None
-                if snapshot is not None and snapshot.report_id is not None:
-                    report_row = session.get(Report, snapshot.report_id)
-            if snapshot is None:
-                yield _to_sse(
-                    ErrorEvent(
-                        seq=0,
-                        code=ErrorCode.NOT_FOUND.value,
-                        message="알 수 없는 분석",
+            history = await publisher.get_history(job_id)
+            last_seq = _parse_last_event_id(_last_event_id)
+
+            if history:
+                terminal_seen = False
+                for past in history:
+                    if past.seq <= last_seq:
+                        continue
+                    last_seq = past.seq
+                    yield _to_sse(past)
+                    if _is_terminal(past):
+                        terminal_seen = True
+                if terminal_seen:
+                    return
+            else:
+                with session_factory() as session:
+                    snapshot = session.get(Job, job_id)
+                    report_row: Report | None = None
+                    if snapshot is not None and snapshot.report_id is not None:
+                        report_row = session.get(Report, snapshot.report_id)
+                if snapshot is None:
+                    yield _to_sse(
+                        ErrorEvent(
+                            seq=0,
+                            code=ErrorCode.NOT_FOUND.value,
+                            message="알 수 없는 분석",
+                        )
                     )
-                )
-                return
+                    return
 
-            entry = await opt_in_store.get(job_id)
-            catchup = _build_catchup_event(snapshot, report_row, entry)
-            yield _to_sse(catchup)
-            last_seq = catchup.seq
+                entry = await opt_in_store.get(job_id)
+                catchup = _build_catchup_event(snapshot, report_row, entry)
+                yield _to_sse(catchup)
+                last_seq = catchup.seq
 
-            if snapshot.status in (
-                JobStatus.DONE,
-                JobStatus.FAILED,
-                JobStatus.CANCELLED,
-            ):
-                return
+                if snapshot.status in (
+                    JobStatus.DONE,
+                    JobStatus.FAILED,
+                    JobStatus.CANCELLED,
+                ):
+                    return
 
             while True:
                 item = await queue.get()

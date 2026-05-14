@@ -15,6 +15,7 @@ _EOF_SENTINEL: Final[object] = object()
 class SsePublisher:
     def __init__(self, max_queue: int = 128) -> None:
         self._subscribers: dict[str, list[asyncio.Queue[Any]]] = {}
+        self._history: dict[str, list[SseEvent]] = {}
         self._lock = asyncio.Lock()
         self._max_queue = max_queue
 
@@ -32,8 +33,13 @@ class SsePublisher:
             if not subs:
                 self._subscribers.pop(job_id, None)
 
+    async def get_history(self, job_id: str) -> list[SseEvent]:
+        async with self._lock:
+            return list(self._history.get(job_id, []))
+
     async def publish(self, job_id: str, event: SseEvent) -> None:
         async with self._lock:
+            self._history.setdefault(job_id, []).append(event)
             queues = list(self._subscribers.get(job_id, []))
         for queue in queues:
             try:
@@ -56,6 +62,7 @@ class SsePublisher:
     async def close(self, job_id: str) -> None:
         async with self._lock:
             queues = list(self._subscribers.get(job_id, []))
+            self._history.pop(job_id, None)
         for queue in queues:
             with contextlib.suppress(asyncio.QueueFull):
                 queue.put_nowait(_EOF_SENTINEL)

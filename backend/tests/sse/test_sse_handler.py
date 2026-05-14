@@ -16,7 +16,7 @@ from app.api.schemas.report import ReportResponse, RiskSummary
 from app.models.job import Job, JobStage, JobStatus
 from app.models.report import Report
 from app.services.opt_in_store import OptInStore, PendingOptIn
-from app.sse.events import StageEvent
+from app.sse.events import AgentStartedEvent, ProgressEvent, StageEvent
 from app.sse.handler import stream_events
 from app.sse.pubsub import SsePublisher
 
@@ -81,8 +81,9 @@ async def _drain_generator(
     *,
     limit: int = 10,
     timeout: float = 1.0,
+    last_event_id: str | None = None,
 ) -> list[dict[str, object]]:
-    resp = await stream_events(job_id, None, factory, publisher, store)  # type: ignore[arg-type]
+    resp = await stream_events(job_id, None, factory, publisher, store, last_event_id)  # type: ignore[arg-type]
     payloads: list[dict[str, object]] = []
     iterator = cast(AsyncIterator[object], resp.body_iterator)
     try:
@@ -268,6 +269,76 @@ def test_to_sse_strips_surrogates_in_nested_dict() -> None:
     parsed = json.loads(cast(str, sse.data))
     assert parsed["body"]["summary"] == "근태 불량"
     assert parsed["body"]["nested"]["k"] == "xy"
+
+
+async def test_sse_late_subscriber_replays_full_history(tmp_path: Path) -> None:
+    factory = _make_session_factory(tmp_path)
+    publisher = SsePublisher()
+    store = OptInStore()
+    job_id = _insert_job(
+        factory, status=JobStatus.RUNNING, stage=JobStage.COMPARING, seq=4
+    )
+    now = datetime.now(UTC)
+    await publisher.publish(
+        job_id,
+        StageEvent(seq=1, stage=JobStage.PARSING, stage_label="p", started_at=now),
+    )
+    await publisher.publish(
+        job_id,
+        ProgressEvent(
+            seq=2, stage=JobStage.COMPARING, item_id="c-1-0", item_status="running"
+        ),
+    )
+    await publisher.publish(
+        job_id,
+        AgentStartedEvent(seq=3, cell_id="c-1-0", agent_id="a", started_at=now),
+    )
+    await publisher.publish(
+        job_id,
+        StageEvent(seq=4, stage=JobStage.COMPARING, stage_label="c", started_at=now),
+    )
+
+    async def _close_after_delay() -> None:
+        await asyncio.sleep(0.05)
+        await publisher.close(job_id)
+
+    asyncio.get_event_loop().create_task(_close_after_delay())
+    payloads = await _drain_generator(factory, publisher, store, job_id)
+    seqs = [p["seq"] for p in payloads]
+    assert seqs == [1, 2, 3, 4]
+    types = [p["type"] for p in payloads]
+    assert "progress" in types
+    assert "agent_started" in types
+
+
+async def test_sse_reconnect_with_last_event_id_skips_replayed(
+    tmp_path: Path,
+) -> None:
+    factory = _make_session_factory(tmp_path)
+    publisher = SsePublisher()
+    store = OptInStore()
+    job_id = _insert_job(
+        factory, status=JobStatus.RUNNING, stage=JobStage.COMPARING, seq=4
+    )
+    now = datetime.now(UTC)
+    for seq in (1, 2, 3, 4):
+        await publisher.publish(
+            job_id,
+            StageEvent(
+                seq=seq, stage=JobStage.COMPARING, stage_label="c", started_at=now
+            ),
+        )
+
+    async def _close_after_delay() -> None:
+        await asyncio.sleep(0.05)
+        await publisher.close(job_id)
+
+    asyncio.get_event_loop().create_task(_close_after_delay())
+    payloads = await _drain_generator(
+        factory, publisher, store, job_id, last_event_id="2"
+    )
+    seqs = [p["seq"] for p in payloads]
+    assert seqs == [3, 4]
 
 
 async def test_sse_failed_emits_error_event(tmp_path: Path) -> None:

@@ -16,7 +16,9 @@ export type SseSchema =
   | AgentSubtaskProgressEvent
   | AgentSubtaskDoneEvent
   | AgentMessageEvent
-  | AgentDoneEvent;
+  | AgentDoneEvent
+  | AgentVerdictEvent
+  | AgentRewriteEvent;
 export type Seq = number;
 export type JobStage =
   | "queued"
@@ -139,6 +141,15 @@ export type DurationMs1 = number;
 export type Seq10 = number;
 export type Status = "ok" | "failed";
 export type Type10 = "agent_done";
+export type CellId6 = string;
+export type Flags = string[];
+export type Seq11 = number;
+export type Type11 = "agent_verdict";
+export type Verdict = "pass" | "rewrite" | "fail";
+export type Attempt = number;
+export type CellId7 = string;
+export type Seq12 = number;
+export type Type12 = "agent_rewrite";
 
 export interface StageEvent {
   seq: Seq;
@@ -305,4 +316,17 @@ export interface AgentDoneEvent {
   seq: Seq10;
   status: Status;
   type?: Type10;
+}
+export interface AgentVerdictEvent {
+  cell_id: CellId6;
+  flags: Flags;
+  seq: Seq11;
+  type?: Type11;
+  verdict: Verdict;
+}
+export interface AgentRewriteEvent {
+  attempt: Attempt;
+  cell_id: CellId7;
+  seq: Seq12;
+  type?: Type12;
 }

@@ -1,7 +1,7 @@
 import { z } from "zod"
 
 export default z.any().superRefine((x, ctx) => {
-    const schemas = [z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any()];
+    const schemas = [z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any(), z.any()];
     const { errors, failed } = schemas.reduce<{
       errors: z.core.$ZodIssue[];
       failed: number;

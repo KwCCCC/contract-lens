@@ -67,6 +67,57 @@ async def test_compare_cell_happy_path(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.mark.asyncio
+async def test_compare_cell_emits_verdict_and_rewrite_events(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pub = _Pub()
+    bc = MultiAgentBroadcaster(publisher=pub, job_id="j1", seq_factory=_async_seq())
+    sem = asyncio.Semaphore(2)
+
+    async def fake_a(**kw: Any) -> AnalyzerAOut:
+        return AnalyzerAOut(standard_ref="§6", standard_quote="x", diff="누락", rationale="r")
+    async def fake_b(**kw: Any) -> AnalyzerBOut:
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+    async def fake_judge(**kw: Any) -> JudgeOut:
+        return JudgeOut(consensus="agree", severity="amber", summary="s", recommendation="r")
+
+    verdicts_to_return = ["rewrite", "pass"]
+
+    async def fake_verifier(**kw: Any) -> VerifierOut:
+        return VerifierOut(verdict=verdicts_to_return.pop(0), flags=["f"], rewritten=None)
+
+    async def fake_rewrite_judge(**kw: Any) -> JudgeOut:
+        return JudgeOut(consensus="agree", severity="amber", summary="s2", recommendation="r2")
+
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_a", fake_a)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_b", fake_b)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_judge", fake_judge)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_verifier", fake_verifier)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.rewrite_judge", fake_rewrite_judge)
+
+    cell = {"id": "c1", "clause_text": "...", "dimension_keys": []}
+    context: dict[str, Any] = {
+        "standards": [], "stats": [], "precedents": [], "law_index": None, "case_no_set": set(),
+    }
+
+    result = await compare_cell_multi(
+        cell=cell, context=context, broadcaster=bc, cell_sem=sem, llm_call=_noop_llm,
+    )
+    assert result is not None
+
+    types = [e.type for e in pub.events]
+    assert "agent_verdict" in types
+    assert "agent_rewrite" in types
+
+    verdicts = [e.verdict for e in pub.events if e.type == "agent_verdict"]
+    assert verdicts[0] == "rewrite"
+    assert verdicts[-1] == "pass"
+
+    rewrites = [e for e in pub.events if e.type == "agent_rewrite"]
+    assert [e.attempt for e in rewrites] == [1]
+
+
+@pytest.mark.asyncio
 async def test_compare_cell_fails_if_analyzer_a_raises(monkeypatch: pytest.MonkeyPatch) -> None:
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
     sem = asyncio.Semaphore(2)

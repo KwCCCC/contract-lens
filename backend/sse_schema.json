@@ -98,6 +98,36 @@
       "title": "AgentMessageEvent",
       "type": "object"
     },
+    "AgentRewriteEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "attempt": {
+          "title": "Attempt",
+          "type": "integer"
+        },
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "agent_rewrite",
+          "default": "agent_rewrite",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "cell_id",
+        "attempt"
+      ],
+      "title": "AgentRewriteEvent",
+      "type": "object"
+    },
     "AgentStartedEvent": {
       "additionalProperties": false,
       "properties": {
@@ -293,6 +323,49 @@
         "label"
       ],
       "title": "AgentSubtaskStartedEvent",
+      "type": "object"
+    },
+    "AgentVerdictEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "cell_id": {
+          "title": "Cell Id",
+          "type": "string"
+        },
+        "flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "seq": {
+          "title": "Seq",
+          "type": "integer"
+        },
+        "type": {
+          "const": "agent_verdict",
+          "default": "agent_verdict",
+          "title": "Type",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "rewrite",
+            "fail"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "seq",
+        "cell_id",
+        "verdict",
+        "flags"
+      ],
+      "title": "AgentVerdictEvent",
       "type": "object"
     },
     "CancelledEvent": {
@@ -1120,10 +1193,12 @@
     "mapping": {
       "agent_done": "#/$defs/AgentDoneEvent",
       "agent_message": "#/$defs/AgentMessageEvent",
+      "agent_rewrite": "#/$defs/AgentRewriteEvent",
       "agent_started": "#/$defs/AgentStartedEvent",
       "agent_subtask_done": "#/$defs/AgentSubtaskDoneEvent",
       "agent_subtask_progress": "#/$defs/AgentSubtaskProgressEvent",
       "agent_subtask_started": "#/$defs/AgentSubtaskStartedEvent",
+      "agent_verdict": "#/$defs/AgentVerdictEvent",
       "cancelled": "#/$defs/CancelledEvent",
       "done": "#/$defs/DoneEvent",
       "error": "#/$defs/ErrorEvent",
@@ -1165,6 +1240,12 @@
     },
     {
       "$ref": "#/$defs/AgentDoneEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentVerdictEvent"
+    },
+    {
+      "$ref": "#/$defs/AgentRewriteEvent"
     }
   ]
 }

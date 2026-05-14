@@ -53,10 +53,16 @@ async def compare_cell_multi(
                 case_no_set=context.get("case_no_set", set()),
                 broadcaster=broadcaster, cell_id=cell_id, llm_call=llm_call,
             )
+            await broadcaster.agent_verdict(
+                cell_id=cell_id, verdict=ver_out.verdict, flags=list(ver_out.flags),
+            )
 
             rewrite_attempts = 0
             while ver_out.verdict == "rewrite" and rewrite_attempts < 2:
                 rewrite_attempts += 1
+                await broadcaster.agent_rewrite_started(
+                    cell_id=cell_id, attempt=rewrite_attempts,
+                )
                 judge_out = await rewrite_judge(
                     judge_out=judge_out, ver_out=ver_out, llm_call=llm_call,
                 )
@@ -65,6 +71,9 @@ async def compare_cell_multi(
                     standards_top3=[s.get("document_text", "") for s in context.get("standards", [])],
                     case_no_set=context.get("case_no_set", set()),
                     broadcaster=broadcaster, cell_id=cell_id, llm_call=llm_call,
+                )
+                await broadcaster.agent_verdict(
+                    cell_id=cell_id, verdict=ver_out.verdict, flags=list(ver_out.flags),
                 )
 
             if ver_out.verdict != "pass":

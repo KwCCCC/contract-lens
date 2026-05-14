@@ -23,7 +23,7 @@ function VerifyBubble({ turn }: { turn: LoopTurn }) {
       <div className="bubble-head">
         <span className={`loop-tag ${LOOP_ROLE_CLASS.verify}`}>{LOOP_ROLE_LABEL.verify}</span>
         <span className="bubble-name">{AGENT_LABEL.verifier.name}</span>
-        <span className="bubble-role">{AGENT_LABEL.verifier.role}</span>
+        <span className="bubble-role">rule engine</span>
       </div>
       <div className="bubble-body">
         {flagText}

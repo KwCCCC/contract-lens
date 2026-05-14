@@ -116,7 +116,7 @@ function ProgressCounter({ state }: { state: StageProgressState }) {
   if (idx < 0) return null;
   return (
     <div className="mt-3 text-xs text-slate-500 tabular-nums">
-      <strong className="text-navy-900 font-semibold">{idx + 1}</strong> /{" "}
+      <strong className="text-slate-900 font-semibold">{idx + 1}</strong> /{" "}
       {DISPLAYED_STAGES.length} · {state.stage}
     </div>
   );

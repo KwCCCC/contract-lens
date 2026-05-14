@@ -27,4 +27,21 @@ describe("LoopTopology", () => {
     const { container } = render(<LoopTopology cell={cell({ rewrite_attempts: 1 })} />);
     expect(container.querySelector(".edge.improve")).not.toBeNull();
   });
+
+  test("forward edges reflect agent statuses (done / inflight)", () => {
+    const { container } = render(
+      <LoopTopology
+        cell={cell({
+          agents: {
+            a: { status: "done", subtasks: [] },
+            b: { status: "pending", subtasks: [] },
+            judge: { status: "done", subtasks: [] },
+            verifier: { status: "running", subtasks: [] },
+          },
+        })}
+      />,
+    );
+    expect(container.querySelector(".edge.done")).not.toBeNull();
+    expect(container.querySelector(".edge.inflight")).not.toBeNull();
+  });
 });

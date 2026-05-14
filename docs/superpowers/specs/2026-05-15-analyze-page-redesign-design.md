@@ -239,3 +239,14 @@ UI 가 그리는 각 정보가 실데이터인지 정적 목업인지:
 | D-5 | 애니메이션 = 표현적("더 세게"). 단계 전환은 순차 베이턴 안무. spec-11 "motion 최소"의 의도적 예외이나 `prefers-reduced-motion` 가드는 준수 |
 | D-6 | 상태 도트 = 소프트 틴트 채움 + 얇은 SVG 체크. 채도 높은 채움 + 글자 "v" 폐기 |
 | D-7 | 백엔드·프론트 상태 레이어 변경 0. UI 컴포넌트만 교체 |
+
+## 13. 참고 목업
+
+브레인스토밍 산출 목업(`docs/superpowers/specs/_mockup-analyze-redesign-*.html`) — 손 CSS 라 실제 스택(Tailwind + spec-11 토큰 + shadcn)으로 번역해 쓰는 *레이아웃·비율·애니메이션 타이밍 참고물*이지 복붙 소스가 아니다. raw hex 는 spec-11 토큰으로 치환한다.
+
+| 파일 | 담긴 것 |
+|---|---|
+| `_mockup-analyze-redesign-final.html` | 전체 페이지 레이아웃 + "더 세게" 애니메이션 keyframe |
+| `_mockup-analyze-redesign-stages.html` | 데이터 부족 4단계 펼침 콘텐츠 + 상태 도트 |
+| `_mockup-analyze-redesign-comparing.html` | 대조 분석 3섹션(완료/검토 중·3/대기) |
+| `_mockup-analyze-redesign-transition.html` | 단계 전환 순차 베이턴 안무 keyframe |

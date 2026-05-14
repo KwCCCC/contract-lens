@@ -337,3 +337,44 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
 }
 .cancel-btn:hover { color: #B91C1C; border-color: #FEE2E2; background: #FEF2F2; }
 .cancel-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/* CellPager — mockup v3 1:1 */
+.cell-bar {
+  display: flex; align-items: center; gap: 16px;
+  padding: 12px 20px;
+  border-top: 1px solid #F1F5F9;
+  border-bottom: 1px solid #F1F5F9;
+  background: rgba(248, 250, 252, 0.4);
+}
+.cb-title {
+  flex: 1;
+  font-size: 13.5px; font-weight: 600;
+  color: #0F172A; line-height: 1.3;
+}
+.cb-title small {
+  display: block;
+  font-size: 11px; font-weight: 400; color: #64748B;
+  margin-top: 2px; letter-spacing: 0.01em;
+}
+.cell-chips {
+  display: flex; gap: 6px;
+  overflow-x: auto; padding: 4px 0;
+  max-width: 40%;
+}
+.cell-chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px; font-size: 11.5px;
+  border: 1px solid #E2E8F0; background: #fff;
+  flex: none;
+  font-feature-settings: "tnum", "ss03";
+}
+.cell-chip.active { background: #EFF6FF; border-color: #334155; color: #0F172A; font-weight: 600; }
+.cell-chip.done { color: #64748B; }
+.cell-chip.pending { color: #94A3B8; }
+.cell-chip .marker {
+  width: 6px; height: 6px; border-radius: 50%;
+}
+.cell-chip.active .marker { background: #3B82F6; }
+.cell-chip.done .marker { background: #047857; }
+.cell-chip.pending .marker { background: #CBD5E1; }

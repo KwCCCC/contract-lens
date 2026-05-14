@@ -160,5 +160,113 @@
     "title": "수습기간 (단시간 표준근로계약서 제3조)",
     "text": "단시간근로자에게도 수습기간을 정할 수 있으며, 수습기간 중 임금은 최저임금의 90% 이상으로 한다 (단순노무직 제외).",
     "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_fixed_term-wage-002",
+    "base_id": "std-labor_fixed_term-wage",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["wage_weekly_rest"],
+    "title": "임금·주휴 보강 (기간제근로자 표준근로계약서 제3조)",
+    "text": "사용자는 기간제근로자에게 매월 정해진 임금을 통화로 직접 지급하며, 임금의 구성 항목·계산 방법·지급 방법은 별지에 명시한다. 매주 1일의 유급주휴일을 부여한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_fixed_term-dismissal-001",
+    "base_id": "std-labor_fixed_term-dismissal",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["dismissal"],
+    "title": "해고예고 (기간제근로자 표준근로계약서 제9조)",
+    "text": "사용자는 기간제근로자를 계약기간 내 해고하는 경우 30일 전에 예고하거나 30일분 이상의 통상임금을 지급하여야 한다 (근로기준법 제26조).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_fixed_term-renewal-001",
+    "base_id": "std-labor_fixed_term-renewal",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["contract_period"],
+    "title": "갱신·근로조건 명시 (기간제근로자 표준근로계약서 제1조 보강)",
+    "text": "계약을 갱신하는 경우 갱신된 계약기간을 포함하여 총 계속근로기간이 2년을 초과하지 않도록 하며, 갱신 시 근로조건 변경 내용을 서면으로 교부한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_fixed_term-social_insurance-001",
+    "base_id": "std-labor_fixed_term-social_insurance",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["social_insurance"],
+    "title": "4대보험 (기간제근로자 표준근로계약서 제8조)",
+    "text": "사용자는 기간제근로자에 대하여 국민연금·건강보험·고용보험·산업재해보상보험에 가입하며, 보험료의 사용자 부담분을 부담한다. 1개월 이상 근로 시 당연 적용된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_fixed_term-contract_period-002",
+    "base_id": "std-labor_fixed_term-contract_period",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["contract_period"],
+    "title": "계약기간 상한·예외 (기간제법 제4조)",
+    "text": "기간제근로자 사용기간은 원칙적으로 2년을 초과할 수 없으며, 학위 취득 등 예외 사유 해소 시 즉시 기간의 정함이 없는 근로계약이 성립한 것으로 본다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_fixed_term-annual_leave-002",
+    "base_id": "std-labor_fixed_term-annual_leave",
+    "contract_type": "labor_fixed_term",
+    "dimension_keys": ["annual_leave"],
+    "title": "연차휴가 비례 부여 (기간제근로자 표준근로계약서 제6조 보강)",
+    "text": "계약기간이 1년 미만인 기간제근로자에게는 1개월 개근 시 1일의 유급휴가를 부여하며, 사용하지 못한 휴가에 대하여 퇴직 시 미사용 수당을 지급한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+  },
+  {
+    "id": "std-labor_part_time-wage-002",
+    "base_id": "std-labor_part_time-wage",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["wage_weekly_rest"],
+    "title": "임금 보강 (단시간 표준근로계약서 제4조 보강)",
+    "text": "시간급 임금은 최저임금 이상으로 하며, 소정근로일을 개근한 경우 주 1회 유급주휴수당을 지급한다. 임금 명세서는 매 지급일에 교부한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_part_time-annual_leave-002",
+    "base_id": "std-labor_part_time-annual_leave",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["annual_leave"],
+    "title": "연차휴가 미사용 수당 (단시간 표준근로계약서 제6조 보강)",
+    "text": "단시간근로자가 연차유급휴가를 사용하지 못한 경우 근로기준법 제61조에 따라 연차 사용촉진 절차를 거쳐도 미사용 휴가에 대한 수당을 지급한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_part_time-working_hours-001",
+    "base_id": "std-labor_part_time-working_hours",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["overtime_premium"],
+    "title": "소정근로시간·초과 제한 (단시간 표준근로계약서 제2조)",
+    "text": "단시간근로자의 소정근로시간은 통상근로자보다 짧게 정하며, 사용자는 근로자의 동의 없이 소정근로시간을 초과하여 근로를 요구할 수 없다 (기간제법 제6조 제1항).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_part_time-social_insurance-001",
+    "base_id": "std-labor_part_time-social_insurance",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["social_insurance"],
+    "title": "4대보험 (단시간 표준근로계약서 제8조)",
+    "text": "주 15시간 이상 단시간근로자는 국민연금·건강보험·고용보험에 가입하며, 산업재해보상보험은 근로시간에 관계없이 당연 적용된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_part_time-contract_period-001",
+    "base_id": "std-labor_part_time-contract_period",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["contract_period"],
+    "title": "계약기간 (단시간 표준근로계약서 제1조)",
+    "text": "근로계약 기간은 시업일부터 종료일까지로 하며, 계약기간이 만료되는 경우 근로관계는 종료된다. 다만, 묵시적 갱신이 반복되면 기간의 정함이 없는 계약으로 볼 수 있다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
+  },
+  {
+    "id": "std-labor_part_time-renewal-001",
+    "base_id": "std-labor_part_time-renewal",
+    "contract_type": "labor_part_time",
+    "dimension_keys": ["contract_period"],
+    "title": "갱신·근로조건 서면 교부 (단시간 표준근로계약서 제1조 보강)",
+    "text": "계약을 갱신하는 경우 변경된 근로조건(근로시간, 임금 등)을 서면으로 명시하여 교부하여야 하며, 근로자 요구 시 즉시 제공하여야 한다 (근로기준법 제17조).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   }
 ]

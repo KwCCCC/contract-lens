@@ -8,6 +8,7 @@ import { formatPii } from "@/lib/formatPii";
 import { cn } from "@/lib/utils";
 
 import { ComparisonGrid } from "./ComparisonGrid";
+import { clauseTitle } from "./dimensionLabels";
 
 type ClauseCard = components["schemas"]["ClauseCard"];
 type Severity = "red" | "amber";
@@ -34,6 +35,7 @@ type Props = {
 
 export function RiskCard({ clause, onHover }: Props) {
   const severity = clause.severity as Severity;
+  const title = clauseTitle(clause.dimension_keys);
   return (
     <AccordionItem
       value={clause.id}
@@ -63,10 +65,17 @@ export function RiskCard({ clause, onHover }: Props) {
           {BADGE_LABEL[severity]}
         </span>
         <div className="flex-1 min-w-0 text-left">
-          <span className="text-[14.5px] font-bold text-ink-900 -tracking-[0.015em]">
-            제{clause.clause_order}조
-          </span>
-          <p className="text-[13px] text-ink-500 mt-0.5 leading-[1.55] break-keep">
+          {title && (
+            <span className="text-[14.5px] font-bold text-ink-900 -tracking-[0.015em]">
+              {title}
+            </span>
+          )}
+          <p
+            className={cn(
+              "text-[13px] text-ink-500 leading-[1.55] break-keep",
+              title && "mt-0.5",
+            )}
+          >
             {formatPii(clause.summary)}
           </p>
         </div>

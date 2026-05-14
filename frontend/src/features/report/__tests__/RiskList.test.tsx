@@ -81,6 +81,23 @@ describe("RiskList", () => {
     expect(screen.getByText("표준과 상이")).toBeInTheDocument();
   });
 
+  test("RiskCard 제목 — dimension_keys 를 한국어 라벨로 표시, clause_order 는 노출 안 함", () => {
+    render(
+      <RiskList
+        clauses={[
+          clause({
+            id: "x",
+            severity: "red",
+            clause_order: 17,
+            dimension_keys: ["annual_leave"],
+          }),
+        ]}
+      />,
+    );
+    expect(screen.getByText("연차유급휴가")).toBeInTheDocument();
+    expect(screen.queryByText("제17조")).toBeNull();
+  });
+
   test("clauses 모두 green → 빈 패널 ('표준에 부합' + '검출되지 않' 메시지)", () => {
     render(<RiskList clauses={[clause({ id: "a", severity: "green" })]} />);
     expect(screen.getByTestId("risk-list-empty").textContent).toMatch(

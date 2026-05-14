@@ -128,13 +128,15 @@ async def test_analyze_returns_result_with_parties_mapping(
 ) -> None:
     pdf = tmp_path / "ok.pdf"
     pdf.write_bytes(b"%PDF-1.4 fake")
-    _patch_pipeline_two_clauses(monkeypatch)
+    _patch_pipeline_two_clauses(
+        monkeypatch, extract_fields={"employer_name": "김민수"}
+    )
 
     result = await analyze_to_clean_report(
         pdf, _empty_bm25(), _empty_chroma(), original_filename=_FILENAME
     )
     assert isinstance(result, AnalysisResult)
-    # 김민수 = NAME 마스킹 대상
+    # 김민수 = extract whitelist 로 NAME 마스킹된다
     assert any(v == "김민수" for v in result.parties.values())
     assert all(k.startswith("<") and k.endswith(">") for k in result.parties)
 
@@ -187,7 +189,9 @@ async def test_analyze_passes_masked_text_to_classify_dimensions(
 ) -> None:
     pdf = tmp_path / "ok.pdf"
     pdf.write_bytes(b"%PDF-1.4 fake")
-    mocks = _patch_pipeline_two_clauses(monkeypatch)
+    mocks = _patch_pipeline_two_clauses(
+        monkeypatch, extract_fields={"employer_name": "김민수"}
+    )
 
     await analyze_to_clean_report(
         pdf, _empty_bm25(), _empty_chroma(), original_filename=_FILENAME
@@ -204,10 +208,10 @@ async def test_analyze_passes_masked_text_to_classify_dimensions(
 async def test_analyze_extract_names_feed_pii_whitelist(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """extract 의 employer/employee_name 은 흔한 성씨 휴리스틱을 우회해 마스킹된다."""
+    """extract 의 employer/employee_name 은 PII whitelist 로 마스킹된다."""
     pdf = tmp_path / "ok.pdf"
     pdf.write_bytes(b"%PDF-1.4 fake")
-    # "탄지로" 의 성씨 "탄" 은 흔한 성씨 화이트리스트에 없어 regex 만으로는 안 잡힌다.
+    # "탄지로" 는 extract 가 뽑은 당사자명 — whitelist 가 유일한 NAME 경로.
     mocks = _patch_pipeline_two_clauses(
         monkeypatch,
         paragraphs=["탄지로 대표와 체결한다", "해고 30일 예고"],

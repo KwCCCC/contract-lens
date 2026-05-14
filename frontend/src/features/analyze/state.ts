@@ -316,7 +316,13 @@ export function analyzeReducer(
         return { ...state, cells: applyCellDone(state.cells, event) };
       }
       if (event.type === "AGENT_STARTED") {
-        return { ...state, cells: applyAgentStarted(state.cells, event) };
+        const nextCells = applyAgentStarted(state.cells, event);
+        const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
+        return {
+          ...state,
+          cells: nextCells,
+          active_cell_index: idx >= 0 ? idx : state.active_cell_index,
+        };
       }
       if (event.type === "AGENT_SUBTASK_STARTED") {
         return { ...state, cells: applyAgentSubtaskStarted(state.cells, event) };
@@ -354,7 +360,13 @@ export function analyzeReducer(
         return { ...state, cells: applyCellDone(state.cells, event) };
       }
       if (event.type === "AGENT_STARTED") {
-        return { ...state, cells: applyAgentStarted(state.cells, event) };
+        const nextCells = applyAgentStarted(state.cells, event);
+        const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
+        return {
+          ...state,
+          cells: nextCells,
+          active_cell_index: idx >= 0 ? idx : state.active_cell_index,
+        };
       }
       if (event.type === "AGENT_SUBTASK_STARTED") {
         return { ...state, cells: applyAgentSubtaskStarted(state.cells, event) };

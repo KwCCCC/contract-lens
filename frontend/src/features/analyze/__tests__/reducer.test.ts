@@ -510,6 +510,26 @@ describe("analyzeReducer — cells / agents", () => {
     expect(s.active_cell_index).toBe(0);
   });
 
+  test("AGENT_STARTED 는 active_cell_index 를 작업 중인 cell 로 되돌린다", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c2", cell_index: 1, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c3", cell_index: 2, title: "t", clause_ref: "r" });
+    if (s.status !== "streaming") throw new Error("status drift");
+    expect(s.active_cell_index).toBe(2);
+    s = analyzeReducer(s, { type: "AGENT_STARTED", cell_id: "c1", agent_id: "verifier", started_at: 0 });
+    if (s.status !== "streaming") throw new Error("status drift");
+    expect(s.active_cell_index).toBe(0);
+  });
+
+  test("AGENT_STARTED 의 cell_id 가 미지의 cell 이면 active_cell_index 유지", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "AGENT_STARTED", cell_id: "unknown", agent_id: "verifier", started_at: 0 });
+    if (s.status !== "streaming") throw new Error("status drift");
+    expect(s.active_cell_index).toBe(0);
+  });
+
   test("AGENT_SUBTASK_PROGRESS 는 current/total 갱신", () => {
     let s: AnalyzeState = streamingBase();
     s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });

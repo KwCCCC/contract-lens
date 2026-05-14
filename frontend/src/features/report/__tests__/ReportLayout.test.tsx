@@ -134,7 +134,7 @@ describe("ReportLayout", () => {
 });
 
 describe("ReportInlineWithOptIn", () => {
-  test("ReportLayout + OptInModal 둘 다 mount + 저장 버튼 클릭 시 onAnswer(true)", () => {
+  test("ReportLayout + OptInModal 둘 다 mount + 저장 선택 후 진행 시 onAnswer(true)", () => {
     const state = {
       status: "opt_in_pending",
       jobId: "j-1",
@@ -147,12 +147,12 @@ describe("ReportInlineWithOptIn", () => {
       <ReportInlineWithOptIn state={state} onAnswer={onAnswer} pending={false} />,
     );
     expect(screen.getByTestId("report-layout")).toBeInTheDocument();
-    const saveBtn = screen.getByRole("button", { name: /저장하고 보기/ });
-    fireEvent.click(saveBtn);
+    fireEvent.click(screen.getByRole("radio", { name: /저장하고 보기/ }));
+    fireEvent.click(screen.getByRole("button", { name: /진행/ }));
     expect(onAnswer).toHaveBeenCalledWith(true);
   });
 
-  test("ReportInlineWithOptIn: 저장 안 함 클릭 시 onAnswer(false)", () => {
+  test("ReportInlineWithOptIn: 이번만 보기 선택 후 진행 시 onAnswer(false)", () => {
     const state = {
       status: "opt_in_pending",
       jobId: "j-1",
@@ -164,8 +164,8 @@ describe("ReportInlineWithOptIn", () => {
     render(
       <ReportInlineWithOptIn state={state} onAnswer={onAnswer} pending={false} />,
     );
-    const declineBtn = screen.getByRole("button", { name: /저장 안 함/ });
-    fireEvent.click(declineBtn);
+    fireEvent.click(screen.getByRole("radio", { name: /이번만 보기/ }));
+    fireEvent.click(screen.getByRole("button", { name: /진행/ }));
     expect(onAnswer).toHaveBeenCalledWith(false);
   });
 });

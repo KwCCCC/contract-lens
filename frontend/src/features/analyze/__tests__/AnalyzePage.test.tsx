@@ -149,7 +149,7 @@ describe("AnalyzePage state 분기", () => {
     );
   });
 
-  test("status='opt_in_pending' → report-layout + OptInModal 저장 버튼 표시", () => {
+  test("status='opt_in_pending' → report-layout + OptInModal 옵션 표시", () => {
     setState({
       status: "opt_in_pending",
       jobId: "job-abc",
@@ -159,6 +159,7 @@ describe("AnalyzePage state 분기", () => {
     });
     render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
     expect(screen.getByTestId("report-layout")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /저장하고 보기/ })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: /저장하고 보기/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /진행/ })).toBeInTheDocument();
   });
 });

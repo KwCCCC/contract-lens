@@ -101,6 +101,24 @@
   .meta .dot { display: inline-block; margin: 0 6px; color: var(--line-2); }
   .meta .ts { color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
+  /* trust banner */
+  .trust {
+    margin-top: 14px;
+    padding: 10px 12px;
+    background: var(--soft-2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    display: grid;
+    grid-template-columns: 16px 1fr;
+    gap: 10px;
+    align-items: start;
+    font-size: 12px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .trust .icon { color: var(--ink-3); margin-top: 1px; }
+  .trust strong { color: var(--ink); font-weight: 600; }
+
   /* options — radio cards */
   .options {
     margin-top: 18px;
@@ -239,19 +257,26 @@
         <span class="ts">2026-05-14 11:22 분석 완료</span>
       </div>
 
+      <div class="trust">
+        <span class="icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </span>
+        <span><strong>이름·연락처·주소·계좌</strong> 등 개인을 특정할 수 있는 정보는 두 경우 모두 자동 제거된 뒤 처리됩니다.</span>
+      </div>
+
       <div class="options" role="radiogroup" aria-labelledby="ttl">
         <button class="option" type="button" role="radio" aria-checked="false" data-value="keep">
           <span class="pip" aria-hidden="true"></span>
           <span class="body">
             <span class="head">저장하고 보기</span>
-            <span class="desc">masked 결과를 <span class="em">7일간 보존</span>해 URL 공유·새로고침이 가능합니다. 익명 통계에 영구 집계.</span>
+            <span class="desc">마스크본을 <span class="em">7일 보존</span>해 URL 공유·새로고침이 가능합니다. 익명 통계는 비슷한 처지 근로자들의 권익 개선 자료로 쓰입니다.</span>
           </span>
         </button>
         <button class="option" type="button" role="radio" aria-checked="false" data-value="discard">
           <span class="pip" aria-hidden="true"></span>
           <span class="body">
             <span class="head">이번만 보기</span>
-            <span class="desc">화면을 떠나면 <span class="em">즉시 폐기</span>됩니다. 새로고침·뒤로가기 시 복원 불가.</span>
+            <span class="desc">화면을 떠나면 <span class="em">즉시 폐기</span>됩니다. 새로고침·뒤로가기 시 복원할 수 없고 통계에도 반영되지 않습니다.</span>
           </span>
         </button>
       </div>

@@ -644,3 +644,67 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
 
 /* analyze redesign — improve edge on topology */
 .edge.improve { stroke: #D97706; stroke-dasharray: 5 3; }
+
+/* analyze redesign — stage list animations */
+@keyframes al-pulse {
+  0%   { opacity: 0.5; transform: scale(0.85); }
+  100% { opacity: 0;   transform: scale(1.75); }
+}
+@keyframes al-breathe {
+  0%, 100% { box-shadow: 0 1px 2px rgba(2,6,23,0.04), 0 1px 3px rgba(2,6,23,0.06); }
+  50%      { box-shadow: 0 0 0 3px rgba(3,105,161,0.07), 0 3px 14px rgba(3,105,161,0.10); }
+}
+@keyframes al-sheen {
+  0%   { left: -38%; }
+  100% { left: 100%; }
+}
+@keyframes al-rise {
+  0%, 3%  { opacity: 0; transform: translateY(5px); }
+  13%, 100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes al-shim {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+@keyframes al-checkpop {
+  0%, 42%  { transform: scale(0); }
+  50%      { transform: scale(1.45); }
+  58%, 100% { transform: scale(1); }
+}
+@keyframes al-badgepop {
+  0%   { opacity: 0; transform: scale(0.5); }
+  60%  { opacity: 1; transform: scale(1.25); }
+  100% { opacity: 1; transform: scale(1); }
+}
+@keyframes al-checkdraw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* 진행 중 상태 도트 pulse 링 */
+.al-pulse-ring::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid hsl(var(--cta-700));
+  animation: al-pulse 1.5s ease-out infinite;
+}
+/* 활성 펼침 카드 breathing glow */
+.al-breathe { animation: al-breathe 3.4s ease-in-out infinite; }
+/* 진행 중 텍스트 shimmer */
+.al-shimmer {
+  background: linear-gradient(90deg, hsl(var(--ink-500)) 25%, hsl(var(--cta-700)) 50%, hsl(var(--ink-500)) 75%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: al-shim 1.6s linear infinite;
+}
+/* staggered reveal — 인라인 style 로 animation-delay 부여 */
+.al-rise { animation: al-rise 0.5s ease-out both; }
+/* 단계 전환: 완료 체크 stroke draw */
+.al-checkdraw { stroke-dasharray: 16; stroke-dashoffset: 16; animation: al-checkdraw 0.32s ease-out forwards; }
+/* 에이전트 완료 체크 pop */
+.al-checkpop { animation: al-checkpop 0.45s ease-out; }
+/* 판정 배지 pop-in */
+.al-badgepop { animation: al-badgepop 0.4s ease-out; }

@@ -8,21 +8,32 @@ Upstage Document Parse + Information Extract API 와 OpenAI ChatGPT API 의 한�
 
 본 spec 범위: **PDF 합성 1건만**. 벤치마크 호출 코드, 메트릭, 자동 채점 로직, 발표 자료는 후속 spec 으로 분리한다 (§9 참조).
 
+산출물 위치는 repo 루트의 새 폴더 `mock_contract/` 안에 self-contained 로 격리한다. 기존 `backend/seed/sample-1~3` 와 별개.
+
 ## 2. 산출물
 
 | 경로 | 내용 |
 | -- | -- |
-| `backend/seed/samples/sample-4-complex.html` | HTML 소스 (Playwright 입력) |
-| `backend/seed/sample_pdfs/sample-4-complex-A.pdf` | Pillow 코드로 만든 도장/사인 사용 변형 |
-| `backend/seed/sample_pdfs/sample-4-complex-B.pdf` | 외부 도구로 만든 도장/사인 사용 변형 |
-| `backend/seed/samples/sources/stamps/sample-4/{*.png}` | 도장 PNG asset (A·B 분리 폴더) |
-| `backend/seed/samples/sources/signatures/sample-4/{*.png}` | 사인 PNG asset (A·B 분리 폴더) |
-| `backend/seed/samples/sample-4-complex.gt.json` | 정답지 (후속 자동 채점 base) |
-| `backend/scripts/gen_stamps.py` | A 방식 도장/사인 PNG 생성기 (Pillow) |
-| `backend/scripts/render_sample4.py` | Playwright HTML→PDF 렌더러 (A·B 두 변형 출력) |
-| `backend/seed/README.md` | sample-4 항목 추가 |
+| `mock_contract/sample-4-complex.html` | HTML 소스 (Playwright 입력) |
+| `mock_contract/sample-4-complex-A.pdf` | Pillow 코드로 만든 도장/사인 사용 변형 |
+| `mock_contract/sample-4-complex-B.pdf` | 외부 도구로 만든 도장/사인 사용 변형 |
+| `mock_contract/sources/stamps/A/{company,ceo,ceo-table}.png` | A 변형 도장 PNG (Pillow 자동) |
+| `mock_contract/sources/signatures/A/{ceo,employee}.png` | A 변형 사인 PNG (Pillow 자동) |
+| `mock_contract/sources/stamps/B/{company,ceo,ceo-table}.png` | B 변형 도장 PNG (외부 다운) |
+| `mock_contract/sources/signatures/B/{ceo,employee}.png` | B 변형 사인 PNG (외부 다운) |
+| `mock_contract/sample-4-complex.gt.json` | 정답지 (후속 자동 채점 base) |
+| `mock_contract/scripts/gen_stamps.py` | A 방식 도장/사인 PNG 생성기 (Pillow) |
+| `mock_contract/scripts/render_sample4.py` | Playwright HTML→PDF 렌더러 (A·B 두 변형 출력) |
+| `mock_contract/fonts/Gaegu-Regular.ttf` | 한글 손글씨 폰트 (SIL OFL) |
+| `mock_contract/fonts/OFL-Gaegu.txt` | 폰트 라이선스 |
+| `mock_contract/tests/test_*.py` | 단위 테스트 (gen_stamps, html, pdf, gt) |
+| `mock_contract/README.md` | 이 폴더 설명 + 사용법 + A/B 비교 결과 메모 |
+| `backend/pyproject.toml` | Pillow dev dep 추가 (mock_contract/ 폴더는 별도 env 만들지 않고 backend uv env 사용) |
+| `backend/seed/README.md` | mock_contract/ 폴더로의 외부 참조 한 줄 추가 |
 
 A·B 두 변형은 모두 보존하고, 발표 시 시각적 임팩트 더 좋은 쪽을 채택한다. 채택 후에도 다른 변형은 비교 자료로 디스크에 남긴다.
+
+기존 sample-1~3 의 `backend/seed/samples.yaml` / `backend/scripts/build_samples.py` 통합은 본 spec 범위 외 (sample-4 가 격리 폴더라 e2e demo 흐름과 무관).
 
 ## 3. 본문 콘텐츠 (가공 dummy)
 
@@ -66,8 +77,8 @@ A·B 두 변형은 모두 보존하고, 발표 시 시각적 임팩트 더 좋�
 ### 4.3 손글씨 특약 (3줄)
 
 - 위치: 본문 우측 여백 또는 조항 사이 빈 공간
-- 폰트: 한글 캘리그라피 free 폰트 (예: Google Fonts `Gaegu`, SIL OFL)
-- 스타일: `font-size: 14~16px`, `transform: rotate(-2deg)`, 색 `#222` (옅은 검정으로 펜 잉크 흉내)
+- 폰트: 한글 캘리그라피 free 폰트 Gaegu (SIL OFL)
+- 스타일: `font-size: 14~16px`, `transform: rotate(-2deg)`, 색 `#222`
 
 ### 4.4 별지 (page 2) — 임금명세표
 
@@ -78,7 +89,7 @@ A·B 두 변형은 모두 보존하고, 발표 시 시각적 임팩트 더 좋�
 
 ### 5.1 A. 코드 자동 (Pillow)
 
-`backend/scripts/gen_stamps.py`
+`mock_contract/scripts/gen_stamps.py`
 
 도장 생성 요건:
 - 원형: `PIL.ImageDraw.ellipse`, 빨강 두께 4px
@@ -89,23 +100,23 @@ A·B 두 변형은 모두 보존하고, 발표 시 시각적 임팩트 더 좋�
 - 회전 5도는 CSS 측 `transform` 에서 처리 (PNG 자체는 정원형 유지)
 
 사인 생성 요건:
-- 한글 손글씨 free 폰트 (예: Gaegu, Sunflower)
+- 한글 손글씨 free 폰트 (Gaegu)
 - `PIL.ImageFont.truetype` 으로 이름 출력 → 투명 배경 PNG
 
-산출 위치: `backend/seed/samples/sources/stamps/sample-4/A/{company.png, ceo.png, ceo-table.png}`, `signatures/sample-4/A/{ceo.png, employee.png}`
+산출 위치: `mock_contract/sources/stamps/A/{company.png, ceo.png, ceo-table.png}`, `signatures/A/{ceo.png, employee.png}`
 
 ### 5.2 B. 외부 도구
 
 - 도장: stampng.com 또는 donue.co.kr (전자계약 도뉴) 에서 회사명/대표명 입력 → PNG 다운
 - 사인: signature.com 또는 한글 사인 생성기에서 그려 다운
 
-산출 위치: `backend/seed/samples/sources/stamps/sample-4/B/{...}`, `signatures/sample-4/B/{...}`
+산출 위치: `mock_contract/sources/stamps/B/{...}`, `signatures/B/{...}`
 
 외부 도구 약관 확인 후 사용 (사이트마다 free 사용 범위 다름).
 
 ## 6. Ground truth JSON 스키마
 
-`backend/seed/samples/sample-4-complex.gt.json`
+`mock_contract/sample-4-complex.gt.json`
 
 ```json
 {
@@ -163,14 +174,14 @@ A·B 두 변형은 모두 보존하고, 발표 시 시각적 임팩트 더 좋�
 
 1. 노동부 표준근로계약서 양식 텍스트 확보 → HTML 골격 작성
 2. §3 dummy 콘텐츠 채움
-3. `backend/scripts/gen_stamps.py` 작성 → A 방식 도장·사인 PNG 생성
+3. `mock_contract/scripts/gen_stamps.py` 작성 → A 방식 도장·사인 PNG 생성
 4. B 방식 외부 도구로 도장·사인 PNG 다운 → `sources/.../B/` 저장
 5. HTML 에 도장/사인 `position: absolute` 배치 + 손글씨 특약 CSS overlay
 6. 별지 임금명세표 표 추가 (page 2) + 표 셀 도장 침범 케이스 1개
-7. `backend/scripts/render_sample4.py` 로 Playwright PDF 렌더 → A·B 변형 2개 출력
+7. `mock_contract/scripts/render_sample4.py` 로 Playwright PDF 렌더 → A·B 변형 2개 출력
 8. Ground truth JSON 작성 (§6 스키마)
 9. PDF 두 변형 시각 비교 후 발표 채택본 결정 (둘 다 보존)
-10. `backend/seed/README.md` 에 sample-4 항목 추가
+10. `mock_contract/README.md` 작성 + `backend/seed/README.md` 외부 참조 한 줄 추가
 
 ## 8. DoD (완료 기준)
 
@@ -178,10 +189,11 @@ A·B 두 변형은 모두 보존하고, 발표 시 시각적 임팩트 더 좋�
 - [ ] `sample-4-complex-B.pdf` 생성됨, 2페이지, 동일 항목 시각 확인
 - [ ] `sample-4-complex.gt.json` §6 스키마 모든 필드 채움
 - [ ] `gen_stamps.py` 와 `render_sample4.py` 가 reproducible (동일 입력 → 동일 출력 PNG/PDF)
-- [ ] 사용 한글 폰트의 라이선스 free 확인 (Gaegu/Sunflower 등 SIL OFL 또는 Apache)
+- [ ] 사용 한글 폰트의 라이선스 free 확인 (Gaegu SIL OFL)
 - [ ] 외부 도구 (stampng.com 등) 사용 시 약관에서 발표 자료 사용 가능 여부 확인
-- [ ] `backend/seed/README.md` 에 sample-4 신규 항목 추가
-- [ ] PDF 두 변형을 직접 시각 검토 후 발표 채택본 결정 (DECISIONS.md 또는 별도 메모에 사유 기록)
+- [ ] `mock_contract/README.md` 작성
+- [ ] `backend/seed/README.md` 에 mock_contract/ 외부 참조 한 줄 추가
+- [ ] PDF 두 변형을 직접 시각 검토 후 발표 채택본 결정 (mock_contract/README.md 에 사유 기록)
 
 ## 9. Out of scope (후속 spec)
 
@@ -193,10 +205,11 @@ A·B 두 변형은 모두 보존하고, 발표 시 시각적 임팩트 더 좋�
 - 평가 메트릭 정의 (필드 일치율, 표 셀 정확도, 도장/사인 인식률, 응답 시간, 비용)
 - 발표 자료 (도표·시각화)
 - AIHub 71834 (계약 법률 문서 서식 데이터) 통합 — 사용자 다운 진행 중, 받은 후 별도 spec
+- 기존 `backend/seed/samples.yaml` / `backend/scripts/build_samples.py` 통합 — sample-4 는 격리 폴더라 e2e demo 흐름과 무관
 
 ## 10. 참고
 
-- 기존 `backend/seed/sample_pdfs/sample-1~3` 의 Playwright 렌더 흐름 재활용
+- mock_contract/ 와 backend/seed/sample-1~3 은 별개 (sample-4 만 본 폴더, 기존 sample 들은 그대로 backend/seed/ 에)
 - 노동부 표준근로계약서 양식: 양식 자체는 공공저작물로 저작권 free
-- 한글 손글씨 폰트 후보: [Gaegu (Google Fonts, SIL OFL)](https://fonts.google.com/specimen/Gaegu), [Sunflower (SIL OFL)](https://fonts.google.com/specimen/Sunflower)
+- 한글 손글씨 폰트: [Gaegu (Google Fonts, SIL OFL)](https://fonts.google.com/specimen/Gaegu)
 - 도장 외부 생성 후보: stampng.com, donue.co.kr (전자계약 도뉴)

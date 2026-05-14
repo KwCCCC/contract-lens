@@ -2,12 +2,7 @@ import { describe, expect, test } from "vitest";
 
 import type { components } from "@/api/openapi";
 
-import {
-  countContractRisks,
-  countLaborWageRisks,
-  hasContractRisk,
-  hasLaborWageRisk,
-} from "../dimensions";
+import { countContractRisks, hasContractRisk } from "../dimensions";
 
 type ClauseCard = components["schemas"]["ClauseCard"];
 type ReportResponse = components["schemas"]["ReportResponse"];
@@ -49,36 +44,6 @@ const report = (clauses: ClauseCard[]): ReportResponse => ({
     score: 0,
   },
   clauses,
-});
-
-describe("hasLaborWageRisk", () => {
-  test("true when wage_weekly_rest non-green present", () => {
-    expect(
-      hasLaborWageRisk(report([clauseRed("wage_weekly_rest")])),
-    ).toBe(true);
-  });
-
-  test("false when only dismissal", () => {
-    expect(hasLaborWageRisk(report([clauseRed("dismissal")]))).toBe(false);
-  });
-
-  test("false when green severity", () => {
-    expect(
-      hasLaborWageRisk(report([clauseGreen("wage_weekly_rest")])),
-    ).toBe(false);
-  });
-});
-
-describe("countLaborWageRisks", () => {
-  test("counts only labor wage non-green", () => {
-    const r = report([
-      clauseRed("wage_weekly_rest"),
-      clauseRed("severance_pay"),
-      clauseRed("dismissal"),
-      clauseGreen("overtime_premium"),
-    ]);
-    expect(countLaborWageRisks(r)).toBe(2);
-  });
 });
 
 describe("hasContractRisk", () => {

@@ -98,6 +98,7 @@ def create_app() -> FastAPI:
         allowed_origins=[
             o.strip() for o in settings.cors_allowed_origins.split(",") if o.strip()
         ],
+        dev_localhost=settings.app_env == "development",
     )
     register_exception_handlers(app)
 

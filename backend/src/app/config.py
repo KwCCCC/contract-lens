@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     chroma_path: str = "../data/chroma"
     seeds_dir: str = "seed"
     cors_allowed_origins: str = "http://localhost:5173"
+    app_env: Literal["development", "production"] = "development"
     api_base_prefix: str = "/api/v1"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     max_upload_mb: int = 30

@@ -56,6 +56,19 @@ interface AgentDoneEvent {
   duration_ms: number;
   status: "ok" | "failed";
 }
+interface AgentVerdictEvent {
+  seq: number;
+  type: "agent_verdict";
+  cell_id: string;
+  verdict: "pass" | "rewrite" | "fail";
+  flags: string[];
+}
+interface AgentRewriteEvent {
+  seq: number;
+  type: "agent_rewrite";
+  cell_id: string;
+  attempt: number;
+}
 
 import type { AgentId } from "./agentState";
 import type { AnalyzeEvent, ErrorCode, ProgressItem, ReportResponse } from "./state";
@@ -71,7 +84,9 @@ type TaggedSseEvent =
   | (AgentSubtaskDoneEvent & { type: "agent_subtask_done" })
   | (AgentMessageEvent & { type: "agent_message" })
   | (AgentDoneEvent & { type: "agent_done" })
-  | (AgentSubtaskProgressEvent & { type: "agent_subtask_progress" });
+  | (AgentSubtaskProgressEvent & { type: "agent_subtask_progress" })
+  | (AgentVerdictEvent & { type: "agent_verdict" })
+  | (AgentRewriteEvent & { type: "agent_rewrite" });
 
 function mapStage(event: StageEvent): AnalyzeEvent {
   return { type: "SSE_STAGE", stage: event.stage, stageLabel: event.stage_label, now: Date.now() };
@@ -179,6 +194,19 @@ export function mapSseEventToAction(event: SseEvent): AnalyzeEvent | AnalyzeEven
         subtask_id: tagged.subtask_id,
         current: tagged.current,
         total: tagged.total,
+      };
+    case "agent_verdict":
+      return {
+        type: "AGENT_VERDICT",
+        cell_id: tagged.cell_id,
+        verdict: tagged.verdict,
+        flags: tagged.flags,
+      };
+    case "agent_rewrite":
+      return {
+        type: "AGENT_REWRITE",
+        cell_id: tagged.cell_id,
+        attempt: tagged.attempt,
       };
     default:
       return null;

@@ -254,6 +254,36 @@ describe("sseMapper — agent_* events", () => {
     expect(list.find((a) => a.type === "SSE_PROGRESS")).toBeTruthy();
   });
 
+  test("agent_verdict event → AGENT_VERDICT", () => {
+    const event = {
+      type: "agent_verdict",
+      seq: 10,
+      cell_id: "c-1",
+      verdict: "rewrite",
+      flags: ["단정 표현"],
+    } as unknown as SseEvent;
+    expect(mapSseEventToAction(event)).toEqual({
+      type: "AGENT_VERDICT",
+      cell_id: "c-1",
+      verdict: "rewrite",
+      flags: ["단정 표현"],
+    });
+  });
+
+  test("agent_rewrite event → AGENT_REWRITE", () => {
+    const event = {
+      type: "agent_rewrite",
+      seq: 11,
+      cell_id: "c-1",
+      attempt: 1,
+    } as unknown as SseEvent;
+    expect(mapSseEventToAction(event)).toEqual({
+      type: "AGENT_REWRITE",
+      cell_id: "c-1",
+      attempt: 1,
+    });
+  });
+
   test("stage 이벤트 mapping 에 now 필드 추가", () => {
     const action = mapSseEventToAction({
       type: "stage",

@@ -140,7 +140,7 @@ def test_compute_risk_summary_scoring() -> None:
     assert r0.total_clauses == 5
 
 
-def test_assemble_report_minimal_drops_incomparable() -> None:
+def test_assemble_report_includes_all_ie_clauses() -> None:
     cards = [_card("c-1"), _card("c-2", text="기타 특약", dims=[])]
     retrieved = [
         RetrievedHits(standard=None, precedent=None, stat=None),
@@ -158,11 +158,11 @@ def test_assemble_report_minimal_drops_incomparable() -> None:
     )
     assert report.risk_summary.total_clauses == 2
     assert report.risk_summary.green_count == 1
-    # green 카드는 시각 미노출
-    assert len(report.clauses) == 0
+    # 원본 조항은 모두 노출 (분석 안 된 것은 severity=green fallback)
+    assert len(report.clauses) == 2
 
 
-def test_assemble_report_visible_excludes_green() -> None:
+def test_assemble_report_keeps_green_in_clauses() -> None:
     cards = [_card("c-1"), _card("c-2", text="해고 30일")]
     retrieved = [
         RetrievedHits(standard=None, precedent=None, stat=None),
@@ -178,8 +178,8 @@ def test_assemble_report_visible_excludes_green() -> None:
         retrieved=retrieved,
         solar_outputs=outputs,
     )
-    assert len(report.clauses) == 1
-    assert report.clauses[0].severity == "amber"
+    assert len(report.clauses) == 2
+    assert [c.severity for c in report.clauses] == ["green", "amber"]
     assert report.risk_summary.amber_count == 1
     assert report.risk_summary.green_count == 1
 

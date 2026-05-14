@@ -1,14 +1,14 @@
-from datetime import datetime, timedelta, UTC
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy.engine import Engine
 
 from app.services.package import (
-    create_package_token,
-    verify_package_token,
-    count_used_messages,
     MAX_MESSAGES,
     TTL,
+    count_used_messages,
+    create_package_token,
+    verify_package_token,
 )
 
 
@@ -41,8 +41,9 @@ def test_verify_package_token_returns_none_for_expired(session) -> None:
     pkg = verify_package_token(token)
     assert pkg is not None
     from sqlmodel import Session, select
-    from app.services import package as pkg_mod
+
     from app.models.package_token import PackageToken
+    from app.services import package as pkg_mod
     with Session(pkg_mod.engine) as s:
         row = s.exec(select(PackageToken).where(PackageToken.token == token)).one()
         row.expires_at = datetime.now(UTC) - timedelta(hours=1)
@@ -63,8 +64,9 @@ def test_count_used_messages_aggregates_chatbot_stage(session) -> None:
     pkg = verify_package_token(token)
     assert pkg is not None
     from sqlmodel import Session
-    from app.services import package as pkg_mod
+
     from app.models.cost_event import CostEvent
+    from app.services import package as pkg_mod
     with Session(pkg_mod.engine) as s:
         s.add(CostEvent(stage="chatbot", mode="live", api="chat", model="solar-pro2",
                         input_tokens=50, output_tokens=10, cost_usd=0.001, latency_ms=100,
@@ -85,4 +87,4 @@ def test_max_messages_constant() -> None:
 
 
 def test_ttl_constant() -> None:
-    assert TTL == timedelta(hours=24)
+    assert timedelta(hours=24) == TTL

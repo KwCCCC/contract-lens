@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
-from app.services.multiagent.loop import run_phase_loop
+from app.services.multiagent.loop import LlmCall, run_phase_loop
 from app.services.multiagent.phases import VERIFIER_PHASES
 from app.services.multiagent.schemas import JudgeOut, VerifierOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
@@ -36,7 +36,7 @@ async def run_agent_verifier(
     case_no_set: set[str],
     broadcaster: MultiAgentBroadcaster,
     cell_id: str,
-    llm_call: Callable,
+    llm_call: LlmCall,
 ) -> VerifierOut:
     await broadcaster.agent_started(cell_id=cell_id, agent_id="verifier")
     started = time.monotonic()
@@ -50,7 +50,7 @@ async def run_agent_verifier(
         async def _validate_quote(quote: str) -> bool:
             return validate_quote_in_context(quote, standards_top3)
 
-        tool_registry = {
+        tool_registry: dict[str, Callable[..., Awaitable[Any]]] = {
             "check_legal_terms": _check_legal_terms,
             "validate_case_id": _validate_case_id,
             "validate_quote_in_context": _validate_quote,
@@ -91,7 +91,7 @@ async def rewrite_judge(
     *,
     judge_out: JudgeOut,
     ver_out: VerifierOut,
-    llm_call: Callable,
+    llm_call: LlmCall,
 ) -> JudgeOut:
     from app.services.multiagent.loop import _terminal_to_tool_schema
 
@@ -123,7 +123,12 @@ async def rewrite_judge(
     return judge_out
 
 
-def _format_verifier_prompt(cell, judge_out, a_out, b_out):
+def _format_verifier_prompt(
+    cell: dict[str, Any],
+    judge_out: JudgeOut,
+    a_out: Any | None,
+    b_out: Any | None,
+) -> str:
     import json
     return json.dumps({
         "judge": judge_out.model_dump(),

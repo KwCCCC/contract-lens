@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 import pytest
 
@@ -10,15 +12,19 @@ from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.retrieval import RetrievedHits
 
 
-class _CapturingPublisher:
-    def __init__(self):
-        self.events = []
+async def _noop_llm(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    return {"content": None, "tool_calls": []}
 
-    async def publish(self, job_id: str, event) -> None:
+
+class _CapturingPublisher:
+    def __init__(self) -> None:
+        self.events: list[Any] = []
+
+    async def publish(self, job_id: str, event: Any) -> None:
         self.events.append(event)
 
 
-def _async_seq():
+def _async_seq() -> Callable[[], Awaitable[int]]:
     n = {"v": 0}
 
     async def factory() -> int:
@@ -29,25 +35,63 @@ def _async_seq():
 
 
 @pytest.mark.asyncio
-async def test_multi_agent_emits_agent_events_per_cell(monkeypatch):
+async def test_multi_agent_emits_agent_events_per_cell(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """3 cell x (analyzer A/B parallel + judge + verifier) flow → 각 cell 에 4종 agent_* 이벤트 발생."""
 
-    async def fake_a(*, cell, context, broadcaster, cell_id, llm_call, chroma=None):
+    async def fake_a(
+        *,
+        cell: Any,
+        context: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+        chroma: Any = None,
+    ) -> AnalyzerAOut:
         await broadcaster.agent_started(cell_id=cell_id, agent_id="a")
         await broadcaster.agent_done(cell_id=cell_id, agent_id="a", duration_ms=1, status="ok")
         return AnalyzerAOut(standard_ref="§x", standard_quote="q", diff="d", rationale="r")
 
-    async def fake_b(*, cell, context, broadcaster, cell_id, llm_call, chroma=None):
+    async def fake_b(
+        *,
+        cell: Any,
+        context: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+        chroma: Any = None,
+    ) -> AnalyzerBOut:
         await broadcaster.agent_started(cell_id=cell_id, agent_id="b")
         await broadcaster.agent_done(cell_id=cell_id, agent_id="b", duration_ms=1, status="ok")
         return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
 
-    async def fake_judge(*, cell, a_out, b_out, law_index, broadcaster, cell_id, llm_call):
+    async def fake_judge(
+        *,
+        cell: Any,
+        a_out: Any,
+        b_out: Any,
+        law_index: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+    ) -> JudgeOut:
         await broadcaster.agent_started(cell_id=cell_id, agent_id="judge")
         await broadcaster.agent_done(cell_id=cell_id, agent_id="judge", duration_ms=1, status="ok")
         return JudgeOut(consensus="agree", severity="amber", summary="s", recommendation="r")
 
-    async def fake_verifier(*, cell, judge_out, a_out, b_out, standards_top3, case_no_set, broadcaster, cell_id, llm_call):
+    async def fake_verifier(
+        *,
+        cell: Any,
+        judge_out: Any,
+        a_out: Any,
+        b_out: Any,
+        standards_top3: Any,
+        case_no_set: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+    ) -> VerifierOut:
         await broadcaster.agent_started(cell_id=cell_id, agent_id="verifier")
         await broadcaster.agent_done(cell_id=cell_id, agent_id="verifier", duration_ms=1, status="ok")
         return VerifierOut(verdict="pass", flags=[], rewritten=None)
@@ -69,7 +113,7 @@ async def test_multi_agent_emits_agent_events_per_cell(monkeypatch):
         law_index=None,
         case_no_set=frozenset(),
         broadcaster=bc,
-        llm_call=lambda m, t: None,
+        llm_call=_noop_llm,
         cell_inflight_cap=2,
     )
 
@@ -88,24 +132,60 @@ async def test_multi_agent_emits_agent_events_per_cell(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_cell_inflight_cap_enforced(monkeypatch):
+async def test_cell_inflight_cap_enforced(monkeypatch: pytest.MonkeyPatch) -> None:
     """cell_inflight_cap=2 → 동시 진행 cell 이 최대 2개를 초과하지 않는다."""
     inflight = {"current": 0, "peak": 0}
 
-    async def fake_a(*, cell, context, broadcaster, cell_id, llm_call, chroma=None):
+    async def fake_a(
+        *,
+        cell: Any,
+        context: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+        chroma: Any = None,
+    ) -> AnalyzerAOut:
         inflight["current"] += 1
         inflight["peak"] = max(inflight["peak"], inflight["current"])
         await asyncio.sleep(0.05)
         inflight["current"] -= 1
         return AnalyzerAOut(standard_ref="x", standard_quote="x", diff="x", rationale="x")
 
-    async def fake_b(*, cell, context, broadcaster, cell_id, llm_call, chroma=None):
+    async def fake_b(
+        *,
+        cell: Any,
+        context: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+        chroma: Any = None,
+    ) -> AnalyzerBOut:
         return AnalyzerBOut(sample_size=1, sample_match_pct=0.0, cited_cases=[], rationale="x")
 
-    async def fake_judge(*, cell, a_out, b_out, law_index, broadcaster, cell_id, llm_call):
+    async def fake_judge(
+        *,
+        cell: Any,
+        a_out: Any,
+        b_out: Any,
+        law_index: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+    ) -> JudgeOut:
         return JudgeOut(consensus="agree", severity="green", summary="x", recommendation="x")
 
-    async def fake_verifier(*, cell, judge_out, a_out, b_out, standards_top3, case_no_set, broadcaster, cell_id, llm_call):
+    async def fake_verifier(
+        *,
+        cell: Any,
+        judge_out: Any,
+        a_out: Any,
+        b_out: Any,
+        standards_top3: Any,
+        case_no_set: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+    ) -> VerifierOut:
         return VerifierOut(verdict="pass", flags=[], rewritten=None)
 
     monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_a", fake_a)
@@ -114,7 +194,7 @@ async def test_cell_inflight_cap_enforced(monkeypatch):
     monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_verifier", fake_verifier)
 
     class _SilentPub:
-        async def publish(self, jid, ev) -> None:
+        async def publish(self, jid: str, ev: Any) -> None:
             pass
 
     bc = MultiAgentBroadcaster(publisher=_SilentPub(), job_id="j", seq_factory=_async_seq())
@@ -128,7 +208,7 @@ async def test_cell_inflight_cap_enforced(monkeypatch):
         law_index=None,
         case_no_set=frozenset(),
         broadcaster=bc,
-        llm_call=lambda m, t: None,
+        llm_call=_noop_llm,
         cell_inflight_cap=2,
     )
 

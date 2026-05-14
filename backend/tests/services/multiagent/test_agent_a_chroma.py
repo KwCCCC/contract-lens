@@ -1,3 +1,5 @@
+from collections.abc import Awaitable, Callable, Sequence
+from typing import Any
 from unittest.mock import MagicMock
 
 import pytest
@@ -7,10 +9,10 @@ from app.services.multiagent.schemas import AnalyzerAOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
-def _async_seq():
+def _async_seq() -> Callable[[], Awaitable[int]]:
     n = {"v": 0}
 
-    async def factory():
+    async def factory() -> int:
         n["v"] += 1
         return n["v"]
 
@@ -18,16 +20,18 @@ def _async_seq():
 
 
 class _Pub:
-    def __init__(self):
-        self.events = []
+    def __init__(self) -> None:
+        self.events: list[Any] = []
 
-    async def publish(self, jid, e):
+    async def publish(self, jid: str, e: Any) -> None:
         self.events.append(e)
 
 
 @pytest.mark.asyncio
-async def test_agent_a_uses_chroma_for_standard_lookup(monkeypatch):
-    async def fake_embed(texts):
+async def test_agent_a_uses_chroma_for_standard_lookup(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def fake_embed(texts: Sequence[str]) -> list[list[float]]:
         return [[0.1] * 8 for _ in texts]
     monkeypatch.setattr("app.services.multiagent.collection_query.embed_batch", fake_embed)
 
@@ -55,7 +59,7 @@ async def test_agent_a_uses_chroma_for_standard_lookup(monkeypatch):
     ])
 
     cell = {"id": "c1", "clause_text": "연장근로 ...", "dimension_keys": ["overtime_premium"]}
-    context = {"standards": [], "stats": [], "precedents": []}
+    context: dict[str, list[Any]] = {"standards": [], "stats": [], "precedents": []}
 
     out = await run_agent_a(cell=cell, context=context, broadcaster=bc, cell_id="c1",
                             llm_call=llm, chroma=chroma)
@@ -64,7 +68,7 @@ async def test_agent_a_uses_chroma_for_standard_lookup(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_agent_a_falls_back_to_seed_when_chroma_none():
+async def test_agent_a_falls_back_to_seed_when_chroma_none() -> None:
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j2", seq_factory=_async_seq())
 
     from tests.services.multiagent.conftest import scripted_llm
@@ -78,7 +82,7 @@ async def test_agent_a_falls_back_to_seed_when_chroma_none():
     ])
 
     cell = {"id": "c2", "clause_text": "임금 ...", "dimension_keys": ["wage_weekly_rest"]}
-    context = {"standards": [{"document_text": "seed text"}], "stats": [], "precedents": []}
+    context: dict[str, list[Any]] = {"standards": [{"document_text": "seed text"}], "stats": [], "precedents": []}
 
     out = await run_agent_a(cell=cell, context=context, broadcaster=bc, cell_id="c2",
                             llm_call=llm, chroma=None)

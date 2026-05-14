@@ -1,19 +1,34 @@
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 
+async def _noop_llm(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    return {"content": None, "tool_calls": []}
+
+
 @pytest.mark.asyncio
-async def test_run_comparing_multi_iterates_cells_with_sem(monkeypatch):
+async def test_run_comparing_multi_iterates_cells_with_sem(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from app.services.multiagent.runner import run_comparing_multi
     from app.services.retrieval import RetrievedHits
 
     cells = [{"id": f"c{i}", "clause_text": "x", "dimension_keys": []} for i in range(3)]
     retrieved = [RetrievedHits(standard=None, precedent=None, stat=None) for _ in cells]
 
-    call_log = []
+    call_log: list[str] = []
 
-    async def fake_compare(*, cell, context, broadcaster, cell_sem, llm_call):
+    async def fake_compare(
+        *,
+        cell: Any,
+        context: Any,
+        broadcaster: Any,
+        cell_sem: Any,
+        llm_call: Any,
+    ) -> dict[str, Any]:
         call_log.append(cell["id"])
         return {"severity": "amber", "summary": "x", "comparisons": {}, "highlights": []}
 
@@ -27,8 +42,8 @@ async def test_run_comparing_multi_iterates_cells_with_sem(monkeypatch):
         retrieved=retrieved,
         law_index=None,
         case_no_set=frozenset(),
-        broadcaster=_BC(),
-        llm_call=lambda m, t: None,
+        broadcaster=_BC(),  # type: ignore[arg-type]
+        llm_call=_noop_llm,
         cell_inflight_cap=2,
     )
     assert len(results) == 3
@@ -36,7 +51,9 @@ async def test_run_comparing_multi_iterates_cells_with_sem(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_run_comparing_multi_invokes_compare_item_hooks(monkeypatch):
+async def test_run_comparing_multi_invokes_compare_item_hooks(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from app.services.classify import ClassifiedClause, ExtractedClause
     from app.services.multiagent.runner import run_comparing_multi
     from app.services.retrieval import RetrievedHits
@@ -53,7 +70,14 @@ async def test_run_comparing_multi_invokes_compare_item_hooks(monkeypatch):
         for i in range(2)
     ]
 
-    async def fake_compare(*, cell, context, broadcaster, cell_sem, llm_call):
+    async def fake_compare(
+        *,
+        cell: Any,
+        context: Any,
+        broadcaster: Any,
+        cell_sem: Any,
+        llm_call: Any,
+    ) -> dict[str, Any]:
         return {"severity": "amber", "summary": "x", "comparisons": {}, "highlights": []}
 
     monkeypatch.setattr("app.services.multiagent.runner.compare_cell_multi", fake_compare)
@@ -73,8 +97,8 @@ async def test_run_comparing_multi_invokes_compare_item_hooks(monkeypatch):
         retrieved=retrieved,
         law_index=None,
         case_no_set=frozenset(),
-        broadcaster=object(),
-        llm_call=lambda m, t: None,
+        broadcaster=object(),  # type: ignore[arg-type]
+        llm_call=_noop_llm,
         cell_inflight_cap=2,
         on_compare_item_start=_on_start,
         on_compare_item_done=_on_done,
@@ -87,7 +111,7 @@ async def test_run_comparing_multi_invokes_compare_item_hooks(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_run_comparing_multi_length_mismatch_raises():
+async def test_run_comparing_multi_length_mismatch_raises() -> None:
     from app.services.multiagent.runner import run_comparing_multi
     from app.services.retrieval import RetrievedHits
 
@@ -103,14 +127,16 @@ async def test_run_comparing_multi_length_mismatch_raises():
             retrieved=retrieved,
             law_index=None,
             case_no_set=frozenset(),
-            broadcaster=None,
-            llm_call=lambda m, t: None,
+            broadcaster=None,  # type: ignore[arg-type]
+            llm_call=_noop_llm,
             cell_inflight_cap=2,
         )
 
 
 @pytest.mark.asyncio
-async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypatch):
+async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """broadcaster=None 이면 기존 run_comparing 경로로 동작해야 한다."""
     from pathlib import Path
     from unittest.mock import AsyncMock
@@ -123,7 +149,7 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
 
     called = {"legacy": False, "multi": False}
 
-    def _doc(paragraphs):
+    def _doc(paragraphs: list[str]) -> ParsedDocument:
         return ParsedDocument(
             pages=[Page(paragraphs=[{"text": p} for p in paragraphs])],
             has_table=False, has_stamp=False, has_handwriting=False, raw={},
@@ -133,13 +159,13 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
 
     from app.upstage.chat import ChatResponse
 
-    def _chat_resp(payload):
+    def _chat_resp(payload: dict[str, Any]) -> ChatResponse:
         return ChatResponse(content=json.dumps(payload), usage={}, raw=payload)
 
-    classify_payload = {
+    classify_payload: dict[str, Any] = {
         "clauses": [{"id": "c-1-1", "dimension_keys_raw": ["wage_weekly_rest"]}]
     }
-    compare_payload = {
+    compare_payload: dict[str, Any] = {
         "comparable": True, "severity": "green", "summary": "ok", "commentary": "ok",
         "comparisons": {
             "standard": {"relevant": False},
@@ -155,7 +181,9 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
     monkeypatch.setattr("app.services.classify.chat", AsyncMock(return_value=_chat_resp(classify_payload)))
     monkeypatch.setattr("app.services.comparison.chat", AsyncMock(return_value=_chat_resp(compare_payload)))
 
-    async def _fake_run_comparing(cards, retrieved, **_kwargs):
+    async def _fake_run_comparing(
+        cards: Any, retrieved: Any, **_kwargs: Any
+    ) -> list[Any]:
         called["legacy"] = True
         from app.services.comparison import SolarComparisonOutput
         return [SolarComparisonOutput.model_validate(compare_payload) for _ in cards]
@@ -163,7 +191,7 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
     monkeypatch.setattr("app.services.analyze.run_comparing", _fake_run_comparing)
 
     class _FakeChroma:
-        def query(self, **kwargs):
+        def query(self, **kwargs: Any) -> dict[str, Any]:
             return {"ids": [[]], "metadatas": [[]], "documents": [[]]}
 
     chroma = ChromaCollections(

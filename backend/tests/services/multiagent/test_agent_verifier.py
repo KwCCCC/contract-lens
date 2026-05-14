@@ -1,3 +1,6 @@
+from collections.abc import Awaitable, Callable
+from typing import Any
+
 import pytest
 
 from app.services.multiagent.agent_verifier import rewrite_judge, run_agent_verifier
@@ -6,11 +9,14 @@ from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
 class _Pub:
-    def __init__(self): self.events = []
-    async def publish(self, jid, e): self.events.append(e)
+    def __init__(self) -> None:
+        self.events: list[Any] = []
+
+    async def publish(self, jid: str, e: Any) -> None:
+        self.events.append(e)
 
 
-def _async_seq(start: int = 0):
+def _async_seq(start: int = 0) -> Callable[[], Awaitable[int]]:
     counter = {"n": start}
 
     async def factory() -> int:
@@ -21,7 +27,7 @@ def _async_seq(start: int = 0):
 
 
 @pytest.mark.asyncio
-async def test_verifier_pass_clean_judge_output():
+async def test_verifier_pass_clean_judge_output() -> None:
     from tests.services.multiagent.conftest import scripted_llm
 
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
@@ -43,7 +49,7 @@ async def test_verifier_pass_clean_judge_output():
 
 
 @pytest.mark.asyncio
-async def test_verifier_rejects_legal_terms_and_rewrite_path():
+async def test_verifier_rejects_legal_terms_and_rewrite_path() -> None:
     from tests.services.multiagent.conftest import scripted_llm
 
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
@@ -63,11 +69,11 @@ async def test_verifier_rejects_legal_terms_and_rewrite_path():
 
 
 @pytest.mark.asyncio
-async def test_rewrite_judge_includes_schema_in_prompt():
+async def test_rewrite_judge_includes_schema_in_prompt() -> None:
     """rewrite_judge 의 llm_call 메시지에 JudgeOut schema 가 포함."""
-    captured = {}
+    captured: dict[str, Any] = {}
 
-    async def llm(messages, tools, **kwargs):
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         captured["messages"] = messages
         captured["tools"] = tools
         return {
@@ -92,10 +98,10 @@ async def test_rewrite_judge_includes_schema_in_prompt():
 
 
 @pytest.mark.asyncio
-async def test_rewrite_judge_preserves_highlights():
+async def test_rewrite_judge_preserves_highlights() -> None:
     """rewrite 는 summary/recommendation 톤만 정정 — highlights span 은 보존."""
 
-    async def llm(messages, tools, **kwargs):
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         return {
             "content": "",
             "tool_calls": [{"id": "call_0", "name": "submit_judge", "args": {

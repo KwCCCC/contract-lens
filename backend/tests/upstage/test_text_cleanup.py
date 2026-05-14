@@ -168,3 +168,62 @@ async def test_clean_document_falls_back_on_length_mismatch() -> None:
 
     para_texts = [p["text"] for p in cleaned.pages[0].paragraphs]
     assert para_texts == ["첫째 곱 한", "둘째 곱 한"]
+
+
+async def test_clean_document_chunks_large_batch() -> None:
+    """element 가 많으면 작은 배치로 쪼개 여러 번 호출한다 (대형 배치 echo 회피)."""
+    elements = [
+        {"category": "paragraph", "page": 1, "content": {"text": f"문장 곱\n한{i}"}}
+        for i in range(12)
+    ]
+    doc = _doc(elements)
+    calls = 0
+
+    async def counting_chat(
+        messages: list[dict[str, Any]], **kwargs: Any
+    ) -> ChatResponse:
+        nonlocal calls
+        calls += 1
+        sent = json.loads(messages[1]["content"])
+        return _chat_response(
+            json.dumps({"cleaned": [it["text"].replace("⏎", "") for it in sent]})
+        )
+
+    await clean_document(doc, chat_fn=counting_chat)
+    assert calls == 3  # 12 element / 배치 5 → 3 청크
+
+
+async def test_clean_document_rejects_echoed_newline_token() -> None:
+    """LLM 이 ⏎ 를 병합하지 않고 그대로 echo 하면 결정적 fallback (paragraph)."""
+    doc = _doc(
+        [{"category": "paragraph", "page": 1, "content": {"text": "근속연수를 곱\n한 금액"}}]
+    )
+    chat_fn = _fake_chat(json.dumps({"cleaned": ["근속연수를 곱⏎한 금액"]}))
+
+    cleaned = await clean_document(doc, chat_fn=chat_fn)
+
+    para_texts = [p["text"] for p in cleaned.pages[0].paragraphs]
+    assert para_texts == ["근속연수를 곱 한 금액"]
+    assert "\n" not in para_texts[0]
+
+
+async def test_clean_document_list_keeps_item_newlines() -> None:
+    """list 는 번호 항목 사이 ⏎ 유지가 정상 (rule 4) — accept."""
+    doc = _doc(
+        [
+            {
+                "category": "list",
+                "page": 1,
+                "content": {
+                    "text": "1. 첫째\n2. 둘째",
+                    "markdown": "- 1. 첫째\n- 2. 둘째\n",
+                },
+            }
+        ]
+    )
+    chat_fn = _fake_chat(json.dumps({"cleaned": ["1. 첫째⏎2. 둘째"]}))
+
+    cleaned = await clean_document(doc, chat_fn=chat_fn)
+
+    para_texts = [p["text"] for p in cleaned.pages[0].paragraphs]
+    assert para_texts == ["1. 첫째\n2. 둘째"]

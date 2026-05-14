@@ -16,7 +16,7 @@ def scripted_llm(steps: list[tuple[str, dict[str, Any]]]) -> Callable[..., Any]:
 
     counter = {"n": 0}
 
-    async def llm(messages, tools, **kwargs):
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         i = counter["n"]
         counter["n"] += 1
         if i >= len(steps):

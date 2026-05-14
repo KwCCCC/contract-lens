@@ -65,4 +65,4 @@ def get_law_index(request: Request) -> object:
 
 
 def get_case_no_set(request: Request) -> frozenset[str]:
-    return cast(frozenset, getattr(request.app.state, "case_no_set", frozenset()))
+    return cast(frozenset[str], getattr(request.app.state, "case_no_set", frozenset()))

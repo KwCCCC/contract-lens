@@ -8,7 +8,7 @@ from app.services.multiagent.schemas import (
 )
 
 
-def test_adapter_returns_solar_comparison_output_dict():
+def test_adapter_returns_solar_comparison_output_dict() -> None:
     a = AnalyzerAOut(standard_ref="§6 ②", standard_quote="1주 12시간 한도", diff="누락", rationale="r")
     b = AnalyzerBOut(sample_size=100, sample_match_pct=20.0,
                      cited_cases=[CaseLawCite(case_no="2024나1", relevance="다툼")], rationale="r")
@@ -25,7 +25,7 @@ def test_adapter_returns_solar_comparison_output_dict():
     assert out["highlights"] == []
 
 
-def test_adapter_carries_judge_highlights():
+def test_adapter_carries_judge_highlights() -> None:
     a = AnalyzerAOut(standard_ref="§6", standard_quote="q", diff="d", rationale="r")
     b = AnalyzerBOut(sample_size=10, sample_match_pct=5.0, rationale="r")
     j = JudgeOut(
@@ -41,7 +41,7 @@ def test_adapter_carries_judge_highlights():
     ]
 
 
-def test_judge_highlights_flow_through_to_paragraph_marks():
+def test_judge_highlights_flow_through_to_paragraph_marks() -> None:
     """Judge highlights → SolarComparisonOutput → _locate_marks → Paragraph.marks 비지 않음."""
     from app.services.assemble import _locate_marks
     from app.services.comparison import SolarComparisonOutput

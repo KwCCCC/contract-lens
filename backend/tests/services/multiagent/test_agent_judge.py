@@ -1,4 +1,6 @@
+from collections.abc import Awaitable, Callable
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -9,11 +11,14 @@ from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
 class _Pub:
-    def __init__(self): self.events = []
-    async def publish(self, jid, e): self.events.append(e)
+    def __init__(self) -> None:
+        self.events: list[Any] = []
+
+    async def publish(self, jid: str, e: Any) -> None:
+        self.events.append(e)
 
 
-def _async_seq(start: int = 0):
+def _async_seq(start: int = 0) -> Callable[[], Awaitable[int]]:
     counter = {"n": start}
 
     async def factory() -> int:
@@ -24,7 +29,7 @@ def _async_seq(start: int = 0):
 
 
 @pytest.mark.asyncio
-async def test_judge_uses_lookup_law_tool(tmp_path: Path):
+async def test_judge_uses_lookup_law_tool(tmp_path: Path) -> None:
     json_path = tmp_path / "law.json"
     json_path.write_text(
         '[{"article_id":"labor_53","law_name":"근기법","article_number":"§53",'

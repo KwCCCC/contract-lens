@@ -1,10 +1,10 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
-from app.services.multiagent.loop import run_phase_loop
+from app.services.multiagent.loop import LlmCall, run_phase_loop
 from app.services.multiagent.phases import ANALYZER_B_PHASES
 from app.services.multiagent.schemas import AnalyzerBOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
@@ -25,8 +25,8 @@ async def run_agent_b(
     context: dict[str, Any],
     broadcaster: MultiAgentBroadcaster,
     cell_id: str,
-    llm_call: Callable,
-    chroma=None,
+    llm_call: LlmCall,
+    chroma: Any = None,
 ) -> AnalyzerBOut:
     await broadcaster.agent_started(cell_id=cell_id, agent_id="b")
     started = time.monotonic()
@@ -73,7 +73,9 @@ def _format_cell_prompt(cell: dict[str, Any], context: dict[str, Any]) -> str:
     }, ensure_ascii=False)
 
 
-def _build_tool_registry(context: dict[str, Any], chroma: Any) -> dict[str, Callable]:
+def _build_tool_registry(
+    context: dict[str, Any], chroma: Any
+) -> dict[str, Callable[..., Awaitable[Any]]]:
     from app.services.multiagent.collection_query import query_collection
 
     async def lookup_statistics(query: str, limit: int = 3) -> str:
@@ -100,17 +102,17 @@ def _build_tool_registry(context: dict[str, Any], chroma: Any) -> dict[str, Call
 
     async def lookup_case_by_id(case_no: str) -> str:
         for p in context.get("precedents", []):
-            text = p.get("document_text", "")
+            text: str = p.get("document_text", "")
             meta = p.get("metadata", {})
             if case_no in text or meta.get("case_no") == case_no:
                 return text
         if chroma is not None and chroma.precedents is not None:
             hits = await query_collection(chroma.precedents, case_no, top_k=5)
             for h in hits:
-                text = h["document_text"]
+                hit_text: str = h["document_text"]
                 meta = h["metadata"]
-                if case_no in text or meta.get("case_no") == case_no:
-                    return text
+                if case_no in hit_text or meta.get("case_no") == case_no:
+                    return hit_text
         return ""
 
     return {

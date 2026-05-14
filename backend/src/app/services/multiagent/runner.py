@@ -5,6 +5,7 @@ from collections.abc import Awaitable, Callable
 from typing import Any
 
 from app.services.classify import ClassifiedClause
+from app.services.multiagent.loop import LlmCall
 from app.services.multiagent.orchestrator import compare_cell_multi
 from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.retrieval import RetrievedHits
@@ -20,13 +21,13 @@ async def run_comparing_multi(
     law_index: Any,
     case_no_set: frozenset[str],
     broadcaster: MultiAgentBroadcaster,
-    llm_call: Callable,
+    llm_call: LlmCall,
     cell_inflight_cap: int,
     chroma: Any = None,
     cards: list[ClassifiedClause] | None = None,
     on_compare_item_start: CompareItemHook | None = None,
     on_compare_item_done: CompareItemDoneHook | None = None,
-) -> list[dict | None]:
+) -> list[dict[str, Any] | None]:
     if len(cells) != len(retrieved):
         raise ValueError(f"cells({len(cells)}) vs retrieved({len(retrieved)}) mismatch")
     if cards is not None and len(cards) != len(cells):
@@ -40,7 +41,7 @@ async def run_comparing_multi(
 
     async def _one(
         cell: dict[str, Any], card: ClassifiedClause | None, hit: RetrievedHits
-    ) -> dict | None:
+    ) -> dict[str, Any] | None:
         nonlocal items_done
         if card is not None and on_compare_item_start is not None:
             await on_compare_item_start(card)
@@ -76,9 +77,10 @@ async def run_comparing_multi(
     )
 
 
-def _serialize_top3(hit: RetrievedHits | dict, key: str) -> list[dict]:
+def _serialize_top3(hit: RetrievedHits | dict[str, Any], key: str) -> list[dict[str, Any]]:
     if isinstance(hit, dict):
-        return hit.get(key, [])
+        result: list[dict[str, Any]] = hit.get(key, [])
+        return result
     value = getattr(hit, key, None)
     if value is None:
         return []

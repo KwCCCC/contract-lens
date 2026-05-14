@@ -1,3 +1,6 @@
+from collections.abc import Awaitable, Callable
+from typing import Any
+
 import pytest
 
 from app.services.multiagent.agent_b import run_agent_b
@@ -6,11 +9,14 @@ from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
 class _Pub:
-    def __init__(self): self.events = []
-    async def publish(self, jid, e): self.events.append(e)
+    def __init__(self) -> None:
+        self.events: list[Any] = []
+
+    async def publish(self, jid: str, e: Any) -> None:
+        self.events.append(e)
 
 
-def _async_seq(start: int = 0):
+def _async_seq(start: int = 0) -> Callable[[], Awaitable[int]]:
     counter = {"n": start}
 
     async def factory() -> int:
@@ -21,7 +27,7 @@ def _async_seq(start: int = 0):
 
 
 @pytest.mark.asyncio
-async def test_run_agent_b_basic():
+async def test_run_agent_b_basic() -> None:
     from tests.services.multiagent.conftest import scripted_llm
 
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())

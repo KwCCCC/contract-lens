@@ -9,7 +9,7 @@ from app.services.multiagent.schemas import (
 )
 
 
-def test_analyzer_a_out_validates():
+def test_analyzer_a_out_validates() -> None:
     out = AnalyzerAOut(
         standard_ref="표준 근로계약서 §6 ②",
         standard_quote="근로자 동의 시 1주 12시간 한도",
@@ -19,7 +19,7 @@ def test_analyzer_a_out_validates():
     assert out.diff == "한도 누락"
 
 
-def test_analyzer_b_out_with_cited_cases():
+def test_analyzer_b_out_with_cited_cases() -> None:
     out = AnalyzerBOut(
         sample_size=124,
         sample_match_pct=19.0,
@@ -29,7 +29,7 @@ def test_analyzer_b_out_with_cited_cases():
     assert out.cited_cases[0].case_no == "2024나2013287"
 
 
-def test_judge_out_severity_literal():
+def test_judge_out_severity_literal() -> None:
     out = JudgeOut(
         consensus="agree",
         severity="amber",
@@ -39,7 +39,7 @@ def test_judge_out_severity_literal():
     assert out.severity == "amber"
 
 
-def test_judge_out_highlights_field():
+def test_judge_out_highlights_field() -> None:
     out = JudgeOut(
         consensus="agree",
         severity="red",
@@ -53,17 +53,17 @@ def test_judge_out_highlights_field():
     assert out.highlights[0].severity == "red"
 
 
-def test_judge_out_highlights_defaults_empty():
+def test_judge_out_highlights_defaults_empty() -> None:
     out = JudgeOut(consensus="agree", severity="green", summary="s", recommendation="r")
     assert out.highlights == []
 
 
-def test_verifier_out_verdict_literal():
+def test_verifier_out_verdict_literal() -> None:
     out = VerifierOut(verdict="pass", flags=[], rewritten=None)
     assert out.verdict == "pass"
 
 
-def test_law_article_schema():
+def test_law_article_schema() -> None:
     a = LawArticle(
         article_id="labor_53",
         law_name="근로기준법",

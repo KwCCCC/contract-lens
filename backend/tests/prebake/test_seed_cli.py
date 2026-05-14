@@ -9,7 +9,7 @@ import chromadb
 import pytest
 
 from app.config import get_settings
-from app.domain.seed_loader import SeedValidationError
+from app.domain.seed_schemas import SeedValidationError
 from app.prebake.seed_cli import run_prebake
 
 

@@ -6,6 +6,8 @@ asyncio.CancelledError 발생 시 정상 전파 여부 확인.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable, Callable
+from typing import Any
 
 import pytest
 
@@ -14,10 +16,14 @@ from app.services.multiagent.schemas import AnalyzerAOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
-def _async_seq():
+async def _noop_llm(*args: Any, **kwargs: Any) -> dict[str, Any]:
+    return {"content": None, "tool_calls": []}
+
+
+def _async_seq() -> Callable[[], Awaitable[int]]:
     n = {"v": 0}
 
-    async def factory():
+    async def factory() -> int:
         n["v"] += 1
         return n["v"]
 
@@ -25,18 +31,28 @@ def _async_seq():
 
 
 class _Pub:
-    def __init__(self):
-        self.events = []
+    def __init__(self) -> None:
+        self.events: list[Any] = []
 
-    async def publish(self, jid, ev):
+    async def publish(self, jid: str, ev: Any) -> None:
         self.events.append(ev)
 
 
-async def test_cancel_during_compare_cell_propagates(monkeypatch):
+async def test_cancel_during_compare_cell_propagates(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """asyncio.CancelledError 가 compare_cell_multi 안에서 발생 시 정상 전파."""
     started = asyncio.Event()
 
-    async def slow_a(*, cell, context, broadcaster, cell_id, llm_call, chroma=None):
+    async def slow_a(
+        *,
+        cell: Any,
+        context: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+        chroma: Any = None,
+    ) -> AnalyzerAOut:
         await broadcaster.agent_started(cell_id=cell_id, agent_id="a")
         started.set()
         try:
@@ -50,7 +66,15 @@ async def test_cancel_during_compare_cell_propagates(monkeypatch):
             standard_ref="", standard_quote="", diff="", rationale=""
         )
 
-    async def fake_b(*, cell, context, broadcaster, cell_id, llm_call, chroma=None):
+    async def fake_b(
+        *,
+        cell: Any,
+        context: Any,
+        broadcaster: Any,
+        cell_id: Any,
+        llm_call: Any,
+        chroma: Any = None,
+    ) -> None:
         await broadcaster.agent_started(cell_id=cell_id, agent_id="b")
         try:
             await asyncio.sleep(60.0)
@@ -68,7 +92,7 @@ async def test_cancel_during_compare_cell_propagates(monkeypatch):
     )
     sem = asyncio.Semaphore(2)
     cell = {"id": "c1", "clause_text": "x", "dimension_keys": []}
-    context = {
+    context: dict[str, Any] = {
         "standards": [],
         "stats": [],
         "precedents": [],
@@ -82,7 +106,7 @@ async def test_cancel_during_compare_cell_propagates(monkeypatch):
             context=context,
             broadcaster=bc,
             cell_sem=sem,
-            llm_call=lambda m, t: None,
+            llm_call=_noop_llm,
         )
     )
 
@@ -93,7 +117,9 @@ async def test_cancel_during_compare_cell_propagates(monkeypatch):
         await task
 
 
-async def test_run_comparing_multi_cancel_propagates_to_all_cells(monkeypatch):
+async def test_run_comparing_multi_cancel_propagates_to_all_cells(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """run_comparing_multi gather 중 cancel → 모든 cell task 중단."""
     from app.services.multiagent.runner import run_comparing_multi
     from app.services.retrieval import RetrievedHits
@@ -101,7 +127,7 @@ async def test_run_comparing_multi_cancel_propagates_to_all_cells(monkeypatch):
     started_count = {"n": 0}
     cancelled_count = {"n": 0}
 
-    async def slow_a(**kw):
+    async def slow_a(**kw: Any) -> None:
         started_count["n"] += 1
         try:
             await asyncio.sleep(60.0)
@@ -109,7 +135,7 @@ async def test_run_comparing_multi_cancel_propagates_to_all_cells(monkeypatch):
             cancelled_count["n"] += 1
             raise
 
-    async def fake_b(**kw):
+    async def fake_b(**kw: Any) -> None:
         try:
             await asyncio.sleep(60.0)
         except asyncio.CancelledError:
@@ -135,7 +161,7 @@ async def test_run_comparing_multi_cancel_propagates_to_all_cells(monkeypatch):
             law_index=None,
             case_no_set=frozenset(),
             broadcaster=bc,
-            llm_call=lambda m, t: None,
+            llm_call=_noop_llm,
             cell_inflight_cap=3,
         )
     )

@@ -24,7 +24,7 @@ class Phase:
     manual: str = ""
 
 
-LlmCall = Callable[[list[dict], list[dict]], Awaitable[dict[str, Any]]]
+LlmCall = Callable[..., Awaitable[dict[str, Any]]]
 
 
 _PY_TO_JSON_TYPE = {

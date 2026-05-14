@@ -193,7 +193,7 @@ def get_health_snapshot(
     )
 
     error_rows = session.exec(
-        select(Job.completed_at, Job.last_error_type, Job.id, Job.source_kind, Job.current_stage)
+        select(Job.completed_at, Job.last_error_type, Job.id, Job.source_kind, Job.current_stage)  # type: ignore[call-overload]
         .where(Job.status.in_([JobStatus.FAILED, JobStatus.CANCELLED]))  # type: ignore[attr-defined]
         .where(Job.last_error_type.is_not(None))  # type: ignore[union-attr]
         .where(Job.completed_at.is_not(None))  # type: ignore[union-attr]
@@ -213,7 +213,7 @@ def get_health_snapshot(
         )
 
     api_rows = session.exec(
-        select(
+        select(  # type: ignore[call-overload]
             CostEvent.api,
             CostEvent.stage,
             func.count("*"),

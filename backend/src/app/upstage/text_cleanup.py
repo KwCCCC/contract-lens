@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 from collections.abc import Awaitable, Callable
@@ -13,7 +14,9 @@ logger = logging.getLogger(__name__)
 ChatFn = Callable[..., Awaitable[ChatResponse]]
 
 _NEWLINE_TOKEN = "⏎"
-_SKIP_CATEGORIES = {"table", "header", "footer"}
+# 한 번에 너무 많은 element 를 보내면 solar-pro2 가 지시를 무시하고 입력을
+# 그대로 echo 한다(⏎ 미병합). 작은 청크로 쪼개 호출한다.
+_LLM_CHUNK_SIZE = 5
 
 _SYSTEM_PROMPT = """당신은 PDF 파싱 텍스트를 정리하는 도구입니다. 입력은 요소(element) 배열이며
 각 요소에 category 와 text 가 있습니다. text 안의 ⏎ 는 PDF 페이지 폭 때문에
@@ -78,8 +81,20 @@ def _guard(original_encoded: str, cleaned: str) -> bool:
     return _strip_for_guard(original_encoded) == _strip_for_guard(cleaned)
 
 
-async def _llm_clean(payload: list[dict[str, str]], chat_fn: ChatFn) -> list[str] | None:
-    """문서당 1회 배치 호출. 실패하거나 형식이 어긋나면 None (전체 fallback)."""
+def _accept(category: str, sent_encoded: str, raw_cleaned: str) -> bool:
+    """LLM 출력 채택 여부.
+
+    내용이 바뀌었으면(가드 실패) 거부. 비-list 인데 줄바꿈이 남아 있으면
+    LLM 이 wrap 을 병합하지 않고 echo 한 것이므로 거부 → 결정적 fallback.
+    list 는 번호 항목 사이 줄바꿈을 유지하는 게 정상이라 허용한다.
+    """
+    if not _guard(sent_encoded, raw_cleaned):
+        return False
+    return not (category != "list" and "\n" in _decode(raw_cleaned))
+
+
+async def _clean_chunk(payload: list[dict[str, str]], chat_fn: ChatFn) -> list[str] | None:
+    """청크 1개를 Solar 로 클리닝. 실패하거나 형식이 어긋나면 None."""
     messages = [
         {"role": "system", "content": _SYSTEM_PROMPT},
         {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
@@ -108,10 +123,9 @@ async def _llm_clean(payload: list[dict[str, str]], chat_fn: ChatFn) -> list[str
 async def _build_overrides(
     elements: list[dict[str, Any]], chat_fn: ChatFn
 ) -> dict[int, str]:
-    """element index → 정리된 text. table 은 결정적, 그 외는 LLM 배치 + 가드."""
+    """element index → 정리된 text. table 은 결정적, 그 외는 LLM 청크 배치 + 가드."""
     overrides: dict[int, str] = {}
-    llm_indices: list[int] = []
-    llm_payload: list[dict[str, str]] = []
+    llm_items: list[tuple[int, str, str]] = []  # (idx, category, encoded_text)
     for idx, el in enumerate(elements):
         if not isinstance(el, dict):
             continue
@@ -129,23 +143,31 @@ async def _build_overrides(
         text = content.get("text")
         if not isinstance(text, str) or not text.strip():
             continue
-        llm_indices.append(idx)
-        llm_payload.append({"category": category, "text": _encode(text)})
+        llm_items.append((idx, category, _encode(text)))
 
-    if not llm_payload:
+    if not llm_items:
         return overrides
 
-    cleaned = await _llm_clean(llm_payload, chat_fn)
-    if cleaned is None or len(cleaned) != len(llm_payload):
-        if cleaned is not None:
-            logger.warning("text cleanup 개수 불일치 — 결정적 fallback")
-        return overrides
-
-    for idx, item, sent in zip(llm_indices, cleaned, llm_payload, strict=True):
-        if _guard(sent["text"], item):
-            overrides[idx] = _decode(item)
-        else:
-            logger.warning("text cleanup 가드 실패 — 결정적 fallback (element %d)", idx)
+    chunks = [
+        llm_items[i : i + _LLM_CHUNK_SIZE]
+        for i in range(0, len(llm_items), _LLM_CHUNK_SIZE)
+    ]
+    results = await asyncio.gather(
+        *(
+            _clean_chunk([{"category": c, "text": t} for _, c, t in chunk], chat_fn)
+            for chunk in chunks
+        )
+    )
+    for chunk, cleaned in zip(chunks, results, strict=True):
+        if cleaned is None or len(cleaned) != len(chunk):
+            if cleaned is not None:
+                logger.warning("text cleanup 청크 개수 불일치 — 결정적 fallback")
+            continue
+        for (idx, category, sent), item in zip(chunk, cleaned, strict=True):
+            if _accept(category, sent, item):
+                overrides[idx] = _decode(item)
+            else:
+                logger.warning("text cleanup 가드 실패 — 결정적 fallback (element %d)", idx)
     return overrides
 
 

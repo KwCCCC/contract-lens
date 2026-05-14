@@ -13,7 +13,9 @@ def test_load_law_index_from_file(tmp_path: Path) -> None:
     )
     idx = load_law_index(json_path)
     assert isinstance(idx, LawIndex)
-    assert idx.lookup("labor_53").label == "연장근로"
+    article = idx.lookup("labor_53")
+    assert article is not None
+    assert article.label == "연장근로"
     assert idx.lookup("nonexistent") is None
 
 

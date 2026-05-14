@@ -1,4 +1,5 @@
-from typing import Any
+from collections.abc import Awaitable, Callable
+from typing import Any, cast
 
 import pytest
 from pydantic import BaseModel
@@ -13,12 +14,12 @@ class _Result(BaseModel):
 
 class _FakePublisher:
     def __init__(self) -> None:
-        self.events: list = []
-    async def publish(self, job_id: str, event) -> None:
+        self.events: list[Any] = []
+    async def publish(self, job_id: str, event: Any) -> None:
         self.events.append(event)
 
 
-def _async_seq(start: int = 0):
+def _async_seq(start: int = 0) -> Callable[[], Awaitable[int]]:
     counter = {"n": start}
 
     async def factory() -> int:
@@ -40,8 +41,8 @@ def _tc(name: str, args: dict[str, Any], idx: int = 0) -> dict[str, Any]:
 
 
 @pytest.mark.asyncio
-async def test_terminal_tool_on_first_turn_returns_schema():
-    async def llm(messages, tools, **kwargs):
+async def test_terminal_tool_on_first_turn_returns_schema() -> None:
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         return _tc("submit", {"value": "ok"})
     phases = [Phase(id="conclude", label="결론", tools=["submit"], max_turns=1)]
     res = await run_phase_loop(
@@ -53,9 +54,9 @@ async def test_terminal_tool_on_first_turn_returns_schema():
 
 
 @pytest.mark.asyncio
-async def test_search_tool_then_terminal():
+async def test_search_tool_then_terminal() -> None:
     calls = {"n": 0}
-    async def llm(messages, tools, **kwargs):
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         calls["n"] += 1
         if calls["n"] == 1:
             return _tc("search", {"q": "hi"}, idx=1)
@@ -68,13 +69,13 @@ async def test_search_tool_then_terminal():
         tool_registry={"search": search}, terminal_tool_name="submit", terminal_schema=_Result,
         llm_call=llm, broadcaster=_mk_bc(), cell_id="c1",
     )
-    assert res.value == "done" and calls["n"] == 2
+    assert cast(_Result, res).value == "done" and calls["n"] == 2
 
 
 @pytest.mark.asyncio
-async def test_schema_validation_retry_then_succeed():
+async def test_schema_validation_retry_then_succeed() -> None:
     calls = {"n": 0}
-    async def llm(messages, tools, **kwargs):
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         calls["n"] += 1
         if calls["n"] == 1:
             return _tc("submit", {"wrong": 1}, idx=1)
@@ -85,13 +86,13 @@ async def test_schema_validation_retry_then_succeed():
         tool_registry={}, terminal_tool_name="submit", terminal_schema=_Result,
         llm_call=llm, broadcaster=_mk_bc(), cell_id="c1",
     )
-    assert res.value == "ok" and calls["n"] == 2
+    assert cast(_Result, res).value == "ok" and calls["n"] == 2
 
 
 @pytest.mark.asyncio
-async def test_max_iter_exhausted_raises():
+async def test_max_iter_exhausted_raises() -> None:
     from app.services.multiagent.loop import AgentFinalResponseError
-    async def llm(messages, tools, **kwargs):
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         return _tc("search", {})
     async def search() -> str:
         return "hi"

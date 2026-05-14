@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
 from typing import Any
 
 from app.services.multiagent.agent_a import run_agent_a
@@ -9,7 +8,7 @@ from app.services.multiagent.agent_b import run_agent_b
 from app.services.multiagent.agent_judge import run_agent_judge
 from app.services.multiagent.agent_verifier import rewrite_judge, run_agent_verifier
 from app.services.multiagent.legacy_adapter import to_legacy_output
-from app.services.multiagent.loop import AgentFinalResponseError
+from app.services.multiagent.loop import AgentFinalResponseError, LlmCall
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
@@ -23,7 +22,7 @@ async def compare_cell_multi(
     context: dict[str, Any],
     broadcaster: MultiAgentBroadcaster,
     cell_sem: asyncio.Semaphore,
-    llm_call: Callable,
+    llm_call: LlmCall,
 ) -> dict[str, Any] | None:
     cell_id = cell["id"]
     async with cell_sem:
@@ -40,7 +39,7 @@ async def compare_cell_multi(
             ))
             a_out, b_out = await asyncio.gather(a_task, b_task, return_exceptions=True)
 
-            if isinstance(a_out, Exception) or isinstance(b_out, Exception):
+            if isinstance(a_out, BaseException) or isinstance(b_out, BaseException):
                 raise CellFailedError("analyzer_fail")
 
             judge_out = await run_agent_judge(

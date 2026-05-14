@@ -4,12 +4,12 @@ import asyncio
 import json
 import logging
 import time
-from collections.abc import Callable
 from typing import Any
 
 import httpx
 
 from app.config import get_settings
+from app.services.multiagent.loop import LlmCall
 from app.upstage import pricing
 from app.upstage.client import SEMAPHORE_TABLE, UPSTAGE_API_BASE
 
@@ -100,7 +100,7 @@ def _parse_chat_payload(payload: dict[str, Any]) -> dict[str, Any]:
     return {"content": content, "tool_calls": tool_calls}
 
 
-def make_solar_chat_caller(timeout_sec: float) -> Callable:
+def make_solar_chat_caller(timeout_sec: float) -> LlmCall:
     """OpenAI-compatible function calling. Solar native tools parameter.
 
     llm_call(messages, tool_schemas) returns:

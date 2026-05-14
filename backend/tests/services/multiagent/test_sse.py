@@ -1,9 +1,12 @@
+from collections.abc import Awaitable, Callable
+from typing import Any
+
 import pytest
 
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
-def _async_seq(start: int = 0):
+def _async_seq(start: int = 0) -> Callable[[], Awaitable[int]]:
     counter = {"n": start}
 
     async def factory() -> int:
@@ -15,14 +18,14 @@ def _async_seq(start: int = 0):
 
 class _FakePublisher:
     def __init__(self) -> None:
-        self.events: list = []
+        self.events: list[tuple[str, Any]] = []
 
-    async def publish(self, job_id: str, event) -> None:
+    async def publish(self, job_id: str, event: Any) -> None:
         self.events.append((job_id, event))
 
 
 @pytest.mark.asyncio
-async def test_broadcaster_emits_agent_started():
+async def test_broadcaster_emits_agent_started() -> None:
     pub = _FakePublisher()
     bc = MultiAgentBroadcaster(publisher=pub, job_id="job_1", seq_factory=_async_seq(9))
     await bc.agent_started(cell_id="c1", agent_id="a")
@@ -31,7 +34,7 @@ async def test_broadcaster_emits_agent_started():
 
 
 @pytest.mark.asyncio
-async def test_broadcaster_emits_subtask_progress():
+async def test_broadcaster_emits_subtask_progress() -> None:
     pub = _FakePublisher()
     bc = MultiAgentBroadcaster(publisher=pub, job_id="job_1", seq_factory=_async_seq(19))
     await bc.agent_subtask_progress(cell_id="c1", agent_id="verifier", subtask_id="validate_cases", current=2, total=3)

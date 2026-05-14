@@ -1,3 +1,4 @@
+from collections.abc import Sequence
 from unittest.mock import MagicMock
 
 import pytest
@@ -6,8 +7,10 @@ from app.services.multiagent.collection_query import get_by_id, query_collection
 
 
 @pytest.mark.asyncio
-async def test_query_collection_returns_top_k_with_scores(monkeypatch):
-    async def fake_embed(texts):
+async def test_query_collection_returns_top_k_with_scores(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def fake_embed(texts: Sequence[str]) -> list[list[float]]:
         return [[0.1] * 8 for _ in texts]
     monkeypatch.setattr("app.services.multiagent.collection_query.embed_batch", fake_embed)
 
@@ -26,8 +29,10 @@ async def test_query_collection_returns_top_k_with_scores(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_query_collection_with_dimension_filter(monkeypatch):
-    async def fake_embed(texts):
+async def test_query_collection_with_dimension_filter(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def fake_embed(texts: Sequence[str]) -> list[list[float]]:
         return [[0.1] * 8 for _ in texts]
     monkeypatch.setattr("app.services.multiagent.collection_query.embed_batch", fake_embed)
 
@@ -39,13 +44,13 @@ async def test_query_collection_with_dimension_filter(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_query_collection_empty_query():
+async def test_query_collection_empty_query() -> None:
     out = await query_collection(MagicMock(), "  ")
     assert out == []
 
 
 @pytest.mark.asyncio
-async def test_get_by_id_returns_document():
+async def test_get_by_id_returns_document() -> None:
     fake_col = MagicMock()
     fake_col.get.return_value = {
         "documents": ["full text"],
@@ -57,7 +62,7 @@ async def test_get_by_id_returns_document():
 
 
 @pytest.mark.asyncio
-async def test_get_by_id_missing():
+async def test_get_by_id_missing() -> None:
     fake_col = MagicMock()
     fake_col.get.return_value = {"documents": [], "metadatas": []}
     out = await get_by_id(fake_col, "nope")

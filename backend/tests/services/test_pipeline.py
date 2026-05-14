@@ -300,7 +300,9 @@ async def test_analyze_with_stage_events_per_card_running_and_done(
     assert len(running) == 3
     assert len(done) == 3
     assert {e.item_id for e in running} == {"c-1-1", "c-1-2", "c-1-3"}
-    assert sorted(e.items_done for e in done) == [1, 2, 3]
+    done_counts = [e.items_done for e in done]
+    assert None not in done_counts
+    assert sorted(c for c in done_counts if c is not None) == [1, 2, 3]
     assert all(e.items_total == 3 for e in done)
 
 
@@ -335,10 +337,13 @@ async def test_comparing_stage_emits_per_cell_progress_event(
     assert len(dones) == 3
     assert all(e.item_id is not None for e in starts)
     assert all(e.item_label is not None for e in starts)
-    assert all(e.item_substep is not None for e in starts)
-    assert all(e.item_substep.startswith("§") for e in starts)
+    substeps = [e.item_substep for e in starts]
+    assert None not in substeps
+    assert all(s.startswith("§") for s in substeps if s is not None)
     assert {e.item_id for e in starts} == {"c-1-1", "c-1-2", "c-1-3"}
-    assert sorted(e.items_done for e in dones) == [1, 2, 3]
+    done_counts = [e.items_done for e in dones]
+    assert None not in done_counts
+    assert sorted(c for c in done_counts if c is not None) == [1, 2, 3]
     assert all(e.items_total == 3 for e in dones)
 
 

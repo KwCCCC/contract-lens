@@ -1,11 +1,11 @@
 from __future__ import annotations
 
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from app.services.multiagent.law_index import LawIndex
-from app.services.multiagent.loop import run_phase_loop
+from app.services.multiagent.loop import LlmCall, run_phase_loop
 from app.services.multiagent.phases import JUDGE_PHASES
 from app.services.multiagent.schemas import AnalyzerAOut, AnalyzerBOut, JudgeOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
@@ -30,7 +30,7 @@ async def run_agent_judge(
     law_index: LawIndex | None,
     broadcaster: MultiAgentBroadcaster,
     cell_id: str,
-    llm_call: Callable,
+    llm_call: LlmCall,
 ) -> JudgeOut:
     await broadcaster.agent_started(cell_id=cell_id, agent_id="judge")
     started = time.monotonic()
@@ -77,7 +77,9 @@ def _format_judge_prompt(cell: dict[str, Any], a_out: AnalyzerAOut, b_out: Analy
     }, ensure_ascii=False)
 
 
-def _build_tool_registry(law_index: LawIndex | None, cell: dict[str, Any]) -> dict[str, Callable]:
+def _build_tool_registry(
+    law_index: LawIndex | None, cell: dict[str, Any]
+) -> dict[str, Callable[..., Awaitable[Any]]]:
     async def lookup_law_article(article_id: str) -> str:
         if law_index is None:
             return ""

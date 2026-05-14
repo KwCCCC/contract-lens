@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
 
 import chromadb
 import pytest
+from chromadb.api.types import GetResult
 
 from app.domain.indexer import (
     index_precedents_to_chroma,
@@ -66,7 +66,7 @@ async def test_base_id_metadata_carried(
     monkeypatch.setattr("app.domain.indexer.embed_batch", fake_embed)
     await index_standards_to_chroma(chroma_client, [row])
     col = chroma_client.get_collection("standards")
-    result: dict[str, Any] = col.get(include=["metadatas", "embeddings"])
+    result: GetResult = col.get(include=["metadatas", "embeddings"])
     metadatas = result["metadatas"]
     embeddings = result["embeddings"]
     assert metadatas is not None and len(metadatas) == 1
@@ -84,7 +84,7 @@ async def test_precedents_indexed(
         id="c-1",
         dimension_key="penalty_predetermined",
         court="대법",
-        decided_at="2020-01-01",  # type: ignore[arg-type]
+        decided_at="2020-01-01",
         case_no="1",
         summary="요지",
         source="https://www.law.go.kr/x",

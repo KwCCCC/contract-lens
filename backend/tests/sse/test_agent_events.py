@@ -9,13 +9,13 @@ from app.sse.events import (
 )
 
 
-def test_agent_started_event_minimal():
+def test_agent_started_event_minimal() -> None:
     e = AgentStartedEvent(seq=1, cell_id="cell_3", agent_id="a", started_at=datetime.now())
     assert e.type == "agent_started"
     assert e.agent_id == "a"
 
 
-def test_agent_subtask_started_with_total():
+def test_agent_subtask_started_with_total() -> None:
     e = AgentSubtaskStartedEvent(
         seq=2,
         cell_id="cell_3",
@@ -27,7 +27,7 @@ def test_agent_subtask_started_with_total():
     assert e.total == 3
 
 
-def test_agent_subtask_progress_event():
+def test_agent_subtask_progress_event() -> None:
     e = AgentSubtaskProgressEvent(
         seq=3,
         cell_id="cell_3",
@@ -39,7 +39,7 @@ def test_agent_subtask_progress_event():
     assert (e.current, e.total) == (2, 3)
 
 
-def test_agent_message_event_body_dict():
+def test_agent_message_event_body_dict() -> None:
     e = AgentMessageEvent(
         seq=4,
         cell_id="cell_3",
@@ -50,7 +50,7 @@ def test_agent_message_event_body_dict():
     assert e.body["severity"] == "amber"
 
 
-def test_agent_done_event_status():
+def test_agent_done_event_status() -> None:
     e = AgentDoneEvent(
         seq=5,
         cell_id="cell_3",

@@ -39,7 +39,7 @@ def test_parse_response_sanitizes_content() -> None:
     }
     result = _parse_chat_payload(payload)
     assert result["content"] == "본 계약서의 근태 불량"
-    result["content"].encode("utf-8")  # type: ignore[union-attr]
+    result["content"].encode("utf-8")
 
 
 def test_parse_response_sanitizes_tool_args_before_json_parse() -> None:

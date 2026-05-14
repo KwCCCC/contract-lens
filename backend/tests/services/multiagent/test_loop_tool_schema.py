@@ -8,7 +8,8 @@ tool 시그니처는 OpenAI tools 파라미터로 직접 전달된다. 본 테�
   4. Literal / nested array (CaseLawCite) schema 노출
 을 검증한다.
 """
-from typing import Any
+from collections.abc import Awaitable, Callable
+from typing import Any, cast
 
 import pytest
 from pydantic import BaseModel
@@ -28,13 +29,13 @@ class _Result(BaseModel):
 
 class _FakePublisher:
     def __init__(self) -> None:
-        self.events: list = []
+        self.events: list[Any] = []
 
-    async def publish(self, job_id: str, event) -> None:
+    async def publish(self, job_id: str, event: Any) -> None:
         self.events.append(event)
 
 
-def _async_seq():
+def _async_seq() -> Callable[[], Awaitable[int]]:
     n = {"v": 0}
 
     async def factory() -> int:
@@ -55,7 +56,7 @@ def _tc(name: str, args: dict[str, Any], idx: int = 0) -> dict[str, Any]:
     }
 
 
-def test_build_all_tool_schemas_includes_function_signature():
+def test_build_all_tool_schemas_includes_function_signature() -> None:
     async def lookup_x(query: str, limit: int = 3) -> str:
         return ""
 
@@ -76,11 +77,11 @@ def test_build_all_tool_schemas_includes_function_signature():
 
 
 @pytest.mark.asyncio
-async def test_unknown_tool_name_is_dropped_with_guide_message():
+async def test_unknown_tool_name_is_dropped_with_guide_message() -> None:
     """LLM 이 등록되지 않은 함수명을 호출하면 echo 단계에서 dropped → 가이드 메시지로 정정 유도."""
     calls = {"n": 0}
 
-    async def llm(messages, tools, **kwargs):
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         calls["n"] += 1
         if calls["n"] == 1:
             return _tc("made_up_tool", {"q": "x"}, idx=1)
@@ -96,17 +97,17 @@ async def test_unknown_tool_name_is_dropped_with_guide_message():
         terminal_tool_name="submit", terminal_schema=_Result,
         llm_call=llm, broadcaster=_mk_bc(), cell_id="c1",
     )
-    assert res.value == "ok"
+    assert cast(_Result, res).value == "ok"
     assert calls["n"] == 2
 
 
 @pytest.mark.asyncio
-async def test_general_exception_in_tool_emits_subtask_done():
+async def test_general_exception_in_tool_emits_subtask_done() -> None:
     """tool 이 generic Exception 던져도 agent_subtask_done 발행 + corrective retry."""
-    pub_events = []
+    pub_events: list[Any] = []
 
     class _Pub:
-        async def publish(self, jid, e):
+        async def publish(self, jid: str, e: Any) -> None:
             pub_events.append(e)
 
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j", seq_factory=_async_seq())
@@ -116,7 +117,7 @@ async def test_general_exception_in_tool_emits_subtask_done():
 
     calls = {"n": 0}
 
-    async def llm(messages, tools, **kwargs):
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         calls["n"] += 1
         if calls["n"] == 1:
             return _tc("failing_tool", {"query": "x"}, idx=1)
@@ -129,13 +130,13 @@ async def test_general_exception_in_tool_emits_subtask_done():
         terminal_tool_name="submit", terminal_schema=_Result,
         llm_call=llm, broadcaster=bc, cell_id="c1",
     )
-    assert res.value == "ok"
+    assert cast(_Result, res).value == "ok"
     types = [e.type for e in pub_events]
     assert "agent_subtask_started" in types
     assert "agent_subtask_done" in types
 
 
-def test_terminal_schema_exposes_enum_for_literal():
+def test_terminal_schema_exposes_enum_for_literal() -> None:
     """JudgeOut 의 consensus / severity Literal 이 enum 값으로 노출."""
     from app.services.multiagent.schemas import JudgeOut
 
@@ -147,7 +148,7 @@ def test_terminal_schema_exposes_enum_for_literal():
     assert set(severity_enum) == {"red", "amber", "green"}
 
 
-def test_terminal_schema_exposes_nested_array_shape():
+def test_terminal_schema_exposes_nested_array_shape() -> None:
     """AnalyzerBOut.cited_cases: list[CaseLawCite] 가 $defs 로 노출."""
     from app.services.multiagent.schemas import AnalyzerBOut
 

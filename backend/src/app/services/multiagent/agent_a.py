@@ -4,7 +4,7 @@ import time
 from collections.abc import Awaitable, Callable
 from typing import Any
 
-from app.services.multiagent.loop import run_phase_loop
+from app.services.multiagent.loop import LlmCall, run_phase_loop
 from app.services.multiagent.phases import ANALYZER_A_PHASES
 from app.services.multiagent.schemas import AnalyzerAOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
@@ -25,8 +25,8 @@ async def run_agent_a(
     context: dict[str, Any],
     broadcaster: MultiAgentBroadcaster,
     cell_id: str,
-    llm_call: Callable,
-    chroma=None,
+    llm_call: LlmCall,
+    chroma: Any = None,
 ) -> AnalyzerAOut:
     await broadcaster.agent_started(cell_id=cell_id, agent_id="a")
     started = time.monotonic()
@@ -94,7 +94,7 @@ def _build_tool_registry(
         rec = await get_by_id(chroma.standards, section_id)
         if rec is None:
             return seed
-        return rec["document_text"]
+        return str(rec["document_text"])
 
     return {
         "lookup_standard_clause": lookup_standard_clause,

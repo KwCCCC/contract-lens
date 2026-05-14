@@ -52,7 +52,7 @@ async def create_job(
     chroma: Annotated[ChromaCollections, Depends(get_chroma)],
     upload_tmp_dir: Annotated[Path, Depends(get_upload_tmp_dir)],
     law_index: Annotated[object, Depends(get_law_index)] = None,
-    case_no_set: Annotated[frozenset | None, Depends(get_case_no_set)] = None,
+    case_no_set: Annotated[frozenset[str] | None, Depends(get_case_no_set)] = None,
 ) -> CreateJobResponse:
     if not consent_acknowledged:
         raise problem(

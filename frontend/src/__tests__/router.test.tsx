@@ -43,6 +43,11 @@ describe("router", () => {
     renderAt("/");
     expect(screen.getByTestId("app-header")).toBeInTheDocument();
   });
+
+  test("renders ProductPage at /product", () => {
+    renderAt("/product");
+    expect(screen.getByTestId("page-product")).toBeInTheDocument();
+  });
 });
 
 describe("navigateAfterMode", () => {

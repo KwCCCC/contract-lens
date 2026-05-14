@@ -46,3 +46,11 @@ def test_many_single_text_equiv_to_single_api() -> None:
     b_masked, b_mapping = pre_mask_for_external("010-1234-5678 김민수")
     assert a_masked == [b_masked]
     assert a_mapping == b_mapping
+
+
+def test_many_name_whitelist_dedup_across_texts() -> None:
+    masked, mapping = pre_mask_for_external_many(
+        ["탄지로 대표", "근로자 탄지로"], name_whitelist=["탄지로"]
+    )
+    assert all("탄지로" not in m for m in masked)
+    assert mapping == {"<NAME_1>": "탄지로"}

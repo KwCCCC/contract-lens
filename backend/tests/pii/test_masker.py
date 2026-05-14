@@ -52,3 +52,37 @@ def test_dedup_same_value_reuses_placeholder() -> None:
     assert masked.count("<PHONE_1>") == 2
     assert "<PHONE_2>" not in masked
     assert mapping == {"<PHONE_1>": "010-1234-5678"}
+
+
+def test_name_whitelist_masks_uncommon_surname() -> None:
+    # "탄" 은 흔한 성씨 화이트리스트에 없어 regex 만으로는 안 잡힌다.
+    text = "탄지로 대표와 체결한다"
+    plain, plain_map = pre_mask_for_external(text)
+    assert "탄지로" in plain and plain_map == {}
+
+    masked, mapping = pre_mask_for_external(text, name_whitelist=["탄지로"])
+    assert "탄지로" not in masked
+    assert mapping == {"<NAME_1>": "탄지로"}
+
+
+def test_name_whitelist_dedup_with_regex_name() -> None:
+    # 화이트리스트로 먼저 마스킹된 이름이 regex NAME 패스에서 재발견돼도 같은 placeholder.
+    masked, mapping = pre_mask_for_external(
+        "김민수 그리고 김민수", name_whitelist=["김민수"]
+    )
+    assert masked.count("<NAME_1>") == 2
+    assert mapping == {"<NAME_1>": "김민수"}
+
+
+def test_name_whitelist_none_keeps_default_behavior() -> None:
+    text = "탄지로 대표"
+    masked, mapping = pre_mask_for_external(text, name_whitelist=None)
+    assert masked == text and mapping == {}
+
+
+def test_name_whitelist_longer_name_applied_first() -> None:
+    masked, mapping = pre_mask_for_external(
+        "탄지로 탄지", name_whitelist=["탄지", "탄지로"]
+    )
+    assert masked == "<NAME_1> <NAME_2>"
+    assert mapping == {"<NAME_1>": "탄지로", "<NAME_2>": "탄지"}

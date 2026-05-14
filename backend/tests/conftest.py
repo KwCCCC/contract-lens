@@ -1,3 +1,6 @@
+from __future__ import annotations
+
+import os
 from collections.abc import AsyncIterator
 from pathlib import Path
 
@@ -6,6 +9,11 @@ import pytest
 import pytest_asyncio
 from fastapi import FastAPI
 from httpx import ASGITransport
+
+os.environ.setdefault("UPSTAGE_API_KEY", "stub")
+os.environ.setdefault("ADMIN_TOKEN", "stub")
+os.environ.setdefault("LAWSEARCH_API_KEY", "stub")
+os.environ.setdefault("LIBREOFFICE_PATH", "/usr/bin/libreoffice")
 
 from app.config import get_settings
 from app.domain.seed_schemas import StandardSeed

@@ -2,7 +2,12 @@ import { describe, expect, test } from "vitest";
 
 import type { components } from "@/api/openapi";
 
-import { countLaborWageRisks, hasLaborWageRisk } from "../dimensions";
+import {
+  countContractRisks,
+  countLaborWageRisks,
+  hasContractRisk,
+  hasLaborWageRisk,
+} from "../dimensions";
 
 type ClauseCard = components["schemas"]["ClauseCard"];
 type ReportResponse = components["schemas"]["ReportResponse"];
@@ -73,5 +78,32 @@ describe("countLaborWageRisks", () => {
       clauseGreen("overtime_premium"),
     ]);
     expect(countLaborWageRisks(r)).toBe(2);
+  });
+});
+
+describe("hasContractRisk", () => {
+  test("true when any non-green clause present", () => {
+    expect(hasContractRisk(report([clauseRed("dismissal")]))).toBe(true);
+  });
+
+  test("false when all clauses green", () => {
+    expect(
+      hasContractRisk(report([clauseGreen("wage_weekly_rest")])),
+    ).toBe(false);
+  });
+
+  test("false when clauses empty", () => {
+    expect(hasContractRisk(report([]))).toBe(false);
+  });
+});
+
+describe("countContractRisks", () => {
+  test("counts all non-green clauses regardless of dimension", () => {
+    const r = report([
+      clauseRed("dismissal"),
+      clauseRed("non_compete"),
+      clauseGreen("wage_weekly_rest"),
+    ]);
+    expect(countContractRisks(r)).toBe(2);
   });
 });

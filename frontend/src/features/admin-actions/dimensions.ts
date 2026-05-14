@@ -27,3 +27,11 @@ export function countLaborWageRisks(report: Report): number {
       ),
   ).length;
 }
+
+export function hasContractRisk(report: Report): boolean {
+  return report.clauses.some((c) => c.severity !== "green");
+}
+
+export function countContractRisks(report: Report): number {
+  return report.clauses.filter((c) => c.severity !== "green").length;
+}

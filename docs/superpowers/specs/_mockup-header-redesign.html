@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Header redesign mockup — contract-lens</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Serif+KR:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: 210 40% 98%;
+    --ink-100: 214 32% 91%;
+    --ink-200: 213 27% 84%;
+    --ink-300: 213 22% 74%;
+    --ink-400: 215 20% 65%;
+    --ink-500: 222 47% 31%;
+    --ink-700: 215 25% 27%;
+    --ink-900: 222 47% 11%;
+    --cta-300: 199 89% 64%;
+    --cta-400: 198 93% 48%;
+    --cta-500: 201 96% 32%;
+    --cta-600: 201 90% 27%;
+    --cta-700: 202 80% 22%;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: hsl(var(--paper)); color: hsl(var(--ink-900));
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+  .page { max-width: 1240px; margin: 0 auto; padding: 56px 24px 96px; }
+  h1.title { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin: 0 0 4px; }
+  p.sub { color: hsl(var(--ink-500)); font-size: 13px; margin: 0 0 40px; }
+  h2.section { font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: hsl(var(--ink-500)); margin: 56px 0 16px; padding-bottom: 8px; border-bottom: 1px solid hsl(var(--ink-100)); }
+  .meta { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 11px; letter-spacing: 0.06em;
+    color: hsl(var(--ink-400)); margin: 0 0 12px; text-transform: uppercase; }
+  .note { color: hsl(var(--ink-500)); font-size: 13px; line-height: 1.6; margin: 8px 0 0; }
+
+  /* --- Logo gallery --- */
+  .logo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .logo-card { border: 1px solid hsl(var(--ink-100)); border-radius: 10px; background: white; padding: 28px 20px 18px; }
+  .logo-row { display: flex; align-items: center; gap: 12px; min-height: 72px; }
+  .logo-label { font-size: 12px; font-weight: 600; color: hsl(var(--ink-700)); margin-top: 14px; }
+  .logo-desc { font-size: 11.5px; line-height: 1.6; color: hsl(var(--ink-500)); margin-top: 4px; }
+  .wordmark-ko { font-size: 18px; font-weight: 800; letter-spacing: -0.018em; color: hsl(var(--ink-900)); }
+  .wordmark-latin { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px; font-weight: 500;
+    letter-spacing: 0.18em; color: hsl(var(--ink-400)); text-transform: uppercase; line-height: 1; margin-top: 4px; }
+
+  /* --- Header demos --- */
+  .demo-frame { border: 1px solid hsl(var(--ink-100)); border-radius: 12px; overflow: hidden; background: hsl(var(--paper)); }
+  .demo-body { padding: 40px 28px 80px; color: hsl(var(--ink-400)); font-size: 12px; }
+  .demo-body .line { height: 8px; background: hsl(var(--ink-100)); border-radius: 4px; margin-bottom: 10px; }
+  .demo-body .line.w-60 { width: 60%; }
+  .demo-body .line.w-40 { width: 40%; }
+  .demo-body .line.w-80 { width: 80%; }
+
+  /* Header shared */
+  .h-shell { height: 68px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 28px; max-width: 1120px; margin: 0 auto; }
+  .h-brand { display: flex; align-items: center; gap: 12px; cursor: pointer; }
+  .h-brand:hover .lens-bg { opacity: 0.18; }
+  .h-mark { width: 38px; height: 38px; flex: none; display: block; }
+  .h-text { display: flex; flex-direction: column; line-height: 1; }
+  .h-ko { font-size: 18px; font-weight: 800; letter-spacing: -0.018em; color: hsl(var(--ink-900)); }
+  .h-latin { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 9.5px; font-weight: 500;
+    letter-spacing: 0.22em; color: hsl(var(--ink-400)); text-transform: uppercase; margin-top: 5px; }
+
+  .h-nav { display: flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; }
+  .h-nav a { color: hsl(var(--ink-500)); padding: 8px 14px; border-radius: 8px; text-decoration: none;
+    position: relative; transition: color 160ms ease, background-color 160ms ease; }
+  .h-nav a:hover { color: hsl(var(--ink-900)); background: hsl(var(--ink-100) / 0.5); }
+  .h-nav a.active { color: hsl(var(--ink-900)); }
+  .h-nav a.active::after { content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px;
+    height: 1.5px; background: hsl(var(--cta-500)); border-radius: 1px; }
+
+  /* Variant A: Editorial Lens (ruled line, recommended) */
+  .v-a .h-wrap { background: hsl(var(--paper) / 0.85); backdrop-filter: blur(8px);
+    border-bottom: 1px solid hsl(var(--ink-100)); position: relative; }
+  .v-a .h-wrap::before { content: ""; position: absolute; left: 0; right: 0; bottom: -2px;
+    height: 1px; background: hsl(var(--ink-100) / 0.6); }
+
+  /* Variant B: Spotlight Lens (radial gradient) */
+  .v-b .h-wrap { background:
+      radial-gradient(160px 70px at 38px 34px, hsl(var(--cta-500) / 0.10), transparent 70%),
+      hsl(var(--paper) / 0.92);
+    backdrop-filter: blur(8px); border-bottom: 1px solid hsl(var(--ink-100)); }
+
+  /* Variant C: Compact pill nav + CTA */
+  .v-c .h-wrap { background: hsl(var(--paper) / 0.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid hsl(var(--ink-100)); }
+  .v-c .pill-nav { display: flex; background: hsl(var(--ink-100) / 0.55); padding: 4px; border-radius: 999px;
+    gap: 2px; }
+  .v-c .pill-nav a { padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 500;
+    color: hsl(var(--ink-500)); text-decoration: none; transition: all 160ms; }
+  .v-c .pill-nav a.active { background: white; color: hsl(var(--ink-900));
+    box-shadow: 0 1px 2px hsl(var(--ink-900) / 0.06), 0 0 0 1px hsl(var(--ink-100)); }
+  .v-c .cta { margin-left: 16px; background: hsl(var(--ink-900)); color: hsl(var(--paper));
+    border: none; padding: 9px 16px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    font-family: inherit; letter-spacing: -0.01em; }
+  .v-c .cta svg { width: 12px; height: 12px; }
+  .v-c .right { display: flex; align-items: center; }
+
+  /* Variant D: Document edge (dog-ear) */
+  .v-d .h-wrap { background: hsl(var(--paper) / 0.92); border-bottom: 1px solid hsl(var(--ink-200));
+    position: relative; backdrop-filter: blur(8px); }
+  .v-d .h-wrap::after { content: ""; position: absolute; top: 0; right: 0; width: 22px; height: 22px;
+    background: linear-gradient(225deg, transparent 50%, hsl(var(--ink-100)) 50%, hsl(var(--ink-100)) 52%, hsl(var(--paper)) 52%); }
+
+  /* Mini compare row */
+  .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .compare .label { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 10px;
+    letter-spacing: 0.16em; color: hsl(var(--ink-400)); text-transform: uppercase; padding: 8px 12px;
+    background: hsl(var(--ink-100) / 0.4); border-bottom: 1px solid hsl(var(--ink-100)); }
+  .compare .frame { border: 1px solid hsl(var(--ink-100)); border-radius: 10px; overflow: hidden; }
+  .compare .stage { padding: 18px; background: hsl(var(--paper)); }
+
+  /* Old header replica */
+  .old-header { display: flex; align-items: center; justify-content: space-between; height: 68px; padding: 0 24px; }
+  .old-mark { width: 36px; height: 36px; }
+  .old-brand { display: flex; align-items: center; gap: 12px; }
+  .old-name { font-size: 18px; font-weight: 800; color: hsl(var(--ink-900)); }
+  .old-nav { display: flex; gap: 4px; font-size: 13px; font-weight: 500; }
+  .old-nav a { padding: 6px 12px; border-radius: 6px; color: hsl(var(--ink-500)); text-decoration: none; }
+  .old-nav a.muted { color: hsl(var(--ink-400)); }
+</style>
+</head>
+<body>
+<div class="page">
+  <p class="meta">contract-lens / header redesign · proposals</p>
+  <h1 class="title">헤더 리디자인 시안</h1>
+  <p class="sub">repo 이름 contract-lens 더블 미닝(돋보기 lens + 콘택트 렌즈) 활용. 로고 4종 + 헤더 4종.</p>
+
+  <!-- =========================== LOGO GALLERY =========================== -->
+  <h2 class="section">1. Brandmark — 콘셉트 4종</h2>
+
+  <div class="logo-grid">
+    <!-- A: Bifocal pair (RECOMMENDED) -->
+    <div class="logo-card">
+      <div class="logo-row">
+        <svg viewBox="0 0 56 40" width="84" height="60" aria-hidden="true">
+          <!-- 표준 lens (희미) -->
+          <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+          <!-- 내 계약 lens (선명, cta) -->
+          <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+          <!-- 겹친 영역 highlight (차이 발견 지점) -->
+          <path d="M 27 9.5 A 13 13 0 0 1 27 30.5 A 13 13 0 0 1 27 9.5 Z"
+            fill="hsl(var(--cta-500) / 0.10)"/>
+          <!-- focal dot -->
+          <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+        </svg>
+      </div>
+      <div class="logo-label">A. Bifocal Pair · 추천</div>
+      <div class="logo-desc">두 lens 가 겹쳐 차이를 드러냄. "표준 vs 내 계약" 비교 분석 컨셉을 그대로 시각화. 콘택트렌즈 두 알 모티프와도 호환.</div>
+    </div>
+
+    <!-- B: Concentric lens -->
+    <div class="logo-card">
+      <div class="logo-row">
+        <svg viewBox="0 0 40 40" width="60" height="60" aria-hidden="true">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="hsl(var(--ink-900))" stroke-width="1.6"/>
+          <circle cx="20" cy="20" r="10" fill="none" stroke="hsl(var(--ink-700))" stroke-width="1.4"/>
+          <circle cx="20" cy="20" r="3.2" fill="hsl(var(--cta-500))"/>
+          <!-- highlight crescent (lens 반사광) -->
+          <path d="M 11 13 A 16 16 0 0 1 22 6" fill="none" stroke="hsl(var(--paper))" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+        </svg>
+      </div>
+      <div class="logo-label">B. Concentric Lens</div>
+      <div class="logo-desc">동심원 + 중앙 focal. 콘택트렌즈 단면도 느낌. 가장 미니멀, 토큰화 쉬움(favicon 친화).</div>
+    </div>
+
+    <!-- C: Refraction monogram -->
+    <div class="logo-card">
+      <div class="logo-row">
+        <svg viewBox="0 0 40 40" width="60" height="60" aria-hidden="true">
+          <circle cx="20" cy="20" r="15" fill="hsl(var(--ink-900))"/>
+          <!-- lens refraction line -->
+          <path d="M 8 24 L 32 16" stroke="hsl(var(--cta-400))" stroke-width="1.6" stroke-linecap="round"/>
+          <!-- monogram CL -->
+          <text x="20" y="25" text-anchor="middle"
+            font-family="'IBM Plex Mono',monospace" font-size="11" font-weight="600"
+            fill="hsl(var(--paper))" letter-spacing="0.5">CL</text>
+        </svg>
+      </div>
+      <div class="logo-label">C. Refraction Monogram</div>
+      <div class="logo-desc">검정 disc + 가는 굴절선 + CL 이니셜. 가장 modern · 테크적. 한국어 이름 보조하기 좋음.</div>
+    </div>
+
+    <!-- D: Lens over document -->
+    <div class="logo-card">
+      <div class="logo-row">
+        <svg viewBox="0 0 40 40" width="60" height="60" aria-hidden="true">
+          <!-- 문서 ruled lines -->
+          <line x1="6" y1="11" x2="34" y2="11" stroke="hsl(var(--ink-200))" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="6" y1="17" x2="30" y2="17" stroke="hsl(var(--ink-200))" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="6" y1="23" x2="32" y2="23" stroke="hsl(var(--ink-200))" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="6" y1="29" x2="26" y2="29" stroke="hsl(var(--ink-200))" stroke-width="1.4" stroke-linecap="round"/>
+          <!-- lens -->
+          <circle cx="24" cy="22" r="11" fill="hsl(var(--paper))" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+          <!-- lens 안에 확대된 줄 -->
+          <line x1="16" y1="19" x2="32" y2="19" stroke="hsl(var(--ink-900))" stroke-width="1.4" stroke-linecap="round"/>
+          <line x1="16" y1="24" x2="28" y2="24" stroke="hsl(var(--ink-900))" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="logo-label">D. Lens-on-Document</div>
+      <div class="logo-desc">현재 마크의 직계 진화. 돋보기 손잡이 제거 → 더 깨끗한 lens 원형. 정보성 강함, 약간 literal.</div>
+    </div>
+  </div>
+
+  <!-- =========================== HEADER VARIANTS =========================== -->
+  <h2 class="section">2. Header — A 로고 기준 4종</h2>
+
+  <!-- ===== Variant A: Editorial ruled-line ===== -->
+  <p class="meta">variant a · editorial lens (recommended)</p>
+  <div class="demo-frame v-a">
+    <div class="h-wrap">
+      <div class="h-shell">
+        <div class="h-brand">
+          <!-- Bifocal mark -->
+          <svg class="h-mark" viewBox="0 0 56 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+            <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+            <path d="M 27 9.5 A 13 13 0 0 1 27 30.5 A 13 13 0 0 1 27 9.5 Z" fill="hsl(var(--cta-500) / 0.10)"/>
+            <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+          </svg>
+          <div class="h-text">
+            <span class="h-ko">계약돋보기</span>
+            <span class="h-latin">contract&nbsp;·&nbsp;lens</span>
+          </div>
+        </div>
+        <nav class="h-nav">
+          <a href="#" class="active">홈</a>
+          <a href="#">관리자</a>
+        </nav>
+      </div>
+    </div>
+    <div class="demo-body">
+      <div class="line w-60"></div><div class="line w-80"></div><div class="line w-40"></div>
+    </div>
+  </div>
+  <p class="note">하단 1px ruled line (계약서 줄 모티프) + 워드마크 아래 라틴 보조워드. nav active = cta-500 underline. 가장 보수적이고 가장 안전한 시안.</p>
+
+  <!-- ===== Variant B: Spotlight Lens ===== -->
+  <p class="meta" style="margin-top:32px;">variant b · spotlight lens</p>
+  <div class="demo-frame v-b">
+    <div class="h-wrap">
+      <div class="h-shell">
+        <div class="h-brand">
+          <svg class="h-mark" viewBox="0 0 56 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+            <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+            <path d="M 27 9.5 A 13 13 0 0 1 27 30.5 A 13 13 0 0 1 27 9.5 Z" fill="hsl(var(--cta-500) / 0.10)"/>
+            <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+          </svg>
+          <div class="h-text">
+            <span class="h-ko">계약돋보기</span>
+            <span class="h-latin">contract&nbsp;·&nbsp;lens</span>
+          </div>
+        </div>
+        <nav class="h-nav">
+          <a href="#" class="active">홈</a>
+          <a href="#">관리자</a>
+        </nav>
+      </div>
+    </div>
+    <div class="demo-body">
+      <div class="line w-60"></div><div class="line w-80"></div><div class="line w-40"></div>
+    </div>
+  </div>
+  <p class="note">좌측 brandmark 뒤로 cta-500 spotlight gradient. lens 가 빛을 모으는 메타포. distinctive 하지만 다른 페이지 backdrop 과 톤이 어긋날 위험.</p>
+
+  <!-- ===== Variant C: Pill nav + CTA ===== -->
+  <p class="meta" style="margin-top:32px;">variant c · pill nav + cta</p>
+  <div class="demo-frame v-c">
+    <div class="h-wrap">
+      <div class="h-shell">
+        <div class="h-brand">
+          <svg class="h-mark" viewBox="0 0 56 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+            <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+            <path d="M 27 9.5 A 13 13 0 0 1 27 30.5 A 13 13 0 0 1 27 9.5 Z" fill="hsl(var(--cta-500) / 0.10)"/>
+            <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+          </svg>
+          <div class="h-text">
+            <span class="h-ko">계약돋보기</span>
+            <span class="h-latin">contract&nbsp;·&nbsp;lens</span>
+          </div>
+        </div>
+        <div class="right">
+          <nav class="pill-nav">
+            <a href="#" class="active">홈</a>
+            <a href="#">관리자</a>
+          </nav>
+          <button class="cta" type="button">
+            계약서 올리기
+            <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 6h8M7 3l3 3-3 3"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="demo-body">
+      <div class="line w-60"></div><div class="line w-80"></div><div class="line w-40"></div>
+    </div>
+  </div>
+  <p class="note">nav 가 segmented pill, 우측에 검정 CTA. SaaS 적이고 활동성 강조. 다만 랜딩에 이미 큰 CTA 가 있으면 중복.</p>
+
+  <!-- ===== Variant D: Document edge ===== -->
+  <p class="meta" style="margin-top:32px;">variant d · document edge</p>
+  <div class="demo-frame v-d">
+    <div class="h-wrap">
+      <div class="h-shell">
+        <div class="h-brand">
+          <svg class="h-mark" viewBox="0 0 56 40" aria-hidden="true">
+            <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+            <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+            <path d="M 27 9.5 A 13 13 0 0 1 27 30.5 A 13 13 0 0 1 27 9.5 Z" fill="hsl(var(--cta-500) / 0.10)"/>
+            <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+          </svg>
+          <div class="h-text">
+            <span class="h-ko">계약돋보기</span>
+            <span class="h-latin">contract&nbsp;·&nbsp;lens</span>
+          </div>
+        </div>
+        <nav class="h-nav">
+          <a href="#" class="active">홈</a>
+          <a href="#">관리자</a>
+        </nav>
+      </div>
+    </div>
+    <div class="demo-body">
+      <div class="line w-60"></div><div class="line w-80"></div><div class="line w-40"></div>
+    </div>
+  </div>
+  <p class="note">우상단 dog-ear (접힌 문서 모서리) 디테일. 정적 장식, 컨셉 일관. 시간 없으면 skip.</p>
+
+  <!-- =========================== BEFORE/AFTER =========================== -->
+  <h2 class="section">3. Before / After 비교</h2>
+  <div class="compare">
+    <div class="frame">
+      <div class="label">before · 현재</div>
+      <div class="stage">
+        <div class="old-header" style="padding:0 16px;">
+          <div class="old-brand">
+            <svg class="old-mark" viewBox="0 0 40 40" aria-hidden="true">
+              <rect x="6" y="4" width="22" height="28" rx="2" fill="hsl(var(--paper))" stroke="hsl(var(--ink-700))" stroke-width="1.5"/>
+              <line x1="10" y1="11" x2="24" y2="11" stroke="hsl(var(--ink-300))" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="10" y1="16" x2="22" y2="16" stroke="hsl(var(--ink-300))" stroke-width="1.5" stroke-linecap="round"/>
+              <line x1="10" y1="21" x2="20" y2="21" stroke="hsl(var(--ink-300))" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="26" cy="26" r="7" fill="hsl(var(--paper))" stroke="hsl(var(--cta-500))" stroke-width="2.5"/>
+              <line x1="31.5" y1="31.5" x2="36" y2="36" stroke="hsl(var(--cta-500))" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <span class="old-name">계약돋보기</span>
+          </div>
+          <nav class="old-nav">
+            <a href="#">홈</a>
+            <a href="#" class="muted">관리자</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+    <div class="frame">
+      <div class="label">after · 시안 A</div>
+      <div class="stage">
+        <div class="h-shell" style="padding:0 16px; height:62px;">
+          <div class="h-brand">
+            <svg class="h-mark" viewBox="0 0 56 40" aria-hidden="true">
+              <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+              <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+              <path d="M 27 9.5 A 13 13 0 0 1 27 30.5 A 13 13 0 0 1 27 9.5 Z" fill="hsl(var(--cta-500) / 0.10)"/>
+              <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+            </svg>
+            <div class="h-text">
+              <span class="h-ko">계약돋보기</span>
+              <span class="h-latin">contract&nbsp;·&nbsp;lens</span>
+            </div>
+          </div>
+          <nav class="h-nav">
+            <a href="#" class="active">홈</a>
+            <a href="#">관리자</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section">4. 변경 포인트 요약</h2>
+  <ul style="font-size:13px; line-height:1.8; color:hsl(var(--ink-700)); padding-left: 20px; margin:0;">
+    <li><strong>로고</strong> — 문서+돋보기 손잡이(literal) → 두 lens 의 겹침(분석/비교 컨셉, 콘택트 렌즈 모티프 호환)</li>
+    <li><strong>워드마크</strong> — 한국어 위에 보조 라틴워드 <code style="font-family:'IBM Plex Mono',monospace;">contract · lens</code> mono small caps 추가. tracking 0.22em.</li>
+    <li><strong>nav active</strong> — 배경 fill → 1.5px cta-500 underline. 정적이고 더 editorial.</li>
+    <li><strong>하단</strong> — sticky 그림자 X → 1px ink-100 ruled line. paper 느낌과 그대로 연결.</li>
+    <li><strong>비활성 nav</strong> — ink-400(흐림) → ink-500. hover 시 ink-100/50 배경. 콘트라스트 개선.</li>
+  </ul>
+</div>
+</body>
+</html>

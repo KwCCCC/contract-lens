@@ -14,7 +14,11 @@ from sqlmodel import Session
 from app.models.job import Job, JobStage, JobStatus
 from app.pii.restore import restore_report_for_live
 from app.services.analyze import AnalysisResult, analyze_to_clean_report
-from app.services.classify import ClassifiedClause, NoClausesError
+from app.services.classify import (
+    ClassifiedClause,
+    ExtractedClause,
+    NoClausesError,
+)
 from app.services.cleanup import Outcome, cleanup_after_pipeline
 from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.opt_in_store import OptInStore, PendingOptIn
@@ -204,9 +208,9 @@ async def _emit_retrieve_item_done(
     )
 
 
-def _format_clause_ref(clause: object) -> str:
+def _format_clause_ref(clause: ExtractedClause) -> str:
     """Compose clause_ref for SSE display: '§{order}'."""
-    return f"§{getattr(clause, 'clause_order', '?')}"
+    return f"§{clause.clause_order}"
 
 
 async def _emit_compare_item_start(

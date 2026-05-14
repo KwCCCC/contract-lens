@@ -3,41 +3,32 @@ type Props = { className?: string };
 export function BrandMark({ className }: Props) {
   return (
     <svg
-      viewBox="0 0 40 40"
+      viewBox="0 0 56 40"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
       aria-hidden="true"
     >
-      <rect
-        x="6"
-        y="4"
-        width="22"
-        height="28"
-        rx="2"
-        fill="hsl(var(--paper))"
-        stroke="hsl(var(--ink-700))"
-        strokeWidth="1.5"
-      />
-      <line x1="10" y1="11" x2="24" y2="11" stroke="hsl(var(--ink-300))" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="10" y1="16" x2="22" y2="16" stroke="hsl(var(--ink-300))" strokeWidth="1.5" strokeLinecap="round" />
-      <line x1="10" y1="21" x2="20" y2="21" stroke="hsl(var(--ink-300))" strokeWidth="1.5" strokeLinecap="round" />
       <circle
-        cx="26"
-        cy="26"
-        r="7"
-        fill="hsl(var(--paper))"
-        stroke="hsl(var(--cta-500))"
-        strokeWidth="2.5"
+        cx="20"
+        cy="20"
+        r="13"
+        fill="none"
+        stroke="hsl(var(--ink-300))"
+        strokeWidth="1.6"
       />
-      <line
-        x1="31.5"
-        y1="31.5"
-        x2="36"
-        y2="36"
+      <circle
+        cx="34"
+        cy="20"
+        r="13"
+        fill="none"
         stroke="hsl(var(--cta-500))"
-        strokeWidth="2.5"
-        strokeLinecap="round"
+        strokeWidth="2"
       />
+      <path
+        d="M27 9.5A13 13 0 0 1 27 30.5A13 13 0 0 1 27 9.5Z"
+        fill="hsl(var(--cta-500) / 0.1)"
+      />
+      <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))" />
     </svg>
   );
 }

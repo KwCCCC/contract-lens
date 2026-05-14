@@ -31,8 +31,16 @@ describe("ClauseLoopDetail", () => {
     expect(getByTestId("loop-conversation")).not.toBeNull();
   });
 
+  test("shows the rewrite badge when rewrite_attempts > 0", () => {
+    const { container } = render(
+      <ClauseLoopDetail cell={{ ...cell(), rewrite_attempts: 2 }} />,
+    );
+    expect(container.textContent ?? "").toContain("개선 2회");
+  });
+
   test("renders empty-state when cell is null", () => {
-    const { container } = render(<ClauseLoopDetail cell={null} />);
-    expect(container.textContent ?? "").toContain("조항");
+    const { container, queryByTestId } = render(<ClauseLoopDetail cell={null} />);
+    expect(container.textContent ?? "").toContain("검토 과정이 표시됩니다");
+    expect(queryByTestId("loop-topology")).toBeNull();
   });
 });

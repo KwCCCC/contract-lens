@@ -31,9 +31,9 @@ from scripts.check_url_liveness import check_urls
 Kind = Literal["precedents", "stat", "standard"]
 
 ID_PATTERNS: dict[Kind, re.Pattern[str]] = {
-    "precedents": re.compile(r"^case_\d+$"),
-    "stat": re.compile(r"^stat-[a-z_]+-\d{4}$"),
-    "standard": re.compile(r"^std-[a-z_]+-[a-z_]+-\d{3}$"),
+    "precedents": re.compile(r"^case_[A-Za-z0-9_]+$"),
+    "stat": re.compile(r"^stat-[A-Za-z0-9_À-￿-]+-\d{4}$"),
+    "standard": re.compile(r"^std-[a-z_]+-[a-z_0-9-]+-\d{3}$"),
 }
 
 ALL_DIMS: tuple[str, ...] = (

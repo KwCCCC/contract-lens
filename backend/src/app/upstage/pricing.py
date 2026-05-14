@@ -116,7 +116,6 @@ async def insert_cost_event(event: dict[str, Any]) -> None:
                     output_tokens=int(event.get("output_tokens", 0)),
                     cost_usd=float(event["cost_usd"]),
                     latency_ms=int(event.get("latency_ms", 0)),
-                    package_id=event.get("package_id"),
                 )
             )
             session.commit()

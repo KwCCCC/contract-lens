@@ -64,7 +64,7 @@
 | 14 | observability | 1, 7, 8 | brainstorming → grill-me | **완료** (grill 6 라운드, 2026-05-13) | `spec-14-observability.md` |
 | 15 | domain-knowledge | - | brainstorming → grill-me | **완료** (grill 10 라운드, 2026-05-13) | `spec-15-domain-knowledge.md` |
 | 16 | dev-and-test-strategy | 1 | brainstorming → grill-me | **완료** (grill 7 라운드, 2026-05-12) | `spec-16-dev-and-test-strategy.md` |
-| 17 | administrative-actions | 5, 7, 9, 10, 11, 12, 13, 14, 15 | brainstorming | **brainstorming 완료** (2026-05-14, grill 미진행) | `spec-17-administrative-actions.md` |
+| 17 | administrative-actions | 9, 10, 11, 12, 13, 15 | brainstorming | **brainstorming 완료** (2026-05-14, grill 미진행) | `spec-17-administrative-actions.md` |
 
 ## Spec 동기화 (P3) 진행 상태
 
@@ -87,7 +87,7 @@ INDEX 의 trigger 들을 target spec 별 사이클로 묶어 적용. 사이클 �
 | 13 | spec-10 | done | 2026-05-13 — §7.1 ReportResponse 8 Pydantic 클래스 표 (Mark/Paragraph/ClauseMetadata/StandardCell/PrecedentCell/StatCell/Comparisons/ClauseCard/RiskSummary/ReportResponse) + §9.4 error_code 표 analysis_no_clauses 1행 + rerank_failed 미주 |
 | 14 | spec-13 | done | 2026-05-13 (사이클 8 묶음) — §3 interface 전면 교체 (spec-9 §7.1 cross-ref) + §7 ComparisonGrid clause prop + 미가용 셀 relevant=false 분기 + §7.1 ComparisonRow cell prop + §8 DistributionBar/PrecedentBox 폐기·통합 + §6 RiskCard clause prop / red·amber 만 / BADGE_LABEL + §6.2 RiskList clauses prop / sortClauseCards + 빈 리스트 안내 + §13.5 InlineReportError analysis_no_clauses 분기 + §15 HeroSummary report prop + RiskSummaryLine 컴포넌트 + SummaryCard 폐기 + §15.2 LawyerCTAPanel risk_summary prop. D-2 4종, 도식 갱신, retrieving stage clauses 표기. DistributionBar 폐기 결정 (사용자 confirm) |
 | 15 | spec-15 | done | 2026-05-13 — §4 카드 단위 룰 dimension 매핑된 조항만 (사실 기술 조항 미포함) + NoClausesError 경로 명시 + §10.2 sample 1 narrative 옵션 Q frame ("위반 0 / 부합 N" summary 라인 + RiskList 빈 영역 안내, iterative 회로에서 amber 1건 확보 권장 미주) |
-| 16 | spec-9 / spec-10 / spec-12 / spec-13 / spec-15 / spec-7 / spec-14 | pending | spec-17 trigger — 변호사 추천 UI 전면 폐기 (RiskSummary.lawyer_cta 룰·필드·LawyerCTAPanel·LawyerLinkCta·송출 정책 절 삭제) + AdminCTAPanel / ChatbotPanel / PackagePage 신규 + cost_events stage='chatbot' 추가. 본문 수정은 plan 단계에서 일괄 처리 |
+| 16 | spec-9 / spec-10 / spec-12 / spec-13 / spec-15 | pending | spec-17 trigger — 변호사 추천 UI 전면 폐기 (RiskSummary.lawyer_cta 룰·필드·LawyerCTAPanel·LawyerLinkCta·송출 정책 절 삭제) + AdminCTAPanel 신규. 본문 수정은 plan 단계에서 일괄 처리 |
 
 각 사이클 절차: (a) target spec + incoming source spec 읽기 → (b) 변경 항목 표 + cross-ref lint 추출 → (c) 사용자 confirm → (d) Edit 일괄 적용 → (e) grep 검증 → (f) 본 표 status 갱신.
 

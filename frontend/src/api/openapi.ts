@@ -89,23 +89,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/chatbot/messages": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Post Message */
-        post: operations["chatbot_post_message"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/config": {
         parameters: {
             query?: never;
@@ -208,23 +191,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/packages/orders": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Create Order */
-        post: operations["packages_create_order"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/reports/{report_id}": {
         parameters: {
             query?: never;
@@ -303,22 +269,6 @@ export interface components {
             consent_acknowledged: boolean;
             /** File */
             file: string;
-        };
-        /** ChatbotRequest */
-        ChatbotRequest: {
-            /** Message */
-            message: string;
-            /** Package Token */
-            package_token: string;
-        };
-        /** ChatbotResponse */
-        ChatbotResponse: {
-            /** Content */
-            content: string;
-            /** Limit */
-            limit: number;
-            /** Used */
-            used: number;
         };
         /** ClauseCard */
         ClauseCard: {
@@ -503,21 +453,6 @@ export interface components {
         OptInBody: {
             /** Opt In */
             opt_in: boolean;
-        };
-        /** OrderRequest */
-        OrderRequest: {
-            /**
-             * Package Kind
-             * @constant
-             */
-            package_kind: "labor_grievance";
-        };
-        /** OrderResponse */
-        OrderResponse: {
-            /** Expires In Seconds */
-            expires_in_seconds: number;
-            /** Package Token */
-            package_token: string;
         };
         /** Paragraph */
         Paragraph: {
@@ -903,39 +838,6 @@ export interface operations {
             };
         };
     };
-    chatbot_post_message: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ChatbotRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ChatbotResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     config_get_config: {
         parameters: {
             query?: never;
@@ -1106,39 +1008,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReportResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    packages_create_order: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["OrderRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["OrderResponse"];
                 };
             };
             /** @description Validation Error */

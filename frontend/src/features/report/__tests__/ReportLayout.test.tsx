@@ -171,11 +171,6 @@ describe("ReportLayout", () => {
     renderLayout(makeReport({ clauses: [clause({ severity: "green" })] }));
     expect(screen.queryByTestId("admin-cta-panel")).not.toBeInTheDocument();
   });
-
-  test("renders locked ChatbotBubble in analysis page", () => {
-    renderLayout();
-    expect(screen.getByTestId("chatbot-bubble")).toBeInTheDocument();
-  });
 });
 
 describe("ReportInlineWithOptIn", () => {

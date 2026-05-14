@@ -36,21 +36,9 @@ export function AdminCTAPanel({ report, onOpenPayment }: Props) {
     >
       {/* 좌측 — ink-800 + noise speckle */}
       <div
-        className="relative text-white px-[26px] pt-[28px] pb-[26px] flex flex-col gap-[22px]"
+        className="relative text-white px-[26px] pt-[26px] pb-[26px] flex flex-col gap-[22px]"
         style={{ background: NOISE_BG }}
       >
-        {/* NEXT STEP label (28px height reserve — price/CTA 정렬용) */}
-        <div className="flex items-center gap-2 min-h-[28px] self-start">
-          <span
-            aria-hidden
-            className="w-1.5 h-1.5 rounded-full"
-            style={{ background: AMBER_500 }}
-          />
-          <span className="font-mono text-[10.5px] font-semibold tracking-[0.18em] uppercase text-white/60">
-            NEXT STEP
-          </span>
-        </div>
-
         {/* lede = eyebrow + main 헤드라인 */}
         <div className="flex flex-col gap-2">
           <p className="text-[13px] font-medium leading-[1.4] text-white/55 break-keep">

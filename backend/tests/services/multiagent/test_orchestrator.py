@@ -1,9 +1,15 @@
 import asyncio
+
 import pytest
 
-from app.services.multiagent.orchestrator import compare_cell_multi, CellFailedError
+from app.services.multiagent.orchestrator import compare_cell_multi
+from app.services.multiagent.schemas import (
+    AnalyzerAOut,
+    AnalyzerBOut,
+    JudgeOut,
+    VerifierOut,
+)
 from app.services.multiagent.sse import MultiAgentBroadcaster
-from app.services.multiagent.schemas import AnalyzerAOut, AnalyzerBOut, JudgeOut, VerifierOut, CaseLawCite
 
 
 class _Pub:

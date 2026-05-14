@@ -1,5 +1,6 @@
-import pytest
 from unittest.mock import MagicMock
+
+import pytest
 
 from app.services.multiagent.collection_query import get_by_id, query_collection
 

@@ -1,5 +1,10 @@
 from app.services.multiagent.schemas import (
-    AnalyzerAOut, AnalyzerBOut, CaseLawCite, JudgeOut, VerifierOut, LawArticle
+    AnalyzerAOut,
+    AnalyzerBOut,
+    CaseLawCite,
+    JudgeOut,
+    LawArticle,
+    VerifierOut,
 )
 
 

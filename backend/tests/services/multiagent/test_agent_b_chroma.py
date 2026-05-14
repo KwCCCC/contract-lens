@@ -1,5 +1,6 @@
-import pytest
 from unittest.mock import MagicMock
+
+import pytest
 
 from app.services.multiagent.agent_b import run_agent_b
 from app.services.multiagent.schemas import AnalyzerBOut
@@ -48,17 +49,19 @@ async def test_agent_b_uses_chroma_for_precedents(monkeypatch):
 
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
 
-    responses = iter([
-        {"type": "tool", "name": "lookup_case_law", "args": {"query": "연장근로 한도"}},
-        {"type": "terminal", "name": "submit_analyzer_b", "args": {
+    from tests.services.multiagent.conftest import scripted_llm
+
+    llm = scripted_llm([
+        ("lookup_statistics", {"query": "연장근로 미기재"}),
+        ("lookup_statistics", {"query": "연장근로 미기재"}),
+        ("lookup_statistics", {"query": "연장근로 미기재"}),
+        ("lookup_case_law", {"query": "연장근로 한도"}),
+        ("submit_analyzer_b", {
             "sample_size": 100, "sample_match_pct": 20.0,
             "cited_cases": [{"case_no": "2024나2013287", "relevance": "한도 다툼"}],
             "rationale": "판례 1건 확인",
-        }},
+        }),
     ])
-
-    async def llm(messages, tools):
-        return next(responses)
 
     cell = {"id": "c1", "clause_text": "연장근로 ...", "dimension_keys": ["overtime_premium"]}
     context = {"standards": [], "stats": [], "precedents": []}
@@ -88,17 +91,19 @@ async def test_agent_b_case_no_matching_via_chroma(monkeypatch):
 
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j2", seq_factory=_async_seq())
 
-    responses = iter([
-        {"type": "tool", "name": "lookup_case_by_id", "args": {"case_no": "2024나999"}},
-        {"type": "terminal", "name": "submit_analyzer_b", "args": {
+    from tests.services.multiagent.conftest import scripted_llm
+
+    llm = scripted_llm([
+        ("lookup_statistics", {"query": "임금 지연"}),
+        ("lookup_statistics", {"query": "임금 지연"}),
+        ("lookup_statistics", {"query": "임금 지연"}),
+        ("lookup_case_by_id", {"case_no": "2024나999"}),
+        ("submit_analyzer_b", {
             "sample_size": 50, "sample_match_pct": 10.0,
             "cited_cases": [{"case_no": "2024나999", "relevance": "임금 지연"}],
             "rationale": "chroma 조회 확인",
-        }},
+        }),
     ])
-
-    async def llm(messages, tools):
-        return next(responses)
 
     cell = {"id": "c2", "clause_text": "임금 지연 ...", "dimension_keys": ["wage_weekly_rest"]}
     context = {"standards": [], "stats": [], "precedents": []}

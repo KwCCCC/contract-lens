@@ -1,5 +1,7 @@
-import pytest
 from pathlib import Path
+
+import pytest
+
 from app.services.multiagent.agent_judge import run_agent_judge
 from app.services.multiagent.law_index import load_law_index
 from app.services.multiagent.schemas import AnalyzerAOut, AnalyzerBOut, CaseLawCite, JudgeOut
@@ -33,14 +35,15 @@ async def test_judge_uses_lookup_law_tool(tmp_path: Path):
     idx = load_law_index(json_path)
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
 
-    responses = iter([
-        {"type": "tool", "name": "lookup_law_article", "args": {"article_id": "labor_53"}},
-        {"type": "terminal", "name": "submit_judge", "args": {
+    from tests.services.multiagent.conftest import scripted_llm
+
+    llm = scripted_llm([
+        ("lookup_law_article", {"article_id": "labor_53"}),
+        ("submit_judge", {
             "consensus": "agree", "severity": "amber",
             "summary": "표준 차이 + 실무 19%", "recommendation": "한도 명시 권장",
-        }},
+        }),
     ])
-    async def llm(messages, tools): return next(responses)
 
     a_out = AnalyzerAOut(standard_ref="§6 ②", standard_quote="...", diff="누락", rationale="x")
     b_out = AnalyzerBOut(sample_size=124, sample_match_pct=19.0,

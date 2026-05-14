@@ -1,10 +1,22 @@
+"""native function-calling 인터페이스 기준 loop 동작 검증.
+
+기존 _format_tool_schemas / _inject_tool_schemas (text injection) 단계는 제거되었으며,
+tool 시그니처는 OpenAI tools 파라미터로 직접 전달된다. 본 테스트는:
+  1. tool schema 구조 (parameters/properties/required/$defs)
+  2. unknown tool name 호출 시 echo 단계에서 dropped 처리 + 가이드 메시지
+  3. tool 실행 중 generic Exception 발생 시 corrective retry + agent_subtask_done 이벤트
+  4. Literal / nested array (CaseLawCite) schema 노출
+을 검증한다.
+"""
+from typing import Any
+
 import pytest
 from pydantic import BaseModel
 
 from app.services.multiagent.loop import (
     Phase,
-    _format_tool_schemas,
-    _inject_tool_schemas,
+    _build_all_tool_schemas,
+    _terminal_to_tool_schema,
     run_phase_loop,
 )
 from app.services.multiagent.sse import MultiAgentBroadcaster
@@ -36,135 +48,60 @@ def _mk_bc() -> MultiAgentBroadcaster:
     return MultiAgentBroadcaster(publisher=_FakePublisher(), job_id="j1", seq_factory=_async_seq())
 
 
-def test_format_tool_schemas_includes_function_signature():
+def _tc(name: str, args: dict[str, Any], idx: int = 0) -> dict[str, Any]:
+    return {
+        "content": "",
+        "tool_calls": [{"id": f"call_{idx}", "name": name, "args": args}],
+    }
+
+
+def test_build_all_tool_schemas_includes_function_signature():
     async def lookup_x(query: str, limit: int = 3) -> str:
         return ""
 
-    block = _format_tool_schemas(
-        ["lookup_x", "submit"],
+    schemas = _build_all_tool_schemas(
         {"lookup_x": lookup_x},
         "submit",
         _Result,
     )
-    assert "lookup_x(query, limit=3)" in block
-    # terminal: value 인자가 포함되어야 함
-    assert "submit(value" in block
+    fn = schemas["lookup_x"]["function"]
+    assert fn["name"] == "lookup_x"
+    assert "query" in fn["parameters"]["properties"]
+    assert "limit" in fn["parameters"]["properties"]
+    assert fn["parameters"]["required"] == ["query"]
 
-
-def test_format_tool_schemas_unregistered_tool():
-    block = _format_tool_schemas(
-        ["ghost_tool", "submit"],
-        {},
-        "submit",
-        _Result,
-    )
-    assert "ghost_tool(...)  # (미등록)" in block
-
-
-def test_inject_tool_schemas_appends_system_message():
-    base = [{"role": "system", "content": "원본"}]
-    out = _inject_tool_schemas(base, "## SCHEMA")
-    assert len(out) == 2
-    assert out[-1]["role"] == "system"
-    assert "SCHEMA" in out[-1]["content"]
-    # 원본 불변
-    assert base[0]["content"] == "원본"
-
-
-def test_inject_tool_schemas_does_not_mutate_input():
-    base = [{"role": "user", "content": "질문"}]
-    out = _inject_tool_schemas(base, "## SCHEMA")
-    assert len(base) == 1
-    assert len(out) == 2
+    term = schemas["submit"]["function"]
+    assert term["name"] == "submit"
+    assert "value" in term["parameters"]["properties"]
 
 
 @pytest.mark.asyncio
-async def test_tool_type_error_triggers_corrective_retry():
-    """LLM 이 인자명 틀린 tool 호출 -> TypeError catch -> 다음 turn 정정."""
+async def test_unknown_tool_name_is_dropped_with_guide_message():
+    """LLM 이 등록되지 않은 함수명을 호출하면 echo 단계에서 dropped → 가이드 메시지로 정정 유도."""
     calls = {"n": 0}
 
-    async def real_tool(query: str, limit: int = 3) -> str:
-        return f"ok {query} {limit}"
-
-    async def llm(messages, tools):
+    async def llm(messages, tools, **kwargs):
         calls["n"] += 1
         if calls["n"] == 1:
-            # dimension_keys 는 real_tool 의 인자가 아님
-            return {"type": "tool", "name": "real_tool", "args": {"dimension_keys": ["x"]}}
-        if calls["n"] == 2:
-            # 정정 후 정확한 인자
-            return {"type": "tool", "name": "real_tool", "args": {"query": "임금"}}
-        return {"type": "terminal", "name": "submit", "args": {"value": "done"}}
+            return _tc("made_up_tool", {"q": "x"}, idx=1)
+        return _tc("submit", {"value": "ok"}, idx=2)
 
-    phases = [Phase(id="p1", label="phase 1", tools=["real_tool", "submit"], max_turns=4)]
-    res = await run_phase_loop(
-        agent_id="a",
-        phases=phases,
-        seed_messages=[],
-        tool_registry={"real_tool": real_tool},
-        terminal_tool_name="submit",
-        terminal_schema=_Result,
-        llm_call=llm,
-        broadcaster=_mk_bc(),
-        cell_id="c1",
-    )
-    assert res.value == "done"
-    assert calls["n"] == 3  # 1: 잘못된 호출(catch) / 2: 정정 호출 / 3: terminal
-
-
-@pytest.mark.asyncio
-async def test_unknown_tool_name_triggers_corrective_retry():
     async def real_tool(query: str) -> str:
         return "ok"
 
-    calls = {"n": 0}
-
-    async def llm(messages, tools):
-        calls["n"] += 1
-        if calls["n"] == 1:
-            return {"type": "tool", "name": "made_up_tool", "args": {"q": "x"}}
-        return {"type": "terminal", "name": "submit", "args": {"value": "ok"}}
-
     phases = [Phase(id="p", label="p", tools=["real_tool", "submit"], max_turns=3)]
     res = await run_phase_loop(
-        agent_id="a",
-        phases=phases,
-        seed_messages=[],
+        agent_id="a", phases=phases, seed_messages=[],
         tool_registry={"real_tool": real_tool},
-        terminal_tool_name="submit",
-        terminal_schema=_Result,
-        llm_call=llm,
-        broadcaster=_mk_bc(),
-        cell_id="c1",
+        terminal_tool_name="submit", terminal_schema=_Result,
+        llm_call=llm, broadcaster=_mk_bc(), cell_id="c1",
     )
     assert res.value == "ok"
     assert calls["n"] == 2
 
 
-def test_format_tool_schemas_exposes_enum_for_literal():
-    """JudgeOut 의 consensus / severity Literal 이 enum 값 그대로 노출."""
-    from app.services.multiagent.schemas import JudgeOut
-
-    block = _format_tool_schemas(
-        ["submit_judge"], {}, "submit_judge", JudgeOut,
-    )
-    assert "agree" in block and "partial" in block and "conflict" in block
-    assert "red" in block and "amber" in block and "green" in block
-
-
-def test_format_tool_schemas_exposes_nested_array_shape():
-    """AnalyzerBOut 의 cited_cases: list[CaseLawCite] 가 [{case_no, relevance}] 로 표기."""
-    from app.services.multiagent.schemas import AnalyzerBOut
-
-    block = _format_tool_schemas(
-        ["submit_b"], {}, "submit_b", AnalyzerBOut,
-    )
-    assert "case_no" in block
-    assert "relevance" in block
-
-
 @pytest.mark.asyncio
-async def test_general_exception_in_tool_does_not_skip_subtask_done():
+async def test_general_exception_in_tool_emits_subtask_done():
     """tool 이 generic Exception 던져도 agent_subtask_done 발행 + corrective retry."""
     pub_events = []
 
@@ -179,17 +116,18 @@ async def test_general_exception_in_tool_does_not_skip_subtask_done():
 
     calls = {"n": 0}
 
-    async def llm(messages, tools):
+    async def llm(messages, tools, **kwargs):
         calls["n"] += 1
         if calls["n"] == 1:
-            return {"type": "tool", "name": "failing_tool", "args": {"query": "x"}}
-        return {"type": "terminal", "name": "submit", "args": {"value": "ok"}}
+            return _tc("failing_tool", {"query": "x"}, idx=1)
+        return _tc("submit", {"value": "ok"}, idx=2)
 
     phases = [Phase(id="p", label="p", tools=["failing_tool", "submit"], max_turns=3)]
     res = await run_phase_loop(
         agent_id="a", phases=phases, seed_messages=[],
-        tool_registry={"failing_tool": failing_tool}, terminal_tool_name="submit",
-        terminal_schema=_Result, llm_call=llm, broadcaster=bc, cell_id="c1",
+        tool_registry={"failing_tool": failing_tool},
+        terminal_tool_name="submit", terminal_schema=_Result,
+        llm_call=llm, broadcaster=bc, cell_id="c1",
     )
     assert res.value == "ok"
     types = [e.type for e in pub_events]
@@ -197,32 +135,26 @@ async def test_general_exception_in_tool_does_not_skip_subtask_done():
     assert "agent_subtask_done" in types
 
 
-@pytest.mark.asyncio
-async def test_schema_block_appended_to_messages_each_turn():
-    """llm_call 에 전달되는 messages 의 마지막이 항상 schema system 메시지인지 확인."""
-    received_last: list[dict] = []
+def test_terminal_schema_exposes_enum_for_literal():
+    """JudgeOut 의 consensus / severity Literal 이 enum 값으로 노출."""
+    from app.services.multiagent.schemas import JudgeOut
 
-    async def real_tool(query: str) -> str:
-        return "result"
+    schema = _terminal_to_tool_schema("submit_judge", JudgeOut)
+    props = schema["function"]["parameters"]["properties"]
+    consensus_enum = props["consensus"].get("enum") or []
+    severity_enum = props["severity"].get("enum") or []
+    assert set(consensus_enum) == {"agree", "partial", "conflict"}
+    assert set(severity_enum) == {"red", "amber", "green"}
 
-    async def llm(messages, tools):
-        received_last.append(messages[-1])
-        if len(received_last) == 1:
-            return {"type": "tool", "name": "real_tool", "args": {"query": "x"}}
-        return {"type": "terminal", "name": "submit", "args": {"value": "v"}}
 
-    phases = [Phase(id="p", label="p", tools=["real_tool", "submit"], max_turns=3)]
-    await run_phase_loop(
-        agent_id="a",
-        phases=phases,
-        seed_messages=[],
-        tool_registry={"real_tool": real_tool},
-        terminal_tool_name="submit",
-        terminal_schema=_Result,
-        llm_call=llm,
-        broadcaster=_mk_bc(),
-        cell_id="c1",
-    )
-    for last in received_last:
-        assert last["role"] == "system"
-        assert "호출 가능 tool 시그니처" in last["content"]
+def test_terminal_schema_exposes_nested_array_shape():
+    """AnalyzerBOut.cited_cases: list[CaseLawCite] 가 $defs 로 노출."""
+    from app.services.multiagent.schemas import AnalyzerBOut
+
+    schema = _terminal_to_tool_schema("submit_b", AnalyzerBOut)
+    params = schema["function"]["parameters"]
+    defs = params.get("$defs", {})
+    case_def = defs.get("CaseLawCite", {})
+    case_props = case_def.get("properties", {})
+    assert "case_no" in case_props
+    assert "relevance" in case_props

@@ -1,5 +1,6 @@
 import pytest
-from app.services.multiagent.agent_verifier import run_agent_verifier, rewrite_judge
+
+from app.services.multiagent.agent_verifier import rewrite_judge, run_agent_verifier
 from app.services.multiagent.schemas import JudgeOut, VerifierOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
@@ -21,15 +22,15 @@ def _async_seq(start: int = 0):
 
 @pytest.mark.asyncio
 async def test_verifier_pass_clean_judge_output():
+    from tests.services.multiagent.conftest import scripted_llm
+
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
-    responses = iter([
-        {"type": "tool", "name": "check_legal_terms", "args": {"text": "표준과 차이"}},
-        {"type": "tool", "name": "validate_case_id", "args": {"case_no": "2024나1"}},
-        {"type": "tool", "name": "validate_quote_in_context", "args": {"quote": "1주 12시간 한도"}},
-        {"type": "terminal", "name": "submit_verifier_verdict",
-         "args": {"verdict": "pass", "flags": []}},
+    llm = scripted_llm([
+        ("check_legal_terms", {"text": "표준과 차이"}),
+        ("validate_case_id", {"case_no": "2024나1"}),
+        ("validate_quote_in_context", {"quote": "1주 12시간 한도"}),
+        ("submit_verifier_verdict", {"verdict": "pass", "flags": []}),
     ])
-    async def llm(messages, tools): return next(responses)
 
     judge = JudgeOut(consensus="agree", severity="amber", summary="표준과 차이", recommendation="명시 권장")
     out = await run_agent_verifier(
@@ -43,13 +44,13 @@ async def test_verifier_pass_clean_judge_output():
 
 @pytest.mark.asyncio
 async def test_verifier_rejects_legal_terms_and_rewrite_path():
+    from tests.services.multiagent.conftest import scripted_llm
+
     bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
-    responses = iter([
-        {"type": "tool", "name": "check_legal_terms", "args": {"text": "위법"}},
-        {"type": "terminal", "name": "submit_verifier_verdict",
-         "args": {"verdict": "rewrite", "flags": ["legal_term"]}},
+    llm = scripted_llm([
+        ("check_legal_terms", {"text": "위법"}),
+        ("submit_verifier_verdict", {"verdict": "rewrite", "flags": ["legal_term"]}),
     ])
-    async def llm(messages, tools): return next(responses)
 
     judge = JudgeOut(consensus="agree", severity="red", summary="이 조항은 위법입니다", recommendation="삭제")
     out = await run_agent_verifier(
@@ -66,12 +67,15 @@ async def test_rewrite_judge_includes_schema_in_prompt():
     """rewrite_judge 의 llm_call 메시지에 JudgeOut schema 가 포함."""
     captured = {}
 
-    async def llm(messages, tools):
+    async def llm(messages, tools, **kwargs):
         captured["messages"] = messages
         captured["tools"] = tools
-        return {"type": "terminal", "name": "submit_judge", "args": {
-            "consensus": "agree", "severity": "amber", "summary": "수정", "recommendation": "권장",
-        }}
+        return {
+            "content": "",
+            "tool_calls": [{"id": "call_0", "name": "submit_judge", "args": {
+                "consensus": "agree", "severity": "amber", "summary": "수정", "recommendation": "권장",
+            }}],
+        }
 
     judge = JudgeOut(consensus="agree", severity="amber", summary="원본", recommendation="원본")
     ver = VerifierOut(verdict="rewrite", flags=["legal_term"], rewritten=None)
@@ -80,4 +84,8 @@ async def test_rewrite_judge_includes_schema_in_prompt():
     assert out.summary == "수정"
     prompt = captured["messages"][0]["content"]
     assert "submit_judge" in prompt
-    assert "agree" in prompt or "consensus" in prompt
+    tool_names = [t["function"]["name"] for t in captured["tools"]]
+    assert "submit_judge" in tool_names
+    schema_props = captured["tools"][0]["function"]["parameters"]["properties"]
+    assert "consensus" in schema_props
+    assert "severity" in schema_props

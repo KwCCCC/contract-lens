@@ -1,4 +1,3 @@
-from collections.abc import Awaitable, Callable
 from typing import Any
 
 import pytest
@@ -33,10 +32,17 @@ def _mk_bc() -> MultiAgentBroadcaster:
     return MultiAgentBroadcaster(publisher=_FakePublisher(), job_id="j1", seq_factory=_async_seq())
 
 
+def _tc(name: str, args: dict[str, Any], idx: int = 0) -> dict[str, Any]:
+    return {
+        "content": "",
+        "tool_calls": [{"id": f"call_{idx}", "name": name, "args": args}],
+    }
+
+
 @pytest.mark.asyncio
 async def test_terminal_tool_on_first_turn_returns_schema():
-    async def llm(messages, tools):
-        return {"type": "terminal", "name": "submit", "args": {"value": "ok"}}
+    async def llm(messages, tools, **kwargs):
+        return _tc("submit", {"value": "ok"})
     phases = [Phase(id="conclude", label="결론", tools=["submit"], max_turns=1)]
     res = await run_phase_loop(
         agent_id="a", phases=phases, seed_messages=[],
@@ -49,11 +55,11 @@ async def test_terminal_tool_on_first_turn_returns_schema():
 @pytest.mark.asyncio
 async def test_search_tool_then_terminal():
     calls = {"n": 0}
-    async def llm(messages, tools):
+    async def llm(messages, tools, **kwargs):
         calls["n"] += 1
         if calls["n"] == 1:
-            return {"type": "tool", "name": "search", "args": {"q": "hi"}}
-        return {"type": "terminal", "name": "submit", "args": {"value": "done"}}
+            return _tc("search", {"q": "hi"}, idx=1)
+        return _tc("submit", {"value": "done"}, idx=2)
     async def search(q: str) -> str:
         return f"result for {q}"
     phases = [Phase(id="lookup", label="검색", tools=["search", "submit"], max_turns=3)]
@@ -68,11 +74,11 @@ async def test_search_tool_then_terminal():
 @pytest.mark.asyncio
 async def test_schema_validation_retry_then_succeed():
     calls = {"n": 0}
-    async def llm(messages, tools):
+    async def llm(messages, tools, **kwargs):
         calls["n"] += 1
         if calls["n"] == 1:
-            return {"type": "terminal", "name": "submit", "args": {"wrong": 1}}
-        return {"type": "terminal", "name": "submit", "args": {"value": "ok"}}
+            return _tc("submit", {"wrong": 1}, idx=1)
+        return _tc("submit", {"value": "ok"}, idx=2)
     phases = [Phase(id="conclude", label="결론", tools=["submit"], max_turns=3)]
     res = await run_phase_loop(
         agent_id="judge", phases=phases, seed_messages=[],
@@ -85,8 +91,8 @@ async def test_schema_validation_retry_then_succeed():
 @pytest.mark.asyncio
 async def test_max_iter_exhausted_raises():
     from app.services.multiagent.loop import AgentFinalResponseError
-    async def llm(messages, tools):
-        return {"type": "tool", "name": "search", "args": {}}
+    async def llm(messages, tools, **kwargs):
+        return _tc("search", {})
     async def search() -> str:
         return "hi"
     phases = [Phase(id="lookup", label="검색", tools=["search"], max_turns=2)]

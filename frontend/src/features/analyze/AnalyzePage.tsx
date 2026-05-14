@@ -7,7 +7,7 @@ import type { components } from "@/api/openapi";
 import { ReportInlineWithOptIn } from "@/features/report/ReportInlineWithOptIn";
 import { ReportLayout } from "@/features/report/ReportLayout";
 
-import { StageConveyor } from "./StageConveyor";
+import { StageList } from "./StageList";
 import { useAnalyze } from "./useAnalyze";
 import { useTierOneFakeStream } from "./useTierOneFakeStream";
 import type { AnalyzeState } from "./state";
@@ -93,8 +93,8 @@ function PageHead({
       className="flex items-end justify-between gap-6 mb-7 pb-[22px] border-b border-slate-200"
     >
       <div>
-        <div className="eyebrow flex items-center gap-2.5 mb-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-blue-600 liveblip" />
+        <div className="text-[11px] uppercase tracking-wide text-ink-500 flex items-center gap-2.5 mb-2">
+          <span className="relative w-1.5 h-1.5 rounded-full bg-cta-700 al-pulse-ring" />
           계약서 검토 중 · AI 검토팀
         </div>
         <h1 className="text-[26px] font-bold tracking-[-0.025em] text-slate-900 m-0">
@@ -107,7 +107,7 @@ function PageHead({
           data-testid="stage-cancel-button"
           onClick={cancel}
           disabled={cancelling}
-          className="cancel-btn"
+          className="text-[12px] text-ink-500 border border-ink-200 bg-white rounded-md px-3.5 py-2 hover:text-risk-red hover:border-red-100 hover:bg-red-50 disabled:opacity-50"
         >
           {cancelling ? "취소 중..." : "분석 취소"}
         </button>
@@ -196,7 +196,7 @@ export function AnalyzePage() {
       return (
         <div data-testid="page-analyze" className="max-w-6xl mx-auto px-6 py-8">
           <PageHead state={state} cancel={cancel} cancelling={false} tier1={true} />
-          <StageConveyor
+          <StageList
             stage={state.stage}
             itemsDone={state.itemsDone}
             itemsTotal={state.itemsTotal}
@@ -210,7 +210,7 @@ export function AnalyzePage() {
       return (
         <div data-testid="page-analyze" className="max-w-6xl mx-auto px-6 py-8">
           <PageHead state={state} cancel={cancel} cancelling={false} tier1={false} />
-          <StageConveyor
+          <StageList
             stage={state.stage}
             itemsDone={state.itemsDone}
             itemsTotal={state.itemsTotal}
@@ -222,7 +222,7 @@ export function AnalyzePage() {
       return (
         <div data-testid="page-analyze" className="max-w-6xl mx-auto px-6 py-8">
           <PageHead state={state} cancel={cancel} cancelling={true} tier1={false} />
-          <StageConveyor
+          <StageList
             stage={state.stage}
             itemsDone={null}
             itemsTotal={null}

@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("../StageConveyor", () => ({
-  StageConveyor: () => <div data-testid="stage-conveyor" />,
+vi.mock("../StageList", () => ({
+  StageList: () => <div data-testid="stage-list" />,
 }));
 
 import { AnalyzePage } from "@/features/analyze/AnalyzePage";
@@ -113,7 +113,7 @@ describe("AnalyzePage state 분기", () => {
     expect(btn).not.toBeDisabled();
   });
 
-  test("streaming state renders the stage conveyor", () => {
+  test("streaming state renders the stage list", () => {
     setState({
       status: "streaming",
       jobId: "job-abc",
@@ -130,7 +130,7 @@ describe("AnalyzePage state 분기", () => {
       prep_duration_ms: null,
     });
     render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
-    expect(screen.getByTestId("stage-conveyor")).toBeInTheDocument();
+    expect(screen.getByTestId("stage-list")).toBeInTheDocument();
   });
 
   test("tier1_fake 상태에서 cancel btn 미렌더", () => {
@@ -153,7 +153,7 @@ describe("AnalyzePage state 분기", () => {
     expect(screen.queryByTestId("stage-cancel-button")).toBeNull();
   });
 
-  test("tier1_fake 상태에서 stage conveyor 렌더", () => {
+  test("tier1_fake 상태에서 stage list 렌더", () => {
     setState({
       status: "tier1_fake",
       jobId: "job-abc",
@@ -168,7 +168,7 @@ describe("AnalyzePage state 분기", () => {
       completedAt: new Date("2026-05-13T00:00:00Z"),
     });
     render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
-    expect(screen.getByTestId("stage-conveyor")).toBeInTheDocument();
+    expect(screen.getByTestId("stage-list")).toBeInTheDocument();
   });
 
   test("cancel_requested 단계에서 cancel btn 의 disabled + '취소 중...'", () => {
@@ -191,7 +191,7 @@ describe("AnalyzePage state 분기", () => {
     expect(btn.textContent).toContain("취소 중");
   });
 
-  test("cancel_requested 단계에서 stage conveyor 렌더", () => {
+  test("cancel_requested 단계에서 stage list 렌더", () => {
     setState({
       status: "cancel_requested",
       jobId: "job-abc",
@@ -206,7 +206,7 @@ describe("AnalyzePage state 분기", () => {
       prep_duration_ms: null,
     });
     render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
-    expect(screen.getByTestId("stage-conveyor")).toBeInTheDocument();
+    expect(screen.getByTestId("stage-list")).toBeInTheDocument();
   });
 
   test("status='cancelled' → '분석이 취소되었습니다' 표시", () => {

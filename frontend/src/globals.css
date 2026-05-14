@@ -192,3 +192,92 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
     background: var(--mark-strong, transparent);
   }
 }
+
+/* topology — agent state driven */
+.topology-node .halo {
+  fill: rgba(15, 23, 42, 0.06);
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.topology-node[data-state="running"] .halo {
+  opacity: 1;
+  animation: topology-halo-pulse 1.6s ease-in-out infinite;
+}
+@keyframes topology-halo-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+.topology-node .disc {
+  fill: #ffffff;
+  stroke: #cbd5e1;
+  stroke-width: 1.6;
+  transition: fill 150ms ease, stroke 150ms ease;
+}
+.topology-node[data-state="running"] .disc {
+  fill: #0f172a;
+  stroke: #0f172a;
+}
+.topology-node[data-state="done"] .disc {
+  fill: #059669;
+  stroke: #059669;
+}
+.topology-node.judge[data-state="done"] .disc {
+  fill: #0f172a;
+  stroke: #0f172a;
+}
+
+.topology-node .icon-letter {
+  font-size: 11px;
+  font-weight: 700;
+  fill: #64748b;
+  font-family: Pretendard, ui-monospace, monospace;
+  transition: fill 150ms ease;
+}
+.topology-node[data-state="running"] .icon-letter,
+.topology-node[data-state="done"] .icon-letter { fill: #ffffff; }
+
+.topology-node .label {
+  font-size: 10px;
+  fill: #475569;
+  font-weight: 600;
+  transition: fill 150ms ease;
+}
+.topology-node[data-state="running"] .label,
+.topology-node[data-state="done"] .label { fill: #0f172a; }
+
+.topology-node .check-badge {
+  opacity: 0;
+  transition: opacity 150ms ease;
+}
+.topology-node[data-state="done"] .check-badge { opacity: 1; }
+
+.topology-edge {
+  stroke: #cbd5e1;
+  stroke-width: 1.6;
+  fill: none;
+  stroke-dasharray: 4 4;
+  transition: stroke 150ms ease, stroke-dasharray 150ms ease;
+}
+.topology-edge[data-state="inflight"] {
+  stroke: #3b82f6;
+  stroke-dasharray: 6 4;
+  animation: topology-edge-dashflow 1.5s linear infinite;
+}
+.topology-edge[data-state="done"] {
+  stroke: #059669;
+  stroke-dasharray: 0;
+}
+@keyframes topology-edge-dashflow {
+  from { stroke-dashoffset: 10; }
+  to { stroke-dashoffset: 0; }
+}
+
+.topology-svg.cell-resetting .topology-node .disc,
+.topology-svg.cell-resetting .topology-node .icon-letter,
+.topology-svg.cell-resetting .topology-node .label,
+.topology-svg.cell-resetting .topology-node .halo,
+.topology-svg.cell-resetting .topology-node .check-badge,
+.topology-svg.cell-resetting .topology-edge {
+  transition-duration: 250ms;
+}

@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+
 import type { AgentId, CellSlice } from "./agentState";
 
 type EdgeId = `${AgentId}-${AgentId}`;
@@ -47,12 +49,25 @@ function edgeState(slice: CellSlice, edge: EdgeDef): EdgeState {
 }
 
 export function Topology({ cell }: { cell: CellSlice }) {
+  const prevIdRef = useRef<string | null>(null);
+  const [resetting, setResetting] = useState(false);
+
+  useEffect(() => {
+    if (prevIdRef.current !== null && prevIdRef.current !== cell.cell_id) {
+      setResetting(true);
+      const t = setTimeout(() => setResetting(false), 280);
+      prevIdRef.current = cell.cell_id;
+      return () => clearTimeout(t);
+    }
+    prevIdRef.current = cell.cell_id;
+  }, [cell.cell_id]);
+
   return (
     <svg
       data-testid="topology-svg"
       viewBox="0 0 800 220"
       preserveAspectRatio="xMidYMid meet"
-      className="topology-svg w-full h-auto"
+      className={`topology-svg w-full h-auto ${resetting ? "cell-resetting" : ""}`}
     >
       {TOPOLOGY.edges.map((e) => (
         <path

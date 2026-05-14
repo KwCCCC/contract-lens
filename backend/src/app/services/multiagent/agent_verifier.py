@@ -116,6 +116,7 @@ async def rewrite_judge(
                 "severity": args.get("severity", judge_out.severity),
                 "summary": args.get("summary", judge_out.summary),
                 "recommendation": args.get("recommendation", judge_out.recommendation),
+                "highlights": [h.model_dump() for h in judge_out.highlights],
             })
         except Exception:
             return judge_out

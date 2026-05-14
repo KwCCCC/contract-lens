@@ -53,10 +53,51 @@ def _build_doc(payload: dict[str, Any]) -> ParsedDocument:
     )
 
 
-def _pages_from_elements(elements: list[dict[str, Any]]) -> list[Page]:
+def _normalize_element_text(category: str, content: dict[str, Any]) -> str:
+    """Document Parse element 의 시각적 줄바꿈(wrap)을 제거한다.
+
+    한 element 안의 `\\n` 은 PDF 줄바꿈일 뿐 — 진짜 문단/조항 경계는 Document
+    Parse 가 이미 별도 element 로 분리한다. 이 wrap 을 그대로 두면 하류의
+    substring 매칭(Solar highlight ↔ 원문)이 깨진다.
+
+    list 만 항목 경계가 의미를 가지므로 markdown 의 `- ` 마커로 항목을 보존한다.
+    table 은 별도 범위라 content.text 원문을 유지한다.
+    """
+    if category == "table":
+        text = content.get("text")
+        return text if isinstance(text, str) else ""
+    if category == "list":
+        md = content.get("markdown")
+        if isinstance(md, str) and md.strip():
+            items: list[str] = []
+            current: list[str] = []
+            for line in md.splitlines():
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                if stripped.startswith("- "):
+                    if current:
+                        items.append(" ".join(current))
+                    current = [stripped[2:].strip()]
+                else:
+                    current.append(stripped)
+            if current:
+                items.append(" ".join(current))
+            if items:
+                return "\n".join(items)
+    text = content.get("text")
+    if not isinstance(text, str):
+        return ""
+    return " ".join(text.split())
+
+
+def _pages_from_elements(
+    elements: list[dict[str, Any]],
+    text_overrides: dict[int, str] | None = None,
+) -> list[Page]:
     by_page: dict[int, list[dict[str, Any]]] = {}
     table_pages: set[int] = set()
-    for el in elements:
+    for idx, el in enumerate(elements):
         if not isinstance(el, dict):
             continue
         page_num = int(el.get("page") or 1)
@@ -64,10 +105,13 @@ def _pages_from_elements(elements: list[dict[str, Any]]) -> list[Page]:
         if category == "table":
             table_pages.add(page_num)
         content = el.get("content") or {}
-        text = content.get("text") if isinstance(content, dict) else None
-        if not isinstance(text, str) or not text.strip():
+        if not isinstance(content, dict):
             continue
         if category in {"header", "footer"}:
+            continue
+        override = text_overrides.get(idx) if text_overrides else None
+        text = override if override is not None else _normalize_element_text(category, content)
+        if not text.strip():
             continue
         by_page.setdefault(page_num, []).append({"text": text})
     if not by_page and not table_pages:
@@ -109,7 +153,7 @@ async def parse(file_path: Path) -> ParsedDocument:
                 files={"document": (file_path.name, file_bytes, "application/pdf")},
                 data={
                     "model": "document-parse",
-                    "output_formats": '["text"]',
+                    "output_formats": '["text","markdown"]',
                 },
             )
             if response.status_code == 429 or response.status_code >= 500:

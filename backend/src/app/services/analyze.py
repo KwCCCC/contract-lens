@@ -25,6 +25,7 @@ from app.services.retrieval import ChromaCollections, run_retrieving
 from app.services.retrieval.bm25_index import Bm25Indexes
 from app.upstage.extract import extract
 from app.upstage.parse import parse
+from app.upstage.text_cleanup import clean_document
 
 StageEnterHook = Callable[[JobStage], Awaitable[None]]
 RetrieveItemHook = Callable[[ClassifiedClause], Awaitable[None]]
@@ -80,6 +81,7 @@ async def analyze_to_clean_report(
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.PARSING)
     parse_result = await parse(pdf_path)
+    parse_result = await clean_document(parse_result)
     raw_clauses = flatten_clauses(parse_result)
 
     if on_stage_enter is not None:

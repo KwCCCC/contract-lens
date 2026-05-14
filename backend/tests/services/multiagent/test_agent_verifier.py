@@ -1,7 +1,7 @@
 import pytest
 
 from app.services.multiagent.agent_verifier import rewrite_judge, run_agent_verifier
-from app.services.multiagent.schemas import JudgeOut, VerifierOut
+from app.services.multiagent.schemas import Highlight, JudgeOut, VerifierOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
 
@@ -89,3 +89,29 @@ async def test_rewrite_judge_includes_schema_in_prompt():
     schema_props = captured["tools"][0]["function"]["parameters"]["properties"]
     assert "consensus" in schema_props
     assert "severity" in schema_props
+
+
+@pytest.mark.asyncio
+async def test_rewrite_judge_preserves_highlights():
+    """rewrite 는 summary/recommendation 톤만 정정 — highlights span 은 보존."""
+
+    async def llm(messages, tools, **kwargs):
+        return {
+            "content": "",
+            "tool_calls": [{"id": "call_0", "name": "submit_judge", "args": {
+                "consensus": "agree", "severity": "red",
+                "summary": "표준과 차이가 있는 위약금 조항", "recommendation": "변호사 상담",
+            }}],
+        }
+
+    judge = JudgeOut(
+        consensus="agree", severity="red",
+        summary="위법한 위약금 조항", recommendation="변호사 상담",
+        highlights=[Highlight(text_span="위약금 300만원", severity="red", reason="표준 위반")],
+    )
+    ver = VerifierOut(verdict="rewrite", flags=["legal_term"], rewritten=None)
+
+    out = await rewrite_judge(judge_out=judge, ver_out=ver, llm_call=llm)
+    assert out.summary == "표준과 차이가 있는 위약금 조항"
+    assert len(out.highlights) == 1
+    assert out.highlights[0].text_span == "위약금 300만원"

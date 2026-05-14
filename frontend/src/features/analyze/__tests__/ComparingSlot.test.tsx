@@ -35,6 +35,20 @@ describe("ComparingSlot", () => {
     expect((container.textContent ?? "")).toContain("조항");
   });
 
+  test("renders the loop topology and a deluxe-foot loop summary", () => {
+    const cells = [cell("c1", 0, "done"), cell("c2", 1, "running")];
+    const { getByTestId, container } = render(<ComparingSlot cells={cells} />);
+    expect(getByTestId("loop-topology")).not.toBeNull();
+    expect(container.querySelector(".deluxe-foot")).not.toBeNull();
+    expect(container.textContent ?? "").toContain("행동 → 판단 → 검증 → 개선");
+  });
+
+  test("surfaces the improve loop count of the selected clause in the deluxe-foot", () => {
+    const cells = [{ ...cell("c1", 0, "done"), rewrite_attempts: 2 }];
+    const { container } = render(<ComparingSlot cells={cells} />);
+    expect(container.textContent ?? "").toContain("개선 loop 2회");
+  });
+
   test("drops the user selection when the selected cell disappears", () => {
     const cells = [cell("c1", 0, "done"), cell("c2", 1, "done")];
     const { getByTestId, queryByTestId, rerender } = render(<ComparingSlot cells={cells} />);

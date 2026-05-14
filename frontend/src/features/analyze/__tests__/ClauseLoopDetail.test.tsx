@@ -24,23 +24,16 @@ function cell(): CellSlice {
 }
 
 describe("ClauseLoopDetail", () => {
-  test("renders the clause title, the topology, and the conversation", () => {
-    const { container, getByTestId } = render(<ClauseLoopDetail cell={cell()} />);
-    expect(container.textContent ?? "").toContain("제3조 보증금");
-    expect(getByTestId("loop-topology")).not.toBeNull();
+  test("renders only the conversation feed — topology lives in the slot, not the detail", () => {
+    const { container, getByTestId, queryByTestId } = render(<ClauseLoopDetail cell={cell()} />);
     expect(getByTestId("loop-conversation")).not.toBeNull();
-  });
-
-  test("shows the rewrite badge when rewrite_attempts > 0", () => {
-    const { container } = render(
-      <ClauseLoopDetail cell={{ ...cell(), rewrite_attempts: 2 }} />,
-    );
-    expect(container.textContent ?? "").toContain("개선 2회");
+    expect(queryByTestId("loop-topology")).toBeNull();
+    expect(container.textContent ?? "").toContain("차임 상한 누락");
   });
 
   test("renders empty-state when cell is null", () => {
     const { container, queryByTestId } = render(<ClauseLoopDetail cell={null} />);
     expect(container.textContent ?? "").toContain("검토 과정이 표시됩니다");
-    expect(queryByTestId("loop-topology")).toBeNull();
+    expect(queryByTestId("loop-conversation")).toBeNull();
   });
 });

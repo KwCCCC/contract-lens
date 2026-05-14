@@ -1,5 +1,4 @@
 import { LoopConversation } from "./LoopConversation";
-import { LoopTopology } from "./LoopTopology";
 import type { CellSlice } from "./agentState";
 
 export function ClauseLoopDetail({ cell }: { cell: CellSlice | null }) {
@@ -12,16 +11,7 @@ export function ClauseLoopDetail({ cell }: { cell: CellSlice | null }) {
   }
   return (
     <div className="md-detail" data-testid="clause-loop-detail">
-      <div className="topology-head" style={{ marginBottom: 8 }}>
-        <span className="eyebrow">{cell.title}</span>
-        {cell.rewrite_attempts > 0 && (
-          <span className="topology-meta">개선 {cell.rewrite_attempts}회</span>
-        )}
-      </div>
-      <LoopTopology cell={cell} />
-      <div style={{ marginTop: 10 }}>
-        <LoopConversation cell={cell} />
-      </div>
+      <LoopConversation cell={cell} />
     </div>
   );
 }

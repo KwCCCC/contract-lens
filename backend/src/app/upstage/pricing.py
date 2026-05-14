@@ -13,7 +13,6 @@ logger = logging.getLogger(__name__)
 
 _PARSE_PAGE_PRICE = Decimal("0.01")
 _EXTRACT_PAGE_PRICE = Decimal("0.04")
-_CLASSIFY_CALL_PRICE = Decimal("0.004")
 _CHAT_PROMPT_TOKEN_PRICE = Decimal("0.00000015")
 _CHAT_COMPLETION_TOKEN_PRICE = Decimal("0.0000006")
 _EMBED_PER_1K_PRICE = Decimal("0.0001")
@@ -25,10 +24,6 @@ def _price_parse(usage: dict[str, Any]) -> Decimal:
 
 def _price_extract(usage: dict[str, Any]) -> Decimal:
     return Decimal(int(usage.get("pages", 1))) * _EXTRACT_PAGE_PRICE
-
-
-def _price_classify(usage: dict[str, Any]) -> Decimal:
-    return Decimal(int(usage.get("calls", 1))) * _CLASSIFY_CALL_PRICE
 
 
 def _price_chat(usage: dict[str, Any]) -> Decimal:
@@ -45,7 +40,6 @@ def _price_embed(usage: dict[str, Any]) -> Decimal:
 PRICE_TABLE: dict[str, Callable[[dict[str, Any]], Decimal]] = {
     "parse": _price_parse,
     "extract": _price_extract,
-    "classify": _price_classify,
     "chat": _price_chat,
     "embed": _price_embed,
 }
@@ -69,8 +63,6 @@ def _extract_usage(api: str, response: dict[str, Any]) -> dict[str, Any]:
         if isinstance(pages, list):
             return {"pages": len(pages)}
         return {"pages": 1}
-    if api == "classify":
-        return {"calls": 1}
     if api == "chat":
         usage = response.get("usage", {}) or {}
         return dict(usage)

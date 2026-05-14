@@ -12,6 +12,7 @@ from app.config import get_settings
 from app.upstage import pricing
 from app.upstage.client import SEMAPHORE_TABLE, UPSTAGE_API_BASE
 from app.upstage.errors import UpstageSchemaMismatch
+from app.upstage.schemas import EXTRACT_SCHEMA
 
 _transport: httpx.AsyncBaseTransport | None = None
 
@@ -27,7 +28,7 @@ class ExtractedFields(BaseModel):
     raw: dict[str, Any] = Field(default_factory=dict)
 
 
-def _build_request_body(file_path: Path, schema: dict[str, Any]) -> dict[str, Any]:
+def _build_request_body(file_path: Path) -> dict[str, Any]:
     pdf_b64 = base64.b64encode(file_path.read_bytes()).decode("ascii")
     return {
         "model": _MODEL,
@@ -48,7 +49,7 @@ def _build_request_body(file_path: Path, schema: dict[str, Any]) -> dict[str, An
             "type": "json_schema",
             "json_schema": {
                 "name": "extract",
-                "schema": schema,
+                "schema": EXTRACT_SCHEMA,
             },
         },
     }
@@ -74,14 +75,14 @@ def _parse_response(payload: dict[str, Any]) -> ExtractedFields:
     raise UpstageSchemaMismatch("Information Extract 응답에 fields 객체가 없습니다")
 
 
-async def extract(file_path: Path, schema: dict[str, Any]) -> ExtractedFields:
+async def extract(file_path: Path) -> ExtractedFields:
     settings = get_settings()
     sem = SEMAPHORE_TABLE["extract"]
     headers = {
         "Authorization": f"Bearer {settings.upstage_api_key}",
         "Content-Type": "application/json",
     }
-    body = _build_request_body(file_path, schema)
+    body = _build_request_body(file_path)
     last_error: httpx.HTTPStatusError | None = None
 
     async with (

@@ -30,7 +30,6 @@ class RetryConfig:
 SEMAPHORE_TABLE: dict[str, asyncio.Semaphore] = {
     "parse": asyncio.Semaphore(1),
     "extract": asyncio.Semaphore(2),
-    "classify": asyncio.Semaphore(2),
     "chat": asyncio.Semaphore(5),
     "embed": asyncio.Semaphore(1),
 }
@@ -38,7 +37,6 @@ SEMAPHORE_TABLE: dict[str, asyncio.Semaphore] = {
 _API_URL: dict[str, str] = {
     "parse": "/v1/document-digitization",
     "extract": "/v1/information-extraction",
-    "classify": "/v1/document-classification",
     "chat": "/v1/chat/completions",
     "embed": "/v1/embeddings",
 }

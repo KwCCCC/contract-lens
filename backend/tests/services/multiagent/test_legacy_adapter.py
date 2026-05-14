@@ -1,5 +1,11 @@
 from app.services.multiagent.legacy_adapter import to_legacy_output
-from app.services.multiagent.schemas import AnalyzerAOut, AnalyzerBOut, CaseLawCite, JudgeOut
+from app.services.multiagent.schemas import (
+    AnalyzerAOut,
+    AnalyzerBOut,
+    CaseLawCite,
+    Highlight,
+    JudgeOut,
+)
 
 
 def test_adapter_returns_solar_comparison_output_dict():
@@ -16,3 +22,41 @@ def test_adapter_returns_solar_comparison_output_dict():
     assert out["comparisons"]["precedent"]["relevant"] is True
     assert "2024나1" in out["comparisons"]["precedent"]["reason"]
     assert out["comparisons"]["stat"]["relevant"] is True
+    assert out["highlights"] == []
+
+
+def test_adapter_carries_judge_highlights():
+    a = AnalyzerAOut(standard_ref="§6", standard_quote="q", diff="d", rationale="r")
+    b = AnalyzerBOut(sample_size=10, sample_match_pct=5.0, rationale="r")
+    j = JudgeOut(
+        consensus="agree",
+        severity="red",
+        summary="s",
+        recommendation="r",
+        highlights=[Highlight(text_span="위약금 300만원", severity="red", reason="표준 차이")],
+    )
+    out = to_legacy_output(judge_out=j, a_out=a, b_out=b)
+    assert out["highlights"] == [
+        {"text_span": "위약금 300만원", "severity": "red", "reason": "표준 차이"}
+    ]
+
+
+def test_judge_highlights_flow_through_to_paragraph_marks():
+    """Judge highlights → SolarComparisonOutput → _locate_marks → Paragraph.marks 비지 않음."""
+    from app.services.assemble import _locate_marks
+    from app.services.comparison import SolarComparisonOutput
+
+    a = AnalyzerAOut(standard_ref="§6", standard_quote="q", diff="d", rationale="r")
+    b = AnalyzerBOut(sample_size=10, sample_match_pct=5.0, rationale="r")
+    j = JudgeOut(
+        consensus="agree",
+        severity="red",
+        summary="s",
+        recommendation="r",
+        highlights=[Highlight(text_span="위약금 300만원", severity="red", reason="표준 차이")],
+    )
+    solar = SolarComparisonOutput.model_validate(to_legacy_output(judge_out=j, a_out=a, b_out=b))
+    marks_by_para = _locate_marks(["제5조 위약금 300만원을 지급한다"], solar.highlights)
+    assert len(marks_by_para[0]) == 1
+    assert marks_by_para[0][0].text_span == "위약금 300만원"
+    assert marks_by_para[0][0].severity == "red"

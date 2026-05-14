@@ -146,9 +146,13 @@ JUDGE_PHASES: list[Phase] = [
         manual=(
             "이번 phase 목표: submit_judge 를 *반드시* 1회 호출.\n"
             "- 인자: consensus ('agree'|'partial'|'conflict'), severity ('red'|'amber'|'green'),\n"
-            "        summary (100자 이내, 비교 사실 위주, 단정 금지), recommendation (50자 이내, 변호사 상담 권고 가능).\n"
+            "        summary (100자 이내, 비교 사실 위주, 단정 금지), recommendation (50자 이내, 변호사 상담 권고 가능),\n"
+            "        highlights (object 배열, 0~3건. 각 원소는 {text_span, severity, reason}).\n"
+            "- highlights[].text_span 은 cell.clause_text 의 substring 그대로 발췌 (paraphrase 금지).\n"
+            "  PII placeholder (`<NAME_1>` 등) 도 원형 유지. severity 는 'red'|'amber'|'green'.\n"
+            "  reason 은 왜 짚었는지 한 줄 (50자 이내). 위험 근거가 없으면 빈 배열.\n"
             "- args 를 다른 객체 (예: {'judge': {...}}) 로 wrapping 금지.\n"
-            "- 'consensus, severity, summary, recommendation' 4개 키만."
+            "- 'consensus, severity, summary, recommendation, highlights' 5개 키만."
         ),
     ),
 ]

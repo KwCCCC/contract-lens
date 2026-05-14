@@ -27,12 +27,20 @@ class AnalyzerBOut(BaseModel):
     rationale: str
 
 
+class Highlight(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    text_span: str
+    severity: Literal["red", "amber", "green"]
+    reason: str
+
+
 class JudgeOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
     consensus: Literal["agree", "partial", "conflict"]
     severity: Literal["red", "amber", "green"]
     summary: str
     recommendation: str
+    highlights: list[Highlight] = Field(default_factory=list)
 
 
 class VerifierOut(BaseModel):

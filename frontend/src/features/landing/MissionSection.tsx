@@ -1,7 +1,6 @@
 import { useReveal } from "@/lib/useReveal";
 
 export function MissionSection() {
-  const eyebrow = useReveal<HTMLDivElement>({ delay: 0 });
   const heading = useReveal<HTMLHeadingElement>({ delay: 80 });
   const closing = useReveal<HTMLDivElement>({ delay: 200 });
   const t1 = useReveal<HTMLElement>({ delay: 0, variant: "scale" });
@@ -14,18 +13,6 @@ export function MissionSection() {
       data-testid="mission-section"
       className="py-24"
     >
-      <div
-        ref={eyebrow.ref}
-        className={`${eyebrow.className} flex items-center gap-3 mb-5`}
-        style={eyebrow.style}
-        data-reveal={eyebrow["data-reveal"]}
-      >
-        <span className="block w-7 h-px bg-ink-400" aria-hidden="true" />
-        <span className="text-[11px] font-semibold tracking-[0.18em] uppercase text-ink-400">
-          왜 만들었나 · Problem
-        </span>
-      </div>
-
       <h2
         ref={heading.ref}
         className={`${heading.className} text-[28px] sm:text-[34px] leading-[1.25] font-extrabold text-ink-900 tracking-[-0.02em] mb-9 break-keep`}

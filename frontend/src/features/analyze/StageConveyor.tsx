@@ -5,14 +5,20 @@ import {
   type DisplayStage,
 } from "@/i18n/stage-labels";
 
+import type { CellSlice } from "./agentState";
 import { ComparingSlot } from "./slots/ComparingSlot";
 import { DocumentReadingSlot } from "./slots/DocumentReadingSlot";
 import { EvidenceMatchingSlot } from "./slots/EvidenceMatchingSlot";
 import { ExtractionSlot } from "./slots/ExtractionSlot";
 import { ReportAssemblySlot } from "./slots/ReportAssemblySlot";
-import type { AnalyzeState } from "./state";
+import type { JobStage } from "./state";
 
-type ConveyorState = Extract<AnalyzeState, { status: "streaming" }>;
+interface Props {
+  stage: JobStage;
+  itemsDone: number | null;
+  itemsTotal: number | null;
+  cells: CellSlice[];
+}
 
 function SideCard({ stage, kind }: { stage: DisplayStage; kind: "done" | "todo" }) {
   return (
@@ -23,16 +29,26 @@ function SideCard({ stage, kind }: { stage: DisplayStage; kind: "done" | "todo" 
   );
 }
 
-function ActiveSlot({ display, state }: { display: DisplayStage; state: ConveyorState }) {
+function ActiveSlot({
+  display,
+  itemsDone,
+  itemsTotal,
+  cells,
+}: {
+  display: DisplayStage;
+  itemsDone: number | null;
+  itemsTotal: number | null;
+  cells: CellSlice[];
+}) {
   switch (display) {
     case "reading":
       return <DocumentReadingSlot />;
     case "extracting":
       return <ExtractionSlot />;
     case "matching":
-      return <EvidenceMatchingSlot itemsDone={state.itemsDone} itemsTotal={state.itemsTotal} />;
+      return <EvidenceMatchingSlot itemsDone={itemsDone} itemsTotal={itemsTotal} />;
     case "comparing":
-      return <ComparingSlot cells={state.cells} />;
+      return <ComparingSlot cells={cells} />;
     case "assembling":
       return <ReportAssemblySlot />;
     case "prep":
@@ -41,8 +57,8 @@ function ActiveSlot({ display, state }: { display: DisplayStage; state: Conveyor
   }
 }
 
-export function StageConveyor({ state }: { state: ConveyorState }) {
-  const display = toDisplayStage(state.stage);
+export function StageConveyor({ stage, itemsDone, itemsTotal, cells }: Props) {
+  const display = toDisplayStage(stage);
   // prep folds visually into "문서 읽기" being the active card
   const activeIndex = display === "prep" ? 0 : DISPLAY_STAGE_ORDER.indexOf(display);
   const doneStages = DISPLAY_STAGE_ORDER.slice(0, Math.max(activeIndex, 0));
@@ -61,7 +77,12 @@ export function StageConveyor({ state }: { state: ConveyorState }) {
         <div className="slot" style={{ flex: "none", width: 560, maxWidth: "70%" }}>
           <div className="slot-pin">현재 단계 · 고정</div>
           <div className="slot-frame">
-            <ActiveSlot display={display} state={state} />
+            <ActiveSlot
+              display={display}
+              itemsDone={itemsDone}
+              itemsTotal={itemsTotal}
+              cells={cells}
+            />
           </div>
         </div>
         {todoStages.map((s) => (

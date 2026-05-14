@@ -67,15 +67,13 @@ export function Topology({ cell }: { cell: CellSlice }) {
         const node = TOPOLOGY.nodes[id];
         const state = nodeState(cell, id);
         return (
-          <g key={id} transform={`translate(${node.x} ${node.y})`}>
-            <foreignObject x="-1" y="-1" width="1" height="1" style={{ overflow: "visible" }}>
-              <div
-                data-testid={`topology-node-${id}`}
-                data-state={state}
-                className={`topology-node ${id} ${state}`}
-                style={{ width: 0, height: 0 }}
-              />
-            </foreignObject>
+          <g
+            key={id}
+            data-testid={`topology-node-${id}`}
+            data-state={state}
+            className={`topology-node ${id} ${state}`}
+            transform={`translate(${node.x} ${node.y})`}
+          >
             <circle className="halo" r="28" />
             <circle className="disc" r={id === "judge" ? 22 : 20} />
             <text className="icon-letter" textAnchor="middle" dominantBaseline="central">

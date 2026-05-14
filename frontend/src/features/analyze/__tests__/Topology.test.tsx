@@ -56,7 +56,7 @@ describe("Topology", () => {
     );
     const judge = screen.getByTestId("topology-node-judge");
     expect(judge).toHaveAttribute("data-state", "done");
-    expect(judge.className).toContain("judge");
+    expect(judge.getAttribute("class")).toContain("judge");
   });
 
   test("edge state: from done + to running = inflight", () => {

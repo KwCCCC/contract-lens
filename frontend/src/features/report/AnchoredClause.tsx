@@ -14,11 +14,6 @@ const SEVERITY_MARK_CLASS: Record<"red" | "amber" | "green", string> = {
   green: "bg-emerald-50 text-emerald-700 font-semibold px-1 rounded",
 };
 
-function clauseLabel(c: ClauseCard): string {
-  if (c.summary) return formatPii(c.summary);
-  return `제${c.clause_order}조`;
-}
-
 function renderParagraphWithMarks(p: Paragraph): ReactNode {
   const text = formatPii(p.text);
   if (!p.marks || p.marks.length === 0) return text;
@@ -81,7 +76,6 @@ export function AnchoredClause({ clause, activeClauseId }: Props) {
 
   return (
     <div ref={ref} className="mt-5 first:mt-0">
-      <p className="font-semibold mb-2 text-ink-900">{clauseLabel(clause)}</p>
       {clause.paragraphs.map((p, i) => (
         <p
           key={i}

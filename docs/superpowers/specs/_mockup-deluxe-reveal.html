@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Deluxe panel — reveal/mount animation 옵션 비교</title>
+<style>
+  :root {
+    --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1;
+    --slate-400:#94a3b8; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155;
+    --slate-900:#0f172a;
+    --emerald-50:#ecfdf5; --emerald-100:#d1fae5; --emerald-600:#059669;
+    --navy-700:#1e3a8a; --navy-800:#1e293b; --navy-900:#0f172a;
+    --blue-50:#eff6ff; --blue-200:#bfdbfe; --blue-500:#3b82f6; --blue-600:#2563eb;
+    --amber-500:#f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f8fafc; color: #0f172a;
+    padding: 28px; margin: 0;
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; font-weight: 700; }
+  .sub { color: var(--slate-500); font-size: 12.5px; margin-bottom: 18px; line-height: 1.5; }
+
+  .controls {
+    display: flex; gap: 12px; align-items: center;
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 12px 16px; margin-bottom: 18px;
+  }
+  button.action {
+    background: var(--navy-900); color: #fff;
+    border: 0; border-radius: 8px;
+    font-family: inherit; font-size: 13px; font-weight: 600;
+    padding: 9px 16px; cursor: pointer;
+  }
+  button.action:hover { background: var(--navy-800); }
+  button.action.secondary {
+    background: #fff; color: var(--slate-700); border: 1px solid var(--slate-300);
+  }
+  .ctrl-label { font-size: 12px; color: var(--slate-500); margin-right: 4px; }
+
+  .grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+  }
+  .panel-frame {
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 14px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  }
+  .panel-head {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: 12px; padding-bottom: 10px;
+    border-bottom: 1px solid var(--slate-100);
+  }
+  .panel-tag {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .panel-tag.a { color: var(--slate-600); }
+  .panel-tag.b { color: var(--emerald-600); }
+  .panel-tag.c { color: var(--amber-500); }
+  .panel-tag.d { color: #b91c1c; }
+  .panel-title { font-size: 13px; font-weight: 700; color: var(--slate-900); }
+  .panel-desc { font-size: 11px; color: var(--slate-500); margin-left: auto; }
+  .recommend {
+    background: var(--emerald-50); color: var(--emerald-600);
+    font-size: 9.5px; font-weight: 700; padding: 2px 6px;
+    border-radius: 3px; letter-spacing: 0.05em;
+    margin-left: 6px;
+  }
+
+  /* SIMULATION: stage rail (compact) */
+  .stage-rail {
+    background: var(--slate-50); border: 1px solid var(--slate-200);
+    border-radius: 8px; padding: 10px 12px;
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px;
+    margin-bottom: 10px;
+  }
+  .stage-rail .label { color: var(--slate-500); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .stage-rail .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--slate-300); }
+  .stage-rail .dot.done { background: var(--emerald-600); }
+  .stage-rail .dot.active { background: var(--navy-900); box-shadow: 0 0 0 3px rgba(15,23,42,0.08); }
+  .stage-rail .arrow { color: var(--slate-300); }
+
+  /* DELUXE PANEL container (this is what reveals on "comparing 진입") */
+  .deluxe {
+    background: var(--slate-50); border: 1px solid var(--slate-200);
+    border-radius: 10px; padding: 12px;
+    min-height: 200px;
+  }
+  .deluxe-empty {
+    color: var(--slate-300); text-align: center; padding: 60px 0;
+    font-size: 11px;
+  }
+
+  .deluxe-row {
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 8px; padding: 10px 12px;
+    margin-bottom: 8px;
+    font-size: 11px;
+  }
+  .deluxe-row:last-child { margin-bottom: 0; }
+  .deluxe-row .eyebrow {
+    font-size: 9.5px; color: var(--slate-500);
+    letter-spacing: 0.05em; text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .topo-mini {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 0;
+  }
+  .topo-node {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--navy-900); color: #fff;
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .topo-node.pending { background: var(--slate-300); }
+  .topo-edge { flex: 1; height: 1.5px; background: var(--slate-300); margin: 0 8px; }
+  .pager-mini { display: flex; gap: 5px; }
+  .pager-mini .chip {
+    padding: 3px 8px; border-radius: 999px;
+    border: 1px solid var(--slate-200);
+    font-size: 10px; color: var(--slate-500);
+  }
+  .pager-mini .chip.done { color: var(--slate-500); }
+  .pager-mini .chip.done::before { content: "v "; color: var(--emerald-600); }
+  .pager-mini .chip.active {
+    background: var(--blue-50); border-color: var(--navy-700);
+    color: var(--navy-900); font-weight: 600;
+  }
+  .chat-mini {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .chat-mini .ava {
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--navy-900); color: #fff;
+    flex: 0 0 22px;
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 700;
+  }
+  .chat-mini .body {
+    color: var(--slate-600);
+    font-size: 11px; line-height: 1.5;
+  }
+
+  /* ===== Animation 옵션별 ===== */
+
+  /* A — strict (no animation) */
+  .anim-a {
+    /* nothing */
+  }
+
+  /* B — mount-time fade-up 250ms (deluxe 전체) */
+  .anim-b.playing {
+    animation: bEnter 250ms ease-out both;
+  }
+  @keyframes bEnter {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* C — staggered internal reveal */
+  .anim-c.playing .deluxe-row {
+    animation: cRow 350ms ease-out both;
+    opacity: 0;
+  }
+  .anim-c.playing .deluxe-row:nth-child(1) { animation-delay: 50ms; }
+  .anim-c.playing .deluxe-row:nth-child(2) { animation-delay: 200ms; }
+  .anim-c.playing .deluxe-row:nth-child(3) { animation-delay: 350ms; }
+  @keyframes cRow {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* D — cell 전환마다 deluxe panel 전체 fade */
+  .anim-d.cell-fade {
+    animation: dFade 280ms ease-in-out both;
+  }
+  @keyframes dFade {
+    0%   { opacity: 1; }
+    40%  { opacity: 0.15; transform: translateY(4px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+
+  /* note */
+  .note {
+    margin-top: 10px;
+    font-size: 11px; color: var(--slate-600);
+    background: var(--slate-50);
+    border-left: 3px solid var(--slate-300);
+    padding: 7px 10px; border-radius: 4px;
+    line-height: 1.5;
+  }
+  .note.b { border-left-color: var(--emerald-600); }
+  .note.c { border-left-color: var(--amber-500); }
+  .note.d { border-left-color: #b91c1c; }
+
+  .legend {
+    margin-top: 24px;
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 14px 18px;
+    font-size: 12px; color: var(--slate-700); line-height: 1.6;
+  }
+  .key {
+    display: inline-block; padding: 1px 6px; border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px; background: var(--slate-100); color: var(--slate-700);
+  }
+</style>
+</head>
+<body>
+
+<h1>Deluxe panel — comparing 진입 시 reveal/mount animation 옵션</h1>
+<div class="sub">
+  버튼으로 시뮬레이션 트리거. "comparing 진입" = `&lt;ComparingDeluxe&gt;` 가 처음 mount. "cell 전환" = 같은 패널 안에서 cell N → N+1.<br/>
+  내 권장 = <strong>옵션 B (deluxe 전체 250ms fade-up)</strong>. A 는 임팩트 약, C 는 산만, D 는 α 와 중첩.
+</div>
+
+<div class="controls">
+  <span class="ctrl-label">시뮬레이션</span>
+  <button class="action" onclick="triggerEnter()">comparing 진입 (mount)</button>
+  <button class="action secondary" onclick="triggerCellChange()">cell 전환 (옵션 D 만 영향)</button>
+  <button class="action secondary" onclick="resetAll()">초기화</button>
+</div>
+
+<div class="grid">
+
+  <!-- OPTION A — strict -->
+  <div class="panel-frame">
+    <div class="panel-head">
+      <span class="panel-tag a">옵션 A</span>
+      <span class="panel-title">strict — 애니메이션 없음</span>
+      <span class="panel-desc">spec U-9 원안</span>
+    </div>
+    <div class="stage-rail">
+      <span class="label">stage</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot active"></span><span class="arrow">›</span>
+      <span class="dot"></span>
+      <span style="margin-left:auto;font-size:10px;color:var(--slate-500);" class="mono">5/6 comparing</span>
+    </div>
+    <div class="deluxe anim-a" id="deluxe-a">
+      <div class="deluxe-empty" id="empty-a">stage 진입 전</div>
+    </div>
+    <div class="note">
+      <strong>인상</strong> · deluxe panel 이 그냥 갑자기 뜸. stage rail 의 active dot 전환만 신호. 정보 우선 보존되나 시연 임팩트 약.
+    </div>
+  </div>
+
+  <!-- OPTION B — mount-time fade-up -->
+  <div class="panel-frame">
+    <div class="panel-head">
+      <span class="panel-tag b">옵션 B</span>
+      <span class="panel-title">deluxe 전체 250ms fade-up<span class="recommend">권장</span></span>
+      <span class="panel-desc">mount 시 1회만</span>
+    </div>
+    <div class="stage-rail">
+      <span class="label">stage</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot active"></span><span class="arrow">›</span>
+      <span class="dot"></span>
+      <span style="margin-left:auto;font-size:10px;color:var(--slate-500);" class="mono">5/6 comparing</span>
+    </div>
+    <div class="deluxe anim-b" id="deluxe-b">
+      <div class="deluxe-empty" id="empty-b">stage 진입 전</div>
+    </div>
+    <div class="note b">
+      <strong>인상</strong> · deluxe panel 이 부드럽게 등장. <span class="key">opacity 0→1</span> + <span class="key">translateY 8px→0</span> 250ms. mount-time CSS animation 만 (IntersectionObserver 미사용). cell 전환은 별도 (α).
+    </div>
+  </div>
+
+  <!-- OPTION C — staggered internal reveal -->
+  <div class="panel-frame">
+    <div class="panel-head">
+      <span class="panel-tag c">옵션 C</span>
+      <span class="panel-title">내부 element 스태거 reveal</span>
+      <span class="panel-desc">topology → pager → chat 순</span>
+    </div>
+    <div class="stage-rail">
+      <span class="label">stage</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot active"></span><span class="arrow">›</span>
+      <span class="dot"></span>
+      <span style="margin-left:auto;font-size:10px;color:var(--slate-500);" class="mono">5/6 comparing</span>
+    </div>
+    <div class="deluxe anim-c" id="deluxe-c">
+      <div class="deluxe-empty" id="empty-c">stage 진입 전</div>
+    </div>
+    <div class="note c">
+      <strong>인상</strong> · topology 먼저 50ms, pager 200ms, chat 350ms 시차. 화려하나 내부 agent halo pulse · edge dash flow · spinner 와 시각 충돌. 처음 진입 임팩트는 크지만 매 새로고침마다 350ms 대기.
+    </div>
+  </div>
+
+  <!-- OPTION D — cell 전환 fade -->
+  <div class="panel-frame">
+    <div class="panel-head">
+      <span class="panel-tag d">옵션 D</span>
+      <span class="panel-title">cell 전환마다 panel fade</span>
+      <span class="panel-desc">α와 중첩</span>
+    </div>
+    <div class="stage-rail">
+      <span class="label">stage</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot done"></span><span class="arrow">›</span>
+      <span class="dot active"></span><span class="arrow">›</span>
+      <span class="dot"></span>
+      <span style="margin-left:auto;font-size:10px;color:var(--slate-500);" class="mono">5/6 comparing</span>
+    </div>
+    <div class="deluxe anim-d" id="deluxe-d">
+      <div class="deluxe-empty" id="empty-d">stage 진입 전</div>
+    </div>
+    <div class="note d">
+      <strong>인상</strong> · cell N → N+1 마다 panel 통째로 dim → fade-in. α (Topology className 토글 250ms) 와 중첩 → 두 transition 동시 진행으로 산만. cell 1건 30~40s 동안 cell 전환 시마다 화면 출렁임.
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <strong>비교 요약</strong>
+  · A = 임팩트 0, 정보 우선
+  · <strong style="color:var(--emerald-600);">B = mount-time 250ms fade-up · 권장</strong>
+  · C = 화려하지만 산만 + 내부 애니메이션 충돌
+  · D = cell 전환 trigger · α 와 중첩
+</div>
+
+<script>
+  function resetAll() {
+    ["a","b","c","d"].forEach(opt => {
+      const deluxe = document.getElementById(`deluxe-${opt}`);
+      deluxe.classList.remove("playing", "cell-fade");
+      deluxe.innerHTML = `<div class="deluxe-empty">stage 진입 전</div>`;
+    });
+  }
+
+  const TEMPLATE = `
+    <div class="deluxe-row">
+      <div class="eyebrow">multi-agent topology · cell 2 of 5</div>
+      <div class="topo-mini">
+        <div class="topo-node">A</div>
+        <div class="topo-edge"></div>
+        <div class="topo-node">J</div>
+        <div class="topo-edge"></div>
+        <div class="topo-node pending">V</div>
+      </div>
+      <div class="topo-mini">
+        <div class="topo-node">B</div>
+        <div class="topo-edge"></div>
+        <div></div>
+        <div></div>
+        <div></div>
+      </div>
+    </div>
+    <div class="deluxe-row">
+      <div class="eyebrow">cell pager</div>
+      <div class="pager-mini">
+        <div class="chip done">1</div>
+        <div class="chip active">2</div>
+        <div class="chip">3</div>
+        <div class="chip">4</div>
+        <div class="chip">5</div>
+      </div>
+    </div>
+    <div class="deluxe-row">
+      <div class="eyebrow">judge bubble</div>
+      <div class="chat-mini">
+        <div class="ava">J</div>
+        <div class="body">
+          A 의 표준 인용과 B 의 통계·판례 모두 검토. 본 조항은 표준안 대비 갱신 권리 명시가 빠져 있고...
+        </div>
+      </div>
+    </div>
+  `;
+
+  function triggerEnter() {
+    ["a","b","c","d"].forEach(opt => {
+      const deluxe = document.getElementById(`deluxe-${opt}`);
+      deluxe.classList.remove("playing", "cell-fade");
+      deluxe.innerHTML = TEMPLATE;
+      // re-trigger animation
+      void deluxe.offsetWidth;
+      deluxe.classList.add("playing");
+    });
+  }
+
+  function triggerCellChange() {
+    const deluxe = document.getElementById(`deluxe-d`);
+    if (deluxe.innerHTML.includes("stage 진입 전")) {
+      // not entered yet; ignore
+      return;
+    }
+    deluxe.classList.remove("cell-fade");
+    void deluxe.offsetWidth;
+    deluxe.classList.add("cell-fade");
+  }
+</script>
+
+</body>
+</html>

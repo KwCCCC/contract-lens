@@ -1948,3 +1948,52 @@ worktree 자율 실행 도중 발생한 spec 사이 정합 영향 + 일반화 �
   - retrieval 본체 수정 0 — 회귀 검증 (sample-1/2/3 매트릭스) 재실행 불필요
   - multiagent-harness spec §2.2 의 contract 가 retrieval 1건 한계와 정합
   - Analyzer B 시점의 SSE narrative wrap 은 retrieval 결과를 broadcast wrapper 함수가 받아 발행 (실 LLM tool call X)
+
+## D-86  multiagent-analyze-ui grill 결과 — agent_subtask_progress event 격하 + UI 다중 결정 (Tier 2)
+
+- date: 2026-05-14
+- task: plan-step (multiagent-analyze-ui spec grill)
+- spec_refs: [multiagent-analyze-ui-design §1 U-1/U-4/U-5/U-6/U-9, multiagent-analyze-ui-design §3/§5/§6/§7/§8, multiagent-harness-design §4.2]
+- 결정 (8건, grill 세션):
+  1. **U-1 prep chip running label** = 활성 prep stage 의 i18n 라벨 노출 (queued/format_conversion/validate_post_conversion 별로 라벨 교체), 120ms cross-fade. done 시 emerald check + "준비 완료 · `<ms>`"
+  2. **§5 prep chip e2e 식별자** = `data-testid="prep-chip"` + `data-status` + `data-active-stage`. `StageProgress.test.tsx:46` 9-row 검증 테스트는 6-row + prep-chip 검증 2건으로 rewrite
+  3. **U-6 cell pager overflow** = `overflow-x:auto` (scrollbar thin slate-300) + active chip auto-scrollIntoView. chip 클릭 비활성. done cell chat 복원은 ReportPage 위임
+  4. **U-4 topology cell 전환** = 동일 `<Topology>` instance 유지 (key remount 안 함), props (`cellId`) 변경. className 토글로 done → pending 250ms ease-out 역재생 ("cell reset" 시각 cue). cell 내부 forward transition = 150ms ease-out
+  5. **§3 agent state race** = `AgentBubble` body + check badge 는 `agents[a].message` 존재 시만 렌더 (body-gate). `agent_done` 이 `agent_message` 보다 먼저 도착해도 빈 bubble 미노출. acceptance test 1건 추가
+  6. **U-5 + harness §4.2 cross-spec — `agent_subtask_progress` event 격하** = backend production code 호출처 0건 확인 (loop.py 의 phase 단위 started/done 만 emit). UI subtrail 의 N/M progress 표시 제거 (spinner + label only). frontend `AGENT_SUBTASK_PROGRESS` reducer action 추가 안 함. broadcaster 메서드 정의는 보존 (호환). mockup v3 의 "3 / 5" 표기 제거 필요
+  7. **§8 refresh 시 deluxe 복원** = backend cell-level event replay 미지원 (post-hackathon out-of-scope). frontend `<DeluxeReconnectingPlaceholder>` graceful fallback — `cells.length === 0 && !isCatchUpPending && stage === "comparing"` 동안 spinner + "다음 cell 시작 대기 중..." 노출. 다음 `CELL_STARTED` event 도착 시 정상 deluxe 로 전환
+  8. **U-9 reveal** = deluxe panel 내부 element 별 IntersectionObserver reveal 미적용. `<ComparingDeluxe>` 최초 mount 시 mount-time CSS animation 1회 (250ms ease-out, opacity 0→1 + translateY 8px→0). useReveal 미호출
+- 영향:
+  - multiagent-analyze-ui-design.md 본문 정정 완료 (U-1/U-4/U-5/U-6/U-9 + §3/§5/§6/§7/§8 + 컴포넌트 트리 + 신규 파일 목록)
+  - multiagent-harness-design.md §4.2 의 `agent_subtask_progress` row 는 "정의는 보존, 현재 emit 0건" 으로 해석 변경 (본문 직접 수정은 Tier 3 위임 — 본 결정에 cross-ref 만 추가)
+  - 신규 frontend 파일 `DeluxeReconnectingPlaceholder.tsx` 추가 (컴포넌트 트리 반영)
+  - mockup v3 의 Verifier subtrail "3 / 5" 표기 제거 task 필요 (별도 작은 task)
+  - 시각 비교용 mockup HTML 5건 작성 (`_mockup-cell-pager-overflow.html`, `_mockup-topology-cell-transition.html`, `_mockup-topology-duration.html`, `_mockup-subtrail-progress.html`, `_mockup-deluxe-reveal.html`) — 추후 plan/task 진행 시 reference
+
+
+## D-87  multiagent-analyze-ui mockup 1:1 fidelity 채택 + U-5 결정 폐기 (Tier 2)
+
+- 일자: 2026-05-14
+- 발견: 16 task implementation 완료 후 시각 검증 단계에서 mockup v3 와 현재 구현 간 디자인 격차 9건 식별. 기존 spec `2026-05-14-multiagent-analyze-ui-design.md` 가 mockup v3 를 시각 SSOT 로 선언했지만 본문 명세가 mockup CSS/DOM 구조를 충분히 transcribe 안 함 → spec 충실했으나 mockup 충실 아님.
+- 격차 9건:
+  1. page-head 신설 누락 (eyebrow + liveblip + h1 + filename meta + 우측 cancel btn)
+  2. stage-rail = vertical row → horizontal 6-dot grid 변환 누락 (mockup `stage-row` grid-cols-6)
+  3. topology head + agent icon SVG path 4종 + halo ring1/ring2 SVG circle + role text with elapsed 누락
+  4. CellPager cell-bar (title + clause_ref small subtitle) 누락
+  5. AgentBubble v2 (avatar-wrap halo + agent-specific SVG icon + bubble-head ts + bubble-body judge dark + typing-dots + ref-d) 누락
+  6. DeluxeFoot v2 (tool calls + verifier state) 누락
+  7. U-5 결정 (N/M progress 미표시, D-86 §6) 이 mockup v3 verifier 의 "3/5" 표기와 모순
+  8. IBM Plex Mono `@import` 가 globals.css line 1 잔존 (Pretendard 단일 규칙 위반, T16 acceptance §12 false positive — grep 이 URL `+` 인코딩 못 잡음)
+  9. backend pipeline.py 가 comparing stage 에서 cell-level progress event 미emit → cells=[] 영구 → DeluxeReconnectingPlaceholder 만 노출
+- 결정:
+  1. 기존 spec 폐기. 신규 spec `2026-05-14-multiagent-analyze-ui-mockup-fidelity.md` (successor) 가 mockup 1:1 transcribe SSOT. 본문에 컴포넌트별 DOM + Tailwind 매핑 + global CSS 룰 + agent icon SVG path 모두 inline transcribe.
+  2. **U-5 결정 (D-86 §6) 폐기** — `Subtask.current` / `Subtask.total` 필드 활성화 + sseMapper 의 `agent_subtask_progress` event 매핑 신설 + AgentBubble subtrail running 행에 `current/total` 표기 (mockup §line 838 의 "3/5"). backend emit 0건이지만 frontend 는 event 도착 시 정상 동작. backend 가 emit 시작하면 자동 표기 (자연 fallback).
+  3. **backend scope**: cell-level emit (pipeline.py 의 comparing 단계에 `_emit_compare_item_start/_done` 추가 — retrieving 패턴 그대로) 만 본 fidelity plan 에 포함. `agent_*` emit 은 multiagent-harness-design plan 책임 (out-of-scope 유지). bubble 은 pending 상태로 시각만 확인.
+  4. **시각 fidelity 작업 범위**: 동일 worktree `worktree-multiagent-analyze-ui` 안에서 진행 (이미 16 task + CORS cherry-pick 머지된 상태 위로 보강). 별도 plan `2026-05-14-multiagent-analyze-ui-mockup-fidelity.md` 작성, subagent-driven-development 로 실행.
+  5. mockup §line 862 의 "v3 변경점 §3: Pretendard 단일" 지시 준수 — globals.css line 1 의 `@import IBM+Plex+Mono` 삭제. T16 acceptance §12 grep 패턴을 `IBM[+ ]Plex[+ ]Mono` 로 보정 (URL 인코딩 false negative 방지).
+- 영향:
+  - 기존 spec `2026-05-14-multiagent-analyze-ui-design.md` 는 mockup-fidelity successor 가 대체. 본문 참조 호환 위해 line 1 에 "successor: ..." 주석 추가 (별도 task).
+  - 16 task implementation 의 컴포넌트 다수 재작성: AnalyzePage / StageProgress / Topology / CellPager / AgentBubble / DeluxeFoot / ComparingDeluxe / agentState / sseMapper / globals.css.
+  - frontend test 다수 갱신 (data-testid 일부 추가/이동, CSS class 검증 변경).
+  - backend pipeline.py + test 추가 (cell-level emit).
+  - D-86 §6 (U-5) 효력 폐기, current/total 필드 사용 재개.

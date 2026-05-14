@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>Verifier subtrail — N/M progress 유무 비교</title>
+<style>
+  :root {
+    --slate-50:#f8fafc; --slate-100:#f1f5f9; --slate-200:#e2e8f0; --slate-300:#cbd5e1;
+    --slate-400:#94a3b8; --slate-500:#64748b; --slate-600:#475569; --slate-700:#334155;
+    --slate-800:#1e293b; --slate-900:#0f172a;
+    --emerald-50:#ecfdf5; --emerald-100:#d1fae5; --emerald-500:#10b981; --emerald-600:#059669; --emerald-700:#047857;
+    --navy-700:#1e3a8a; --navy-800:#1e293b; --navy-900:#0f172a;
+    --blue-50:#eff6ff; --blue-100:#dbeafe; --blue-500:#3b82f6; --blue-600:#2563eb;
+    --amber-500:#f59e0b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background: #f8fafc; color: #0f172a;
+    padding: 32px; margin: 0;
+  }
+  h1 { font-size: 20px; margin: 0 0 6px; font-weight: 700; }
+  .sub { color: var(--slate-500); font-size: 13px; margin-bottom: 24px; line-height: 1.5; }
+
+  .compare {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+  }
+  .panel {
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 14px; padding: 20px 22px;
+    box-shadow: 0 1px 0 rgba(15,23,42,0.03);
+  }
+  .panel-head {
+    display: flex; align-items: baseline; gap: 10px;
+    margin-bottom: 14px; padding-bottom: 12px;
+    border-bottom: 1px solid var(--slate-100);
+  }
+  .panel-tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .panel-tag.with { color: var(--blue-600); }
+  .panel-tag.without { color: var(--amber-500); }
+  .panel-title { font-size: 14px; font-weight: 700; color: var(--slate-900); }
+  .panel-desc { font-size: 11px; color: var(--slate-500); margin-left: auto; }
+
+  /* AGENT BUBBLE — Verifier */
+  .msg-row {
+    display: grid; grid-template-columns: 56px 1fr; gap: 14px;
+  }
+  .avatar-wrap {
+    position: relative; width: 48px; height: 48px;
+    display: grid; place-items: center;
+  }
+  .avatar {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--navy-900); color: #fff;
+    display: grid; place-items: center;
+    position: relative; z-index: 2;
+  }
+  .avatar svg { width: 18px; height: 18px; }
+  .avatar-halo {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1.5px solid var(--navy-700);
+    z-index: 1; opacity: 0.4;
+    animation: haloPulse 1.6s ease-in-out infinite;
+  }
+  .avatar-halo.ring2 {
+    inset: -6px; border-color: var(--blue-200);
+    animation-delay: 0.4s; opacity: 0.3;
+  }
+  @keyframes haloPulse {
+    0%, 100% { transform: scale(1); opacity: 0.3; }
+    50% { transform: scale(1.1); opacity: 0.6; }
+  }
+
+  .bubble {
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+  .bubble-head {
+    display: flex; align-items: baseline; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .bubble-name { font-size: 13px; font-weight: 700; color: var(--navy-900); }
+  .bubble-role {
+    font-size: 11px; color: var(--slate-500);
+    padding: 2px 7px; background: var(--slate-100); border-radius: 4px;
+  }
+  .bubble-ts {
+    margin-left: auto; font-size: 11px; color: var(--slate-400);
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .bubble-body {
+    color: var(--slate-600); font-size: 12.5px;
+    min-height: 28px; display: flex; align-items: center;
+  }
+  .typing-dots { display: inline-flex; gap: 4px; }
+  .typing-dots span {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--slate-400);
+    animation: typing 1.2s ease-in-out infinite;
+  }
+  .typing-dots span:nth-child(2) { animation-delay: 0.15s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.3s; }
+  @keyframes typing {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-3px); opacity: 1; }
+  }
+
+  /* SUBTRAIL */
+  .subtrail {
+    list-style: none; padding: 8px 12px; margin: 0 0 10px;
+    background: var(--slate-50);
+    border: 1px dashed var(--slate-200);
+    border-radius: 8px;
+    font-size: 11.5px;
+  }
+  .subtrail li {
+    display: flex; align-items: center; gap: 8px;
+    padding: 5px 0;
+    color: var(--slate-600);
+    line-height: 1.4;
+  }
+  .subtrail li + li { border-top: 1px solid var(--slate-100); }
+  .subtrail .ico {
+    width: 14px; height: 14px; flex: 0 0 14px;
+    display: grid; place-items: center;
+  }
+  .subtrail .ico-done {
+    background: var(--emerald-600);
+    border-radius: 50%; color: #fff;
+  }
+  .subtrail .ico-done svg { width: 8px; height: 8px; }
+  .subtrail .ico-run {
+    border: 1.5px solid var(--blue-500);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  .subtrail li.running { color: var(--slate-900); font-weight: 600; }
+  .subtrail .miniprog {
+    margin-left: auto; font-size: 11px; color: var(--slate-500);
+    font-variant-numeric: tabular-nums;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.02em;
+  }
+  .subtrail .miniprog strong {
+    color: var(--navy-900); font-weight: 700;
+  }
+  .subtrail .miniprog.dim strong { color: var(--slate-500); }
+
+  /* note */
+  .note {
+    margin-top: 14px;
+    font-size: 11.5px; color: var(--slate-600);
+    background: var(--slate-50);
+    border-left: 3px solid var(--slate-300);
+    padding: 10px 14px; border-radius: 4px;
+    line-height: 1.55;
+  }
+  .note.with-note { border-left-color: var(--blue-500); }
+  .note.without-note { border-left-color: var(--amber-500); }
+  .note strong { color: var(--navy-900); }
+  .note .pos { color: var(--emerald-700); font-weight: 600; }
+  .note .neg { color: #b91c1c; font-weight: 600; }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; background: var(--slate-100); color: var(--slate-700);
+    padding: 1px 6px; border-radius: 3px;
+  }
+
+  .legend {
+    margin-top: 28px;
+    background: #fff; border: 1px solid var(--slate-200);
+    border-radius: 12px; padding: 16px 20px;
+    font-size: 12.5px; color: var(--slate-700); line-height: 1.7;
+  }
+  .legend strong { color: var(--navy-900); }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12px; }
+  th, td {
+    padding: 8px 10px; text-align: left;
+    border-bottom: 1px solid var(--slate-100);
+  }
+  th { color: var(--slate-500); font-weight: 600; font-size: 11px; }
+  td.ok { color: var(--emerald-700); font-weight: 600; }
+  td.no { color: #b91c1c; font-weight: 600; }
+  td.mod { color: var(--amber-500); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<h1>Verifier subtrail — N/M progress 유무 비교</h1>
+<div class="sub">
+  좌: <strong>3/5 키워드</strong> 같은 N/M progress 표시 (mockup v3 그대로 · backend 변경 필요).<br/>
+  우: spinner + label only (현재 backend 가 자연스럽게 emit 가능 · mockup 단순화).
+</div>
+
+<div class="compare">
+
+  <!-- LEFT — WITH "3/5" -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-tag with">옵션 with</span>
+      <span class="panel-title">N/M progress 표시</span>
+      <span class="panel-desc">mockup v3 그대로 — backend emit 필요</span>
+    </div>
+
+    <div class="msg-row">
+      <div class="avatar-wrap">
+        <div class="avatar-halo"></div>
+        <div class="avatar-halo ring2"></div>
+        <div class="avatar">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="bubble">
+        <div class="bubble-head">
+          <span class="bubble-name">Verifier</span>
+          <span class="bubble-role">법적 해석 검사</span>
+          <span class="bubble-ts">18.1s</span>
+        </div>
+        <ul class="subtrail">
+          <li>
+            <span class="ico ico-done"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            금지 단어 사전 로드 (위법 · 무효 · 불법 · 처벌)
+            <span class="miniprog"><strong>4 / 4</strong></span>
+          </li>
+          <li class="running">
+            <span class="ico ico-run"></span>
+            비교 사실 외 단정 표현 스캔
+            <span class="miniprog"><strong>3</strong> / 5</span>
+          </li>
+          <li style="color:var(--slate-400);">
+            <span class="ico"></span>
+            판례 인용 fixture 매칭
+            <span class="miniprog dim"><strong>0</strong> / 3</span>
+          </li>
+        </ul>
+        <div class="bubble-body">
+          <span class="typing-dots"><span></span><span></span><span></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="note with-note">
+      <strong>장점</strong> · <span class="pos">"몇 개 중 몇 개"</span> 의 구체적 신호로 사용자가 "진행 중" 을 명확히 인지. 18s 짜리 phase 도 멈춤 인상 없음. mockup v3 의 시각 약속 그대로 유지.<br/>
+      <strong>단점</strong> · scan_assertions 는 현재 <span class="code">tools=[]</span> (LLM reasoning) 이라 <span class="neg">N/M 자연스럽게 못 나옴</span>. backend 가 <span class="code">ASSERTION_PATTERNS</span> 같은 deterministic list 정의 + iterate + <span class="code">agent_subtask_progress</span> emit 추가 필요. scan_terms (4 keyword) / validate_cases / validate_quotes 만 그대로 자연 emit.
+    </div>
+  </div>
+
+  <!-- RIGHT — WITHOUT "3/5" -->
+  <div class="panel">
+    <div class="panel-head">
+      <span class="panel-tag without">옵션 without</span>
+      <span class="panel-title">spinner + label only</span>
+      <span class="panel-desc">현재 backend 자연 emit · UI 단순화</span>
+    </div>
+
+    <div class="msg-row">
+      <div class="avatar-wrap">
+        <div class="avatar-halo"></div>
+        <div class="avatar-halo ring2"></div>
+        <div class="avatar">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+      <div class="bubble">
+        <div class="bubble-head">
+          <span class="bubble-name">Verifier</span>
+          <span class="bubble-role">법적 해석 검사</span>
+          <span class="bubble-ts">18.1s</span>
+        </div>
+        <ul class="subtrail">
+          <li>
+            <span class="ico ico-done"><svg viewBox="0 0 24 24" fill="none"><path d="M5 12l4 4 10-10" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            금지 단어 사전 로드
+            <span class="miniprog"><strong>0.4s</strong></span>
+          </li>
+          <li class="running">
+            <span class="ico ico-run"></span>
+            비교 사실 외 단정 표현 스캔
+          </li>
+          <li style="color:var(--slate-400);">
+            <span class="ico"></span>
+            판례 인용 fixture 매칭
+          </li>
+        </ul>
+        <div class="bubble-body">
+          <span class="typing-dots"><span></span><span></span><span></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="note without-note">
+      <strong>장점</strong> · <span class="pos">backend 변경 0건</span> — 현재 <span class="code">loop.py</span> 의 phase 단위 <span class="code">agent_subtask_started/done</span> 만으로 충분. spec UI · backend 정합 즉시. mockup 도 깔끔.<br/>
+      <strong>단점</strong> · <span class="neg">scan_assertions 가 18s 걸리면 사용자에게 "멈춤" 인상</span>. spinner 만으론 "지금 어디까지" 못 보임. 검증의 *디테일감* 약해짐.
+    </div>
+  </div>
+
+</div>
+
+<div class="legend">
+  <strong>phase 별 N/M 가능 여부 (코드 확인 결과)</strong>
+  <table>
+    <thead>
+      <tr>
+        <th>Verifier phase</th>
+        <th>tools</th>
+        <th>코드 동작</th>
+        <th>N/M 가능</th>
+        <th>비고</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="code">scan_terms</span></td>
+        <td><span class="code">check_legal_terms</span></td>
+        <td><span class="code">LEGAL_TERMS = {"위법","무효","불법","처벌"}</span> · 4개 list</td>
+        <td class="ok">YES</td>
+        <td>backend iter 추가만 하면 emit 가능</td>
+      </tr>
+      <tr>
+        <td><span class="code">scan_assertions</span></td>
+        <td><span class="code">tools=[]</span></td>
+        <td>LLM reasoning 단일 호출 · deterministic list 없음</td>
+        <td class="mod">조건부</td>
+        <td>ASSERTION_PATTERNS list 정의 + iterate 추가 필요 (backend 변경)</td>
+      </tr>
+      <tr>
+        <td><span class="code">validate_cases</span></td>
+        <td><span class="code">validate_case_id</span></td>
+        <td>cited_cases list 검증 (현재 LLM 이 tool 호출 다회)</td>
+        <td class="ok">YES</td>
+        <td>list iter 명확 · emit 추가만</td>
+      </tr>
+      <tr>
+        <td><span class="code">validate_quotes</span></td>
+        <td><span class="code">validate_quote_in_context</span></td>
+        <td>quotes list 검증</td>
+        <td class="ok">YES</td>
+        <td>list iter 명확 · emit 추가만</td>
+      </tr>
+      <tr>
+        <td><span class="code">verdict</span></td>
+        <td>terminal</td>
+        <td>단일 LLM 호출</td>
+        <td class="no">NO</td>
+        <td>spinner only</td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="margin-top:12px;color:var(--slate-500);">
+    "비교 사실 외 단정 표현 스캔" 의 N/M 표시는 <strong>가능하긴 함</strong> — 단, 현재 코드의 LLM-reasoning 방식 대신 deterministic ASSERTION_PATTERNS list 로 재설계해야 함. 이게 디자인 trade-off.
+  </div>
+</div>
+
+</body>
+</html>

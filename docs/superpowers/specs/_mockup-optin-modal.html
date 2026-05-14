@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>OptInModal — 리디자인 mockup (B v3)</title>
+<style>
+  :root {
+    --panel: #ffffff;
+    --ink: #0f172a;
+    --ink-2: #334155;
+    --ink-3: #64748b;
+    --line: #e2e8f0;
+    --line-2: #cbd5e1;
+    --primary: #1e40af;
+    --primary-hover: #1d3a91;
+    --primary-soft: rgba(30,64,175,0.06);
+    --primary-ring: rgba(30,64,175,0.22);
+    --soft: #f8fafc;
+    --soft-2: #f1f5f9;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", sans-serif;
+    color: var(--ink);
+    background:
+      linear-gradient(rgba(15,23,42,0.55), rgba(15,23,42,0.55)),
+      repeating-linear-gradient(0deg, #f8fafc 0 22px, #eef2f7 22px 23px);
+    min-height: 100vh;
+  }
+  .page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 64px 24px 96px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  h1 {
+    color: #f8fafc;
+    font-weight: 600;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+    margin: 0;
+    text-align: center;
+  }
+  .sub {
+    color: #cbd5e1;
+    font-size: 13px;
+    margin: 0;
+    text-align: center;
+    line-height: 1.6;
+  }
+
+  /* dialog shell */
+  .dialog {
+    background: var(--panel);
+    border-radius: 12px;
+    box-shadow:
+      0 1px 0 0 rgba(15,23,42,0.04),
+      0 8px 24px -8px rgba(15,23,42,0.18),
+      0 24px 60px -24px rgba(15,23,42,0.28);
+    border: 1px solid var(--line);
+    width: 100%;
+    max-width: 480px;
+    padding: 24px 24px 20px;
+    position: relative;
+    margin-top: 20px;
+  }
+  .dialog .close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--ink-3);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dialog .close:hover { background: var(--soft-2); color: var(--ink); }
+  .title {
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0;
+  }
+  .meta {
+    margin-top: 6px;
+    font-size: 13px;
+    color: var(--ink-2);
+  }
+  .meta .file { font-weight: 600; color: var(--ink); }
+  .meta .dot { display: inline-block; margin: 0 6px; color: var(--line-2); }
+  .meta .ts { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+  /* options — radio cards */
+  .options {
+    margin-top: 18px;
+    display: grid;
+    gap: 10px;
+  }
+  .option {
+    appearance: none;
+    text-align: left;
+    width: 100%;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: var(--soft);
+    display: grid;
+    grid-template-columns: 22px 1fr;
+    align-items: start;
+    gap: 12px;
+    cursor: pointer;
+    transition:
+      border-color 120ms ease,
+      background 120ms ease,
+      box-shadow 120ms ease,
+      transform 80ms ease;
+    font: inherit;
+    color: inherit;
+  }
+  .option:hover {
+    background: #ffffff;
+    border-color: var(--line-2);
+  }
+  .option:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-ring);
+  }
+  .option[aria-checked="true"] {
+    background: #ffffff;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-soft);
+  }
+  .option .pip {
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    border: 1.5px solid var(--line-2);
+    background: #fff;
+    margin-top: 2px;
+    position: relative;
+    flex-shrink: 0;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .option:hover .pip { border-color: var(--ink-3); }
+  .option[aria-checked="true"] .pip {
+    border-color: var(--primary);
+    background: var(--primary);
+  }
+  .option[aria-checked="true"] .pip::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    background: #fff;
+    border-radius: 999px;
+  }
+  .option .body { display: grid; gap: 4px; min-width: 0; }
+  .option .head {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+  }
+  .option .desc {
+    font-size: 12.5px;
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+  .option .desc .em {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  /* footer */
+  .footer {
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .btn {
+    height: 38px;
+    padding: 0 18px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn--primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    box-shadow: 0 1px 0 0 rgba(255,255,255,0.12) inset, 0 1px 2px 0 rgba(15,23,42,0.18);
+  }
+  .btn--primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn--primary:disabled {
+    background: var(--soft-2);
+    color: var(--ink-3);
+    border-color: var(--line);
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+  .btn--primary:disabled .arrow { opacity: 0.5; }
+  .btn .arrow { display: inline-flex; transition: transform 160ms ease; }
+  .btn--primary:not(:disabled):hover .arrow { transform: translateX(2px); }
+</style>
+</head>
+<body>
+  <main class="page">
+    <h1>분석 결과 저장 모달 — B v3</h1>
+    <p class="sub">카드 = 라디오 선택. 우하단 "진행 →" 한 개만 commit. 선택 전엔 disabled.</p>
+
+    <div class="dialog" role="dialog" aria-labelledby="ttl" aria-describedby="meta">
+      <button class="close" aria-label="닫기">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <h2 class="title" id="ttl">분석 결과를 저장할까요?</h2>
+      <div class="meta" id="meta">
+        <span class="file">sample-2-warn.pdf</span>
+        <span class="dot">·</span>
+        <span class="ts">2026-05-14 11:22 분석 완료</span>
+      </div>
+
+      <div class="options" role="radiogroup" aria-labelledby="ttl">
+        <button class="option" type="button" role="radio" aria-checked="false" data-value="keep">
+          <span class="pip" aria-hidden="true"></span>
+          <span class="body">
+            <span class="head">저장하고 보기</span>
+            <span class="desc">masked 결과를 <span class="em">7일간 보존</span>해 URL 공유·새로고침이 가능합니다. 익명 통계에 영구 집계.</span>
+          </span>
+        </button>
+        <button class="option" type="button" role="radio" aria-checked="false" data-value="discard">
+          <span class="pip" aria-hidden="true"></span>
+          <span class="body">
+            <span class="head">이번만 보기</span>
+            <span class="desc">화면을 떠나면 <span class="em">즉시 폐기</span>됩니다. 새로고침·뒤로가기 시 복원 불가.</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="footer">
+        <button class="btn btn--primary" id="go" type="button" disabled>
+          진행
+          <span class="arrow" aria-hidden="true">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const opts = document.querySelectorAll('.option');
+    const go = document.getElementById('go');
+    opts.forEach((el) => {
+      el.addEventListener('click', () => {
+        opts.forEach((o) => o.setAttribute('aria-checked', 'false'));
+        el.setAttribute('aria-checked', 'true');
+        go.disabled = false;
+      });
+    });
+  </script>
+</body>
+</html>

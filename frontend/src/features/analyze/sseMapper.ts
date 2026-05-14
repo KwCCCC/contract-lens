@@ -1,9 +1,4 @@
 import type {
-  AgentDoneEvent,
-  AgentMessageEvent,
-  AgentStartedEvent,
-  AgentSubtaskDoneEvent,
-  AgentSubtaskStartedEvent,
   CancelledEvent,
   DoneEvent,
   ErrorEvent as SseErrorEvent,
@@ -11,6 +6,47 @@ import type {
   SseSchema as SseEvent,
   StageEvent,
 } from "@/api/events";
+
+interface AgentStartedEvent {
+  seq: number;
+  type: "agent_started";
+  cell_id: string;
+  agent_id: string;
+  started_at: string;
+}
+interface AgentSubtaskStartedEvent {
+  seq: number;
+  type: "agent_subtask_started";
+  cell_id: string;
+  agent_id: string;
+  subtask_id: string;
+  label: string;
+  total?: number | null;
+}
+interface AgentSubtaskDoneEvent {
+  seq: number;
+  type: "agent_subtask_done";
+  cell_id: string;
+  agent_id: string;
+  subtask_id: string;
+  duration_ms: number;
+}
+interface AgentMessageEvent {
+  seq: number;
+  type: "agent_message";
+  cell_id: string;
+  agent_id: string;
+  body: Record<string, unknown>;
+  ts: string;
+}
+interface AgentDoneEvent {
+  seq: number;
+  type: "agent_done";
+  cell_id: string;
+  agent_id: string;
+  duration_ms: number;
+  status: "ok" | "failed";
+}
 
 import type { AgentId } from "./agentState";
 import type { AnalyzeEvent, ErrorCode, ProgressItem, ReportResponse } from "./state";
@@ -127,6 +163,8 @@ export function mapSseEventToAction(event: SseEvent): AnalyzeEvent | AnalyzeEven
         status: tagged.status,
       };
     case "agent_subtask_progress":
+      return null;
+    default:
       return null;
   }
 }

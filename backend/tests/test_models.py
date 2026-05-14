@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session, SQLModel, create_engine, select
 
+from app.domain.seed_schemas import StandardSeed
 from app.models import (
     AggregatedStat,
     CacheEntry,
@@ -189,10 +190,7 @@ def test_db_module_pragmas(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
     assert str(wal).lower() == "wal"
 
 
-from app.domain.seed_schemas import StandardSeed, ContractTypeLiteral, SeedValidationError
-
-
-def test_standard_seed_accepts_foreign_worker_type():
+def test_standard_seed_accepts_foreign_worker_type() -> None:
     row = StandardSeed(
         id="std-labor_foreign_worker-wage-001",
         base_id="std-labor_foreign_worker-wage",
@@ -205,7 +203,7 @@ def test_standard_seed_accepts_foreign_worker_type():
     assert row.contract_type == "labor_foreign_worker"
 
 
-def test_standard_seed_accepts_construction_daily_type():
+def test_standard_seed_accepts_construction_daily_type() -> None:
     row = StandardSeed(
         id="std-labor_construction_daily-wage-001",
         base_id="std-labor_construction_daily-wage",
@@ -218,7 +216,7 @@ def test_standard_seed_accepts_construction_daily_type():
     assert row.contract_type == "labor_construction_daily"
 
 
-def test_standard_seed_accepts_minor_and_simple_labor():
+def test_standard_seed_accepts_minor_and_simple_labor() -> None:
     for ct in ("labor_minor", "labor_simple_labor"):
         row = StandardSeed(
             id=f"std-{ct}-wage-001",

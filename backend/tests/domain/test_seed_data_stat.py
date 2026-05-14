@@ -100,7 +100,6 @@ def test_synth_stats_source_url_domains() -> None:
     synth = [r for r in rows if r.id.startswith("stat-synth-")]
     allowed_hosts = (
         "moel.go.kr",
-        "kosis.kr",
         "nhis.or.kr",
         "nps.or.kr",
         "comwel.or.kr",

@@ -130,8 +130,9 @@ NNNNN 부분은 5-6자리 랜덤 정수. 같은 court·연도 안에서 중복 �
 | 4대보험 (건강) | `nhis.or.kr` | `https://www.nhis.or.kr/announce/wbhaec11401m01.do` |
 | 4대보험 (연금) | `nps.or.kr` | `https://www.nps.or.kr/jsppage/info/stats/stats_03.jsp` |
 | 4대보험 (고용·산재) | `comwel.or.kr` | `https://www.comwel.or.kr/comwel/stat/stat.jsp` |
-| 산업·노동 통계 | `kosis.kr` | `https://kosis.kr/statHtml/statHtml.do?orgId=118` |
 | 임금체불·해고 | `labor.moel.go.kr` | `https://labor.moel.go.kr/arrstat/arrstat_list.do` |
+
+주: `kosis.kr` 는 `.kr` only suffix 라 `seed_schemas.py:14` 의 `_ALLOWED_SOURCE_SUFFIXES = (".go.kr", ".or.kr")` 검증 게이트에서 차단됨. 산업·노동 통계는 `moel.go.kr` 또는 `labor.moel.go.kr` sub-url 로 대체.
 
 - 표준조항: `https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=NNNNNNNN` (실제 게시판 형식) 또는 메인 페이지.
 

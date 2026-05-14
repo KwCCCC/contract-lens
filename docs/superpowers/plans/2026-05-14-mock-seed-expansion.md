@@ -621,7 +621,6 @@ def test_synth_stats_source_url_domains() -> None:
     synth = [r for r in rows if r.id.startswith("stat-synth-")]
     allowed_hosts = (
         "moel.go.kr",
-        "kosis.kr",
         "nhis.or.kr",
         "nps.or.kr",
         "comwel.or.kr",
@@ -656,7 +655,7 @@ Claude(나) 가 `backend/seed/stat.json` 기존 14 건 끝에 신규 70 건 추�
     "dispute_pct": 12.3,
     "nullified_pct": 28.5
   },
-  "source": "https://kosis.kr/statHtml/statHtml.do?orgId=118"
+  "source": "https://www.moel.go.kr/index.do"
 }
 ```
 

@@ -547,6 +547,45 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
   color: #0369A1; background: #EFF6FF; border: 1px solid #BFDBFE;
   border-radius: 5px; padding: 2px 7px;
 }
+
+/* analyze redesign — document page chips */
+.pages { display: flex; gap: 7px; margin-top: 12px; }
+.pages .page {
+  width: 44px; height: 56px; border-radius: 6px;
+  border: 1px solid #E2E8F0; background: #FAFAF9; padding: 6px 5px;
+}
+.pages .page.done { border-color: #A7F3D0; background: #F0FDF4; }
+.pages .page.run { border-color: #0F172A; box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.07); }
+.pages .pl { height: 3.5px; background: #E2E8F0; border-radius: 2px; margin-bottom: 3px; }
+.pages .pl.tbl { background: #93C5FD; }
+
+/* analyze redesign — extracted field grid */
+.fields {
+  display: grid; grid-template-columns: repeat(2, 1fr);
+  gap: 6px; margin-top: 12px;
+}
+.fields .field { border: 1px solid #E2E8F0; border-radius: 7px; padding: 6px 9px; }
+.fields .field .fk { font-size: 9px; color: #94A3B8; }
+.fields .field .fv { font-size: 11px; font-weight: 600; color: #0F172A; margin-top: 1px; }
+.fields .field.masked .fv { color: #64748B; }
+.fields .redacted {
+  background: #1E293B; color: #1E293B; border-radius: 3px;
+  padding: 0 4px; user-select: none;
+}
+
+/* analyze redesign — RAG source pills */
+.src-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.src-pills .src-pill {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 3px; width: 52px; height: 52px; border-radius: 8px;
+  border: 1px solid #E2E8F0; background: #F8FAFC;
+  font-size: 8px; color: #64748B; text-align: center; padding: 0 3px;
+}
+.src-pills .src-pill.more {
+  background: #EFF6FF; border-color: #BFDBFE;
+  color: #2563EB; font-weight: 700; font-size: 11px;
+}
+
 .pii-box {
   margin-top: 11px; background: #ECFDF5; border: 1px solid #A7F3D0;
   border-radius: 9px; padding: 10px 12px;

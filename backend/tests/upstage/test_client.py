@@ -3,6 +3,8 @@ import inspect
 import httpx
 import pytest
 
+from app.config import get_settings
+from app.upstage import client
 from app.upstage.client import (
     SEMAPHORE_TABLE,
     RetryConfig,
@@ -43,8 +45,23 @@ async def test_retry_one_attempt_on_5xx() -> None:
 async def test_semaphore_caps_concurrent_parse_to_1() -> None:
     assert SEMAPHORE_TABLE["parse"]._value == 1
     assert SEMAPHORE_TABLE["extract"]._value == 2
-    assert SEMAPHORE_TABLE["chat"]._value == 5
+    assert SEMAPHORE_TABLE["chat"]._value == 8
     assert SEMAPHORE_TABLE["embed"]._value == 1
+
+
+def test_build_semaphore_table_reflects_config_caps(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """SEMAPHORE_TABLE 은 하드코딩이 아니라 config 의 upstage_*_cap 을 따른다."""
+    monkeypatch.setenv("UPSTAGE_CHAT_CAP", "2")
+    monkeypatch.setenv("UPSTAGE_PARSE_CAP", "3")
+    get_settings.cache_clear()
+    try:
+        table = client._build_semaphore_table()
+        assert table["chat"]._value == 2
+        assert table["parse"]._value == 3
+    finally:
+        get_settings.cache_clear()
 
 
 @pytest.mark.asyncio

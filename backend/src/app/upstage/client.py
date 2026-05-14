@@ -27,12 +27,17 @@ class RetryConfig:
     jitter: float = 2.0
 
 
-SEMAPHORE_TABLE: dict[str, asyncio.Semaphore] = {
-    "parse": asyncio.Semaphore(1),
-    "extract": asyncio.Semaphore(2),
-    "chat": asyncio.Semaphore(5),
-    "embed": asyncio.Semaphore(1),
-}
+def _build_semaphore_table() -> dict[str, asyncio.Semaphore]:
+    settings = get_settings()
+    return {
+        "parse": asyncio.Semaphore(settings.upstage_parse_cap),
+        "extract": asyncio.Semaphore(settings.upstage_extract_cap),
+        "chat": asyncio.Semaphore(settings.upstage_chat_cap),
+        "embed": asyncio.Semaphore(settings.upstage_embed_cap),
+    }
+
+
+SEMAPHORE_TABLE: dict[str, asyncio.Semaphore] = _build_semaphore_table()
 
 _API_URL: dict[str, str] = {
     "parse": "/v1/document-digitization",

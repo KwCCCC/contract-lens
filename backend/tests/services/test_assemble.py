@@ -132,6 +132,29 @@ def test_locate_marks_drops_when_span_not_found() -> None:
     assert located == [[]]
 
 
+def test_locate_marks_normalizes_whitespace() -> None:
+    """공백 차이를 무시하고 매칭하며, text_span 은 원본 부분문자열로 돌려준다."""
+    located = _locate_marks(
+        ["근로계약을 체결한 다"],
+        [SolarHighlight(text_span="체결한다", severity="red", reason="x")],
+    )
+    assert len(located[0]) == 1
+    assert located[0][0].text_span == "체결한 다"
+    assert located[0][0].severity == "red"
+
+
+def test_locate_marks_spans_paragraph_boundary() -> None:
+    r"""문단 경계(\n)를 가로지르는 highlight 는 문단별 Mark 로 쪼개 배치한다."""
+    located = _locate_marks(
+        ["가입하고 보험료", "중 사용자 부담분"],
+        [SolarHighlight(text_span="보험료중 사용자", severity="amber", reason="r")],
+    )
+    assert [m.text_span for m in located[0]] == ["보험료"]
+    assert [m.text_span for m in located[1]] == ["중 사용자"]
+    assert located[0][0].severity == "amber"
+    assert located[1][0].reason == "r"
+
+
 def test_compute_risk_summary_scoring() -> None:
     # red*3 + amber*1 = 0 → low
     r0 = compute_risk_summary([], total_clauses=5)

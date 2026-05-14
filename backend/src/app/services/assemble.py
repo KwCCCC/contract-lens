@@ -33,23 +33,54 @@ def _split_paragraphs(source_text: str) -> list[str]:
     return [line.strip() for line in source_text.split("\n") if line.strip()]
 
 
+def _norm_index(text: str) -> tuple[str, list[int]]:
+    """공백을 제거한 문자열과, 각 비공백 문자의 원본 인덱스 매핑을 돌려준다."""
+    chars: list[str] = []
+    pos_map: list[int] = []
+    for idx, ch in enumerate(text):
+        if not ch.isspace():
+            chars.append(ch)
+            pos_map.append(idx)
+    return "".join(chars), pos_map
+
+
 def _locate_marks(
     paragraphs: list[str], highlights: list[SolarHighlight]
 ) -> list[list[Mark]]:
+    """Solar highlight 를 문단에 배치한다.
+
+    공백 차이(PDF wrap 잔여 공백, Judge 의 띄어쓰기 교정)를 무시하고 매칭하며,
+    문단 경계(`\\n`)를 가로지르는 highlight 는 문단별 Mark 로 쪼갠다. Mark.text_span
+    은 정규화 전 원본 부분문자열이라 프론트의 substring 렌더링과 일치한다.
+    """
     by_para: list[list[Mark]] = [[] for _ in paragraphs]
+    pos_maps: list[list[int]] = []
+    char_meta: list[tuple[int, int]] = []  # 정규화 문자 → (문단 idx, 문단 내 idx)
+    norm_parts: list[str] = []
+    for p_idx, p in enumerate(paragraphs):
+        norm, pos_map = _norm_index(p)
+        pos_maps.append(pos_map)
+        norm_parts.append(norm)
+        char_meta.extend((p_idx, k) for k in range(len(norm)))
+    norm_all = "".join(norm_parts)
+
     for h in highlights:
-        located = False
-        for i, p in enumerate(paragraphs):
-            if h.text_span in p:
-                by_para[i].append(
-                    Mark(text_span=h.text_span, severity=h.severity, reason=h.reason)
-                )
-                located = True
-                break
-        if not located:
+        norm_span = "".join(h.text_span.split())
+        start = norm_all.find(norm_span) if norm_span else -1
+        if start < 0:
             logger.warning(
                 "solar highlight span not found in paragraphs",
                 extra={"text_span": h.text_span[:50]},
+            )
+            continue
+        by_group: dict[int, list[int]] = {}
+        for p_idx, local in char_meta[start : start + len(norm_span)]:
+            by_group.setdefault(p_idx, []).append(local)
+        for p_idx, locals_ in by_group.items():
+            pos_map = pos_maps[p_idx]
+            orig = paragraphs[p_idx][pos_map[locals_[0]] : pos_map[locals_[-1]] + 1]
+            by_para[p_idx].append(
+                Mark(text_span=orig, severity=h.severity, reason=h.reason)
             )
     return by_para
 

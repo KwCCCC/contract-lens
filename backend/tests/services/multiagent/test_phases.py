@@ -20,7 +20,8 @@ def test_judge_phases() -> None:
 
 def test_verifier_phases() -> None:
     assert [p.id for p in VERIFIER_PHASES] == [
-        "scan_terms", "scan_assertions", "validate_cases", "validate_quotes", "verdict",
+        "scan_terms", "scan_assertions", "validate_cases", "validate_quotes",
+        "validate_grounding", "verdict",
     ]
 
 
@@ -28,4 +29,4 @@ def test_max_turns_total_per_agent() -> None:
     assert sum(p.max_turns for p in ANALYZER_A_PHASES) <= 12
     assert sum(p.max_turns for p in ANALYZER_B_PHASES) <= 16
     assert sum(p.max_turns for p in JUDGE_PHASES) <= 12
-    assert sum(p.max_turns for p in VERIFIER_PHASES) <= 13
+    assert sum(p.max_turns for p in VERIFIER_PHASES) <= 16

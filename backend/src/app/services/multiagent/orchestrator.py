@@ -58,7 +58,7 @@ async def compare_cell_multi(
             while ver_out.verdict == "rewrite" and rewrite_attempts < 2:
                 rewrite_attempts += 1
                 judge_out = await rewrite_judge(
-                    judge_out=judge_out, ver_out=ver_out, llm_call=llm_call,
+                    judge_out=judge_out, ver_out=ver_out, llm_call=llm_call, cell=cell,
                 )
                 ver_out = await run_agent_verifier(
                     cell=cell, judge_out=judge_out, a_out=a_out, b_out=b_out,

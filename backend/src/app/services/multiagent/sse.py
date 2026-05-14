@@ -7,10 +7,12 @@ from typing import Any, Literal, Protocol
 from app.sse.events import (
     AgentDoneEvent,
     AgentMessageEvent,
+    AgentRewriteEvent,
     AgentStartedEvent,
     AgentSubtaskDoneEvent,
     AgentSubtaskProgressEvent,
     AgentSubtaskStartedEvent,
+    AgentVerdictEvent,
 )
 
 
@@ -60,4 +62,14 @@ class MultiAgentBroadcaster:
         await self._pub.publish(self._job_id, AgentDoneEvent(
             seq=await self._seq(), cell_id=cell_id, agent_id=agent_id,
             duration_ms=duration_ms, status=status,
+        ))
+
+    async def agent_verdict(self, *, cell_id: str, verdict: Literal["pass", "rewrite", "fail"], flags: list[str]) -> None:
+        await self._pub.publish(self._job_id, AgentVerdictEvent(
+            seq=await self._seq(), cell_id=cell_id, verdict=verdict, flags=flags,
+        ))
+
+    async def agent_rewrite_started(self, *, cell_id: str, attempt: int) -> None:
+        await self._pub.publish(self._job_id, AgentRewriteEvent(
+            seq=await self._seq(), cell_id=cell_id, attempt=attempt,
         ))

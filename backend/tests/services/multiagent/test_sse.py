@@ -39,3 +39,26 @@ async def test_broadcaster_emits_subtask_progress() -> None:
     bc = MultiAgentBroadcaster(publisher=pub, job_id="job_1", seq_factory=_async_seq(19))
     await bc.agent_subtask_progress(cell_id="c1", agent_id="verifier", subtask_id="validate_cases", current=2, total=3)
     assert pub.events[0][1].current == 2
+
+
+@pytest.mark.asyncio
+async def test_broadcaster_emits_agent_verdict() -> None:
+    pub = _FakePublisher()
+    bc = MultiAgentBroadcaster(publisher=pub, job_id="job_1", seq_factory=_async_seq(4))
+    await bc.agent_verdict(cell_id="c1", verdict="rewrite", flags=["단정 표현"])
+    ev = pub.events[0][1]
+    assert ev.type == "agent_verdict"
+    assert ev.seq == 5
+    assert ev.verdict == "rewrite"
+    assert ev.flags == ["단정 표현"]
+
+
+@pytest.mark.asyncio
+async def test_broadcaster_emits_agent_rewrite() -> None:
+    pub = _FakePublisher()
+    bc = MultiAgentBroadcaster(publisher=pub, job_id="job_1", seq_factory=_async_seq(7))
+    await bc.agent_rewrite_started(cell_id="c1", attempt=2)
+    ev = pub.events[0][1]
+    assert ev.type == "agent_rewrite"
+    assert ev.seq == 8
+    assert ev.attempt == 2

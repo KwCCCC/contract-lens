@@ -4,7 +4,7 @@
 
 분석 파이프라인(`classify → retrieve → compare → multi-agent`)이 임의의 근로계약서 PDF 에 대해 풍부하고 자연스러운 비교 자료를 인용하여 분석할 수 있도록, 시드 데이터(`backend/seed/{precedents,stat,standard}.json`)를 합성 mock 으로 확장한다.
 
-본 spec 의 산출물은 **raw 시드 데이터 그 자체** (확장된 3개 JSON 파일 + SQLite 적재 + Chroma 인덱싱). 시드를 어떻게 활용할지(prebake real 캐시 갱신, 라이브 시연 흐름, mock profile 풍성화 등)는 별도 후속 spec.
+본 spec 의 산출물은 **raw 시드 데이터 그 자체** (확장된 3개 JSON 파일 + Chroma 인덱싱). BM25 인덱스는 app 시작 시 JSON 에서 자동 메모리 로드(`services/retrieval/bm25_index.py`). 시드는 SQLite 에 적재되지 않음 — 모델 정의는 있으나(`models/{precedent,standard_clause,stat}.py`) 현 코드에서 시드 적재 경로는 JSON 직독뿐. 시드를 어떻게 활용할지(prebake real 캐시 갱신, 라이브 시연 흐름, mock profile 풍성화 등)는 별도 후속 spec.
 
 시연 임팩트 관점: 시드가 풍부하고 dramatic 해지면 (a) 라이브 분석에서 자동으로 빵빵한 인용 등장, (b) 후속 spec 으로 sample-1/2/3 prebake real 갱신 시 즉시 효과 발현. 본 spec 은 이 토양을 제공한다.
 
@@ -185,20 +185,21 @@ assemble 단계에서 `StatCell.value_label`·`diff_text` 가 dict 를 어떻게
 [4] 기존 JSON 파일에 머지
     backend/seed/{precedents,stat,standard}.json
     ↓
-[5] SQLite 적재
-    uv run python -m app.prebake.seed_cli load_cases / load_stats / load_standards
+[5] Pydantic 재검증 (전체 머지 결과)
+    seed_loader.load_{standards,cases,stats} 로 전체 파일 검증
     ↓
 [6] Chroma 재인덱싱
+    uv run python -m app.prebake.seed_cli --chroma-only
     domain/indexer.py: 표준 title+text, 판례 court+case_no+summary, 통계 dim+value+industry+year
     ↓
 [7] retrieval 매칭 dry-run (LLM 호출 없음)
-    각 dim 에 대해 chroma 쿼리 → top1 후보 풍부도 확인 (relevant=true 비율 측정)
+    각 dim 에 대해 BM25 + Chroma 쿼리 → top1 후보 풍부도 확인 (relevant=true 비율 측정)
     합성 sample 조항 텍스트 10건 으로 RRF 매칭 통과율 ≥ 90% 확인
 ```
 
 [1] 단계는 Claude(나)가 본 spec 후속 plan 의 task 안에서 batch 생성. dim 1개 = 1 청크 (10-15건). 청크 단위로 사용자가 spot-check 가능.
 
-[7] 단계는 LLM 호출 없이 Chroma 검색만 사용하므로 비용 0. prebake real 실행은 본 spec 검증 게이트 통과 후 별도 spec 에서 진행.
+[7] 단계는 LLM 호출 없이 BM25 메모리 인덱스 + Chroma 검색만 사용하므로 비용 0. prebake real 실행은 본 spec 검증 게이트 통과 후 별도 spec 에서 진행.
 
 ## 7. 검증 게이트 (DoD)
 
@@ -233,9 +234,10 @@ assemble 단계에서 `StatCell.value_label`·`diff_text` 가 dict 를 어떻게
 - `backend/seed/README.md` — 시드 현황 표 갱신 (건수)
 - `backend/src/app/prebake/seed_cli.py` — 변경 없음, 기존 로직 그대로
 - `backend/src/app/domain/indexer.py` — 변경 없음
+- `backend/src/app/services/retrieval/bm25_index.py` — 변경 없음 (app 시작 시 JSON 직독으로 자동 반영)
 - `backend/src/app/services/assemble.py` — 통계 value dict 렌더링 spot-check 결과 부자연스러우면 매핑 보강 (후속 task, 본 spec 미포함)
-- SQLite DB (`backend/local.db` 또는 환경별) — 재적재 필요
-- Chroma 벡터스토어 — 재인덱싱 필요
+- Chroma 벡터스토어 — 재인덱싱 필요 (`seed_cli --chroma-only`)
+- SQLite DB — 변경 없음 (시드는 SQLite 적재 안 함)
 - 프론트엔드 — 변경 없음
 
 ## 10. 후속 spec / out-of-scope

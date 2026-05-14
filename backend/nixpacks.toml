@@ -1,2 +1,0 @@
-[phases.setup]
-nixLibs = ["stdenv.cc.cc.lib"]

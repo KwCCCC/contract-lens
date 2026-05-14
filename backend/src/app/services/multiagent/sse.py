@@ -5,8 +5,12 @@ from datetime import UTC, datetime
 from typing import Any, Literal, Protocol
 
 from app.sse.events import (
-    AgentDoneEvent, AgentMessageEvent, AgentStartedEvent,
-    AgentSubtaskDoneEvent, AgentSubtaskProgressEvent, AgentSubtaskStartedEvent,
+    AgentDoneEvent,
+    AgentMessageEvent,
+    AgentStartedEvent,
+    AgentSubtaskDoneEvent,
+    AgentSubtaskProgressEvent,
+    AgentSubtaskStartedEvent,
 )
 
 

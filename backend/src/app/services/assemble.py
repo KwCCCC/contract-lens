@@ -119,6 +119,27 @@ def _assemble_comparisons(
     )
 
 
+def _assemble_unanalyzed(ie: ExtractedClause) -> ClauseCard:
+    paragraphs_text = _split_paragraphs(ie.clause_text)
+    return ClauseCard(
+        id=uuid4().hex,
+        clause_order=ie.clause_order,
+        page=ie.page,
+        dimension_keys=[],
+        severity="green",
+        summary="",
+        source_text=ie.clause_text,
+        paragraphs=[Paragraph(text=t, marks=[]) for t in paragraphs_text],
+        commentary_text="",
+        comparisons=Comparisons(
+            standard=StandardCell(relevant=False),
+            precedent=PrecedentCell(relevant=False),
+            stat=StatCell(relevant=False),
+        ),
+        metadata=ClauseMetadata(),
+    )
+
+
 def _assemble_clause(
     card: ClassifiedClause,
     hit: RetrievedHits,
@@ -183,7 +204,7 @@ def assemble_report(
             "assemble_report: cards/retrieved/solar_outputs length mismatch"
         )
 
-    assembled: list[ClauseCard] = []
+    analyzed_by_id: dict[str, ClauseCard] = {}
     for card, hit, solar in zip(cards, retrieved, solar_outputs, strict=True):
         if not solar.comparable:
             logger.info(
@@ -191,17 +212,24 @@ def assemble_report(
                 extra={"clause_id": card.clause.id},
             )
             continue
-        assembled.append(_assemble_clause(card, hit, solar))
+        analyzed_by_id[card.clause.id] = _assemble_clause(card, hit, solar)
 
-    risk_summary = compute_risk_summary(assembled, total_clauses=len(ie_clauses))
-    visible_cards = [c for c in assembled if c.severity != "green"]
+    full_clauses: list[ClauseCard] = [
+        analyzed_by_id[ie.id]
+        if ie.id in analyzed_by_id
+        else _assemble_unanalyzed(ie)
+        for ie in ie_clauses
+    ]
+    risk_summary = compute_risk_summary(
+        list(analyzed_by_id.values()), total_clauses=len(ie_clauses)
+    )
 
     return ReportResponse(
         id=uuid4().hex,
         created_at=datetime.now(UTC),
         contract_type_label="근로계약서",
         risk_summary=risk_summary,
-        clauses=visible_cards,
+        clauses=full_clauses,
     )
 
 

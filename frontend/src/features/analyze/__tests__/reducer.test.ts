@@ -555,4 +555,26 @@ describe("analyzeReducer — cells / agents", () => {
     expect(sub?.total).toBe(7);
     expect(sub?.status).toBe("running");
   });
+
+  test("AGENT_VERDICT appends a verify turn to the cell", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "제1조", clause_ref: "§1" });
+    s = analyzeReducer(s, { type: "AGENT_VERDICT", cell_id: "c1", verdict: "pass", flags: [] });
+    if (s.status !== "streaming") throw new Error("expected streaming");
+    expect(s.cells[0]!.loop_turns.at(-1)).toEqual({
+      role: "verify",
+      agent_id: "verifier",
+      verdict: "pass",
+      flags: [],
+    });
+  });
+
+  test("AGENT_REWRITE sets pending_rewrite", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "제1조", clause_ref: "§1" });
+    s = analyzeReducer(s, { type: "AGENT_REWRITE", cell_id: "c1", attempt: 1 });
+    if (s.status !== "streaming") throw new Error("expected streaming");
+    expect(s.cells[0]!.pending_rewrite).toBe(true);
+    expect(s.cells[0]!.rewrite_attempts).toBe(1);
+  });
 });

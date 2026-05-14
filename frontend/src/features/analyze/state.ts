@@ -1,10 +1,12 @@
 import {
   applyAgentDone,
   applyAgentMessage,
+  applyAgentRewrite,
   applyAgentStarted,
   applyAgentSubtaskDone,
   applyAgentSubtaskProgress,
   applyAgentSubtaskStarted,
+  applyAgentVerdict,
   applyCellDone,
   applyCellStarted,
   type AgentId,
@@ -129,6 +131,8 @@ export type AnalyzeEvent =
   | { type: "AGENT_SUBTASK_DONE"; cell_id: string; agent_id: AgentId; subtask_id: string; duration_ms: number }
   | { type: "AGENT_MESSAGE"; cell_id: string; agent_id: AgentId; body: Record<string, unknown>; ts: number }
   | { type: "AGENT_DONE"; cell_id: string; agent_id: AgentId; duration_ms: number; status: "ok" | "failed" }
+  | { type: "AGENT_VERDICT"; cell_id: string; verdict: "pass" | "rewrite" | "fail"; flags: string[] }
+  | { type: "AGENT_REWRITE"; cell_id: string; attempt: number }
   | {
       type: "SSE_PROGRESS";
       item: ProgressItem | null;
@@ -339,6 +343,12 @@ export function analyzeReducer(
       if (event.type === "AGENT_DONE") {
         return { ...state, cells: applyAgentDone(state.cells, event) };
       }
+      if (event.type === "AGENT_VERDICT") {
+        return { ...state, cells: applyAgentVerdict(state.cells, event) };
+      }
+      if (event.type === "AGENT_REWRITE") {
+        return { ...state, cells: applyAgentRewrite(state.cells, event) };
+      }
       return state;
 
     case "cancel_requested":
@@ -382,6 +392,12 @@ export function analyzeReducer(
       }
       if (event.type === "AGENT_DONE") {
         return { ...state, cells: applyAgentDone(state.cells, event) };
+      }
+      if (event.type === "AGENT_VERDICT") {
+        return { ...state, cells: applyAgentVerdict(state.cells, event) };
+      }
+      if (event.type === "AGENT_REWRITE") {
+        return { ...state, cells: applyAgentRewrite(state.cells, event) };
       }
       return state;
 

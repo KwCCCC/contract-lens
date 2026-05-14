@@ -10,9 +10,9 @@
 
 | 자료 | 산출 파일 | DoD row | 현 row | 출처 |
 |---|---|---|---|---|
-| 표준조항 | `backend/seed/standard.json` | ≥ 18 | 18 | 고용노동부 표준근로계약서 (정규직/기간제/단시간) |
-| 판례 | `backend/seed/precedents.json` | ≥ 25 | 55 | 법제처 LawSearch (`law.go.kr`) |
-| 통계 | `backend/seed/stat.json` | ≥ 14 | 14 | 고용노동통계 / 금감원 / 국민건강보험 / 국민연금 / 최저임금위 등 (`*.go.kr` / `*.or.kr`) |
+| 표준조항 | `backend/seed/standard.json` | ≥ 18 | 30 (실 18 + mock 12) | 고용노동부 표준근로계약서 (정규직/기간제/단시간) + 합성 mock |
+| 판례 | `backend/seed/precedents.json` | ≥ 25 | 121 (실 55 + mock 66) | 법제처 LawSearch (`law.go.kr`) + 합성 mock |
+| 통계 | `backend/seed/stat.json` | ≥ 14 | 84 (실 14 + mock 70) | 고용노동통계 / 4대보험 / 통계청 (`*.go.kr` / `*.or.kr`) + 합성 mock |
 
 3 파일 모두 *JSON array* (top-level `[ {...}, {...}, ... ]`).
 
@@ -75,18 +75,18 @@ prefix 형식이 자료별로 다르다 (standard / stat 은 dash, precedents �
 
 | dimension | 표준 | 판례 | 통계 |
 |---|---|---|---|
-| 임금·주휴 | O (3) | O (5) | O (4) |
-| 연차 | O (3) | O (3) | O (2) |
-| 수습 | O (3) | O (10) | X |
-| 위약★ | O (1) | O (4) | X |
-| 해고★ | O (1) | O (7) | O (1) |
-| 계약기간 | O (2) | O (5) | O (3) |
-| 경업금지★ | O (1) | O (2) | X |
-| 가산수당 | O (2) | O (6) | X |
-| 4대보험 | O (1) | O (9) | O (3) |
-| 퇴직금 | O (1) | O (4) | O (1) |
+| 임금·주휴 | O (5) | O (13) | O (9) |
+| 연차 | O (5) | O (7) | O (8) |
+| 수습 | O (3) | O (16) | O (8) |
+| 위약★ | O (1) | O (13) | O (9) |
+| 해고★ | O (2) | O (15) | O (8) |
+| 계약기간 | O (6) | O (12) | O (9) |
+| 경업금지★ | O (1) | O (8) | O (8) |
+| 가산수당 | O (3) | O (13) | O (9) |
+| 4대보험 | O (3) | O (14) | O (9) |
+| 퇴직금 | O (1) | O (10) | O (7) |
 
-`X` 셀은 *row 자체 부재* (JSON 에 entry 없음) 가 정답. probation / penalty_predetermined / non_compete 은 공식 통계 부재 (§6.3), overtime_premium 은 dataset 접근 제한으로 미수집 (후속 보강 대상).
+10 dim 전부 3 자료에서 row 보유. probation / penalty_predetermined / non_compete / overtime_premium 의 공식 통계 부재 분은 합성 mock 으로 보강 (§6.3 의 historical 결손은 mock 시드 확장 작업으로 해소).
 
 ---
 

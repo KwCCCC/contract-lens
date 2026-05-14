@@ -118,7 +118,7 @@
     ],
     "title": "임금 (기간제 표준근로계약서 제4조)",
     "text": "사용자는 기간제근로자에게 동종·유사 업무 정규직과 차별 없이 임금을 지급하며, 주휴일을 부여한다 (기간제 및 단시간근로자 보호법 제8조).",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_fixed_term-contract_period-001",
@@ -129,7 +129,7 @@
     ],
     "title": "계약기간·갱신 (기간제 표준근로계약서 제1조)",
     "text": "근로계약 기간은 시업일부터 ____ 까지로 한다. 2년을 초과하여 사용하는 경우 기간의 정함이 없는 근로계약으로 본다 (기간제법 제4조).",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_fixed_term-annual_leave-001",
@@ -140,7 +140,7 @@
     ],
     "title": "연차유급휴가 (기간제 표준근로계약서 제6조)",
     "text": "기간제근로자에게도 1개월 개근 시 1일의 유급휴가, 1년 80% 이상 출근 시 15일 휴가를 부여하며, 정규직과 차별하지 않는다.",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_fixed_term-probation-001",
@@ -151,7 +151,7 @@
     ],
     "title": "수습기간 (기간제 표준근로계약서 제3조)",
     "text": "기간제근로자의 수습기간은 계약기간의 일부로 산정한다. 수습기간 임금 감액은 계약기간이 1년 이상인 경우에 한하여 90%까지 가능하다.",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_part_time-overtime-001",
@@ -206,7 +206,7 @@
     ],
     "title": "임금·주휴 보강 (기간제근로자 표준근로계약서 제3조)",
     "text": "사용자는 기간제근로자에게 매월 정해진 임금을 통화로 직접 지급하며, 임금의 구성 항목·계산 방법·지급 방법은 별지에 명시한다. 매주 1일의 유급주휴일을 부여한다.",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_fixed_term-dismissal-mock-001",
@@ -217,7 +217,7 @@
     ],
     "title": "해고예고 (기간제근로자 표준근로계약서 제9조)",
     "text": "사용자는 기간제근로자를 계약기간 내 해고하는 경우 30일 전에 예고하거나 30일분 이상의 통상임금을 지급하여야 한다 (근로기준법 제26조).",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_fixed_term-renewal-mock-001",
@@ -228,7 +228,7 @@
     ],
     "title": "갱신·근로조건 명시 (기간제근로자 표준근로계약서 제1조 보강)",
     "text": "계약을 갱신하는 경우 갱신된 계약기간을 포함하여 총 계속근로기간이 2년을 초과하지 않도록 하며, 갱신 시 근로조건 변경 내용을 서면으로 교부한다.",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_fixed_term-social_insurance-mock-001",
@@ -239,7 +239,7 @@
     ],
     "title": "4대보험 (기간제근로자 표준근로계약서 제8조)",
     "text": "사용자는 기간제근로자에 대하여 국민연금·건강보험·고용보험·산업재해보상보험에 가입하며, 보험료의 사용자 부담분을 부담한다. 1개월 이상 근로 시 당연 적용된다.",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_fixed_term-contract_period-mock-002",
@@ -250,7 +250,7 @@
     ],
     "title": "계약기간 상한·예외 (기간제법 제4조)",
     "text": "기간제근로자 사용기간은 원칙적으로 2년을 초과할 수 없으며, 학위 취득 등 예외 사유 해소 시 즉시 기간의 정함이 없는 근로계약이 성립한 것으로 본다.",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_fixed_term-annual_leave-mock-002",
@@ -261,7 +261,7 @@
     ],
     "title": "연차휴가 비례 부여 (기간제근로자 표준근로계약서 제6조 보강)",
     "text": "계약기간이 1년 미만인 기간제근로자에게는 1개월 개근 시 1일의 유급휴가를 부여하며, 사용하지 못한 휴가에 대하여 퇴직 시 미사용 수당을 지급한다.",
-    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100014"
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100015"
   },
   {
     "id": "std-labor_part_time-wage-mock-002",

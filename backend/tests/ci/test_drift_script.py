@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import pathlib
+import shutil
 import subprocess
 
 import pytest
@@ -27,6 +28,8 @@ def _require_clean_drift_targets() -> None:
 
 
 def test_drift_script_passes_when_no_drift() -> None:
+    if shutil.which("pnpm") is None:
+        pytest.skip("pnpm 미설치 환경 — ci-drift-check.sh 전체 실행 불가")
     assert SCRIPT.exists(), SCRIPT
     res = subprocess.run(["bash", str(SCRIPT)], cwd=REPO_ROOT, capture_output=True, text=True)
     assert res.returncode == 0, res.stdout + res.stderr

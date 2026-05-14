@@ -509,3 +509,99 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
   margin-top: 6px;
   font-size: 10.5px; font-weight: 600; color: #047857;
 }
+
+/* analyze redesign — conveyor */
+.conveyor { display: flex; align-items: center; justify-content: center; gap: 0; }
+.conveyor-arrow { flex: none; color: #CBD5E1; font-size: 14px; padding: 0 4px; }
+.conveyor-arrow.live { color: #2563EB; }
+.conveyor-side {
+  flex: none; width: 96px; border-radius: 9px; border: 1px solid #E2E8F0;
+  background: #fff; padding: 9px 8px; text-align: center;
+}
+.conveyor-side.done { opacity: 0.5; }
+.conveyor-side.todo { opacity: 0.4; }
+.conveyor-side .cs-name { font-size: 10px; font-weight: 700; color: #0F172A; }
+.conveyor-side .cs-state { font-size: 8px; color: #94A3B8; margin-top: 3px; }
+
+/* analyze redesign — fixed slot */
+.slot { position: relative; }
+.slot-pin {
+  position: absolute; top: -10px; left: 18px; z-index: 2;
+  font-size: 8.5px; font-weight: 700; letter-spacing: 0.06em; color: #2563EB;
+  background: #EFF6FF; border: 1px solid #BFDBFE; border-radius: 999px; padding: 2px 9px;
+}
+.slot-frame {
+  border: 1.5px dashed #BFDBFE; border-radius: 16px; padding: 8px;
+  background: rgba(239, 246, 255, 0.35);
+}
+
+/* analyze redesign — generic stage card */
+.stage-card {
+  background: #fff; border: 1px solid #E2E8F0; border-radius: 14px;
+  padding: 16px 18px; box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+}
+.stage-card .sc-title { font-size: 14px; font-weight: 700; color: #0F172A; }
+.stage-card .sc-sub { font-size: 11px; color: #64748B; margin-top: 2px; }
+.stage-card .sc-tech {
+  display: inline-block; font-size: 9.5px; font-weight: 600; letter-spacing: 0.04em;
+  color: #0369A1; background: #EFF6FF; border: 1px solid #BFDBFE;
+  border-radius: 5px; padding: 2px 7px;
+}
+.pii-box {
+  margin-top: 11px; background: #ECFDF5; border: 1px solid #A7F3D0;
+  border-radius: 9px; padding: 10px 12px;
+}
+.pii-box .pii-h { font-size: 11.5px; font-weight: 700; color: #047857; }
+.pii-box .pii-t { font-size: 10.5px; color: #065F46; margin-top: 4px; line-height: 1.5; }
+.pii-box .pii-chips { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+.pii-box .pii-chip {
+  font-size: 9.5px; background: #fff; border: 1px solid #A7F3D0;
+  color: #047857; border-radius: 999px; padding: 2px 8px;
+}
+
+/* analyze redesign — master-detail */
+.md-bar { display: grid; grid-template-columns: 30% 70%; border-top: 1px solid #F1F5F9; }
+.md-list {
+  border-right: 1px solid #F1F5F9; padding: 10px 8px;
+  background: rgba(248, 250, 252, 0.5);
+}
+.md-list-l {
+  font-size: 10px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: #94A3B8; padding: 0 6px 8px;
+}
+.md-li {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  font-size: 11.5px; color: #475569; padding: 6px 8px; border-radius: 7px;
+  cursor: pointer; background: transparent; border: 1px solid transparent; width: 100%; text-align: left;
+}
+.md-li .dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.md-li.done .dot { background: #047857; }
+.md-li.running .dot { background: #0F172A; }
+.md-li.pending .dot { background: #CBD5E1; }
+.md-li.sel { background: #fff; border-color: #BFDBFE; color: #0F172A; font-weight: 600; }
+.md-li .flag { color: #B45309; font-weight: 700; }
+.md-detail { padding: 14px 18px; }
+
+/* analyze redesign — loop role tag */
+.loop-tag {
+  font-size: 9.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+  color: #fff; letter-spacing: 0.02em;
+}
+.loop-tag-act { background: #0369A1; }
+.loop-tag-judge { background: #0F172A; }
+.loop-tag-verify { background: #A16207; }
+.loop-tag-improve { background: #D97706; }
+.loop-verdict {
+  display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px;
+  font-weight: 700; padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+}
+.loop-verdict.pass { background: #ECFDF5; color: #047857; border: 1px solid #A7F3D0; }
+.loop-verdict.rw { background: #FFFBEB; color: #B45309; border: 1px solid #FDE68A; }
+.loop-improve-divider {
+  display: flex; align-items: center; gap: 8px; margin: 8px 0;
+  font-size: 10.5px; color: #B45309;
+}
+.loop-improve-divider .ln { flex: 1; height: 1px; background: #FDE68A; }
+
+/* analyze redesign — improve edge on topology */
+.edge.improve { stroke: #D97706; stroke-dasharray: 5 3; }

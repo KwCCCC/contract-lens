@@ -209,11 +209,11 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
   fill: #fff; stroke: #CBD5E1; stroke-width: 1.6;
   transition: fill 150ms ease, stroke 150ms ease;
 }
-.node .icon-letter { color: #64748B; transition: color 150ms ease; }
+.node .icon-letter { fill: #64748B; transition: fill 150ms ease; }
 .node.running .disc { fill: #0F172A; stroke: #0F172A; }
-.node.running .icon-letter { color: #fff; }
+.node.running .icon-letter { fill: #fff; }
 .node.done .disc { fill: #059669; stroke: #059669; }
-.node.done .icon-letter { color: #fff; }
+.node.done .icon-letter { fill: #fff; }
 .node.judge.done .disc { fill: #0F172A; stroke: #0F172A; }
 
 .node .halo-r1, .node .halo-r2 {

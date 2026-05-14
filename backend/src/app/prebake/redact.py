@@ -12,7 +12,7 @@ def redact_report(raw_json: str, parties: list[str]) -> str:
     """sample report JSON string 에 PII masking 적용.
 
     1) parties (회사명·근로자명 등 명시 식별자) → <PARTY_n> placeholder 치환
-    2) pre_mask_for_external (10 regex: 이름·전화·주민·카드·계좌·...) 적용
+    2) pre_mask_for_external (9 regex: 전화·주민·카드·계좌·사업자번호·여권·이메일·주소) 적용
     """
     redacted = raw_json
     for idx, party in enumerate(parties, start=1):

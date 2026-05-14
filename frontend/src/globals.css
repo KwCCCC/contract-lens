@@ -379,6 +379,17 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
 .cell-chip.done .marker { background: #047857; }
 .cell-chip.pending .marker { background: #CBD5E1; }
 
+/* DeluxeFoot — mockup v3 1:1 */
+.deluxe-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 20px;
+  border-top: 1px solid #F1F5F9;
+  font-size: 11px; color: #64748B;
+}
+.deluxe-foot .left { display: flex; align-items: center; gap: 16px; }
+.deluxe-foot .left strong { color: #0F172A; font-weight: 700; }
+.deluxe-foot .upstage { display: inline-flex; align-items: center; gap: 6px; }
+
 /* AgentBubble — mockup v3 1:1 */
 .msg-row {
   display: grid; grid-template-columns: 56px 1fr;

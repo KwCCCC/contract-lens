@@ -52,15 +52,21 @@ function ActiveSlot({
     case "assembling":
       return <ReportAssemblySlot />;
     case "prep":
-    case "done":
       return <DocumentReadingSlot />;
+    case "done":
+      return <ReportAssemblySlot />;
   }
 }
 
 export function StageConveyor({ stage, itemsDone, itemsTotal, cells }: Props) {
   const display = toDisplayStage(stage);
-  // prep folds visually into "문서 읽기" being the active card
-  const activeIndex = display === "prep" ? 0 : DISPLAY_STAGE_ORDER.indexOf(display);
+  // prep folds visually into "문서 읽기"; done sits past the end so all stages read as 완료
+  const activeIndex =
+    display === "prep"
+      ? 0
+      : display === "done"
+        ? DISPLAY_STAGE_ORDER.length
+        : DISPLAY_STAGE_ORDER.indexOf(display);
   const doneStages = DISPLAY_STAGE_ORDER.slice(0, Math.max(activeIndex, 0));
   const todoStages = DISPLAY_STAGE_ORDER.slice(activeIndex + 1);
 

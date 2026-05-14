@@ -30,4 +30,16 @@ describe("StageConveyor", () => {
     expect(getByTestId("slot-comparing")).not.toBeNull();
     expect(container.querySelectorAll(".conveyor-side").length).toBeGreaterThan(0);
   });
+
+  test("comparing shows 3 done + 1 todo side cards", () => {
+    const { container } = render(<StageConveyor {...baseProps} stage="comparing" />);
+    expect(container.querySelectorAll(".conveyor-side.done")).toHaveLength(3);
+    expect(container.querySelectorAll(".conveyor-side.todo")).toHaveLength(1);
+  });
+
+  test("done stage shows all 5 stages as done, none todo", () => {
+    const { container } = render(<StageConveyor {...baseProps} stage="done" />);
+    expect(container.querySelectorAll(".conveyor-side.done")).toHaveLength(5);
+    expect(container.querySelectorAll(".conveyor-side.todo")).toHaveLength(0);
+  });
 });

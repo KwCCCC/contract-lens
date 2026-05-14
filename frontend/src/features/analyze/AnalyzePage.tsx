@@ -7,8 +7,7 @@ import type { components } from "@/api/openapi";
 import { ReportInlineWithOptIn } from "@/features/report/ReportInlineWithOptIn";
 import { ReportLayout } from "@/features/report/ReportLayout";
 
-import { ComparingDeluxe } from "./ComparingDeluxe";
-import { StageProgress } from "./StageProgress";
+import { StageConveyor } from "./StageConveyor";
 import { useAnalyze } from "./useAnalyze";
 import { useTierOneFakeStream } from "./useTierOneFakeStream";
 import type { AnalyzeState } from "./state";
@@ -96,7 +95,7 @@ function PageHead({
       <div>
         <div className="eyebrow flex items-center gap-2.5 mb-2">
           <span className="w-1.5 h-1.5 rounded-full bg-blue-600 liveblip" />
-          분석 진행 중 · MULTI-AGENT HARNESS
+          계약서 검토 중 · AI 검토팀
         </div>
         <h1 className="text-[26px] font-bold tracking-[-0.025em] text-slate-900 m-0">
           {fileName}
@@ -195,39 +194,40 @@ export function AnalyzePage() {
       return <Navigate to="/" replace />;
     case "tier1_fake":
       return (
-        <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
+        <div data-testid="page-analyze" className="max-w-6xl mx-auto px-6 py-8">
           <PageHead state={state} cancel={cancel} cancelling={false} tier1={true} />
-          <StageProgress state={state} />
+          <StageConveyor
+            stage={state.stage}
+            itemsDone={state.itemsDone}
+            itemsTotal={state.itemsTotal}
+            cells={[]}
+          />
         </div>
       );
     case "streaming":
       if (state.isCatchUpPending && catchUpTimedOut) return <ReconnectFailScreen />;
       if (state.isCatchUpPending) return <ReconnectingSpinner />;
       return (
-        <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
+        <div data-testid="page-analyze" className="max-w-6xl mx-auto px-6 py-8">
           <PageHead state={state} cancel={cancel} cancelling={false} tier1={false} />
-          <StageProgress state={state} />
-          {state.stage === "comparing" && (
-            <ComparingDeluxe
-              cells={state.cells}
-              activeIndex={state.active_cell_index}
-              isCatchUpPending={state.isCatchUpPending}
-            />
-          )}
+          <StageConveyor
+            stage={state.stage}
+            itemsDone={state.itemsDone}
+            itemsTotal={state.itemsTotal}
+            cells={state.cells}
+          />
         </div>
       );
     case "cancel_requested":
       return (
-        <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
+        <div data-testid="page-analyze" className="max-w-6xl mx-auto px-6 py-8">
           <PageHead state={state} cancel={cancel} cancelling={true} tier1={false} />
-          <StageProgress state={state} />
-          {state.stage === "comparing" && (
-            <ComparingDeluxe
-              cells={state.cells}
-              activeIndex={state.active_cell_index}
-              isCatchUpPending={state.isCatchUpPending}
-            />
-          )}
+          <StageConveyor
+            stage={state.stage}
+            itemsDone={null}
+            itemsTotal={null}
+            cells={state.cells}
+          />
         </div>
       );
     case "opt_in_pending":

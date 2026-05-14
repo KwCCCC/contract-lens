@@ -4,8 +4,8 @@ import type { ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
-vi.mock("../ComparingDeluxe", () => ({
-  ComparingDeluxe: () => <div data-testid="mock-deluxe" />,
+vi.mock("../StageConveyor", () => ({
+  StageConveyor: () => <div data-testid="stage-conveyor" />,
 }));
 
 import { AnalyzePage } from "@/features/analyze/AnalyzePage";
@@ -113,6 +113,26 @@ describe("AnalyzePage state 분기", () => {
     expect(btn).not.toBeDisabled();
   });
 
+  test("streaming state renders the stage conveyor", () => {
+    setState({
+      status: "streaming",
+      jobId: "job-abc",
+      stage: "comparing",
+      stageLabel: "비교 분석 중",
+      progress: [],
+      itemsDone: 2,
+      itemsTotal: 8,
+      isCatchUpPending: false,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: 0,
+      prep_ended_at: null,
+      prep_duration_ms: null,
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("stage-conveyor")).toBeInTheDocument();
+  });
+
   test("tier1_fake 상태에서 cancel btn 미렌더", () => {
     setState({
       status: "tier1_fake",
@@ -133,6 +153,24 @@ describe("AnalyzePage state 분기", () => {
     expect(screen.queryByTestId("stage-cancel-button")).toBeNull();
   });
 
+  test("tier1_fake 상태에서 stage conveyor 렌더", () => {
+    setState({
+      status: "tier1_fake",
+      jobId: "job-abc",
+      reportId: "r1",
+      reportInline: dummyReport() as Parameters<typeof setState>[0] extends { reportInline: infer R } ? R : never,
+      stage: "parsing",
+      stageLabel: "표·조항 구조 인식 중",
+      progress: [],
+      itemsDone: null,
+      itemsTotal: null,
+      fileName: "contract.pdf",
+      completedAt: new Date("2026-05-13T00:00:00Z"),
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("stage-conveyor")).toBeInTheDocument();
+  });
+
   test("cancel_requested 단계에서 cancel btn 의 disabled + '취소 중...'", () => {
     setState({
       status: "cancel_requested",
@@ -151,6 +189,24 @@ describe("AnalyzePage state 분기", () => {
     const btn = screen.getByTestId("stage-cancel-button");
     expect(btn).toBeDisabled();
     expect(btn.textContent).toContain("취소 중");
+  });
+
+  test("cancel_requested 단계에서 stage conveyor 렌더", () => {
+    setState({
+      status: "cancel_requested",
+      jobId: "job-abc",
+      stage: "parsing",
+      stageLabel: "표·조항 구조 인식 중",
+      progress: [],
+      isCatchUpPending: false,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: 0,
+      prep_ended_at: null,
+      prep_duration_ms: null,
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("stage-conveyor")).toBeInTheDocument();
   });
 
   test("status='cancelled' → '분석이 취소되었습니다' 표시", () => {
@@ -194,78 +250,5 @@ describe("AnalyzePage state 분기", () => {
     expect(screen.getByTestId("report-layout")).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: /저장하고 보기/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /진행/ })).toBeInTheDocument();
-  });
-});
-
-describe("AnalyzePage ComparingDeluxe 통합", () => {
-  beforeEach(() => {
-    useAnalyzeMock.mockReset();
-  });
-
-  test("stage=comparing + cells 있음 → ComparingDeluxe 렌더", () => {
-    setState({
-      status: "streaming",
-      jobId: "job-abc",
-      stage: "comparing",
-      stageLabel: "비교 분석 중",
-      progress: [],
-      itemsDone: null,
-      itemsTotal: null,
-      isCatchUpPending: false,
-      cells: [
-        {
-          cell_id: "c0",
-          cell_index: 0,
-          title: "제1조",
-          clause_ref: "§1",
-          status: "running",
-          agents: { a: { status: "pending", subtasks: [] }, b: { status: "pending", subtasks: [] }, judge: { status: "pending", subtasks: [] }, verifier: { status: "pending", subtasks: [] } },
-        },
-      ],
-      active_cell_index: 0,
-      prep_started_at: 0,
-      prep_ended_at: null,
-      prep_duration_ms: null,
-    });
-    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
-    expect(screen.getByTestId("mock-deluxe")).toBeInTheDocument();
-  });
-
-  test("stage=parsing 일 때는 ComparingDeluxe 미렌더", () => {
-    setState({
-      status: "streaming",
-      jobId: "job-abc",
-      stage: "parsing",
-      stageLabel: "표·조항 구조 인식 중",
-      progress: [],
-      itemsDone: null,
-      itemsTotal: null,
-      isCatchUpPending: false,
-      cells: [],
-      active_cell_index: null,
-      prep_started_at: 0,
-      prep_ended_at: null,
-      prep_duration_ms: null,
-    });
-    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
-    expect(screen.queryByTestId("mock-deluxe")).toBeNull();
-  });
-
-  test("status=tier1_fake 일 때 ComparingDeluxe 미렌더", () => {
-    setState({
-      status: "tier1_fake",
-      jobId: "job-abc",
-      reportId: "r1",
-      reportInline: dummyReport() as Parameters<typeof setState>[0] extends { reportInline: infer R } ? R : never,
-      stage: "parsing",
-      stageLabel: "표·조항 구조 인식 중",
-      progress: [],
-      itemsDone: null,
-      itemsTotal: null,
-      fileName: "contract.pdf",
-      completedAt: new Date("2026-05-13T00:00:00Z"),
-    });
-    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
-    expect(screen.queryByTestId("mock-deluxe")).toBeNull();
   });
 });

@@ -72,3 +72,24 @@ describe("Topology", () => {
     expect(screen.getByTestId("topology-edge-judge-verifier")).toHaveAttribute("data-state", "inflight");
   });
 });
+
+describe("Topology — width stress", () => {
+  test.each([320, 480, 720, 1080])("container %ipx 에서 viewBox 보존", (width) => {
+    const { container } = render(
+      <div style={{ width: `${width}px` }}>
+        <Topology cell={cellWith((a) => a)} />
+      </div>,
+    );
+    const svg = container.querySelector("svg.topology-svg")!;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 800 220");
+    expect(svg.getAttribute("preserveAspectRatio")).toBe("xMidYMid meet");
+    const a = container.querySelector('[data-testid="topology-node-a"]')!;
+    expect(a.getAttribute("transform")).toBe("translate(140 70)");
+    const j = container.querySelector('[data-testid="topology-node-judge"]')!;
+    expect(j.getAttribute("transform")).toBe("translate(400 110)");
+    const v = container.querySelector('[data-testid="topology-node-verifier"]')!;
+    expect(v.getAttribute("transform")).toBe("translate(660 110)");
+    const edgeAJ = container.querySelector('[data-testid="topology-edge-a-judge"]')!;
+    expect(edgeAJ.getAttribute("d")).toBe("M 175 70 Q 280 70 380 105");
+  });
+});

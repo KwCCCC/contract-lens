@@ -109,6 +109,20 @@ export function applyAgentSubtaskDone(
   );
 }
 
+export function applyAgentSubtaskProgress(
+  cells: CellSlice[],
+  e: { cell_id: string; agent_id: AgentId; subtask_id: string; current: number; total: number },
+): CellSlice[] {
+  return updateCell(cells, e.cell_id, (c) =>
+    updateAgent(c, e.agent_id, (a) => ({
+      ...a,
+      subtasks: a.subtasks.map((s) =>
+        s.id === e.subtask_id ? { ...s, current: e.current, total: e.total } : s,
+      ),
+    })),
+  );
+}
+
 export function applyAgentMessage(
   cells: CellSlice[],
   e: { cell_id: string; agent_id: AgentId; body: Record<string, unknown>; ts: number },

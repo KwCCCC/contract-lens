@@ -509,4 +509,30 @@ describe("analyzeReducer — cells / agents", () => {
     expect(s.cells[0]!.status).toBe("done");
     expect(s.active_cell_index).toBe(0);
   });
+
+  test("AGENT_SUBTASK_PROGRESS 는 current/total 갱신", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "AGENT_STARTED", cell_id: "c1", agent_id: "verifier", started_at: 0 });
+    s = analyzeReducer(s, {
+      type: "AGENT_SUBTASK_STARTED",
+      cell_id: "c1",
+      agent_id: "verifier",
+      subtask_id: "scan_terms",
+      label: "스캔",
+    });
+    s = analyzeReducer(s, {
+      type: "AGENT_SUBTASK_PROGRESS",
+      cell_id: "c1",
+      agent_id: "verifier",
+      subtask_id: "scan_terms",
+      current: 2,
+      total: 7,
+    });
+    if (s.status !== "streaming") throw new Error("status drift");
+    const sub = s.cells[0]!.agents.verifier.subtasks[0];
+    expect(sub?.current).toBe(2);
+    expect(sub?.total).toBe(7);
+    expect(sub?.status).toBe("running");
+  });
 });

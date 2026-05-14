@@ -31,6 +31,15 @@ interface AgentSubtaskDoneEvent {
   subtask_id: string;
   duration_ms: number;
 }
+interface AgentSubtaskProgressEvent {
+  seq: number;
+  type: "agent_subtask_progress";
+  cell_id: string;
+  agent_id: string;
+  subtask_id: string;
+  current: number;
+  total: number;
+}
 interface AgentMessageEvent {
   seq: number;
   type: "agent_message";
@@ -62,7 +71,7 @@ type TaggedSseEvent =
   | (AgentSubtaskDoneEvent & { type: "agent_subtask_done" })
   | (AgentMessageEvent & { type: "agent_message" })
   | (AgentDoneEvent & { type: "agent_done" })
-  | { type: "agent_subtask_progress" };
+  | (AgentSubtaskProgressEvent & { type: "agent_subtask_progress" });
 
 function mapStage(event: StageEvent): AnalyzeEvent {
   return { type: "SSE_STAGE", stage: event.stage, stageLabel: event.stage_label, now: Date.now() };
@@ -163,7 +172,14 @@ export function mapSseEventToAction(event: SseEvent): AnalyzeEvent | AnalyzeEven
         status: tagged.status,
       };
     case "agent_subtask_progress":
-      return null;
+      return {
+        type: "AGENT_SUBTASK_PROGRESS",
+        cell_id: tagged.cell_id,
+        agent_id: tagged.agent_id as AgentId,
+        subtask_id: tagged.subtask_id,
+        current: tagged.current,
+        total: tagged.total,
+      };
     default:
       return null;
   }

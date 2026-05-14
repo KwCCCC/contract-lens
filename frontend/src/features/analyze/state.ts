@@ -3,6 +3,7 @@ import {
   applyAgentMessage,
   applyAgentStarted,
   applyAgentSubtaskDone,
+  applyAgentSubtaskProgress,
   applyAgentSubtaskStarted,
   applyCellDone,
   applyCellStarted,
@@ -124,6 +125,7 @@ export type AnalyzeEvent =
   | { type: "CELL_DONE"; cell_id: string }
   | { type: "AGENT_STARTED"; cell_id: string; agent_id: AgentId; started_at: number }
   | { type: "AGENT_SUBTASK_STARTED"; cell_id: string; agent_id: AgentId; subtask_id: string; label: string }
+  | { type: "AGENT_SUBTASK_PROGRESS"; cell_id: string; agent_id: AgentId; subtask_id: string; current: number; total: number }
   | { type: "AGENT_SUBTASK_DONE"; cell_id: string; agent_id: AgentId; subtask_id: string; duration_ms: number }
   | { type: "AGENT_MESSAGE"; cell_id: string; agent_id: AgentId; body: Record<string, unknown>; ts: number }
   | { type: "AGENT_DONE"; cell_id: string; agent_id: AgentId; duration_ms: number; status: "ok" | "failed" }
@@ -319,6 +321,9 @@ export function analyzeReducer(
       if (event.type === "AGENT_SUBTASK_STARTED") {
         return { ...state, cells: applyAgentSubtaskStarted(state.cells, event) };
       }
+      if (event.type === "AGENT_SUBTASK_PROGRESS") {
+        return { ...state, cells: applyAgentSubtaskProgress(state.cells, event) };
+      }
       if (event.type === "AGENT_SUBTASK_DONE") {
         return { ...state, cells: applyAgentSubtaskDone(state.cells, event) };
       }
@@ -353,6 +358,9 @@ export function analyzeReducer(
       }
       if (event.type === "AGENT_SUBTASK_STARTED") {
         return { ...state, cells: applyAgentSubtaskStarted(state.cells, event) };
+      }
+      if (event.type === "AGENT_SUBTASK_PROGRESS") {
+        return { ...state, cells: applyAgentSubtaskProgress(state.cells, event) };
       }
       if (event.type === "AGENT_SUBTASK_DONE") {
         return { ...state, cells: applyAgentSubtaskDone(state.cells, event) };

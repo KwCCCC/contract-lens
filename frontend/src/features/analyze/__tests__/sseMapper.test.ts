@@ -212,7 +212,7 @@ describe("sseMapper — agent_* events", () => {
     });
   });
 
-  test("agent_subtask_progress 는 무시 (null reducer action)", () => {
+  test("agent_subtask_progress 매핑 = AGENT_SUBTASK_PROGRESS", () => {
     const action = mapSseEventToAction({
       type: "agent_subtask_progress",
       seq: 15,
@@ -222,7 +222,14 @@ describe("sseMapper — agent_* events", () => {
       current: 3,
       total: 5,
     } as unknown as SseEvent);
-    expect(action).toBeNull();
+    expect(action).toEqual({
+      type: "AGENT_SUBTASK_PROGRESS",
+      cell_id: "c1",
+      agent_id: "verifier",
+      subtask_id: "scan_terms",
+      current: 3,
+      total: 5,
+    });
   });
 
   test("item_started 매핑 = CELL_STARTED (item_label 가 title)", () => {

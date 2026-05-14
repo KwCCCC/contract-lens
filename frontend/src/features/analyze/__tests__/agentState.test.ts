@@ -5,6 +5,7 @@ import {
   applyAgentMessage,
   applyAgentStarted,
   applyAgentSubtaskDone,
+  applyAgentSubtaskProgress,
   applyAgentSubtaskStarted,
   applyCellDone,
   applyCellStarted,
@@ -104,6 +105,21 @@ describe("agentState helpers", () => {
     const sub = cells[0]?.agents.verifier.subtasks[0];
     expect(sub?.status).toBe("done");
     expect(sub?.duration_ms).toBe(420);
+  });
+
+  test("applyAgentSubtaskProgress 는 current/total 만 set", () => {
+    let cells = applyCellStarted([], { cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    cells = applyAgentStarted(cells, { cell_id: "c1", agent_id: "verifier", started_at: 0 });
+    cells = applyAgentSubtaskStarted(cells, {
+      cell_id: "c1", agent_id: "verifier", subtask_id: "scan_terms", label: "x",
+    });
+    cells = applyAgentSubtaskProgress(cells, {
+      cell_id: "c1", agent_id: "verifier", subtask_id: "scan_terms", current: 3, total: 5,
+    });
+    const sub = cells[0]?.agents.verifier.subtasks[0];
+    expect(sub?.current).toBe(3);
+    expect(sub?.total).toBe(5);
+    expect(sub?.status).toBe("running");
   });
 
   test("applyAgentMessage 는 message 필드를 set", () => {

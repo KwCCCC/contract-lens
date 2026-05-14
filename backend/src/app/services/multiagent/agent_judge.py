@@ -10,7 +10,6 @@ from app.services.multiagent.phases import JUDGE_PHASES
 from app.services.multiagent.schemas import AnalyzerAOut, AnalyzerBOut, JudgeOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
 
-
 SYSTEM_PROMPT_JUDGE = (
     "당신은 한국 노동법 전문가이자 노동 실무 컨설턴트입니다.\n"
     "- 법률 전문가 시각: Analyzer A 가 추출한 표준계약서 차이를 검토합니다\n"

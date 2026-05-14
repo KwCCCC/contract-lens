@@ -19,11 +19,19 @@ class RequestIdMiddleware(BaseHTTPMiddleware):
         return response
 
 
-def install_middleware(app: FastAPI, allowed_origins: list[str]) -> None:
+def install_middleware(
+    app: FastAPI,
+    allowed_origins: list[str],
+    *,
+    dev_localhost: bool = False,
+) -> None:
     app.state.allowed_origins = list(allowed_origins)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(allowed_origins),
+        allow_origin_regex=(
+            r"^http://(localhost|127\.0\.0\.1):\d+$" if dev_localhost else None
+        ),
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["content-type", "x-admin-token", "x-request-id"],

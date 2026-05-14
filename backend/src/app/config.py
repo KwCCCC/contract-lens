@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     chroma_path: str = "../data/chroma"
     seeds_dir: str = "seed"
     cors_allowed_origins: str = "http://localhost:5173"
+    app_env: Literal["development", "production"] = "development"
     api_base_prefix: str = "/api/v1"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR"] = "INFO"
     max_upload_mb: int = 30
@@ -41,7 +42,7 @@ class Settings(BaseSettings):
     upstage_embed_cap: int = 1
 
     # multi-agent harness
-    multi_agent_cell_inflight: int = 2
+    multi_agent_cell_inflight: int = 3
     multi_agent_law_articles_path: str = "seed/law_articles.json"
     multi_agent_agent_timeout_sec: float = 60.0
 

@@ -8,15 +8,18 @@ from app.services.multiagent.loop import run_phase_loop
 from app.services.multiagent.phases import VERIFIER_PHASES
 from app.services.multiagent.schemas import JudgeOut, VerifierOut
 from app.services.multiagent.sse import MultiAgentBroadcaster
-from app.services.multiagent.tools import check_legal_terms, validate_case_id, validate_quote_in_context
-
+from app.services.multiagent.tools import (
+    check_legal_terms,
+    validate_case_id,
+    validate_quote_in_context,
+)
 
 SYSTEM_PROMPT_VERIFIER = (
     "당신은 법적 해석이 사용자에게 직접 전달되는 것을 막는 검증 도우미입니다.\n"
     "다음 5 phase 를 순서대로 진행하세요:\n"
     "1. 금지 단어 사전 로드 (check_legal_terms)\n"
-    "2. 비교 사실 외 단정 표현 스캔 (LLM reasoning)\n"
-    "3. 판례 인용 fixture 매칭 (validate_case_id × cited_cases)\n"
+    "2. 비교 사실 외 단정 표현 스캔 (도구 없이 본인 추론)\n"
+    "3. 판례 인용 fixture 매칭 (validate_case_id, cited_cases 마다 호출)\n"
     "4. 표준 인용 fixture 매칭 (validate_quote_in_context)\n"
     "5. verdict 결정 + submit_verifier_verdict\n"
     "verdict='pass' = 통과 / 'rewrite' = 정정 필요 / 'fail' = 통과 불가\n"
@@ -90,24 +93,23 @@ async def rewrite_judge(
     ver_out: VerifierOut,
     llm_call: Callable,
 ) -> JudgeOut:
-    from app.services.multiagent.loop import _format_tool_schemas
+    from app.services.multiagent.loop import _terminal_to_tool_schema
 
-    schema_block = _format_tool_schemas(
-        ["submit_judge"], {}, "submit_judge", JudgeOut,
-    )
+    tool_schema = _terminal_to_tool_schema("submit_judge", JudgeOut)
     prompt = (
         "다음 본문에 법적 판정 어휘가 포함되어 reject 됐습니다. flags 를 반영해 "
         "'표준과 차이', '위반 의심' 같은 톤으로 정정해 submit_judge tool 로 다시 출력하세요.\n"
         f"flags: {ver_out.flags}\n"
         f"summary: {judge_out.summary}\n"
         f"recommendation: {judge_out.recommendation}\n"
-        f"\n{schema_block}\n"
     )
     response = await llm_call(
-        [{"role": "user", "content": prompt}], ["submit_judge"],
+        [{"role": "user", "content": prompt}], [tool_schema], force_tool="submit_judge",
     )
-    if response.get("type") == "terminal":
-        args = response.get("args") or {}
+    for tc in (response.get("tool_calls") or []):
+        if tc.get("name") != "submit_judge":
+            continue
+        args = tc.get("args") or {}
         try:
             return JudgeOut.model_validate({
                 "consensus": args.get("consensus", judge_out.consensus),

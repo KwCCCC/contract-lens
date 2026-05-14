@@ -129,6 +129,25 @@ class AgentDoneEvent(BaseModel):
     status: Literal["ok", "failed"]
 
 
+class AgentVerdictEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["agent_verdict"] = "agent_verdict"
+    seq: int
+    cell_id: str
+    verdict: Literal["pass", "rewrite", "fail"]
+    flags: list[str]
+
+
+class AgentRewriteEvent(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal["agent_rewrite"] = "agent_rewrite"
+    seq: int
+    cell_id: str
+    attempt: int
+
+
 SseEvent = Annotated[
     StageEvent
     | ProgressEvent
@@ -140,6 +159,8 @@ SseEvent = Annotated[
     | AgentSubtaskProgressEvent
     | AgentSubtaskDoneEvent
     | AgentMessageEvent
-    | AgentDoneEvent,
+    | AgentDoneEvent
+    | AgentVerdictEvent
+    | AgentRewriteEvent,
     Field(discriminator="type"),
 ]

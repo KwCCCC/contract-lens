@@ -34,4 +34,15 @@ describe("ComparingSlot", () => {
     const { container } = render(<ComparingSlot cells={[]} />);
     expect((container.textContent ?? "")).toContain("조항");
   });
+
+  test("drops the user selection when the selected cell disappears", () => {
+    const cells = [cell("c1", 0, "done"), cell("c2", 1, "done")];
+    const { getByTestId, queryByTestId, rerender } = render(<ComparingSlot cells={cells} />);
+    fireEvent.click(getByTestId("clause-row-c1"));
+    expect(getByTestId("clause-row-c1").className).toContain("sel");
+    // c1 is removed from the list — selection must fall back to the auto default (latest done = c2)
+    rerender(<ComparingSlot cells={[cell("c2", 1, "done")]} />);
+    expect(queryByTestId("clause-row-c1")).toBeNull();
+    expect(getByTestId("clause-row-c2").className).toContain("sel");
+  });
 });

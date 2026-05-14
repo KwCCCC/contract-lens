@@ -23,11 +23,12 @@ function cell(id: string, index: number, over: Partial<CellSlice> = {}): CellSli
 describe("ClauseList", () => {
   test("renders one row per cell and flags rewritten clauses", () => {
     const cells = [cell("c1", 0), cell("c2", 1, { rewrite_attempts: 1 })];
-    const { container, getByText } = render(
+    const { container, getByTestId } = render(
       <ClauseList cells={cells} selectedId="c1" onSelect={() => {}} />,
     );
     expect(container.querySelectorAll(".md-li")).toHaveLength(2);
-    expect(getByText("제2조").parentElement?.textContent).toContain("!");
+    expect(getByTestId("clause-row-c2").textContent).toContain("!");
+    expect(getByTestId("clause-row-c1").textContent).not.toContain("!");
   });
 
   test("clicking a row calls onSelect with that cell id", () => {
@@ -38,5 +39,15 @@ describe("ClauseList", () => {
     );
     fireEvent.click(getByText("제2조"));
     expect(onSelect).toHaveBeenCalledWith("c2");
+  });
+
+  test("applies sel class to the selected row and shows the done count", () => {
+    const cells = [cell("c1", 0), cell("c2", 1, { status: "pending" })];
+    const { getByTestId, container } = render(
+      <ClauseList cells={cells} selectedId="c1" onSelect={() => {}} />,
+    );
+    expect(getByTestId("clause-row-c1").className).toContain("sel");
+    expect(getByTestId("clause-row-c2").className).not.toContain("sel");
+    expect(container.querySelector(".md-list-l")?.textContent).toContain("1/2");
   });
 });

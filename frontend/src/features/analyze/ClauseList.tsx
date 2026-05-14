@@ -18,6 +18,7 @@ export function ClauseList({ cells, selectedId, onSelect }: Props) {
           type="button"
           data-testid={`clause-row-${c.cell_id}`}
           className={`md-li ${c.status}${c.cell_id === selectedId ? " sel" : ""}`}
+          aria-current={c.cell_id === selectedId ? "true" : undefined}
           onClick={() => onSelect(c.cell_id)}
         >
           <span>

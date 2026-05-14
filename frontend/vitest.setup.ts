@@ -1,5 +1,9 @@
 import "@testing-library/jest-dom/vitest";
 
+if (typeof Element.prototype.scrollIntoView === "undefined") {
+  Element.prototype.scrollIntoView = () => {};
+}
+
 if (typeof globalThis.EventSource === "undefined") {
   class EventSourceStub {
     onopen: ((ev: Event) => void) | null = null;

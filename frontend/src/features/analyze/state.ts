@@ -1,3 +1,16 @@
+import {
+  applyAgentDone,
+  applyAgentMessage,
+  applyAgentStarted,
+  applyAgentSubtaskDone,
+  applyAgentSubtaskProgress,
+  applyAgentSubtaskStarted,
+  applyCellDone,
+  applyCellStarted,
+  type AgentId,
+  type CellSlice,
+} from "./agentState";
+
 export type JobStage =
   | "queued"
   | "format_conversion"
@@ -61,6 +74,11 @@ export type AnalyzeState =
       itemsDone: number | null;
       itemsTotal: number | null;
       isCatchUpPending: boolean;
+      cells: CellSlice[];
+      active_cell_index: number | null;
+      prep_started_at: number;
+      prep_ended_at: number | null;
+      prep_duration_ms: number | null;
     }
   | {
       status: "cancel_requested";
@@ -69,6 +87,11 @@ export type AnalyzeState =
       stageLabel: string;
       progress: ProgressItem[];
       isCatchUpPending: boolean;
+      cells: CellSlice[];
+      active_cell_index: number | null;
+      prep_started_at: number;
+      prep_ended_at: number | null;
+      prep_duration_ms: number | null;
     }
   | {
       status: "opt_in_pending";
@@ -97,7 +120,15 @@ export type AnalyzeEvent =
       itemsTotal?: number;
     }
   | { type: "TIER1_FAKE_DONE" }
-  | { type: "SSE_STAGE"; stage: JobStage; stageLabel: string }
+  | { type: "SSE_STAGE"; stage: JobStage; stageLabel: string; now: number }
+  | { type: "CELL_STARTED"; cell_id: string; cell_index: number; title: string; clause_ref: string }
+  | { type: "CELL_DONE"; cell_id: string }
+  | { type: "AGENT_STARTED"; cell_id: string; agent_id: AgentId; started_at: number }
+  | { type: "AGENT_SUBTASK_STARTED"; cell_id: string; agent_id: AgentId; subtask_id: string; label: string }
+  | { type: "AGENT_SUBTASK_PROGRESS"; cell_id: string; agent_id: AgentId; subtask_id: string; current: number; total: number }
+  | { type: "AGENT_SUBTASK_DONE"; cell_id: string; agent_id: AgentId; subtask_id: string; duration_ms: number }
+  | { type: "AGENT_MESSAGE"; cell_id: string; agent_id: AgentId; body: Record<string, unknown>; ts: number }
+  | { type: "AGENT_DONE"; cell_id: string; agent_id: AgentId; duration_ms: number; status: "ok" | "failed" }
   | {
       type: "SSE_PROGRESS";
       item: ProgressItem | null;
@@ -164,6 +195,11 @@ export function analyzeReducer(
           itemsDone: null,
           itemsTotal: null,
           isCatchUpPending: true,
+          cells: [],
+          active_cell_index: null,
+          prep_started_at: Date.now(),
+          prep_ended_at: null,
+          prep_duration_ms: null,
         };
       }
       if (event.type === "UPLOAD_FAILED") {
@@ -196,11 +232,17 @@ export function analyzeReducer(
 
     case "streaming":
       if (event.type === "SSE_STAGE") {
+        const PREP: JobStage[] = ["queued", "format_conversion", "validate_post_conversion"];
+        const wasPrep = PREP.includes(state.stage);
+        const isPrep = PREP.includes(event.stage);
+        const prepJustEnded = wasPrep && !isPrep && state.prep_ended_at === null;
         return {
           ...state,
           stage: event.stage,
           stageLabel: event.stageLabel,
           isCatchUpPending: false,
+          prep_ended_at: prepJustEnded ? event.now : state.prep_ended_at,
+          prep_duration_ms: prepJustEnded ? event.now - state.prep_started_at : state.prep_duration_ms,
         };
       }
       if (event.type === "SSE_PROGRESS") {
@@ -255,10 +297,47 @@ export function analyzeReducer(
           stageLabel: state.stageLabel,
           progress: state.progress,
           isCatchUpPending: state.isCatchUpPending,
+          cells: state.cells,
+          active_cell_index: state.active_cell_index,
+          prep_started_at: state.prep_started_at,
+          prep_ended_at: state.prep_ended_at,
+          prep_duration_ms: state.prep_duration_ms,
         };
       }
       if (event.type === "GONE") {
         return { status: "gone", message: event.message };
+      }
+      if (event.type === "CELL_STARTED") {
+        const nextCells = applyCellStarted(state.cells, event);
+        const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
+        return { ...state, cells: nextCells, active_cell_index: idx };
+      }
+      if (event.type === "CELL_DONE") {
+        return { ...state, cells: applyCellDone(state.cells, event) };
+      }
+      if (event.type === "AGENT_STARTED") {
+        const nextCells = applyAgentStarted(state.cells, event);
+        const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
+        return {
+          ...state,
+          cells: nextCells,
+          active_cell_index: idx >= 0 ? idx : state.active_cell_index,
+        };
+      }
+      if (event.type === "AGENT_SUBTASK_STARTED") {
+        return { ...state, cells: applyAgentSubtaskStarted(state.cells, event) };
+      }
+      if (event.type === "AGENT_SUBTASK_PROGRESS") {
+        return { ...state, cells: applyAgentSubtaskProgress(state.cells, event) };
+      }
+      if (event.type === "AGENT_SUBTASK_DONE") {
+        return { ...state, cells: applyAgentSubtaskDone(state.cells, event) };
+      }
+      if (event.type === "AGENT_MESSAGE") {
+        return { ...state, cells: applyAgentMessage(state.cells, event) };
+      }
+      if (event.type === "AGENT_DONE") {
+        return { ...state, cells: applyAgentDone(state.cells, event) };
       }
       return state;
 
@@ -271,6 +350,38 @@ export function analyzeReducer(
           stage: event.stage,
           message: event.message,
         };
+      }
+      if (event.type === "CELL_STARTED") {
+        const nextCells = applyCellStarted(state.cells, event);
+        const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
+        return { ...state, cells: nextCells, active_cell_index: idx };
+      }
+      if (event.type === "CELL_DONE") {
+        return { ...state, cells: applyCellDone(state.cells, event) };
+      }
+      if (event.type === "AGENT_STARTED") {
+        const nextCells = applyAgentStarted(state.cells, event);
+        const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
+        return {
+          ...state,
+          cells: nextCells,
+          active_cell_index: idx >= 0 ? idx : state.active_cell_index,
+        };
+      }
+      if (event.type === "AGENT_SUBTASK_STARTED") {
+        return { ...state, cells: applyAgentSubtaskStarted(state.cells, event) };
+      }
+      if (event.type === "AGENT_SUBTASK_PROGRESS") {
+        return { ...state, cells: applyAgentSubtaskProgress(state.cells, event) };
+      }
+      if (event.type === "AGENT_SUBTASK_DONE") {
+        return { ...state, cells: applyAgentSubtaskDone(state.cells, event) };
+      }
+      if (event.type === "AGENT_MESSAGE") {
+        return { ...state, cells: applyAgentMessage(state.cells, event) };
+      }
+      if (event.type === "AGENT_DONE") {
+        return { ...state, cells: applyAgentDone(state.cells, event) };
       }
       return state;
 

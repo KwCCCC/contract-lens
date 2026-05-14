@@ -52,6 +52,11 @@ function deriveInitialState(
       itemsDone: null,
       itemsTotal: null,
       isCatchUpPending: true,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: Date.now(),
+      prep_ended_at: null,
+      prep_duration_ms: null,
     };
   }
   return idleState;
@@ -92,7 +97,10 @@ export function useAnalyze(jobIdFromUrl: string) {
       jobIdForSse,
       (event) => {
         if (!isMountedRef.current) return;
-        dispatch(mapSseEventToAction(event));
+        const result = mapSseEventToAction(event);
+        if (result === null) return;
+        if (Array.isArray(result)) result.forEach(dispatch);
+        else dispatch(result);
       },
       (problem) => {
         if (!isMountedRef.current) return;

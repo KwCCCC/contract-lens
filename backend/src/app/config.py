@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     retrieval_concurrency: int = 5
     upstage_parse_cap: int = 1
     upstage_extract_cap: int = 2
+    upstage_classify_cap: int = 2
     upstage_chat_cap: int = 8
     upstage_embed_cap: int = 1
 

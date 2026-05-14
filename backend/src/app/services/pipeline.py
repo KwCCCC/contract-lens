@@ -14,7 +14,11 @@ from sqlmodel import Session
 from app.models.job import Job, JobStage, JobStatus
 from app.pii.restore import restore_report_for_live
 from app.services.analyze import AnalysisResult, analyze_to_clean_report
-from app.services.classify import ClassifiedClause, NoClausesError
+from app.services.classify import (
+    ClassifiedClause,
+    ExtractedClause,
+    NoClausesError,
+)
 from app.services.cleanup import Outcome, cleanup_after_pipeline
 from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.opt_in_store import OptInStore, PendingOptIn
@@ -204,6 +208,53 @@ async def _emit_retrieve_item_done(
     )
 
 
+def _format_clause_ref(clause: ExtractedClause) -> str:
+    """Compose clause_ref for SSE display: '§{order}'."""
+    return f"§{clause.clause_order}"
+
+
+async def _emit_compare_item_start(
+    session_factory: SessionFactory,
+    publisher: SsePublisher,
+    job_id: str,
+    card: ClassifiedClause,
+) -> None:
+    new_seq = await _bump_seq(session_factory, job_id)
+    await publisher.publish(
+        job_id,
+        ProgressEvent(
+            seq=new_seq,
+            stage=JobStage.COMPARING,
+            item_id=card.clause.id,
+            item_label=card.clause.clause_text[:40],
+            item_status="running",
+            item_substep=_format_clause_ref(card.clause),
+        ),
+    )
+
+
+async def _emit_compare_item_done(
+    session_factory: SessionFactory,
+    publisher: SsePublisher,
+    job_id: str,
+    card: ClassifiedClause,
+    items_done: int,
+    items_total: int,
+) -> None:
+    new_seq = await _bump_seq(session_factory, job_id)
+    await publisher.publish(
+        job_id,
+        ProgressEvent(
+            seq=new_seq,
+            stage=JobStage.COMPARING,
+            item_id=card.clause.id,
+            item_status="done",
+            items_done=items_done,
+            items_total=items_total,
+        ),
+    )
+
+
 async def _analyze_with_stage_events(
     session_factory: SessionFactory,
     publisher: SsePublisher,
@@ -227,6 +278,14 @@ async def _analyze_with_stage_events(
             session_factory, publisher, job_id, card, done, total
         )
 
+    async def _on_compare_start(card: ClassifiedClause) -> None:
+        await _emit_compare_item_start(session_factory, publisher, job_id, card)
+
+    async def _on_compare_done(card: ClassifiedClause, done: int, total: int) -> None:
+        await _emit_compare_item_done(
+            session_factory, publisher, job_id, card, done, total
+        )
+
     broadcaster: MultiAgentBroadcaster | None = None
     if law_index is not None:
         async def _seq_from_db() -> int:
@@ -246,6 +305,8 @@ async def _analyze_with_stage_events(
         on_stage_enter=_on_stage,
         on_retrieve_item_start=_on_item_start,
         on_retrieve_item_done=_on_item_done,
+        on_compare_item_start=_on_compare_start,
+        on_compare_item_done=_on_compare_done,
         law_index=law_index,
         case_no_set=case_no_set,
         broadcaster=broadcaster,

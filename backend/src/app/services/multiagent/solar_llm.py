@@ -53,6 +53,53 @@ class _TokenBucket:
 _global_bucket = _TokenBucket(_BUCKET_CAPACITY, _BUCKET_REFILL_PER_SEC)
 
 
+def _strip_surrogates(value: str | None) -> str | None:
+    """Solar 가 깨진 한국어 조각으로 보내는 unpaired UTF-16 surrogate 제거.
+
+    surrogate 가 남으면 하류 SSE 직렬화(UTF-8 인코딩)에서 스트림이 죽는다.
+    """
+    if value is None:
+        return None
+    return value.encode("utf-8", "ignore").decode("utf-8")
+
+
+def _parse_chat_payload(payload: dict[str, Any]) -> dict[str, Any]:
+    """Solar chat completion 응답 → {"content": str|None, "tool_calls": [...]}.
+
+    content / tool args 의 surrogate 를 파싱 전·후로 제거한다.
+    """
+    choices = payload.get("choices") or []
+    if not choices:
+        return {"content": None, "tool_calls": []}
+    first = choices[0] or {}
+    finish_reason = first.get("finish_reason")
+    if finish_reason == "length":
+        logger.warning("solar response truncated by length cap")
+    message = first.get("message") or {}
+    content = _strip_surrogates(message.get("content"))
+    raw_tool_calls = message.get("tool_calls") or []
+
+    tool_calls: list[dict[str, Any]] = []
+    for tc in raw_tool_calls:
+        if not isinstance(tc, dict):
+            continue
+        fn = tc.get("function") or {}
+        name = fn.get("name")
+        args_str = fn.get("arguments") or "{}"
+        if isinstance(args_str, str):
+            clean = _strip_surrogates(args_str) or "{}"
+            try:
+                args = json.loads(clean)
+            except json.JSONDecodeError:
+                logger.warning("solar tool args not JSON: %s", clean[:120])
+                args = {}
+        else:
+            args = args_str or {}
+        tool_calls.append({"id": tc.get("id") or "", "name": name, "args": args})
+
+    return {"content": content, "tool_calls": tool_calls}
+
+
 def make_solar_chat_caller(timeout_sec: float) -> Callable:
     """OpenAI-compatible function calling. Solar native tools parameter.
 
@@ -137,31 +184,6 @@ def make_solar_chat_caller(timeout_sec: float) -> Callable:
             if payload is None:
                 return {"content": None, "tool_calls": []}
 
-        choices = payload.get("choices") or []
-        if not choices:
-            return {"content": None, "tool_calls": []}
-        first = choices[0] or {}
-        finish_reason = first.get("finish_reason")
-        if finish_reason == "length":
-            logger.warning("solar response truncated by length cap")
-        message = first.get("message") or {}
-        content = message.get("content")
-        raw_tool_calls = message.get("tool_calls") or []
-
-        tool_calls: list[dict[str, Any]] = []
-        for tc in raw_tool_calls:
-            if not isinstance(tc, dict):
-                continue
-            fn = tc.get("function") or {}
-            name = fn.get("name")
-            args_str = fn.get("arguments") or "{}"
-            try:
-                args = json.loads(args_str) if isinstance(args_str, str) else (args_str or {})
-            except json.JSONDecodeError:
-                logger.warning("solar tool args not JSON: %s", args_str[:120])
-                args = {}
-            tool_calls.append({"id": tc.get("id") or "", "name": name, "args": args})
-
-        return {"content": content, "tool_calls": tool_calls}
+        return _parse_chat_payload(payload)
 
     return llm_call

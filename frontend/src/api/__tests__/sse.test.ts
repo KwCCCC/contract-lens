@@ -144,4 +144,54 @@ describe("openSseStream", () => {
     MockEventSource.last!.emitError(true);
     expect(onProblem).not.toHaveBeenCalled();
   });
+
+  test("agent_started event triggers onEvent (listener registered)", () => {
+    const onEvent = vi.fn();
+    const onProblem = vi.fn();
+    openSseStream("job-1", onEvent, onProblem);
+    MockEventSource.last!.emit("agent_started", {
+      type: "agent_started",
+      seq: 10,
+      cell_id: "c1",
+      agent_id: "a",
+      started_at: new Date().toISOString(),
+    });
+    expect(onEvent).toHaveBeenCalledTimes(1);
+    expect(onProblem).not.toHaveBeenCalled();
+  });
+
+  test("all six agent event names have registered listeners", () => {
+    const onEvent = vi.fn();
+    openSseStream("job-1", onEvent, vi.fn());
+    const agentEvents = [
+      "agent_started",
+      "agent_subtask_started",
+      "agent_subtask_progress",
+      "agent_subtask_done",
+      "agent_message",
+      "agent_done",
+    ];
+    for (const name of agentEvents) {
+      MockEventSource.last!.emit(name, { type: name, seq: 1 });
+    }
+    expect(onEvent).toHaveBeenCalledTimes(agentEvents.length);
+  });
+
+  test("agent events are not terminal — onerror(closed) after still emits network_error", () => {
+    const onProblem = vi.fn();
+    openSseStream("job-1", vi.fn(), onProblem);
+    MockEventSource.last!.emit("agent_done", {
+      type: "agent_done",
+      seq: 7,
+      cell_id: "c1",
+      agent_id: "a",
+      duration_ms: 1200,
+      status: "ok",
+    });
+    MockEventSource.last!.emitError(true);
+    expect(onProblem).toHaveBeenCalledTimes(1);
+    expect((onProblem.mock.calls[0]![0] as ProblemError).detail.code).toBe(
+      "network_error",
+    );
+  });
 });

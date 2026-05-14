@@ -225,6 +225,52 @@ async def test_sse_done_via_optin_store_restores_live(tmp_path: Path) -> None:
     assert report["id"] == "rep-live"
 
 
+def test_to_sse_happy_path_unchanged() -> None:
+    from app.sse.handler import _to_sse
+
+    event = StageEvent(
+        seq=1,
+        stage=JobStage.PARSING,
+        stage_label="파싱 중",
+        started_at=datetime.now(UTC),
+    )
+    sse = _to_sse(event)
+    assert sse.data == event.model_dump_json()
+    assert sse.event == "stage"
+    assert sse.id == "1"
+
+
+def test_to_sse_strips_unpaired_surrogates() -> None:
+    from app.sse.events import ErrorEvent
+    from app.sse.handler import _to_sse
+
+    event = ErrorEvent(seq=2, code="bad", message="broken\ud95ctext")
+    sse = _to_sse(event)
+    parsed = json.loads(cast(str, sse.data))
+    assert parsed["message"] == "brokentext"
+    assert parsed["type"] == "error"
+    assert parsed["seq"] == 2
+    assert sse.event == "error"
+    assert sse.id == "2"
+
+
+def test_to_sse_strips_surrogates_in_nested_dict() -> None:
+    from app.sse.events import AgentMessageEvent
+    from app.sse.handler import _to_sse
+
+    event = AgentMessageEvent(
+        seq=3,
+        cell_id="c1",
+        agent_id="a",
+        body={"summary": "근태\ud95c 불량", "nested": {"k": "x\ud800y"}},
+        ts=datetime.now(UTC),
+    )
+    sse = _to_sse(event)
+    parsed = json.loads(cast(str, sse.data))
+    assert parsed["body"]["summary"] == "근태 불량"
+    assert parsed["body"]["nested"]["k"] == "xy"
+
+
 async def test_sse_failed_emits_error_event(tmp_path: Path) -> None:
     factory = _make_session_factory(tmp_path)
     publisher = SsePublisher()

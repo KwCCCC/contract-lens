@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, field_validator, model_validator
@@ -11,6 +12,9 @@ from app.domain.constants import DIMENSION_META
 from app.services.classify import ClassifiedClause
 from app.services.retrieval import CollectionHit, RetrievedHits
 from app.upstage.chat import chat, json_mode_response_format
+
+CompareItemHook = Callable[[ClassifiedClause], Awaitable[None]]
+CompareItemDoneHook = Callable[[ClassifiedClause, int, int], Awaitable[None]]
 
 Severity = Literal["red", "amber", "green"]
 _VALID_SEVERITIES: set[str] = {"red", "amber", "green"}
@@ -217,6 +221,9 @@ def _build_compare_user_prompt(card: ClassifiedClause, hit: RetrievedHits) -> st
 async def run_comparing(
     cards: list[ClassifiedClause],
     retrieved: list[RetrievedHits],
+    *,
+    on_item_start: CompareItemHook | None = None,
+    on_item_done: CompareItemDoneHook | None = None,
 ) -> list[SolarComparisonOutput]:
     if not cards:
         return []
@@ -227,10 +234,15 @@ async def run_comparing(
 
     settings = get_settings()
     sem = asyncio.Semaphore(settings.upstage_chat_cap)
+    total = len(cards)
+    items_done = 0
 
     async def compare_one(
         card: ClassifiedClause, hit: RetrievedHits
     ) -> SolarComparisonOutput:
+        nonlocal items_done
+        if on_item_start is not None:
+            await on_item_start(card)
         async with sem:
             response = await chat(
                 messages=[
@@ -244,7 +256,11 @@ async def run_comparing(
                 stage="comparing",
             )
         payload = json.loads(response.content)
-        return SolarComparisonOutput.model_validate(payload)
+        result = SolarComparisonOutput.model_validate(payload)
+        items_done += 1
+        if on_item_done is not None:
+            await on_item_done(card, items_done, total)
+        return result
 
     return await asyncio.gather(
         *[compare_one(c, h) for c, h in zip(cards, retrieved, strict=True)]

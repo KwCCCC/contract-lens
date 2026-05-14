@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import logging
 from collections.abc import AsyncIterator
 from typing import Annotated, cast
@@ -84,9 +85,25 @@ def _build_catchup_event(
     )
 
 
+def _strip_surrogates(obj: object) -> object:
+    if isinstance(obj, str):
+        return obj.encode("utf-8", "ignore").decode("utf-8")
+    if isinstance(obj, dict):
+        return {k: _strip_surrogates(v) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_strip_surrogates(v) for v in obj]
+    return obj
+
+
 def _to_sse(event: SseEvent) -> ServerSentEvent:
+    try:
+        data = event.model_dump_json()
+    except (UnicodeEncodeError, ValueError):
+        logger.warning("sse event seq=%s has bad chars, sanitizing", event.seq)
+        sanitized = _strip_surrogates(event.model_dump(mode="json"))
+        data = json.dumps(sanitized, ensure_ascii=False)
     return ServerSentEvent(
-        data=event.model_dump_json(),
+        data=data,
         event=event.type,
         id=str(event.seq),
     )

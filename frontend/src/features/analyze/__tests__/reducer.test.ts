@@ -20,6 +20,11 @@ const makeStreaming = (overrides: Partial<Extract<AnalyzeState, { status: "strea
   itemsDone: null,
   itemsTotal: null,
   isCatchUpPending: false,
+  cells: [],
+  active_cell_index: null,
+  prep_started_at: 0,
+  prep_ended_at: null,
+  prep_duration_ms: null,
   ...overrides,
 });
 
@@ -290,6 +295,7 @@ describe("analyzeReducer — unreachable transitions leave state intact", () => 
       type: "SSE_STAGE",
       stage: "parsing",
       stageLabel: "x",
+      now: 0,
     });
     expect(next).toBe(initialState);
   });
@@ -302,6 +308,11 @@ describe("analyzeReducer — unreachable transitions leave state intact", () => 
       stageLabel: "x",
       progress: [],
       isCatchUpPending: false,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: 0,
+      prep_ended_at: null,
+      prep_duration_ms: null,
     };
     expect(analyzeReducer(cr, { type: "CANCEL_CLICKED" })).toBe(cr);
   });
@@ -334,6 +345,11 @@ function buildTransitionMatrix(): Record<string, Record<string, string>> {
       stageLabel: "x",
       progress: [],
       isCatchUpPending: false,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: 0,
+      prep_ended_at: null,
+      prep_duration_ms: null,
     },
     {
       status: "opt_in_pending",
@@ -374,7 +390,7 @@ function buildTransitionMatrix(): Record<string, Record<string, string>> {
       stageLabel: "x",
     },
     { type: "TIER1_FAKE_DONE" },
-    { type: "SSE_STAGE", stage: "parsing", stageLabel: "x" },
+    { type: "SSE_STAGE", stage: "parsing", stageLabel: "x", now: 0 },
     {
       type: "SSE_PROGRESS",
       item: null,
@@ -413,5 +429,130 @@ function buildTransitionMatrix(): Record<string, Record<string, string>> {
 describe("transition matrix snapshot", () => {
   test("12 status x 16 event matrix is stable", () => {
     expect(buildTransitionMatrix()).toMatchSnapshot();
+  });
+});
+
+function streamingBase(): Extract<AnalyzeState, { status: "streaming" }> {
+  return {
+    status: "streaming",
+    jobId: "j1",
+    stage: "queued",
+    stageLabel: "queued",
+    progress: [],
+    itemsDone: null,
+    itemsTotal: null,
+    isCatchUpPending: false,
+    cells: [],
+    active_cell_index: null,
+    prep_started_at: 0,
+    prep_ended_at: null,
+    prep_duration_ms: null,
+  };
+}
+
+describe("analyzeReducer — cells / agents", () => {
+  test("CELL_STARTED 는 cells 누적 + active_cell_index 갱신", () => {
+    const s0 = streamingBase();
+    const s1 = analyzeReducer(s0, {
+      type: "CELL_STARTED",
+      cell_id: "c1",
+      cell_index: 0,
+      title: "조항 1",
+      clause_ref: "§1",
+    });
+    if (s1.status !== "streaming") throw new Error("status drift");
+    expect(s1.cells).toHaveLength(1);
+    expect(s1.active_cell_index).toBe(0);
+
+    const s2 = analyzeReducer(s1, {
+      type: "CELL_STARTED",
+      cell_id: "c2",
+      cell_index: 1,
+      title: "조항 2",
+      clause_ref: "§2",
+    });
+    if (s2.status !== "streaming") throw new Error("status drift");
+    expect(s2.cells).toHaveLength(2);
+    expect(s2.active_cell_index).toBe(1);
+  });
+
+  test("AGENT_MESSAGE 가 AGENT_DONE 보다 늦게 와도 reducer 가 둘 다 반영", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "AGENT_STARTED", cell_id: "c1", agent_id: "a", started_at: 0 });
+    s = analyzeReducer(s, { type: "AGENT_DONE", cell_id: "c1", agent_id: "a", duration_ms: 1000, status: "ok" });
+    s = analyzeReducer(s, { type: "AGENT_MESSAGE", cell_id: "c1", agent_id: "a", body: { x: 1 }, ts: 1 });
+    if (s.status !== "streaming") throw new Error("status drift");
+    const a = s.cells[0]!.agents.a;
+    expect(a.status).toBe("done");
+    expect(a.message).toEqual({ x: 1 });
+  });
+
+  test("SSE_STAGE 가 PREP → DISPLAYED 전환 시 prep_ended_at + prep_duration_ms 갱신", () => {
+    const s0: AnalyzeState = { ...streamingBase(), stage: "queued", prep_started_at: 1000 };
+    const s1 = analyzeReducer(s0, {
+      type: "SSE_STAGE",
+      stage: "parsing",
+      stageLabel: "parsing",
+      now: 1200,
+    });
+    if (s1.status !== "streaming") throw new Error("status drift");
+    expect(s1.prep_ended_at).toBe(1200);
+    expect(s1.prep_duration_ms).toBe(200);
+  });
+
+  test("CELL_DONE 는 cell.status='done', active_cell_index 는 유지", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "CELL_DONE", cell_id: "c1" });
+    if (s.status !== "streaming") throw new Error("status drift");
+    expect(s.cells[0]!.status).toBe("done");
+    expect(s.active_cell_index).toBe(0);
+  });
+
+  test("AGENT_STARTED 는 active_cell_index 를 작업 중인 cell 로 되돌린다", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c2", cell_index: 1, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c3", cell_index: 2, title: "t", clause_ref: "r" });
+    if (s.status !== "streaming") throw new Error("status drift");
+    expect(s.active_cell_index).toBe(2);
+    s = analyzeReducer(s, { type: "AGENT_STARTED", cell_id: "c1", agent_id: "verifier", started_at: 0 });
+    if (s.status !== "streaming") throw new Error("status drift");
+    expect(s.active_cell_index).toBe(0);
+  });
+
+  test("AGENT_STARTED 의 cell_id 가 미지의 cell 이면 active_cell_index 유지", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "AGENT_STARTED", cell_id: "unknown", agent_id: "verifier", started_at: 0 });
+    if (s.status !== "streaming") throw new Error("status drift");
+    expect(s.active_cell_index).toBe(0);
+  });
+
+  test("AGENT_SUBTASK_PROGRESS 는 current/total 갱신", () => {
+    let s: AnalyzeState = streamingBase();
+    s = analyzeReducer(s, { type: "CELL_STARTED", cell_id: "c1", cell_index: 0, title: "t", clause_ref: "r" });
+    s = analyzeReducer(s, { type: "AGENT_STARTED", cell_id: "c1", agent_id: "verifier", started_at: 0 });
+    s = analyzeReducer(s, {
+      type: "AGENT_SUBTASK_STARTED",
+      cell_id: "c1",
+      agent_id: "verifier",
+      subtask_id: "scan_terms",
+      label: "스캔",
+    });
+    s = analyzeReducer(s, {
+      type: "AGENT_SUBTASK_PROGRESS",
+      cell_id: "c1",
+      agent_id: "verifier",
+      subtask_id: "scan_terms",
+      current: 2,
+      total: 7,
+    });
+    if (s.status !== "streaming") throw new Error("status drift");
+    const sub = s.cells[0]!.agents.verifier.subtasks[0];
+    expect(sub?.current).toBe(2);
+    expect(sub?.total).toBe(7);
+    expect(sub?.status).toBe("running");
   });
 });

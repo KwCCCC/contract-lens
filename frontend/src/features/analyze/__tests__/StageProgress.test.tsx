@@ -1,107 +1,117 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test } from "vitest";
 
 import { STAGE_LABEL_FALLBACK } from "@/i18n/stage-labels";
 
-import { StageProgress, type StageProgressState } from "../StageProgress";
+import { PREP_STAGES, StageProgress, type StageProgressState } from "../StageProgress";
+import type { AnalyzeState, JobStage } from "../state";
 
 function streamingState(
-  stage: StageProgressState["stage"],
-  overrides: Partial<Extract<StageProgressState, { status: "streaming" }>> = {},
+  stage: JobStage,
+  overrides: Partial<AnalyzeState> = {},
 ): StageProgressState {
   return {
     status: "streaming",
-    jobId: "job-1",
+    jobId: "j",
     stage,
     stageLabel: STAGE_LABEL_FALLBACK[stage],
     progress: [],
     itemsDone: null,
     itemsTotal: null,
     isCatchUpPending: false,
+    cells: [],
+    active_cell_index: null,
+    prep_started_at: 0,
+    prep_ended_at: PREP_STAGES.includes(stage) ? null : 1200,
+    prep_duration_ms: PREP_STAGES.includes(stage) ? null : 1200,
     ...overrides,
-  };
-}
-
-function tier1State(
-  stage: StageProgressState["stage"],
-  overrides: Partial<Extract<StageProgressState, { status: "tier1_fake" }>> = {},
-): StageProgressState {
-  return {
-    status: "tier1_fake",
-    jobId: "job-1",
-    reportId: "r-1",
-    reportInline: { report_id: "r-1", job_id: "job-1" },
-    stage,
-    stageLabel: STAGE_LABEL_FALLBACK[stage],
-    progress: [],
-    itemsDone: null,
-    itemsTotal: null,
-    fileName: "contract.pdf",
-    completedAt: new Date(),
-    ...overrides,
-  };
+  } as StageProgressState;
 }
 
 describe("StageProgress", () => {
-  test("9 stage row 모두 render", () => {
-    render(<StageProgress state={streamingState("retrieving")} />);
+  test("stage-row 는 6 개의 step-cell grid 로 렌더", () => {
+    const { container } = render(<StageProgress state={streamingState("retrieving")} />);
+    const rail = container.querySelector(".stage-row");
+    expect(rail).not.toBeNull();
+    const cells = rail!.querySelectorAll(".step-cell");
+    expect(cells.length).toBe(6);
+
     const rows = screen.getAllByTestId(/^stage-row-/);
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(6);
+    expect(screen.queryByTestId("stage-row-queued")).toBeNull();
+    expect(screen.queryByTestId("stage-row-format_conversion")).toBeNull();
+    expect(screen.queryByTestId("stage-row-validate_post_conversion")).toBeNull();
   });
 
-  test("현재 stage 만 data-expanded='true', 이전/다음은 'false'", () => {
+  test("displayed stage 진입 시 prep-chip = done", () => {
     render(<StageProgress state={streamingState("retrieving")} />);
-    expect(screen.getByTestId("stage-row-retrieving")).toHaveAttribute(
-      "data-expanded",
-      "true",
-    );
-    expect(screen.getByTestId("stage-row-parsing")).toHaveAttribute(
-      "data-expanded",
-      "false",
-    );
-    expect(screen.getByTestId("stage-row-comparing")).toHaveAttribute(
-      "data-expanded",
-      "false",
-    );
-    expect(screen.getByTestId("stage-row-parsing")).toHaveAttribute(
-      "data-status",
-      "done",
-    );
-    expect(screen.getByTestId("stage-row-comparing")).toHaveAttribute(
-      "data-status",
-      "pending",
-    );
+    const chip = screen.getByTestId("prep-chip");
+    expect(chip).toHaveAttribute("data-status", "done");
   });
 
-  test("tier1=true 시 Header 에 '이미 분석된 결과 확인 중' 표시", () => {
-    render(<StageProgress state={tier1State("retrieving")} tier1/>);
-    const matches = screen.getAllByText(/이미 분석된 결과 확인 중/);
-    expect(matches.length).toBeGreaterThan(0);
+  test("prep stage active 시 prep-chip = running + 활성 substage label 노출", () => {
+    render(<StageProgress state={streamingState("format_conversion")} />);
+    const chip = screen.getByTestId("prep-chip");
+    expect(chip).toHaveAttribute("data-status", "running");
+    expect(chip).toHaveAttribute("data-active-stage", "format_conversion");
+    expect(chip).toHaveTextContent("문서 형식 변환 중");
   });
 
-  test("tier1=true 시 cancel 버튼 미렌더 (위탁 라벨만)", () => {
-    const onCancel = vi.fn();
-    render(<StageProgress state={tier1State("retrieving")} onCancel={onCancel} tier1 />);
+  test("stage-rail-progress head 가 N/6 표기", () => {
+    const { container } = render(<StageProgress state={streamingState("retrieving")} />);
+    const head = container.querySelector(".stage-rail-progress");
+    expect(head).not.toBeNull();
+    expect(head!.textContent).toContain("/");
+    expect(head!.textContent).toContain("6");
+    expect(head!.textContent).toContain("retrieving");
+    const strong = head!.querySelector("strong");
+    expect(strong?.textContent).toBe("4");
+  });
+
+  test("prep stage 활성 시 stage-rail-progress head 미렌더", () => {
+    const { container } = render(<StageProgress state={streamingState("format_conversion")} />);
+    expect(container.querySelector(".stage-rail-progress")).toBeNull();
+  });
+
+  test("cancel button 은 StageProgress 안에 존재하지 않음", () => {
+    render(<StageProgress state={streamingState("retrieving")} />);
     expect(screen.queryByTestId("stage-cancel-button")).toBeNull();
-    expect(
-      screen.getByText("이미 분석된 결과 확인 중 (Upstage AI 미송신)"),
-    ).toBeInTheDocument();
   });
 
-  test("tier1=false 시 onCancel 제공되면 cancel 버튼 활성", () => {
-    const onCancel = vi.fn();
-    render(<StageProgress state={streamingState("retrieving")} onCancel={onCancel} />);
-    const btn = screen.getByTestId("stage-cancel-button");
-    expect(btn).toBeInTheDocument();
-    expect(btn).not.toBeDisabled();
+  test("item-drilldown 폐기", () => {
+    render(<StageProgress state={streamingState("retrieving")} />);
+    expect(screen.queryByTestId("item-drilldown")).toBeNull();
   });
 
-  test("itemsDone/itemsTotal 표시", () => {
-    render(
-      <StageProgress
-        state={streamingState("retrieving", { itemsDone: 3, itemsTotal: 10 })}
-      />,
-    );
-    expect(screen.getByText("3/10")).toBeInTheDocument();
+  test("data-status 가 stage idx 기준으로 done/running/pending 분기", () => {
+    render(<StageProgress state={streamingState("retrieving")} />);
+    expect(screen.getByTestId("stage-row-parsing")).toHaveAttribute("data-status", "done");
+    expect(screen.getByTestId("stage-row-extracting")).toHaveAttribute("data-status", "done");
+    expect(screen.getByTestId("stage-row-classifying")).toHaveAttribute("data-status", "done");
+    expect(screen.getByTestId("stage-row-retrieving")).toHaveAttribute("data-status", "running");
+    expect(screen.getByTestId("stage-row-comparing")).toHaveAttribute("data-status", "pending");
+    expect(screen.getByTestId("stage-row-assembling")).toHaveAttribute("data-status", "pending");
+  });
+
+  test("step-cell.active 클래스는 running stage 에만 부여", () => {
+    render(<StageProgress state={streamingState("comparing")} />);
+    const running = screen.getByTestId("stage-row-comparing");
+    expect(running.className).toContain("active");
+    const done = screen.getByTestId("stage-row-parsing");
+    expect(done.className).not.toContain("active");
+    expect(done.className).toContain("done");
+    const pending = screen.getByTestId("stage-row-assembling");
+    expect(pending.className).not.toContain("active");
+    expect(pending.className).toContain("pending");
+  });
+
+  test("SHORT_LABEL 텍스트가 노출", () => {
+    render(<StageProgress state={streamingState("retrieving")} />);
+    expect(screen.getByText("parsing")).toBeInTheDocument();
+    expect(screen.getByText("extract")).toBeInTheDocument();
+    expect(screen.getByText("classify")).toBeInTheDocument();
+    expect(screen.getByText("retrieve")).toBeInTheDocument();
+    expect(screen.getByText("comparing")).toBeInTheDocument();
+    expect(screen.getByText("assemble")).toBeInTheDocument();
   });
 });

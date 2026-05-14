@@ -29,6 +29,8 @@ from app.upstage.parse import parse
 StageEnterHook = Callable[[JobStage], Awaitable[None]]
 RetrieveItemHook = Callable[[ClassifiedClause], Awaitable[None]]
 RetrieveItemDoneHook = Callable[[ClassifiedClause, int, int], Awaitable[None]]
+CompareItemHook = Callable[[ClassifiedClause], Awaitable[None]]
+CompareItemDoneHook = Callable[[ClassifiedClause, int, int], Awaitable[None]]
 
 
 @dataclass(frozen=True)
@@ -69,6 +71,8 @@ async def analyze_to_clean_report(
     on_stage_enter: StageEnterHook | None = None,
     on_retrieve_item_start: RetrieveItemHook | None = None,
     on_retrieve_item_done: RetrieveItemDoneHook | None = None,
+    on_compare_item_start: CompareItemHook | None = None,
+    on_compare_item_done: CompareItemDoneHook | None = None,
     law_index: Any = None,
     case_no_set: frozenset[str] | None = None,
     broadcaster: MultiAgentBroadcaster | None = None,
@@ -123,6 +127,7 @@ async def analyze_to_clean_report(
         llm_call = make_solar_chat_caller(timeout_sec=settings.multi_agent_agent_timeout_sec)
         multi_outputs = await run_comparing_multi(
             cells=[_cell_dict(card) for card in cards],
+            cards=cards,
             retrieved=retrieved,
             law_index=law_index,
             case_no_set=case_no_set if case_no_set is not None else frozenset(),
@@ -130,13 +135,20 @@ async def analyze_to_clean_report(
             llm_call=llm_call,
             cell_inflight_cap=settings.multi_agent_cell_inflight,
             chroma=chroma,
+            on_compare_item_start=on_compare_item_start,
+            on_compare_item_done=on_compare_item_done,
         )
         solar_outputs = [
             SolarComparisonOutput.model_validate(o) if o is not None else _fail_placeholder()
             for o in multi_outputs
         ]
     else:
-        solar_outputs = await run_comparing(cards, retrieved)
+        solar_outputs = await run_comparing(
+            cards,
+            retrieved,
+            on_item_start=on_compare_item_start,
+            on_item_done=on_compare_item_done,
+        )
 
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.ASSEMBLING)
@@ -147,9 +159,13 @@ async def analyze_to_clean_report(
 
 __all__ = [
     "AnalysisResult",
+    "CompareItemDoneHook",
+    "CompareItemHook",
     "RetrieveItemDoneHook",
     "RetrieveItemHook",
     "StageEnterHook",
+    "_cell_dict",
+    "_fail_placeholder",
     "analyze_to_clean_report",
     "_cell_dict",
     "_fail_placeholder",

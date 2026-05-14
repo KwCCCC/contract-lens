@@ -19,6 +19,11 @@ const CHECKLIST = [
 const NOISE_BG =
   "radial-gradient(rgba(255,255,255,0.018) 1px, transparent 1px) 0 0 / 6px 6px, #15203A";
 
+// 행정 진정 패키지 전용 accent — cta-500(파란색) 대신 amber
+// (다른 곳의 cta-500 토큰을 건드리지 않기 위해 컴포넌트-스코프 arbitrary value 사용)
+const AMBER_500 = "#F59E0B";
+const AMBER_600 = "#D97706";
+
 export function AdminCTAPanel({ report, onOpenPayment }: Props) {
   if (!hasLaborWageRisk(report)) return null;
 
@@ -29,20 +34,18 @@ export function AdminCTAPanel({ report, onOpenPayment }: Props) {
       data-testid="admin-cta-panel"
       className="mt-8 grid grid-cols-1 md:grid-cols-[300px_1fr] rounded-[14px] overflow-hidden border border-slate-200 shadow-[0_1px_0_rgba(15,23,42,0.04),_0_8px_24px_-16px_rgba(15,23,42,0.16)]"
     >
-      {/* 좌측 — ink-800 + noise speckle + corner cut accent */}
+      {/* 좌측 — ink-800 + noise speckle */}
       <div
         className="relative text-white px-[26px] pt-[28px] pb-[26px] flex flex-col gap-[22px]"
         style={{ background: NOISE_BG }}
       >
-        {/* corner cut accent — KPI V5 dot 과 시리즈 */}
-        <span
-          aria-hidden
-          className="absolute top-[14px] left-[14px] w-[14px] h-[14px] border-t-[1.5px] border-l-[1.5px] border-cta-500/90"
-        />
-
         {/* NEXT STEP label (28px height reserve — price/CTA 정렬용) */}
         <div className="flex items-center gap-2 min-h-[28px] self-start">
-          <span aria-hidden className="w-1.5 h-1.5 rounded-full bg-cta-500" />
+          <span
+            aria-hidden
+            className="w-1.5 h-1.5 rounded-full"
+            style={{ background: AMBER_500 }}
+          />
           <span className="font-mono text-[10.5px] font-semibold tracking-[0.18em] uppercase text-white/60">
             NEXT STEP
           </span>
@@ -52,7 +55,12 @@ export function AdminCTAPanel({ report, onOpenPayment }: Props) {
         <div className="flex flex-col gap-2">
           <p className="text-[13px] font-medium leading-[1.4] text-white/55 break-keep">
             임금체불 의심{" "}
-            <span className="text-cta-500 font-bold tabular-nums">{count}</span>
+            <span
+              className="font-bold tabular-nums"
+              style={{ color: AMBER_500 }}
+            >
+              {count}
+            </span>
             건이 확인되었습니다
           </p>
           <h3 className="text-[20px] font-extrabold leading-[1.35] -tracking-[0.014em] text-white break-keep">
@@ -96,8 +104,9 @@ export function AdminCTAPanel({ report, onOpenPayment }: Props) {
               className="flex items-start gap-[11px] text-[13.5px] leading-[1.5] text-ink-700 break-keep"
             >
               <Check
-                className="w-[17px] h-[17px] mt-px shrink-0 text-cta-600"
+                className="w-[17px] h-[17px] mt-px shrink-0"
                 strokeWidth={2.4}
+                style={{ color: AMBER_600 }}
               />
               <span>{item}</span>
             </li>

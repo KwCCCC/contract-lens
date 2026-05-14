@@ -124,6 +124,7 @@ async def analyze_to_clean_report(
 
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.COMPARING)
+    failed_card_ids: frozenset[str] = frozenset()
     if broadcaster is not None:
         settings = get_settings()
         llm_call = make_solar_chat_caller(timeout_sec=settings.multi_agent_agent_timeout_sec)
@@ -140,6 +141,10 @@ async def analyze_to_clean_report(
             on_compare_item_start=on_compare_item_start,
             on_compare_item_done=on_compare_item_done,
         )
+        # None = 재시도까지 실패한 셀. assemble 가 green 으로 숨기지 않고 amber 로 노출한다.
+        failed_card_ids = frozenset(
+            cards[i].clause.id for i, o in enumerate(multi_outputs) if o is None
+        )
         solar_outputs = [
             SolarComparisonOutput.model_validate(o) if o is not None else _fail_placeholder()
             for o in multi_outputs
@@ -154,7 +159,9 @@ async def analyze_to_clean_report(
 
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.ASSEMBLING)
-    report = assemble_report(masked_clauses, cards, retrieved, solar_outputs)
+    report = assemble_report(
+        masked_clauses, cards, retrieved, solar_outputs, failed_card_ids
+    )
     report = report.model_copy(update={"original_filename": original_filename})
     return AnalysisResult(report=report, parties=parties)
 

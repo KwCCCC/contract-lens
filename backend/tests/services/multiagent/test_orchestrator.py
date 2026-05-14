@@ -88,3 +88,79 @@ async def test_compare_cell_fails_if_analyzer_a_raises(monkeypatch: pytest.Monke
         cell=cell, context=context, broadcaster=bc, cell_sem=sem, llm_call=_noop_llm,
     )
     assert result is None
+
+
+@pytest.mark.asyncio
+async def test_compare_cell_verifier_non_pass_keeps_judge_verdict(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verifier 가 rewrite 를 소진해도 Judge 의 severity 는 버리지 않는다."""
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
+    sem = asyncio.Semaphore(2)
+
+    async def fake_a(**kw: Any) -> AnalyzerAOut:
+        return AnalyzerAOut(standard_ref="§6", standard_quote="x", diff="누락", rationale="r")
+    async def fake_b(**kw: Any) -> AnalyzerBOut:
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+    async def fake_judge(**kw: Any) -> JudgeOut:
+        return JudgeOut(consensus="agree", severity="red", summary="s", recommendation="r")
+    async def fake_verifier(**kw: Any) -> VerifierOut:
+        return VerifierOut(verdict="rewrite", flags=["잔여 우려"], rewritten=None)
+    async def fake_rewrite(**kw: Any) -> JudgeOut:
+        return kw["judge_out"]
+
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_a", fake_a)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_b", fake_b)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_judge", fake_judge)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_verifier", fake_verifier)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.rewrite_judge", fake_rewrite)
+
+    cell = {"id": "c1", "clause_text": "...", "dimension_keys": []}
+    context: dict[str, Any] = {
+        "standards": [], "stats": [], "precedents": [], "law_index": None, "case_no_set": set(),
+    }
+
+    result = await compare_cell_multi(
+        cell=cell, context=context, broadcaster=bc, cell_sem=sem, llm_call=_noop_llm,
+    )
+    assert result is not None
+    assert result["severity"] == "red"
+
+
+@pytest.mark.asyncio
+async def test_compare_cell_retries_once_on_transient_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """첫 시도가 실패하면 한 번 재시도하고, 재시도가 성공하면 그 결과를 돌려준다."""
+    bc = MultiAgentBroadcaster(publisher=_Pub(), job_id="j1", seq_factory=_async_seq())
+    sem = asyncio.Semaphore(2)
+    calls = {"a": 0}
+
+    async def fake_a(**kw: Any) -> AnalyzerAOut:
+        calls["a"] += 1
+        if calls["a"] == 1:
+            raise RuntimeError("transient")
+        return AnalyzerAOut(standard_ref="§6", standard_quote="x", diff="누락", rationale="r")
+    async def fake_b(**kw: Any) -> AnalyzerBOut:
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+    async def fake_judge(**kw: Any) -> JudgeOut:
+        return JudgeOut(consensus="agree", severity="amber", summary="s", recommendation="r")
+    async def fake_verifier(**kw: Any) -> VerifierOut:
+        return VerifierOut(verdict="pass", flags=[], rewritten=None)
+
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_a", fake_a)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_b", fake_b)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_judge", fake_judge)
+    monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_verifier", fake_verifier)
+
+    cell = {"id": "c1", "clause_text": "...", "dimension_keys": []}
+    context: dict[str, Any] = {
+        "standards": [], "stats": [], "precedents": [], "law_index": None, "case_no_set": set(),
+    }
+
+    result = await compare_cell_multi(
+        cell=cell, context=context, broadcaster=bc, cell_sem=sem, llm_call=_noop_llm,
+    )
+    assert result is not None
+    assert result["severity"] == "amber"
+    assert calls["a"] == 2

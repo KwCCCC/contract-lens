@@ -150,6 +150,40 @@ def _assemble_comparisons(
     )
 
 
+_FAILED_SUMMARY = "자동 분석을 완료하지 못했습니다. 직접 확인이 필요합니다."
+_FAILED_COMMENTARY = (
+    "이 조항은 자동 분석 중 오류로 비교 결과를 생성하지 못했습니다. "
+    "내용을 직접 확인하시고, 우려가 있으면 변호사 상담을 권합니다."
+)
+
+
+def _assemble_failed(card: ClassifiedClause) -> ClauseCard:
+    """카드로 선정됐으나 분석이 실패한 조항.
+
+    분석 대상이 아니었던 조항(_assemble_unanalyzed)과 달리, 실패는 green 으로
+    숨기지 않고 amber 로 노출해 사용자가 직접 확인하도록 한다.
+    """
+    source_text = card.clause.clause_text
+    paragraphs_text = _split_paragraphs(source_text)
+    return ClauseCard(
+        id=uuid4().hex,
+        clause_order=card.clause.clause_order,
+        page=card.clause.page,
+        dimension_keys=card.dimension_keys,
+        severity="amber",
+        summary=_FAILED_SUMMARY,
+        source_text=source_text,
+        paragraphs=[Paragraph(text=t, marks=[]) for t in paragraphs_text],
+        commentary_text=_FAILED_COMMENTARY,
+        comparisons=Comparisons(
+            standard=StandardCell(relevant=False),
+            precedent=PrecedentCell(relevant=False),
+            stat=StatCell(relevant=False),
+        ),
+        metadata=ClauseMetadata(),
+    )
+
+
 def _assemble_unanalyzed(ie: ExtractedClause) -> ClauseCard:
     paragraphs_text = _split_paragraphs(ie.clause_text)
     return ClauseCard(
@@ -228,6 +262,7 @@ def assemble_report(
     cards: list[ClassifiedClause],
     retrieved: list[RetrievedHits],
     solar_outputs: list[SolarComparisonOutput],
+    failed_card_ids: frozenset[str] = frozenset(),
 ) -> ReportResponse:
     if not (len(cards) == len(retrieved) == len(solar_outputs)):
         raise ValueError(
@@ -236,6 +271,9 @@ def assemble_report(
 
     analyzed_by_id: dict[str, ClauseCard] = {}
     for card, hit, solar in zip(cards, retrieved, solar_outputs, strict=True):
+        if card.clause.id in failed_card_ids:
+            analyzed_by_id[card.clause.id] = _assemble_failed(card)
+            continue
         if not solar.comparable:
             logger.info(
                 "clause dropped (not comparable)",
@@ -265,6 +303,7 @@ def assemble_report(
 __all__ = [
     "_assemble_clause",
     "_assemble_comparisons",
+    "_assemble_failed",
     "_locate_marks",
     "_split_paragraphs",
     "_weighted_overall",

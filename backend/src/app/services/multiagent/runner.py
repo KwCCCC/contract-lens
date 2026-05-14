@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
+from app.services.classify import ClassifiedClause
 from app.services.multiagent.orchestrator import compare_cell_multi
 from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.retrieval import RetrievedHits
+
+CompareItemHook = Callable[[ClassifiedClause], Awaitable[None]]
+CompareItemDoneHook = Callable[[ClassifiedClause, int, int], Awaitable[None]]
 
 
 async def run_comparing_multi(
@@ -19,12 +23,27 @@ async def run_comparing_multi(
     llm_call: Callable,
     cell_inflight_cap: int,
     chroma: Any = None,
+    cards: list[ClassifiedClause] | None = None,
+    on_compare_item_start: CompareItemHook | None = None,
+    on_compare_item_done: CompareItemDoneHook | None = None,
 ) -> list[dict | None]:
     if len(cells) != len(retrieved):
         raise ValueError(f"cells({len(cells)}) vs retrieved({len(retrieved)}) mismatch")
+    if cards is not None and len(cards) != len(cells):
+        raise ValueError(f"cards({len(cards)}) vs cells({len(cells)}) mismatch")
+    card_list: list[ClassifiedClause | None] = (
+        list(cards) if cards is not None else [None] * len(cells)
+    )
     cell_sem = asyncio.Semaphore(cell_inflight_cap)
+    total = len(cells)
+    items_done = 0
 
-    async def _one(cell: dict[str, Any], hit: RetrievedHits) -> dict | None:
+    async def _one(
+        cell: dict[str, Any], card: ClassifiedClause | None, hit: RetrievedHits
+    ) -> dict | None:
+        nonlocal items_done
+        if card is not None and on_compare_item_start is not None:
+            await on_compare_item_start(card)
         context = {
             "standards": _serialize_top3(hit, "standard"),
             "stats": _serialize_top3(hit, "stat"),
@@ -33,16 +52,27 @@ async def run_comparing_multi(
             "case_no_set": case_no_set,
             "chroma": chroma,
         }
-        return await compare_cell_multi(
+        result = await compare_cell_multi(
             cell=cell,
             context=context,
             broadcaster=broadcaster,
             cell_sem=cell_sem,
             llm_call=llm_call,
         )
+        items_done += 1
+        if card is not None and on_compare_item_done is not None:
+            await on_compare_item_done(card, items_done, total)
+        return result
 
     return list(
-        await asyncio.gather(*[_one(c, h) for c, h in zip(cells, retrieved, strict=True)])
+        await asyncio.gather(
+            *[
+                _one(cell, card, hit)
+                for cell, card, hit in zip(
+                    cells, card_list, retrieved, strict=True
+                )
+            ]
+        )
     )
 
 

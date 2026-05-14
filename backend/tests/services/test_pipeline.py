@@ -305,6 +305,43 @@ async def test_analyze_with_stage_events_per_card_running_and_done(
     assert all(e.items_total == 3 for e in done)
 
 
+async def test_comparing_stage_emits_per_cell_progress_event(
+    session_factory: SessionFactory,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    _patch_pipeline_three_cards(monkeypatch)
+    job_id = _insert_running_job(session_factory)
+    publisher = SsePublisher()
+    queue = await publisher.subscribe(job_id)
+    pdf = tmp_path / "x.pdf"
+    pdf.write_bytes(b"%PDF-1.4 fake")
+
+    await _analyze_with_stage_events(
+        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma()
+    )
+
+    starts: list[ProgressEvent] = []
+    dones: list[ProgressEvent] = []
+    while not queue.empty():
+        event = queue.get_nowait()
+        if isinstance(event, ProgressEvent) and event.stage == JobStage.COMPARING:
+            if event.item_status == "running":
+                starts.append(event)
+            elif event.item_status == "done":
+                dones.append(event)
+
+    assert len(starts) == 3
+    assert len(dones) == 3
+    assert all(e.item_id is not None for e in starts)
+    assert all(e.item_label is not None for e in starts)
+    assert all(e.item_substep is not None for e in starts)
+    assert all(e.item_substep.startswith("§") for e in starts)
+    assert {e.item_id for e in starts} == {"c-1-1", "c-1-2", "c-1-3"}
+    assert sorted(e.items_done for e in dones) == [1, 2, 3]
+    assert all(e.items_total == 3 for e in dones)
+
+
 def _insert_queued_job(factory: SessionFactory) -> str:
     return _insert_job(factory, status=JobStatus.QUEUED, stage=JobStage.QUEUED)
 

@@ -36,6 +36,57 @@ async def test_run_comparing_multi_iterates_cells_with_sem(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_run_comparing_multi_invokes_compare_item_hooks(monkeypatch):
+    from app.services.classify import ClassifiedClause, ExtractedClause
+    from app.services.multiagent.runner import run_comparing_multi
+    from app.services.retrieval import RetrievedHits
+
+    cells = [{"id": f"c{i}", "clause_text": "x", "dimension_keys": []} for i in range(2)]
+    retrieved = [RetrievedHits(standard=None, precedent=None, stat=None) for _ in cells]
+    cards = [
+        ClassifiedClause(
+            clause=ExtractedClause(
+                id=f"c{i}", clause_text="조항 본문", clause_order=i + 1, page=1
+            ),
+            dimension_keys=[],
+        )
+        for i in range(2)
+    ]
+
+    async def fake_compare(*, cell, context, broadcaster, cell_sem, llm_call):
+        return {"severity": "amber", "summary": "x", "comparisons": {}, "highlights": []}
+
+    monkeypatch.setattr("app.services.multiagent.runner.compare_cell_multi", fake_compare)
+
+    starts: list[str] = []
+    dones: list[tuple[str, int, int]] = []
+
+    async def _on_start(card: ClassifiedClause) -> None:
+        starts.append(card.clause.id)
+
+    async def _on_done(card: ClassifiedClause, done: int, total: int) -> None:
+        dones.append((card.clause.id, done, total))
+
+    await run_comparing_multi(
+        cells=cells,
+        cards=cards,
+        retrieved=retrieved,
+        law_index=None,
+        case_no_set=frozenset(),
+        broadcaster=object(),
+        llm_call=lambda m, t: None,
+        cell_inflight_cap=2,
+        on_compare_item_start=_on_start,
+        on_compare_item_done=_on_done,
+    )
+
+    assert sorted(starts) == ["c0", "c1"]
+    assert sorted(d[0] for d in dones) == ["c0", "c1"]
+    assert sorted(d[1] for d in dones) == [1, 2]
+    assert all(d[2] == 2 for d in dones)
+
+
+@pytest.mark.asyncio
 async def test_run_comparing_multi_length_mismatch_raises():
     from app.services.multiagent.runner import run_comparing_multi
     from app.services.retrieval import RetrievedHits
@@ -108,7 +159,7 @@ async def test_analyze_to_clean_report_uses_legacy_when_no_broadcaster(monkeypat
 
     original_run_comparing = None
 
-    async def _fake_run_comparing(cards, retrieved):
+    async def _fake_run_comparing(cards, retrieved, **_kwargs):
         called["legacy"] = True
         from app.services.comparison import SolarComparisonOutput
         return [SolarComparisonOutput.model_validate(compare_payload) for _ in cards]

@@ -4,6 +4,10 @@ import type { ReactNode } from "react";
 import { createMemoryRouter, RouterProvider } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+vi.mock("../ComparingDeluxe", () => ({
+  ComparingDeluxe: () => <div data-testid="mock-deluxe" />,
+}));
+
 import { AnalyzePage } from "@/features/analyze/AnalyzePage";
 import type { AnalyzeState } from "@/features/analyze/state";
 
@@ -165,5 +169,78 @@ describe("AnalyzePage state 분기", () => {
     render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
     expect(screen.getByTestId("report-layout")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /저장하고 보기/ })).toBeInTheDocument();
+  });
+});
+
+describe("AnalyzePage ComparingDeluxe 통합", () => {
+  beforeEach(() => {
+    useAnalyzeMock.mockReset();
+  });
+
+  test("stage=comparing + cells 있음 → ComparingDeluxe 렌더", () => {
+    setState({
+      status: "streaming",
+      jobId: "job-abc",
+      stage: "comparing",
+      stageLabel: "비교 분석 중",
+      progress: [],
+      itemsDone: null,
+      itemsTotal: null,
+      isCatchUpPending: false,
+      cells: [
+        {
+          cell_id: "c0",
+          cell_index: 0,
+          title: "제1조",
+          clause_ref: "§1",
+          status: "running",
+          agents: { a: { status: "pending", subtasks: [] }, b: { status: "pending", subtasks: [] }, judge: { status: "pending", subtasks: [] }, verifier: { status: "pending", subtasks: [] } },
+        },
+      ],
+      active_cell_index: 0,
+      prep_started_at: 0,
+      prep_ended_at: null,
+      prep_duration_ms: null,
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.getByTestId("mock-deluxe")).toBeInTheDocument();
+  });
+
+  test("stage=parsing 일 때는 ComparingDeluxe 미렌더", () => {
+    setState({
+      status: "streaming",
+      jobId: "job-abc",
+      stage: "parsing",
+      stageLabel: "표·조항 구조 인식 중",
+      progress: [],
+      itemsDone: null,
+      itemsTotal: null,
+      isCatchUpPending: false,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: 0,
+      prep_ended_at: null,
+      prep_duration_ms: null,
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.queryByTestId("mock-deluxe")).toBeNull();
+  });
+
+  test("status=tier1_fake 일 때 ComparingDeluxe 미렌더", () => {
+    setState({
+      status: "tier1_fake",
+      jobId: "job-abc",
+      reportId: "r1",
+      reportInline: dummyReport() as Parameters<typeof setState>[0] extends { reportInline: infer R } ? R : never,
+      stage: "parsing",
+      stageLabel: "표·조항 구조 인식 중",
+      progress: [],
+      itemsDone: null,
+      itemsTotal: null,
+      fileName: "contract.pdf",
+      completedAt: new Date("2026-05-13T00:00:00Z"),
+    });
+    render(<AnalyzePage />, { wrapper: wrap("/analyze/job-abc") });
+    expect(screen.queryByTestId("mock-deluxe")).toBeNull();
   });
 });

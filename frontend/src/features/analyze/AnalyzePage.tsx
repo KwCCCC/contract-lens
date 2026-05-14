@@ -7,6 +7,7 @@ import type { components } from "@/api/openapi";
 import { ReportInlineWithOptIn } from "@/features/report/ReportInlineWithOptIn";
 import { ReportLayout } from "@/features/report/ReportLayout";
 
+import { ComparingDeluxe } from "./ComparingDeluxe";
 import { StageProgress } from "./StageProgress";
 import { useAnalyze } from "./useAnalyze";
 import { useTierOneFakeStream } from "./useTierOneFakeStream";
@@ -163,12 +164,26 @@ export function AnalyzePage() {
       return (
         <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
           <StageProgress state={state} onCancel={cancel} />
+          {state.stage === "comparing" && (
+            <ComparingDeluxe
+              cells={state.cells}
+              activeIndex={state.active_cell_index}
+              isCatchUpPending={state.isCatchUpPending}
+            />
+          )}
         </div>
       );
     case "cancel_requested":
       return (
         <div data-testid="page-analyze" className="max-w-3xl mx-auto px-6 py-8">
           <StageProgress state={state} cancelling />
+          {state.stage === "comparing" && (
+            <ComparingDeluxe
+              cells={state.cells}
+              activeIndex={state.active_cell_index}
+              isCatchUpPending={state.isCatchUpPending}
+            />
+          )}
         </div>
       );
     case "opt_in_pending":

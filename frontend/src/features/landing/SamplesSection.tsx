@@ -34,7 +34,7 @@ export function SamplesSection({ samples, isLoading }: Props) {
 
   if (!isLoading && samples.length === 0) return null;
   return (
-    <section data-testid="samples-section" className="mt-24">
+    <section data-testid="samples-section" className="mt-32 sm:mt-44">
       <header className="mb-10">
         <h2
           ref={h2.ref}

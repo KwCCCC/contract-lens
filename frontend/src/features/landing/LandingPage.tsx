@@ -114,8 +114,7 @@ function Hero({
         <span className="font-semibold text-ink-900 underline decoration-cta-500 decoration-2 underline-offset-4">
           차이가 있는 부분만 추려서
         </span>{" "}
-        보여드립니다. 위법 여부는 가리지 않습니다 — 우려되는 조항은 변호사
-        자문으로 이어드립니다.
+        보여드립니다.
       </p>
 
       <div
@@ -234,7 +233,7 @@ function Footnote() {
   const l2 = useReveal<HTMLDivElement>({ delay: 100 });
   const l3 = useReveal<HTMLParagraphElement>({ delay: 180 });
   return (
-    <footer className="mt-8 border-t border-ink-100 pt-14 pb-20 text-[12.5px] text-ink-500 flex flex-col gap-2">
+    <footer className="mt-24 sm:mt-32 border-t border-ink-100 pt-14 pb-20 text-[12.5px] text-ink-500 flex flex-col gap-2">
       <div
         ref={l1.ref}
         className={l1.className}

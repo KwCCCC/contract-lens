@@ -20,7 +20,7 @@ export function ClauseLoopDetail({ cell }: { cell: CellSlice | null }) {
       </div>
       <LoopTopology cell={cell} />
       <div style={{ marginTop: 10 }}>
-        <LoopConversation turns={cell.loop_turns} />
+        <LoopConversation cell={cell} />
       </div>
     </div>
   );

@@ -23,6 +23,14 @@ describe("LoopTopology", () => {
     expect(text).toContain("표현 점검");
   });
 
+  test("renders the four loop-role labels", () => {
+    const text = render(<LoopTopology cell={cell()} />).container.textContent ?? "";
+    expect(text).toContain("행동");
+    expect(text).toContain("판단");
+    expect(text).toContain("검증");
+    expect(text).toContain("개선");
+  });
+
   test("shows the improve edge when rewrite_attempts > 0", () => {
     const { container } = render(<LoopTopology cell={cell({ rewrite_attempts: 1 })} />);
     expect(container.querySelector(".edge.improve")).not.toBeNull();

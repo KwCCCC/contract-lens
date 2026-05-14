@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import { AGENT_LABEL, LOOP_ROLE_CLASS, LOOP_ROLE_LABEL } from "@/i18n/agent-labels";
 
-import type { LoopTurn } from "./agentState";
+import type { CellSlice, LoopTurn } from "./agentState";
 
 function readableBody(body: Record<string, unknown> | undefined): string {
   if (!body) return "";
@@ -15,7 +15,20 @@ function readableBody(body: Record<string, unknown> | undefined): string {
   return main || reco;
 }
 
-function VerifyBubble({ turn }: { turn: LoopTurn }) {
+function elapsedLabel(durationMs: number | undefined): string | null {
+  if (durationMs == null) return null;
+  return `+${(durationMs / 1000).toFixed(1)}s`;
+}
+
+function bubbleMeta(cell: CellSlice, turn: LoopTurn): string | null {
+  if (turn.role === "act") {
+    const count = cell.agents[turn.agent_id].subtasks.length;
+    return count > 0 ? `RAG ${count}회` : null;
+  }
+  return elapsedLabel(cell.agents[turn.agent_id].duration_ms);
+}
+
+function VerifyBubble({ turn, meta }: { turn: LoopTurn; meta: string | null }) {
   const pass = turn.verdict === "pass";
   const flagText = turn.flags && turn.flags.length > 0 ? turn.flags.join(", ") : "지적 사항 없음";
   return (
@@ -24,6 +37,7 @@ function VerifyBubble({ turn }: { turn: LoopTurn }) {
         <span className={`loop-tag ${LOOP_ROLE_CLASS.verify}`}>{LOOP_ROLE_LABEL.verify}</span>
         <span className="bubble-name">{AGENT_LABEL.verifier.name}</span>
         <span className="bubble-role">rule engine</span>
+        {meta && <span className="bubble-ts">{meta}</span>}
       </div>
       <div className="bubble-body">
         {flagText}
@@ -35,14 +49,21 @@ function VerifyBubble({ turn }: { turn: LoopTurn }) {
   );
 }
 
-function TurnRow({ turn }: { turn: LoopTurn }) {
+function roleText(turn: LoopTurn): string {
+  if (turn.role === "judge") return "초안";
+  if (turn.role === "improve") return "재작성";
+  return AGENT_LABEL[turn.agent_id].role;
+}
+
+function TurnRow({ cell, turn }: { cell: CellSlice; turn: LoopTurn }) {
+  const meta = bubbleMeta(cell, turn);
   if (turn.role === "verify") {
     return (
       <div className="msg-row" data-testid="loop-turn-verify">
         <div className="avatar-wrap verifier">
           <div className="avatar">점</div>
         </div>
-        <VerifyBubble turn={turn} />
+        <VerifyBubble turn={turn} meta={meta} />
       </div>
     );
   }
@@ -53,7 +74,6 @@ function TurnRow({ turn }: { turn: LoopTurn }) {
       : turn.role === "judge"
         ? LOOP_ROLE_CLASS.judge
         : LOOP_ROLE_CLASS.act;
-  const roleLabel = LOOP_ROLE_LABEL[turn.role];
   const avatarClass = turn.agent_id === "judge" ? "judge" : turn.agent_id;
   const body = readableBody(turn.body);
   return (
@@ -65,9 +85,10 @@ function TurnRow({ turn }: { turn: LoopTurn }) {
       </div>
       <div className="bubble">
         <div className="bubble-head">
-          <span className={`loop-tag ${roleClass}`}>{roleLabel}</span>
+          <span className={`loop-tag ${roleClass}`}>{LOOP_ROLE_LABEL[turn.role]}</span>
           <span className="bubble-name">{label.name}</span>
-          <span className="bubble-role">{label.role}</span>
+          <span className="bubble-role">{roleText(turn)}</span>
+          {meta && <span className="bubble-ts">{meta}</span>}
         </div>
         <div className={`bubble-body${turn.agent_id === "judge" ? " judge" : ""}`}>
           {body || (
@@ -83,17 +104,17 @@ function TurnRow({ turn }: { turn: LoopTurn }) {
   );
 }
 
-export function LoopConversation({ turns }: { turns: LoopTurn[] }) {
+export function LoopConversation({ cell }: { cell: CellSlice }) {
   return (
     <div data-testid="loop-conversation">
-      {turns.map((turn, i) => (
+      {cell.loop_turns.map((turn, i) => (
         <Fragment key={i}>
           {turn.role === "improve" && (
             <div className="loop-improve-divider">
               <span className="ln" /> 개선 — 검증 지적을 반영해 다시 작성 <span className="ln" />
             </div>
           )}
-          <TurnRow turn={turn} />
+          <TurnRow cell={cell} turn={turn} />
         </Fragment>
       ))}
     </div>

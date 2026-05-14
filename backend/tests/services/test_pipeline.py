@@ -36,7 +36,6 @@ from app.sse.pubsub import SsePublisher
 from app.upstage.chat import ChatResponse
 from app.upstage.extract import ExtractedFields
 from app.upstage.parse import Page, ParsedDocument
-from app.upstage.schemas import ContractType
 
 
 @pytest.fixture
@@ -210,7 +209,6 @@ def _patch_pipeline_three_cards(monkeypatch: pytest.MonkeyPatch) -> None:
     parse_mock = AsyncMock(
         return_value=_doc(["김민수 월 200만원", "해고 30일 예고", "경업금지 1년"])
     )
-    classify_mock = AsyncMock(return_value=ContractType.LABOR_REGULAR)
     extract_mock = AsyncMock(return_value=ExtractedFields(fields={}, raw={}))
     embed_mock = AsyncMock(return_value=[[0.1] * 8, [0.2] * 8, [0.3] * 8])
 
@@ -230,7 +228,6 @@ def _patch_pipeline_three_cards(monkeypatch: pytest.MonkeyPatch) -> None:
     chat_mock = AsyncMock(side_effect=chat_responses)
 
     monkeypatch.setattr("app.services.analyze.parse", parse_mock)
-    monkeypatch.setattr("app.services.analyze.classify", classify_mock)
     monkeypatch.setattr("app.services.analyze.extract", extract_mock)
     monkeypatch.setattr("app.services.retrieval.embed_batch", embed_mock)
     monkeypatch.setattr("app.services.classify.chat", chat_mock)
@@ -254,7 +251,8 @@ async def test_analyze_with_stage_events_emits_six_stages(
     pdf.write_bytes(b"%PDF-1.4 fake")
 
     await _analyze_with_stage_events(
-        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma()
+        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma(),
+        original_filename="x.pdf",
     )
 
     stages_seen: list[JobStage] = []
@@ -286,7 +284,8 @@ async def test_analyze_with_stage_events_per_card_running_and_done(
     pdf.write_bytes(b"%PDF-1.4 fake")
 
     await _analyze_with_stage_events(
-        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma()
+        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma(),
+        original_filename="x.pdf",
     )
 
     running: list[ProgressEvent] = []
@@ -325,6 +324,7 @@ async def test_run_pipeline_happy_path_done(
         job_id,
         tmp_file,
         cache_key="a" * 64,
+        original_filename="contract.pdf",
         session_factory=session_factory,
         publisher=publisher,
         opt_in_store=OptInStore(),
@@ -354,10 +354,6 @@ async def test_run_pipeline_no_clauses_to_failed(
         AsyncMock(return_value=_doc([])),
     )
     monkeypatch.setattr(
-        "app.services.analyze.classify",
-        AsyncMock(return_value=ContractType.LABOR_REGULAR),
-    )
-    monkeypatch.setattr(
         "app.services.analyze.extract",
         AsyncMock(return_value=ExtractedFields(fields={}, raw={})),
     )
@@ -372,6 +368,7 @@ async def test_run_pipeline_no_clauses_to_failed(
         job_id,
         tmp_file,
         cache_key="b" * 64,
+        original_filename="contract.pdf",
         session_factory=session_factory,
         publisher=publisher,
         opt_in_store=OptInStore(),
@@ -415,6 +412,7 @@ async def test_run_pipeline_cancel_during_running(
             job_id,
             tmp_file,
             cache_key="c" * 64,
+            original_filename="contract.pdf",
             session_factory=session_factory,
             publisher=publisher,
             opt_in_store=OptInStore(),
@@ -455,6 +453,7 @@ async def test_run_pipeline_unexpected_exception_to_failed(
         job_id,
         tmp_file,
         cache_key="d" * 64,
+        original_filename="contract.pdf",
         session_factory=session_factory,
         publisher=publisher,
         opt_in_store=OptInStore(),
@@ -509,7 +508,8 @@ async def test_analyze_with_stage_events_db_first_then_publish(
     publisher.publish = _wrap_publish  # type: ignore[method-assign]
 
     await _analyze_with_stage_events(
-        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma()
+        session_factory, publisher, job_id, pdf, _empty_bm25(), _empty_chroma(),
+        original_filename="x.pdf",
     )
 
     first_db = order.index("db")
@@ -523,7 +523,7 @@ def _bare_report(report_id: str = "rep-1") -> Any:
     return ReportResponse(
         id=report_id,
         created_at=datetime(2026, 5, 13, tzinfo=UTC),
-        contract_type_label="근로계약서 (정규직)",
+        original_filename="근로계약서.pdf",
         risk_summary=RiskSummary(
             level="low",
             total_clauses=0,
@@ -553,7 +553,7 @@ def _report_with_placeholder_text(text: str) -> Any:
     return ReportResponse(
         id="rep-1",
         created_at=datetime(2026, 5, 13, tzinfo=UTC),
-        contract_type_label="근로계약서 (정규직)",
+        original_filename="근로계약서.pdf",
         risk_summary=RiskSummary(
             level="low",
             total_clauses=1,

@@ -49,7 +49,7 @@ def _make_report(report_id: str = "rep-x") -> ReportResponse:
     return ReportResponse(
         id=report_id,
         created_at=datetime.now(UTC),
-        contract_type_label=None,
+        original_filename=None,
         risk_summary=RiskSummary(
             level="low",
             total_clauses=0,

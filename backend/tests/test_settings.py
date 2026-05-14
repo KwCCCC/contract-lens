@@ -24,7 +24,6 @@ def test_defaults(monkeypatch: pytest.MonkeyPatch) -> None:
     s = Settings(_env_file=None)
     assert s.upstage_parse_cap == 1
     assert s.upstage_extract_cap == 2
-    assert s.upstage_classify_cap == 2
     assert s.upstage_chat_cap == 8
     assert s.upstage_embed_cap == 1
     assert s.rrf_k == 60

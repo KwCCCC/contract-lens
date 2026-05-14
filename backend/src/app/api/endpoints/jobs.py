@@ -120,6 +120,7 @@ async def create_job(
                 job_id,
                 tmp_path,
                 sha,
+                original_filename=file.filename or "",
                 session_factory=session_factory,
                 publisher=publisher,
                 opt_in_store=opt_in_store,

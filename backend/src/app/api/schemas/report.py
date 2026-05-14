@@ -110,6 +110,6 @@ class ReportResponse(BaseModel):
 
     id: str
     created_at: datetime
-    contract_type_label: str | None = None
+    original_filename: str | None = None
     risk_summary: RiskSummary
     clauses: list[ClauseCard]

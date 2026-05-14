@@ -23,17 +23,8 @@ from app.services.multiagent.solar_llm import make_solar_chat_caller
 from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.retrieval import ChromaCollections, run_retrieving
 from app.services.retrieval.bm25_index import Bm25Indexes
-from app.upstage.classify import classify
 from app.upstage.extract import extract
 from app.upstage.parse import parse
-from app.upstage.schemas import ContractType, build_extract_schema
-
-_CONTRACT_TYPE_LABEL: dict[ContractType, str] = {
-    ContractType.LABOR_REGULAR: "근로계약서 (정규직)",
-    ContractType.LABOR_FIXED_TERM: "근로계약서 (기간제)",
-    ContractType.LABOR_PART_TIME: "근로계약서 (단시간)",
-}
-
 
 StageEnterHook = Callable[[JobStage], Awaitable[None]]
 RetrieveItemHook = Callable[[ClassifiedClause], Awaitable[None]]
@@ -74,6 +65,7 @@ async def analyze_to_clean_report(
     bm25: Bm25Indexes,
     chroma: ChromaCollections,
     *,
+    original_filename: str,
     on_stage_enter: StageEnterHook | None = None,
     on_retrieve_item_start: RetrieveItemHook | None = None,
     on_retrieve_item_done: RetrieveItemDoneHook | None = None,
@@ -88,12 +80,16 @@ async def analyze_to_clean_report(
 
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.EXTRACTING)
-    contract_type = await classify(pdf_path)
-    schema = build_extract_schema(contract_type)
-    await extract(pdf_path, schema)
+    extracted = await extract(pdf_path)
+    name_whitelist = [
+        name
+        for key in ("employer_name", "employee_name")
+        if isinstance(name := extracted.fields.get(key), str)
+    ]
 
     masked_texts, parties = pre_mask_for_external_many(
-        [c.clause_text for c in raw_clauses]
+        [c.clause_text for c in raw_clauses],
+        name_whitelist=name_whitelist,
     )
     masked_clauses = [
         ExtractedClause(
@@ -145,9 +141,7 @@ async def analyze_to_clean_report(
     if on_stage_enter is not None:
         await on_stage_enter(JobStage.ASSEMBLING)
     report = assemble_report(masked_clauses, cards, retrieved, solar_outputs)
-    report = report.model_copy(
-        update={"contract_type_label": _CONTRACT_TYPE_LABEL[contract_type]}
-    )
+    report = report.model_copy(update={"original_filename": original_filename})
     return AnalysisResult(report=report, parties=parties)
 
 

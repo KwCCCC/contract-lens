@@ -212,6 +212,7 @@ async def _analyze_with_stage_events(
     bm25: Bm25Indexes,
     chroma: ChromaCollections,
     *,
+    original_filename: str,
     law_index: object = None,
     case_no_set: frozenset[str] | None = None,
 ) -> AnalysisResult:
@@ -241,6 +242,7 @@ async def _analyze_with_stage_events(
         pdf_path,
         bm25,
         chroma,
+        original_filename=original_filename,
         on_stage_enter=_on_stage,
         on_retrieve_item_start=_on_item_start,
         on_retrieve_item_done=_on_item_done,
@@ -312,6 +314,7 @@ async def run_pipeline(
     tmp_path: Path,
     cache_key: str,
     *,
+    original_filename: str,
     session_factory: SessionFactory,
     publisher: SsePublisher,
     opt_in_store: OptInStore,
@@ -331,6 +334,7 @@ async def run_pipeline(
 
         analysis = await _analyze_with_stage_events(
             session_factory, publisher, job_id, pdf_path, bm25, chroma,
+            original_filename=original_filename,
             law_index=law_index,
             case_no_set=case_no_set,
         )

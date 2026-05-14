@@ -117,13 +117,35 @@ def _is_likely_korean_name(token: str) -> bool:
     return all(not token.endswith(ending) for ending in _PARTICLE_OR_VERBAL_ENDINGS)
 
 
+def _intern_name(
+    raw: str,
+    mapping: dict[str, str],
+    inverse: dict[tuple[str, str], str],
+    counters: dict[str, int],
+) -> str:
+    key = ("NAME", raw)
+    if key in inverse:
+        return inverse[key]
+    counters["NAME"] = counters.get("NAME", 0) + 1
+    placeholder = f"<NAME_{counters['NAME']}>"
+    mapping[placeholder] = raw
+    inverse[key] = placeholder
+    return placeholder
+
+
 def _mask_one(
     text: str,
     mapping: dict[str, str],
     inverse: dict[tuple[str, str], str],
     counters: dict[str, int],
+    name_whitelist: tuple[str, ...] = (),
 ) -> str:
     masked = text
+    # 화이트리스트 이름은 휴리스틱 무관하게 regex 패스보다 먼저 강제 치환.
+    # 긴 이름부터 적용해 짧은 이름이 부분 매치로 먼저 먹는 것을 방지.
+    for name in sorted(name_whitelist, key=len, reverse=True):
+        if name and name in masked:
+            masked = masked.replace(name, _intern_name(name, mapping, inverse, counters))
     for category, pattern in _ORDERED:
         def _replace(match: re.Match[str], _cat: str = category) -> str:
             raw = match.group(0)
@@ -142,12 +164,27 @@ def _mask_one(
     return masked
 
 
-def pre_mask_for_external(text: str) -> tuple[str, dict[str, str]]:
+def _normalize_whitelist(name_whitelist: list[str] | None) -> tuple[str, ...]:
+    if not name_whitelist:
+        return ()
+    seen: dict[str, None] = {}
+    for name in name_whitelist:
+        cleaned = name.strip()
+        if cleaned:
+            seen.setdefault(cleaned, None)
+    return tuple(seen)
+
+
+def pre_mask_for_external(
+    text: str,
+    name_whitelist: list[str] | None = None,
+) -> tuple[str, dict[str, str]]:
     """10 PII regex 를 length-DESC / specific-first 순서로 적용.
 
     placeholder = `<{CATEGORY}_{n}>` (n = 카테고리별 1-based 일련번호).
     동일 원본 값은 동일 placeholder 재사용 (inverse lookup dedup).
     NAME 은 한국 흔한 성씨 화이트리스트로 false positive (`계약`/`입니다` 등) 차단.
+    `name_whitelist` 의 이름값은 휴리스틱 무관하게 NAME 으로 강제 치환.
 
     반환:
         (masked_text, {placeholder: 원본값}) — mapping 으로 복원 시 원본 동일.
@@ -155,17 +192,21 @@ def pre_mask_for_external(text: str) -> tuple[str, dict[str, str]]:
     mapping: dict[str, str] = {}
     inverse: dict[tuple[str, str], str] = {}
     counters: dict[str, int] = {}
-    masked = _mask_one(text, mapping, inverse, counters)
+    masked = _mask_one(
+        text, mapping, inverse, counters, _normalize_whitelist(name_whitelist)
+    )
     return masked, mapping
 
 
 def pre_mask_for_external_many(
     texts: list[str],
+    name_whitelist: list[str] | None = None,
 ) -> tuple[list[str], dict[str, str]]:
     """list 입력 overload — counter/inverse 누적 공유.
 
     placeholder index 는 입력 list 전체에 걸쳐 연속. 동일 원본 값 (다른 text 에 등장해도)
     동일 placeholder 재사용. caller 가 list 별 mapping 합치는 책임 회피.
+    `name_whitelist` 의 이름값은 휴리스틱 무관하게 NAME 으로 강제 치환.
 
     반환:
         (masked_texts, {placeholder: 원본값}) — mapping 1개로 전체 복원 가능.
@@ -173,5 +214,6 @@ def pre_mask_for_external_many(
     mapping: dict[str, str] = {}
     inverse: dict[tuple[str, str], str] = {}
     counters: dict[str, int] = {}
-    masked_list = [_mask_one(t, mapping, inverse, counters) for t in texts]
+    whitelist = _normalize_whitelist(name_whitelist)
+    masked_list = [_mask_one(t, mapping, inverse, counters, whitelist) for t in texts]
     return masked_list, mapping

@@ -17,10 +17,13 @@ type Props = {
   tier1?: boolean | undefined;
 };
 
-const STAGE_ORDER: JobStage[] = [
+export const PREP_STAGES: readonly JobStage[] = [
   "queued",
   "format_conversion",
   "validate_post_conversion",
+] as const;
+
+const DISPLAYED_STAGES: JobStage[] = [
   "parsing",
   "extracting",
   "classifying",
@@ -30,14 +33,22 @@ const STAGE_ORDER: JobStage[] = [
 ];
 
 export function StageProgress({ state, onCancel, cancelling, tier1 }: Props) {
-  const currentStageIdx = STAGE_ORDER.indexOf(state.stage);
+  const isPrep = PREP_STAGES.includes(state.stage);
+  const currentDisplayedIdx = isPrep ? -1 : DISPLAYED_STAGES.indexOf(state.stage);
   return (
     <div className="max-w-2xl mx-auto bg-white border border-slate-200 rounded-lg shadow-card p-8">
       <Header state={state} tier1={tier1} />
-      <ul className="space-y-1.5 mt-6">
-        {STAGE_ORDER.map((s, i) => {
+      <PrepChip state={state} />
+      <ul className="space-y-1.5 mt-4">
+        {DISPLAYED_STAGES.map((s, i) => {
           const status: RowStatus =
-            i < currentStageIdx ? "done" : i === currentStageIdx ? "running" : "pending";
+            currentDisplayedIdx === -1
+              ? "pending"
+              : i < currentDisplayedIdx
+              ? "done"
+              : i === currentDisplayedIdx
+              ? "running"
+              : "pending";
           return (
             <StageRow
               key={s}
@@ -49,12 +60,67 @@ export function StageProgress({ state, onCancel, cancelling, tier1 }: Props) {
           );
         })}
       </ul>
+      <ProgressCounter state={state} />
       <Footer onCancel={onCancel} cancelling={cancelling} tier1={tier1} />
     </div>
   );
 }
 
 type RowStatus = "pending" | "running" | "done";
+
+function PrepChip({ state }: { state: StageProgressState }) {
+  const isPrep = PREP_STAGES.includes(state.stage);
+  const status: "running" | "done" = isPrep ? "running" : "done";
+  const activeStage = isPrep ? state.stage : undefined;
+  const durationMs =
+    "prep_duration_ms" in state ? state.prep_duration_ms : null;
+  const durationLabel =
+    durationMs !== null ? `${(durationMs / 1000).toFixed(1)}s` : "";
+
+  return (
+    <div
+      data-testid="prep-chip"
+      data-status={status}
+      data-active-stage={activeStage}
+      className={
+        "mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs " +
+        "transition-[background-color,border-color,color] duration-[120ms] " +
+        (status === "done"
+          ? "bg-emerald-50 border border-emerald-100 text-emerald-700"
+          : "bg-slate-50 border border-slate-200 text-slate-500")
+      }
+    >
+      {status === "done" ? (
+        <span className="w-4 h-4 rounded-full bg-emerald-700 grid place-items-center">
+          <Check className="w-2.5 h-2.5 text-white" strokeWidth={3} />
+        </span>
+      ) : (
+        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+      )}
+      <span className="font-medium">
+        {status === "done" ? "준비 완료" : STAGE_LABEL_FALLBACK[state.stage]}
+      </span>
+      {status === "done" && durationLabel && (
+        <span className="text-emerald-600 font-normal text-[10.5px] tracking-wider">
+          {`queued · format · validate · ${durationLabel}`}
+        </span>
+      )}
+    </div>
+  );
+}
+
+function ProgressCounter({ state }: { state: StageProgressState }) {
+  const isPrep = PREP_STAGES.includes(state.stage);
+  if (isPrep) return null;
+  const idx = DISPLAYED_STAGES.indexOf(state.stage);
+  if (idx < 0) return null;
+  return (
+    <div className="mt-3 text-xs text-slate-500 tabular-nums">
+      <strong className="text-navy-900 font-semibold">{idx + 1}</strong> /{" "}
+      {DISPLAYED_STAGES.length} · {state.stage}
+    </div>
+  );
+}
 
 function StageRow({
   stage,

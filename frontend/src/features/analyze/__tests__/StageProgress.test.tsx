@@ -3,15 +3,16 @@ import { describe, expect, test, vi } from "vitest";
 
 import { STAGE_LABEL_FALLBACK } from "@/i18n/stage-labels";
 
-import { StageProgress, type StageProgressState } from "../StageProgress";
+import { PREP_STAGES, StageProgress, type StageProgressState } from "../StageProgress";
+import type { AnalyzeState, JobStage } from "../state";
 
 function streamingState(
-  stage: StageProgressState["stage"],
-  overrides: Partial<Extract<StageProgressState, { status: "streaming" }>> = {},
+  stage: JobStage,
+  overrides: Partial<AnalyzeState> = {},
 ): StageProgressState {
   return {
     status: "streaming",
-    jobId: "job-1",
+    jobId: "j",
     stage,
     stageLabel: STAGE_LABEL_FALLBACK[stage],
     progress: [],
@@ -21,10 +22,10 @@ function streamingState(
     cells: [],
     active_cell_index: null,
     prep_started_at: 0,
-    prep_ended_at: null,
-    prep_duration_ms: null,
+    prep_ended_at: PREP_STAGES.includes(stage) ? null : 1200,
+    prep_duration_ms: PREP_STAGES.includes(stage) ? null : 1200,
     ...overrides,
-  };
+  } as StageProgressState;
 }
 
 function tier1State(
@@ -48,10 +49,28 @@ function tier1State(
 }
 
 describe("StageProgress", () => {
-  test("9 stage row 모두 render", () => {
+  test("dot rail = 6 displayed stage, prep stages 는 chip 으로 통합", () => {
     render(<StageProgress state={streamingState("retrieving")} />);
     const rows = screen.getAllByTestId(/^stage-row-/);
-    expect(rows).toHaveLength(9);
+    expect(rows).toHaveLength(6);
+    expect(screen.queryByTestId("stage-row-queued")).toBeNull();
+    expect(screen.queryByTestId("stage-row-format_conversion")).toBeNull();
+    expect(screen.queryByTestId("stage-row-validate_post_conversion")).toBeNull();
+    const chip = screen.getByTestId("prep-chip");
+    expect(chip).toHaveAttribute("data-status", "done");
+  });
+
+  test("prep stage active 시 prep-chip = running + 활성 substage label 노출", () => {
+    render(<StageProgress state={streamingState("format_conversion")} />);
+    const chip = screen.getByTestId("prep-chip");
+    expect(chip).toHaveAttribute("data-status", "running");
+    expect(chip).toHaveAttribute("data-active-stage", "format_conversion");
+    expect(chip).toHaveTextContent("문서 형식 변환 중");
+  });
+
+  test("prep stage 의 stage-row-* 식별자는 미렌더", () => {
+    render(<StageProgress state={streamingState("format_conversion")} />);
+    expect(screen.queryByTestId("stage-row-queued")).toBeNull();
   });
 
   test("현재 stage 만 data-expanded='true', 이전/다음은 'false'", () => {

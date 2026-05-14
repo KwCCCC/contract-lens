@@ -2,7 +2,6 @@ import type { components } from "@/api/openapi";
 import { formatPii } from "@/lib/formatPii";
 
 import { ComparisonRow } from "./ComparisonRow";
-import { LawyerLinkCta } from "./LawyerLinkCta";
 
 type ClauseCard = components["schemas"]["ClauseCard"];
 
@@ -31,7 +30,6 @@ function MyQuoteBlock({
 
 export function ComparisonGrid({ clause }: { clause: ClauseCard }) {
   const { standard, precedent, stat } = clause.comparisons;
-  const showLawyerCta = clause.severity === "red" || clause.severity === "amber";
 
   return (
     <div
@@ -56,8 +54,6 @@ export function ComparisonGrid({ clause }: { clause: ClauseCard }) {
         cell={precedent}
       />
       <ComparisonRow kind="stat" severity="amber" label="시장 통계 대비" cell={stat} />
-
-      {showLawyerCta && <LawyerLinkCta dimensionKeys={clause.dimension_keys} />}
     </div>
   );
 }

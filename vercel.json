@@ -1,6 +1,6 @@
 {
+  "framework": "vite",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://api.example.com/api/$1" },
     { "source": "/(.*)", "destination": "/index.html" }
   ],
   "buildCommand": "cd frontend && pnpm install --frozen-lockfile && pnpm gen && pnpm build",

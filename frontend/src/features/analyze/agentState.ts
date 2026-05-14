@@ -1,5 +1,15 @@
 export type AgentId = "a" | "b" | "judge" | "verifier";
 
+export type LoopRole = "act" | "judge" | "verify" | "improve";
+
+export interface LoopTurn {
+  role: LoopRole;
+  agent_id: AgentId;
+  body?: Record<string, unknown>;
+  verdict?: "pass" | "rewrite" | "fail";
+  flags?: string[];
+}
+
 export interface Subtask {
   id: string;
   label: string;
@@ -25,6 +35,9 @@ export interface CellSlice {
   clause_ref: string;
   status: "pending" | "running" | "done";
   agents: Record<AgentId, AgentSlice>;
+  loop_turns: LoopTurn[];
+  pending_rewrite: boolean;
+  rewrite_attempts: number;
 }
 
 export function emptyAgentSlice(): Record<AgentId, AgentSlice> {
@@ -63,6 +76,9 @@ export function applyCellStarted(
       clause_ref: e.clause_ref,
       status: "running",
       agents: emptyAgentSlice(),
+      loop_turns: [],
+      pending_rewrite: false,
+      rewrite_attempts: 0,
     },
   ];
 }
@@ -127,9 +143,17 @@ export function applyAgentMessage(
   cells: CellSlice[],
   e: { cell_id: string; agent_id: AgentId; body: Record<string, unknown>; ts: number },
 ): CellSlice[] {
-  return updateCell(cells, e.cell_id, (c) =>
-    updateAgent(c, e.agent_id, (a) => ({ ...a, message: e.body })),
-  );
+  return updateCell(cells, e.cell_id, (c) => {
+    const withAgent = updateAgent(c, e.agent_id, (a) => ({ ...a, message: e.body }));
+    if (e.agent_id === "verifier") return withAgent;
+    const role: LoopRole =
+      e.agent_id === "judge" ? (c.pending_rewrite ? "improve" : "judge") : "act";
+    return {
+      ...withAgent,
+      loop_turns: [...withAgent.loop_turns, { role, agent_id: e.agent_id, body: e.body }],
+      pending_rewrite: e.agent_id === "judge" ? false : c.pending_rewrite,
+    };
+  });
 }
 
 export function applyAgentDone(
@@ -143,4 +167,28 @@ export function applyAgentDone(
       duration_ms: e.duration_ms,
     })),
   );
+}
+
+export function applyAgentVerdict(
+  cells: CellSlice[],
+  e: { cell_id: string; verdict: "pass" | "rewrite" | "fail"; flags: string[] },
+): CellSlice[] {
+  return updateCell(cells, e.cell_id, (c) => ({
+    ...c,
+    loop_turns: [
+      ...c.loop_turns,
+      { role: "verify", agent_id: "verifier", verdict: e.verdict, flags: e.flags },
+    ],
+  }));
+}
+
+export function applyAgentRewrite(
+  cells: CellSlice[],
+  e: { cell_id: string; attempt: number },
+): CellSlice[] {
+  return updateCell(cells, e.cell_id, (c) => ({
+    ...c,
+    pending_rewrite: true,
+    rewrite_attempts: e.attempt,
+  }));
 }

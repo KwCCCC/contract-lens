@@ -3,10 +3,12 @@ import { describe, expect, test } from "vitest";
 import {
   applyAgentDone,
   applyAgentMessage,
+  applyAgentRewrite,
   applyAgentStarted,
   applyAgentSubtaskDone,
   applyAgentSubtaskProgress,
   applyAgentSubtaskStarted,
+  applyAgentVerdict,
   applyCellDone,
   applyCellStarted,
   emptyAgentSlice,
@@ -45,6 +47,9 @@ describe("agentState helpers", () => {
         clause_ref: "§6",
         status: "running",
         agents: emptyAgentSlice(),
+        loop_turns: [],
+        pending_rewrite: false,
+        rewrite_attempts: 0,
       },
     ];
     const after = applyCellStarted(initial, {
@@ -162,5 +167,40 @@ describe("agentState helpers", () => {
       cell_id: "c-missing", agent_id: "a", started_at: 1,
     });
     expect(after).toBe(initial);
+  });
+});
+
+describe("loop turns", () => {
+  const base = applyCellStarted([], {
+    cell_id: "c1", cell_index: 0, title: "제1조", clause_ref: "§1",
+  });
+
+  test("applyCellStarted seeds loop fields", () => {
+    expect(base[0]!.loop_turns).toEqual([]);
+    expect(base[0]!.pending_rewrite).toBe(false);
+    expect(base[0]!.rewrite_attempts).toBe(0);
+  });
+
+  test("agent a message → act turn", () => {
+    const next = applyAgentMessage(base, { cell_id: "c1", agent_id: "a", body: { diff: "x" }, ts: 0 });
+    expect(next[0]!.loop_turns).toEqual([{ role: "act", agent_id: "a", body: { diff: "x" } }]);
+  });
+
+  test("judge message → judge turn; after rewrite → improve turn", () => {
+    let s = applyAgentMessage(base, { cell_id: "c1", agent_id: "judge", body: { summary: "초안" }, ts: 0 });
+    expect(s[0]!.loop_turns.at(-1)).toEqual({ role: "judge", agent_id: "judge", body: { summary: "초안" } });
+    s = applyAgentRewrite(s, { cell_id: "c1", attempt: 1 });
+    expect(s[0]!.pending_rewrite).toBe(true);
+    expect(s[0]!.rewrite_attempts).toBe(1);
+    s = applyAgentMessage(s, { cell_id: "c1", agent_id: "judge", body: { summary: "재작성" }, ts: 0 });
+    expect(s[0]!.loop_turns.at(-1)).toEqual({ role: "improve", agent_id: "judge", body: { summary: "재작성" } });
+    expect(s[0]!.pending_rewrite).toBe(false);
+  });
+
+  test("verdict → verify turn; verifier message does not add a turn", () => {
+    let s = applyAgentMessage(base, { cell_id: "c1", agent_id: "verifier", body: { verdict: "pass" }, ts: 0 });
+    expect(s[0]!.loop_turns).toEqual([]);
+    s = applyAgentVerdict(s, { cell_id: "c1", verdict: "pass", flags: [] });
+    expect(s[0]!.loop_turns.at(-1)).toEqual({ role: "verify", agent_id: "verifier", verdict: "pass", flags: [] });
   });
 });

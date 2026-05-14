@@ -4,7 +4,10 @@ mock 모드만 cover. 실 Upstage 호출 (--no-mock) = staging T-S1.
 """
 from __future__ import annotations
 
+import asyncio
 import json
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy.engine import Engine
@@ -130,3 +133,49 @@ def test_narrative_diff_format_table() -> None:
     out = narrative_diff.format_diff_table([aligned])
     assert "PASS" in out
     assert "sample-1-normal" in out
+
+
+def test_resolve_seed_path_strips_backend_prefix() -> None:
+    """samples.yaml 의 'backend/...' 경로는 backend 디렉토리 기준으로 resolve.
+
+    컨테이너 배포에선 backend/ 가 곧 루트라 'backend/' prefix 를 repo-root
+    상대로 두면 경로가 어긋난다 (parents[4] == '/').
+    """
+    p = sample_cli._resolve_seed_path("backend/seed/sample_pdfs/sample-1-normal.pdf")
+    assert p == sample_cli.BACKEND_DIR / "seed" / "sample_pdfs" / "sample-1-normal.pdf"
+    assert p.exists()
+
+
+def test_no_mock_runs_all_samples_in_single_event_loop(
+    _patch_engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """--no-mock 의 모든 sample 이 단일 event loop 에서 처리돼야 한다.
+
+    sample 마다 asyncio.run 을 새로 호출하면 모듈 레벨 asyncio.Semaphore
+    (SEMAPHORE_TABLE) 가 첫 loop 에 bound 되어 다음 sample 에서
+    RuntimeError(bound to a different event loop) 가 난다.
+    """
+    seen_loop_ids: list[int] = []
+
+    async def _fake_analyze(
+        pdf_path: Path,
+        bm25: object,
+        chroma: object,
+        *,
+        original_filename: str,
+    ) -> SimpleNamespace:
+        seen_loop_ids.append(id(asyncio.get_running_loop()))
+        sid = pdf_path.stem
+        return SimpleNamespace(
+            report=sample_cli._build_mock_report(sid, f"rpt_{sid}"),
+            parties=sample_cli._PARTY_INFO[sid],
+        )
+
+    monkeypatch.setattr(sample_cli, "analyze_to_clean_report", _fake_analyze)
+    monkeypatch.setattr(sample_cli, "_get_real_deps", lambda: (None, None))
+
+    rc = sample_cli.main(["--no-mock"])
+
+    assert rc == 0
+    assert len(seen_loop_ids) == 3
+    assert len(set(seen_loop_ids)) == 1, "모든 sample 이 동일 event loop 에서 처리돼야 함"

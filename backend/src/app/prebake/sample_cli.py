@@ -48,8 +48,23 @@ from app.services.analyze import analyze_to_clean_report
 from app.services.retrieval import ChromaCollections
 from app.services.retrieval.bm25_index import Bm25Indexes, build_bm25_indexes
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
-SAMPLES_YAML = REPO_ROOT / "backend" / "seed" / "samples.yaml"
+# __file__ == <backend>/src/app/prebake/sample_cli.py — parents[3] 는 항상
+# backend 콘텐츠 루트 (<repo>/backend 또는 컨테이너 WORKDIR /app).
+BACKEND_DIR = Path(__file__).resolve().parents[3]
+
+
+def _resolve_seed_path(rel: str) -> Path:
+    """samples.yaml 의 repo-root 상대 'backend/...' 경로를 BACKEND_DIR 기준으로 resolve.
+
+    backend/ 가 repo 하위든 컨테이너 루트든 동일하게 동작.
+    """
+    parts = Path(rel).parts
+    if parts and parts[0] == "backend":
+        parts = parts[1:]
+    return BACKEND_DIR.joinpath(*parts)
+
+
+SAMPLES_YAML = BACKEND_DIR / "seed" / "samples.yaml"
 
 # spec-15 §10.5.1: 가공 인적 정보 (redact 검증용)
 _PARTY_INFO: dict[str, dict[str, str]] = {
@@ -245,7 +260,7 @@ def _get_real_deps() -> tuple[Bm25Indexes, ChromaCollections]:
     return _REAL_BM25, _REAL_CHROMA
 
 
-def _process_sample_real(
+async def _process_sample_real(
     session: Session, sample: dict[str, Any], *, rerun_only: bool
 ) -> DiffResult:
     """실 Upstage 호출 모드 (staging T-S1). bm25+chroma 환경 + .env 필수.
@@ -263,13 +278,13 @@ def _process_sample_real(
     pdf_rel = sample.get("pdf_path")
     if not pdf_rel:
         raise ValueError(f"sample {sid} missing pdf_path in samples.yaml")
-    pdf_path = REPO_ROOT / pdf_rel
+    pdf_path = _resolve_seed_path(pdf_rel)
     if not pdf_path.exists():
         raise FileNotFoundError(f"sample PDF not found: {pdf_path}")
 
     bm25, chroma = _get_real_deps()
-    result = asyncio.run(
-        analyze_to_clean_report(pdf_path, bm25, chroma, original_filename=pdf_path.name)
+    result = await analyze_to_clean_report(
+        pdf_path, bm25, chroma, original_filename=pdf_path.name
     )
     report = result.report.model_copy(update={"id": report_id})
     raw_json = report.model_dump_json()
@@ -278,6 +293,34 @@ def _process_sample_real(
     _upsert_report(session, report_id, redacted_json)
     actual = json.loads(redacted_json)
     return compute_diff(sid, actual)
+
+
+async def _run_samples(
+    session: Session,
+    samples: list[dict[str, Any]],
+    *,
+    no_mock: bool,
+    rerun_only: bool,
+    max_iterations: int,
+) -> list[DiffResult]:
+    """모든 sample 을 단일 event loop 에서 처리.
+
+    sample 마다 asyncio.run 을 새로 호출하면 모듈 레벨 Semaphore 가 다른
+    loop 에 bound 되어 깨진다 (seed_cli 와 동일하게 asyncio.run 1회 원칙).
+    """
+    results: list[DiffResult] = []
+    for s in samples:
+        for _iteration in range(max(1, max_iterations)):
+            if no_mock:
+                diff = await _process_sample_real(session, s, rerun_only=rerun_only)
+            else:
+                diff = _process_sample_mock(session, s, rerun_only=rerun_only)
+            if diff.is_aligned():
+                break
+            # mock 모드는 매트릭스 정합 fixture 이므로 일치 보장.
+            # real 모드는 HTML 수정 staging T-S2 필요 — 본 chain 에서는 fail.
+        results.append(diff)
+    return results
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -303,20 +346,17 @@ def main(argv: list[str] | None = None) -> int:
 
     init_db()
     samples = _load_samples_yaml()
-    results: list[DiffResult] = []
     with Session(engine) as session:
         # reports 먼저 INSERT (samples.prebaked_report_id FK 제약 충족)
-        for s in samples:
-            for _iteration in range(max(1, args.max_iterations)):
-                if args.no_mock:
-                    diff = _process_sample_real(session, s, rerun_only=args.rerun_only)
-                else:
-                    diff = _process_sample_mock(session, s, rerun_only=args.rerun_only)
-                if diff.is_aligned():
-                    break
-                # mock 모드는 매트릭스 정합 fixture 이므로 일치 보장.
-                # real 모드는 HTML 수정 staging T-S2 필요 — 본 chain 에서는 fail.
-            results.append(diff)
+        results = asyncio.run(
+            _run_samples(
+                session,
+                samples,
+                no_mock=args.no_mock,
+                rerun_only=args.rerun_only,
+                max_iterations=args.max_iterations,
+            )
+        )
         # reports 적재 후 samples 테이블 (FK 제약 만족)
         _seed_samples_table(session, samples)
     table = format_diff_table(results)

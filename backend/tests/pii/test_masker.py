@@ -55,7 +55,7 @@ def test_dedup_same_value_reuses_placeholder() -> None:
 
 
 def test_name_whitelist_masks_uncommon_surname() -> None:
-    # "탄" 은 흔한 성씨 화이트리스트에 없어 regex 만으로는 안 잡힌다.
+    # whitelist 없으면 어떤 이름도 마스킹되지 않는다 — whitelist 가 유일한 NAME 경로.
     text = "탄지로 대표와 체결한다"
     plain, plain_map = pre_mask_for_external(text)
     assert "탄지로" in plain and plain_map == {}

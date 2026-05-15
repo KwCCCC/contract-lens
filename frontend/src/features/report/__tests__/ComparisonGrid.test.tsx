@@ -93,10 +93,36 @@ describe("ComparisonGrid", () => {
     expect(document.body.textContent).not.toMatch(/malicious\.com/);
   });
 
-  test("MyQuoteBlock 가 clause.source_text + commentary_text 표시", () => {
+  test("MyQuoteBlock 가 clause.source_text 표시", () => {
     render(<ComparisonGrid clause={clause()} />);
     const q = screen.getByTestId("my-quote-block");
     expect(q.textContent).toMatch(/보증금 100%/);
-    expect(q.textContent).toMatch(/표준 임대차계약과 큰 차이/);
+  });
+});
+
+describe("MyQuoteBlock simplified (demo sample-4-B 스타일)", () => {
+  test("italic blockquote + border-l-2 적용", () => {
+    const c = clause();
+    render(<ComparisonGrid clause={c} />);
+    const block = screen.getByTestId("my-quote-block");
+    const bq = block.querySelector("blockquote");
+    expect(bq).not.toBeNull();
+    expect(bq!.className).toContain("italic");
+    expect(bq!.className).toContain("border-l-2");
+  });
+
+  test("clause label 헤더 표시 — '내 계약 — {label}' 형식", () => {
+    const c = clause();
+    render(<ComparisonGrid clause={c} />);
+    const block = screen.getByTestId("my-quote-block");
+    expect(block.textContent).toContain("내 계약");
+  });
+
+  test("외곽 박스 (rounded border bg-white) 제거", () => {
+    const c = clause();
+    render(<ComparisonGrid clause={c} />);
+    const block = screen.getByTestId("my-quote-block");
+    expect(block.className).not.toContain("rounded-md");
+    expect(block.className).not.toContain("bg-white");
   });
 });

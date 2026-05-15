@@ -1,7 +1,7 @@
 {
   "sample_id": "sample-2-warn",
-  "captured_at": "2026-05-15T19:28:14.548856Z",
-  "duration_ms": 0,
+  "captured_at": "2026-05-15T19:55:00.187591Z",
+  "duration_ms": 139526,
   "events": [
     {
       "ts_ms": 0,
@@ -11,7 +11,7 @@
         "stage": "format_conversion",
         "stage_label": "문서 형식 변환 중",
         "total_items": null,
-        "started_at": "2026-05-15T19:28:14.548862Z"
+        "started_at": "2026-05-15T19:55:00.187600Z"
       }
     },
     {
@@ -22,7 +22,7 @@
         "stage": "validate_post_conversion",
         "stage_label": "변환 무결성 검증 중",
         "total_items": null,
-        "started_at": "2026-05-15T19:28:14.548899Z"
+        "started_at": "2026-05-15T19:55:00.187824Z"
       }
     },
     {
@@ -30,49 +30,5152 @@
       "type": "stage",
       "payload": {
         "seq": 3,
-        "stage": "done",
-        "stage_label": "분석 완료",
+        "stage": "parsing",
+        "stage_label": "표·조항 구조 인식 중",
         "total_items": null,
-        "started_at": "2026-05-15T19:28:14.548974Z"
+        "started_at": "2026-05-15T19:55:00.187842Z"
       }
     },
     {
-      "ts_ms": 0,
-      "type": "done",
+      "ts_ms": 2741,
+      "type": "stage",
       "payload": {
         "seq": 4,
-        "job_id": "875b49b80ef14fd48caa179ad6528670",
-        "report_id": "875b49b80ef14fd48caa179ad6528670",
+        "stage": "extracting",
+        "stage_label": "계약 당사자 정보 추출 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:55:02.928853Z"
+      }
+    },
+    {
+      "ts_ms": 6895,
+      "type": "stage",
+      "payload": {
+        "seq": 5,
+        "stage": "classifying",
+        "stage_label": "조항 토픽 분류 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:55:07.082611Z"
+      }
+    },
+    {
+      "ts_ms": 11707,
+      "type": "stage",
+      "payload": {
+        "seq": 6,
+        "stage": "retrieving",
+        "stage_label": "표준조항·판례·업종 통계 매칭 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:55:11.895259Z"
+      }
+    },
+    {
+      "ts_ms": 12024,
+      "type": "progress",
+      "payload": {
+        "seq": 410,
+        "stage": "comparing",
+        "item_id": null,
+        "item_label": null,
+        "item_status": null,
+        "item_substep": null,
+        "items_done": 0,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 12024,
+      "type": "stage",
+      "payload": {
+        "seq": 7,
+        "stage": "comparing",
+        "stage_label": "표준·판례 대비 차이 해석 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:55:12.211684Z"
+      }
+    },
+    {
+      "ts_ms": 12024,
+      "type": "agent_started",
+      "payload": {
+        "seq": 8,
+        "cell_id": "c-1-4",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:55:12.211835Z"
+      }
+    },
+    {
+      "ts_ms": 12025,
+      "type": "progress",
+      "payload": {
+        "seq": 411,
+        "stage": "comparing",
+        "item_id": "c-1-4",
+        "item_label": "본 계약은 2026년 6월 1일부터 1년간 효력을 가지며, 만료 전 30",
+        "item_status": "running",
+        "item_substep": "§4",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 12028,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 9,
+        "cell_id": "c-1-4",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 12031,
+      "type": "agent_started",
+      "payload": {
+        "seq": 10,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:55:12.218929Z"
+      }
+    },
+    {
+      "ts_ms": 12032,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 11,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 12034,
+      "type": "progress",
+      "payload": {
+        "seq": 413,
+        "stage": "comparing",
+        "item_id": "c-1-12",
+        "item_label": "1. 수습기간은 근로개시일로부터 1개월로 한다.\n2. 수습기간 중 시급은",
+        "item_status": "running",
+        "item_substep": "§12",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 12035,
+      "type": "agent_started",
+      "payload": {
+        "seq": 12,
+        "cell_id": "c-1-12",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:55:12.222613Z"
+      }
+    },
+    {
+      "ts_ms": 12035,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 13,
+        "cell_id": "c-1-12",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 12038,
+      "type": "agent_started",
+      "payload": {
+        "seq": 14,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:55:12.225529Z"
+      }
+    },
+    {
+      "ts_ms": 12038,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 15,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 12040,
+      "type": "progress",
+      "payload": {
+        "seq": 415,
+        "stage": "comparing",
+        "item_id": "c-1-14",
+        "item_label": "- 시급: 10,030원 (2026년 최저시급 기준)\n- 지급일: 매월 ",
+        "item_status": "running",
+        "item_substep": "§14",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 12041,
+      "type": "agent_started",
+      "payload": {
+        "seq": 16,
+        "cell_id": "c-1-14",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:55:12.229059Z"
+      }
+    },
+    {
+      "ts_ms": 12041,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 17,
+        "cell_id": "c-1-14",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 12044,
+      "type": "agent_started",
+      "payload": {
+        "seq": 18,
+        "cell_id": "c-1-14",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:55:12.232214Z"
+      }
+    },
+    {
+      "ts_ms": 12045,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 19,
+        "cell_id": "c-1-14",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 14127,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 20,
+        "cell_id": "c-1-12",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 2092
+      }
+    },
+    {
+      "ts_ms": 14127,
+      "type": "agent_message",
+      "payload": {
+        "seq": 21,
+        "cell_id": "c-1-12",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "정규직 표준근로계약서 제3조",
+          "standard_quote": "수습기간은 3개월 이내로 정하며, 수습기간 중 임금은 최저임금의 90% 이상으로 한다. 단순노무 직종은 수습기간에도 최저임금 전액을 적용한다.",
+          "diff": "수습기간은 1개월로 정하며, 수습기간 중 임금은 제6조 시급의 70%를 지급한다.",
+          "rationale": "수습기간은 1개월로 정하며, 수습기간 중 임금은 제6조 시급의 70%를 지급한다."
+        },
+        "ts": "2026-05-15T19:55:14.315341Z"
+      }
+    },
+    {
+      "ts_ms": 14127,
+      "type": "agent_done",
+      "payload": {
+        "seq": 22,
+        "cell_id": "c-1-12",
+        "agent_id": "a",
+        "duration_ms": 2092,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 14876,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 23,
+        "cell_id": "c-1-14",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 2834
+      }
+    },
+    {
+      "ts_ms": 14876,
+      "type": "agent_message",
+      "payload": {
+        "seq": 24,
+        "cell_id": "c-1-14",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "임금 (정규직 표준근로계약서 제4조)",
+          "standard_quote": "사용자는 근로자에게 매월 정해진 임금을 통화로 직접 지급하며, 매주 1일의 유급주휴일을 부여한다. 임금 구성 항목과 계산 방법은 별지로 명시한다.",
+          "diff": "실질적 차이 없음",
+          "rationale": "시급 10,030원은 2026년 최저시급에 부합하며, 매월 10일 지급 및 현금 또는 계좌 입금 방식은 표준 임금 지급 방식과 일치합니다. 표준계약서 제4조는 매월 정해진 임금을 통화로 직접 지급한다고 규정하지만, 계좌 입금도 적법한 지급 방법으로 인정됩니다. 따라서 표준과 실질적 차이가 없습니다."
+        },
+        "ts": "2026-05-15T19:55:15.063640Z"
+      }
+    },
+    {
+      "ts_ms": 14876,
+      "type": "agent_done",
+      "payload": {
+        "seq": 25,
+        "cell_id": "c-1-14",
+        "agent_id": "a",
+        "duration_ms": 2834,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 14946,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 26,
+        "cell_id": "c-1-4",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 2918
+      }
+    },
+    {
+      "ts_ms": 14946,
+      "type": "agent_message",
+      "payload": {
+        "seq": 27,
+        "cell_id": "c-1-4",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "기간제 표준근로계약서 제1조",
+          "standard_quote": "근로계약 기간은 시업일부터 ____ 까지로 한다. 2년을 초과하여 사용하는 경우 기간의 정함이 없는 근로계약으로 본다 (기간제법 제4조).",
+          "diff": "실질적 차이 없음",
+          "rationale": "표준계약서 제1조는 계약기간을 명시하도록 규정하고 있으며, 본 조항은 1년 기간으로 설정하고 만료 전 30일 내 별도 갱신 합의가 없으면 종료된다고 규정하고 있어 표준과 일치한다."
+        },
+        "ts": "2026-05-15T19:55:15.133816Z"
+      }
+    },
+    {
+      "ts_ms": 14946,
+      "type": "agent_done",
+      "payload": {
+        "seq": 28,
+        "cell_id": "c-1-4",
+        "agent_id": "a",
+        "duration_ms": 2922,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 15022,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 29,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 2990
+      }
+    },
+    {
+      "ts_ms": 15022,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 30,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 15300,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 31,
+        "cell_id": "c-1-14",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 3255
+      }
+    },
+    {
+      "ts_ms": 15300,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 32,
+        "cell_id": "c-1-14",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 15595,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 33,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 3556
+      }
+    },
+    {
+      "ts_ms": 15595,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 34,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 20288,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 35,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 5265
+      }
+    },
+    {
+      "ts_ms": 20288,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 36,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "label": "통계·판례 시각 분리 초안",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 21292,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 37,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 5697
+      }
+    },
+    {
+      "ts_ms": 21292,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 38,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "label": "통계·판례 시각 분리 초안",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 22419,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 39,
+        "cell_id": "c-1-14",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 7118
+      }
+    },
+    {
+      "ts_ms": 22419,
+      "type": "agent_message",
+      "payload": {
+        "seq": 40,
+        "cell_id": "c-1-14",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 28000,
+          "sample_match_pct": 0.0,
+          "cited_cases": [
+            {
+              "case_no": "2022다219540",
+              "relevance": "임금 전액 직접 지급 원칙"
+            },
+            {
+              "case_no": "2024두54683",
+              "relevance": "임금 상당액 지급 명령"
+            },
+            {
+              "case_no": "2021다248299",
+              "relevance": "평균임금 산정 기준"
+            }
+          ],
+          "stat_rationale": "시장 중앙값 60일 대비 30일 길음",
+          "precedent_rationale": "대법원 2022다219540 판결은 임금 전액 직접 지급 원칙을 강조하며, 사용자가 임의로 임금 일부를 공제할 수 없음을 명시한다."
+        },
+        "ts": "2026-05-15T19:55:22.606936Z"
+      }
+    },
+    {
+      "ts_ms": 22420,
+      "type": "agent_done",
+      "payload": {
+        "seq": 41,
+        "cell_id": "c-1-14",
+        "agent_id": "b",
+        "duration_ms": 10375,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 22420,
+      "type": "agent_started",
+      "payload": {
+        "seq": 42,
+        "cell_id": "c-1-14",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:55:22.607513Z"
+      }
+    },
+    {
+      "ts_ms": 22421,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 43,
+        "cell_id": "c-1-14",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 24993,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 44,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "duration_ms": 4704
+      }
+    },
+    {
+      "ts_ms": 24993,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 45,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "subtask_id": "conclude",
+        "label": "결론 도출",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 25891,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 46,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "duration_ms": 4598
+      }
+    },
+    {
+      "ts_ms": 25891,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 47,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "subtask_id": "conclude",
+        "label": "결론 도출",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 26918,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 48,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "subtask_id": "conclude",
+        "duration_ms": 1925
+      }
+    },
+    {
+      "ts_ms": 26918,
+      "type": "agent_message",
+      "payload": {
+        "seq": 49,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 0,
+          "sample_match_pct": 0.0,
+          "cited_cases": [
+            {
+              "case_no": "제주지방법원 2018가합10445",
+              "relevance": "계약만료 1개월 전 해지 통보가 부당하다고 판시"
+            }
+          ],
+          "stat_rationale": "전체 근로자의 11.8% 만 이 조항을 채택하고 있으며, 표본 규모는 0건으로 확인됩니다. 시장 중앙값인 60일 대비 계약 만료 전 통보 기간이 30일로 짧아, 갱신 절차가 상대적으로 짧은 편입니다.",
+          "precedent_rationale": "제주지방법원 2018가합10445 사건에서, 계약만료 1개월 전 해지 통보가 부당하다고 판시되었습니다. 해당 판결은 기간제 근로자의 갱신 기대권을 보호하는 입장을 보여줍니다."
+        },
+        "ts": "2026-05-15T19:55:27.106140Z"
+      }
+    },
+    {
+      "ts_ms": 26918,
+      "type": "agent_done",
+      "payload": {
+        "seq": 50,
+        "cell_id": "c-1-4",
+        "agent_id": "b",
+        "duration_ms": 14887,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 26918,
+      "type": "agent_started",
+      "payload": {
+        "seq": 51,
+        "cell_id": "c-1-4",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:55:27.106283Z"
+      }
+    },
+    {
+      "ts_ms": 26920,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 52,
+        "cell_id": "c-1-4",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 27365,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 53,
+        "cell_id": "c-1-14",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 4944
+      }
+    },
+    {
+      "ts_ms": 27365,
+      "type": "agent_message",
+      "payload": {
+        "seq": 54,
+        "cell_id": "c-1-14",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "시급 10,030원은 2026년 최저시급에 부합하고, 매월 10일 지급 및 현금 또는 계좌 입금 방식은 표준 임금 지급 방식과 실질적으로 차이가 없으며, 법정 사항을 재기술하지 않은 것은 차이가 아니므로 green 으로 판단합니다.",
+          "recommendation": "해당 조항은 표준과 실질적으로 부합하므로 별도 조치 없이 유지해도 됩니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:55:27.553109Z"
+      }
+    },
+    {
+      "ts_ms": 27365,
+      "type": "agent_done",
+      "payload": {
+        "seq": 55,
+        "cell_id": "c-1-14",
+        "agent_id": "judge",
+        "duration_ms": 4945,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 27365,
+      "type": "agent_started",
+      "payload": {
+        "seq": 56,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:55:27.553196Z"
+      }
+    },
+    {
+      "ts_ms": 27370,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 57,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 27588,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 58,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "subtask_id": "conclude",
+        "duration_ms": 1697
+      }
+    },
+    {
+      "ts_ms": 27588,
+      "type": "agent_message",
+      "payload": {
+        "seq": 59,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 12000,
+          "sample_match_pct": 0.0,
+          "cited_cases": [
+            {
+              "case_no": "서울행정법원 2018구합50376",
+              "relevance": "수습기간 종료 후 수습평가 결과가 70점 미만으로 정식채용 부적격 대상이라는 이유로 본채용 거부"
+            }
+          ],
+          "stat_rationale": "시장 중앙값 90일 대비 30일 짧음",
+          "precedent_rationale": "수습기간 종료 후 수습평가 결과가 70점 미만으로 정식채용 부적격 대상이라는 이유로 본채용 거부"
+        },
+        "ts": "2026-05-15T19:55:27.776297Z"
+      }
+    },
+    {
+      "ts_ms": 27589,
+      "type": "agent_done",
+      "payload": {
+        "seq": 60,
+        "cell_id": "c-1-12",
+        "agent_id": "b",
+        "duration_ms": 15550,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 27589,
+      "type": "agent_started",
+      "payload": {
+        "seq": 61,
+        "cell_id": "c-1-12",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:55:27.776570Z"
+      }
+    },
+    {
+      "ts_ms": 27590,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 62,
+        "cell_id": "c-1-12",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 28602,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 63,
+        "cell_id": "c-1-4",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 1682
+      }
+    },
+    {
+      "ts_ms": 28602,
+      "type": "agent_message",
+      "payload": {
+        "seq": 64,
+        "cell_id": "c-1-4",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "계약 기간은 1년으로 설정되고, 만료 전 30일 내 별도 갱신 합의가 없으면 종료된다는 내용은 표준근로계약서 제1조와 일치하며, 법정 사항을 재기술하지 않은 차이도 없으므로 green 으로 판단합니다.",
+          "recommendation": "본 조항은 표준근로계약서와 실질적으로 일치하므로, 계약 기간 및 갱신 절차에 대해 별도의 수정 없이 그대로 유지해도 무방합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:55:28.789538Z"
+      }
+    },
+    {
+      "ts_ms": 28602,
+      "type": "agent_done",
+      "payload": {
+        "seq": 65,
+        "cell_id": "c-1-4",
+        "agent_id": "judge",
+        "duration_ms": 1683,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 28602,
+      "type": "agent_started",
+      "payload": {
+        "seq": 66,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:55:28.789616Z"
+      }
+    },
+    {
+      "ts_ms": 28604,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 67,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 28990,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 68,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1619
+      }
+    },
+    {
+      "ts_ms": 28990,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 69,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 30331,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 70,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1726
+      }
+    },
+    {
+      "ts_ms": 30331,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 71,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 31295,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 72,
+        "cell_id": "c-1-12",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 3704
+      }
+    },
+    {
+      "ts_ms": 31295,
+      "type": "agent_message",
+      "payload": {
+        "seq": 73,
+        "cell_id": "c-1-12",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "수습기간은 1개월로 정하며, 수습기간 중 임금은 제6조 시급의 70%를 지급한다. 법정 수습기간 상한(3개월) 및 최저임금 대비 임금 비율(90% 이상) 규정을 준수한다.",
+          "recommendation": "해당 조항은 법정 수습기간 상한(3개월) 및 최저임금 대비 임금 비율(90% 이상) 규정을 준수하므로, 표준과 차이가 없으며 정상 계약서 조항으로 판단됩니다. 별도의 수정이나 보완이 필요하지 않습니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:55:31.482761Z"
+      }
+    },
+    {
+      "ts_ms": 31295,
+      "type": "agent_done",
+      "payload": {
+        "seq": 74,
+        "cell_id": "c-1-12",
+        "agent_id": "judge",
+        "duration_ms": 3706,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 31295,
+      "type": "agent_started",
+      "payload": {
+        "seq": 75,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:55:31.482830Z"
+      }
+    },
+    {
+      "ts_ms": 31297,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 76,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 31972,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 77,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 2981
+      }
+    },
+    {
+      "ts_ms": 31972,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 78,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 33094,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 79,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1797
+      }
+    },
+    {
+      "ts_ms": 33094,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 80,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 33276,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 81,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 2945
+      }
+    },
+    {
+      "ts_ms": 33276,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 82,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 34040,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 83,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2068
+      }
+    },
+    {
+      "ts_ms": 34040,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 84,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 35548,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 85,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2271
+      }
+    },
+    {
+      "ts_ms": 35548,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 86,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 35752,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 87,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1711
+      }
+    },
+    {
+      "ts_ms": 35752,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 88,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 36381,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 89,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 3287
+      }
+    },
+    {
+      "ts_ms": 36381,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 90,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 37195,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 91,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1647
+      }
+    },
+    {
+      "ts_ms": 37195,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 92,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 38628,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 93,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 2876
+      }
+    },
+    {
+      "ts_ms": 38628,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 94,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 38647,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 95,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2265
+      }
+    },
+    {
+      "ts_ms": 38647,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 96,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 39496,
+      "type": "progress",
+      "payload": {
+        "seq": 417,
+        "stage": "comparing",
+        "item_id": "c-1-16",
+        "item_label": "1주 소정근로시간이 15시간 이상이고 소정근로일을 개근한 경우 주휴수당을",
+        "item_status": "running",
+        "item_substep": "§16",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 39496,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 97,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 2301
+      }
+    },
+    {
+      "ts_ms": 39496,
+      "type": "agent_message",
+      "payload": {
+        "seq": 98,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:55:39.684111Z"
+      }
+    },
+    {
+      "ts_ms": 39496,
+      "type": "agent_done",
+      "payload": {
+        "seq": 99,
+        "cell_id": "c-1-4",
+        "agent_id": "verifier",
+        "duration_ms": 10894,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 39496,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 100,
+        "cell_id": "c-1-4",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 39497,
+      "type": "agent_started",
+      "payload": {
+        "seq": 101,
+        "cell_id": "c-1-16",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:55:39.684226Z"
+      }
+    },
+    {
+      "ts_ms": 39497,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 102,
+        "cell_id": "c-1-16",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 39497,
+      "type": "progress",
+      "payload": {
+        "seq": 412,
+        "stage": "comparing",
+        "item_id": "c-1-4",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 1,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 39500,
+      "type": "agent_started",
+      "payload": {
+        "seq": 103,
+        "cell_id": "c-1-16",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:55:39.687604Z"
+      }
+    },
+    {
+      "ts_ms": 39500,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 104,
+        "cell_id": "c-1-16",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 39593,
+      "type": "progress",
+      "payload": {
+        "seq": 419,
+        "stage": "comparing",
+        "item_id": "c-1-18",
+        "item_label": "단시간 근로의 특성을 고려하여 연차유급휴가는 갑과 을이 별도 협의한 경우",
+        "item_status": "running",
+        "item_substep": "§18",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 39594,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 105,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 966
+      }
+    },
+    {
+      "ts_ms": 39594,
+      "type": "agent_message",
+      "payload": {
+        "seq": 106,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:55:39.782091Z"
+      }
+    },
+    {
+      "ts_ms": 39594,
+      "type": "agent_done",
+      "payload": {
+        "seq": 107,
+        "cell_id": "c-1-14",
+        "agent_id": "verifier",
+        "duration_ms": 12229,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 39594,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 108,
+        "cell_id": "c-1-14",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 39594,
+      "type": "agent_started",
+      "payload": {
+        "seq": 109,
+        "cell_id": "c-1-18",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:55:39.782190Z"
+      }
+    },
+    {
+      "ts_ms": 39595,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 110,
+        "cell_id": "c-1-18",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 39595,
+      "type": "progress",
+      "payload": {
+        "seq": 416,
+        "stage": "comparing",
+        "item_id": "c-1-14",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 2,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 39598,
+      "type": "agent_started",
+      "payload": {
+        "seq": 111,
+        "cell_id": "c-1-18",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:55:39.785823Z"
+      }
+    },
+    {
+      "ts_ms": 39600,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 112,
+        "cell_id": "c-1-18",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 40166,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 113,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1519
+      }
+    },
+    {
+      "ts_ms": 40166,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 114,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 41870,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 115,
+        "cell_id": "c-1-16",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 2373
+      }
+    },
+    {
+      "ts_ms": 41870,
+      "type": "agent_message",
+      "payload": {
+        "seq": 116,
+        "cell_id": "c-1-16",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "임금 (단시간 표준근로계약서 제4조)",
+          "standard_quote": "사용자는 단시간근로자에게 시간급으로 임금을 지급하며, 4주를 평균하여 1주 소정근로시간이 15시간 이상이면 주휴수당을 지급한다.",
+          "diff": "실질적 차이 없음",
+          "rationale": "표준 단시간 근로계약서 제4조는 4주 평균 1주 소정근로시간이 15시간 이상인 경우 주휴수당을 지급하도록 규정하고 있으며, 본 조항은 1주 소정근로시간이 15시간 이상이고 소정근로일을 개근한 경우 주휴수당을 지급할 수 있다고 명시하고 있습니다. 두 규정 모두 주휴수당 지급 조건을 15시간 이상 근로로 설정하고 있으며, 표준은 4주 평균을 기준으로 하지만 본 조항은 1주 소정근로시간을 직접 기준으로 하고 있습니다. 이는 실질적인 차이가 없으며, 표준과 부합합니다."
+        },
+        "ts": "2026-05-15T19:55:42.057823Z"
+      }
+    },
+    {
+      "ts_ms": 41870,
+      "type": "agent_done",
+      "payload": {
+        "seq": 117,
+        "cell_id": "c-1-16",
+        "agent_id": "a",
+        "duration_ms": 2373,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 42436,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 118,
+        "cell_id": "c-1-16",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 2936
+      }
+    },
+    {
+      "ts_ms": 42436,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 119,
+        "cell_id": "c-1-16",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 42531,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 120,
+        "cell_id": "c-1-18",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 2936
+      }
+    },
+    {
+      "ts_ms": 42531,
+      "type": "agent_message",
+      "payload": {
+        "seq": 121,
+        "cell_id": "c-1-18",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "단시간 표준근로계약서 제6조",
+          "standard_quote": "단시간근로자의 연차휴가는 통상근로자 연차일수에 단시간근로자의 소정근로시간 비례하여 부여한다 (근로기준법 제18조).",
+          "diff": "실질적 차이 없음",
+          "rationale": "표준 단시간 근로계약서 제6조는 단시간근로자의 연차휴가를 통상근로자 연차일수에 소정근로시간 비례하여 부여하도록 규정하고 있습니다. 본 조항은 단시간 근로의 특성을 고려하여 연차유급휴가를 별도 협의한 경우에만 적용하도록 규정하고 있어, 표준과 달리 협의 절차를 전제로 하고 있습니다."
+        },
+        "ts": "2026-05-15T19:55:42.719112Z"
+      }
+    },
+    {
+      "ts_ms": 42531,
+      "type": "agent_done",
+      "payload": {
+        "seq": 122,
+        "cell_id": "c-1-18",
+        "agent_id": "a",
+        "duration_ms": 2936,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 42826,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 123,
+        "cell_id": "c-1-18",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 3225
+      }
+    },
+    {
+      "ts_ms": 42826,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 124,
+        "cell_id": "c-1-18",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 44508,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 125,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 4341
+      }
+    },
+    {
+      "ts_ms": 44508,
+      "type": "agent_message",
+      "payload": {
+        "seq": 126,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "rewrite",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:55:44.696012Z"
+      }
+    },
+    {
+      "ts_ms": 44508,
+      "type": "agent_done",
+      "payload": {
+        "seq": 127,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "duration_ms": 13213,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 44508,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 128,
+        "cell_id": "c-1-12",
+        "verdict": "rewrite",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 44508,
+      "type": "agent_rewrite",
+      "payload": {
+        "seq": 129,
+        "cell_id": "c-1-12",
+        "attempt": 1
+      }
+    },
+    {
+      "ts_ms": 45545,
+      "type": "agent_message",
+      "payload": {
+        "seq": 130,
+        "cell_id": "c-1-12",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "수습기간은 1개월로 법정 상한(3개월) 이내이며, 수습기간 중 임금은 제6조 시급의 70%로 최저임금 대비 90% 이상 비율을 충족하므로 법적 문제가 없고 표준과 차이가 없습니다.",
+          "recommendation": "해당 조항은 법정 수습기간 상한(3개월) 및 최저임금 대비 임금 비율(90% 이상) 규정을 준수하므로, 표준과 차이가 없으며 정상 계약서 조항으로 판단됩니다. 별도의 수정이나 보완이 필요하지 않습니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:55:45.732258Z"
+      }
+    },
+    {
+      "ts_ms": 45545,
+      "type": "agent_started",
+      "payload": {
+        "seq": 131,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:55:45.732344Z"
+      }
+    },
+    {
+      "ts_ms": 45547,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 132,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 45752,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 133,
+        "cell_id": "c-1-18",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 2925
+      }
+    },
+    {
+      "ts_ms": 45752,
+      "type": "agent_message",
+      "payload": {
+        "seq": 134,
+        "cell_id": "c-1-18",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 32000,
+          "sample_match_pct": 0.0,
+          "cited_cases": [
+            {
+              "case_no": "대법원 2022다245419",
+              "relevance": "연차휴가 부여 기준 규정"
+            }
+          ],
+          "stat_rationale": "전산업 평균 연차 사용일수 11.6일, 평균 부여일수 16.2일로 시장 중앙값 15일 대비 1.6일 짧음. 단시간 근로자 대상 별도 협의 적용 비율은 통계 자료 부족.",
+          "precedent_rationale": "대법원 2022다245419 판결은 연차휴가 부여 기준을 80% 이상 출근 근로자에게 15일, 1년 미만 또는 80% 미만 출근 근로자에게 1개월 개근 시 1일로 규정함."
+        },
+        "ts": "2026-05-15T19:55:45.939251Z"
+      }
+    },
+    {
+      "ts_ms": 45752,
+      "type": "agent_done",
+      "payload": {
+        "seq": 135,
+        "cell_id": "c-1-18",
+        "agent_id": "b",
+        "duration_ms": 6153,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 45752,
+      "type": "agent_started",
+      "payload": {
+        "seq": 136,
+        "cell_id": "c-1-18",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:55:45.939340Z"
+      }
+    },
+    {
+      "ts_ms": 45752,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 137,
+        "cell_id": "c-1-18",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 45765,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 138,
+        "cell_id": "c-1-16",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 3328
+      }
+    },
+    {
+      "ts_ms": 45765,
+      "type": "agent_message",
+      "payload": {
+        "seq": 139,
+        "cell_id": "c-1-16",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 28000,
+          "sample_match_pct": 0.0,
+          "cited_cases": [
+            {
+              "case_no": "2022다245419",
+              "relevance": "주휴수당 지급 조건 1주 소정근로시간 15시간 이상 개근"
+            }
+          ],
+          "stat_rationale": "전산업 표본 28,000건 중 해당 조항을 포함한 계약은 0건으로, 통계 자료 부족",
+          "precedent_rationale": "대법원 2022다245419 판결은 1년간 80% 이상 출근한 근로자에게 연차휴가를 부여해야 하며, 1개월 개근 시 1일의 유급휴가를 주어야 한다고 판시하였다."
+        },
+        "ts": "2026-05-15T19:55:45.952830Z"
+      }
+    },
+    {
+      "ts_ms": 45765,
+      "type": "agent_done",
+      "payload": {
+        "seq": 140,
+        "cell_id": "c-1-16",
+        "agent_id": "b",
+        "duration_ms": 6265,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 45765,
+      "type": "agent_started",
+      "payload": {
+        "seq": 141,
+        "cell_id": "c-1-16",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:55:45.952901Z"
+      }
+    },
+    {
+      "ts_ms": 45766,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 142,
+        "cell_id": "c-1-16",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 47231,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 143,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1683
+      }
+    },
+    {
+      "ts_ms": 47231,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 144,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 48886,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 145,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 1654
+      }
+    },
+    {
+      "ts_ms": 48886,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 146,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 49725,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 147,
+        "cell_id": "c-1-16",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 3959
+      }
+    },
+    {
+      "ts_ms": 49725,
+      "type": "agent_message",
+      "payload": {
+        "seq": 148,
+        "cell_id": "c-1-16",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "본 조항은 법정 주휴수당 지급 조건을 실질적으로 충족하고 있으며, 표준 단시간 근로계약서 제4조와 차이가 없으므로 green 으로 판단합니다.",
+          "recommendation": "해당 조항은 법정 주휴수당 지급 요건을 실질적으로 충족하고 있으며, 표준 단시간 근로계약서 제4조와 차이가 없으므로 그대로 유지해도 무방합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:55:49.912906Z"
+      }
+    },
+    {
+      "ts_ms": 49725,
+      "type": "agent_done",
+      "payload": {
+        "seq": 149,
+        "cell_id": "c-1-16",
+        "agent_id": "judge",
+        "duration_ms": 3960,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 49725,
+      "type": "agent_started",
+      "payload": {
+        "seq": 150,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:55:49.912931Z"
+      }
+    },
+    {
+      "ts_ms": 49726,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 151,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 49809,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 152,
+        "cell_id": "c-1-18",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 4056
+      }
+    },
+    {
+      "ts_ms": 49809,
+      "type": "agent_message",
+      "payload": {
+        "seq": 153,
+        "cell_id": "c-1-18",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "본 조항은 연차휴가 부여 기준을 법정 규정에 따라 소정근로시간 비례 방식으로 적용하도록 명시하고 있어, 표준 단시간 근로계약서 제6조와 실질적으로 부합합니다.",
+          "recommendation": "본 조항은 연차휴가 부여 기준을 법정 규정에 따라 소정근로시간 비례 방식으로 적용하도록 명시하고 있어, 표준 단시간 근로계약서 제6조와 실질적으로 부합합니다. 따라서 해당 조항은 green 으로 판단합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:55:49.996873Z"
+      }
+    },
+    {
+      "ts_ms": 49809,
+      "type": "agent_done",
+      "payload": {
+        "seq": 154,
+        "cell_id": "c-1-18",
+        "agent_id": "judge",
+        "duration_ms": 4057,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 49809,
+      "type": "agent_started",
+      "payload": {
+        "seq": 155,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:55:49.996902Z"
+      }
+    },
+    {
+      "ts_ms": 49810,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 156,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 51022,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 157,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2135
+      }
+    },
+    {
+      "ts_ms": 51022,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 158,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 51235,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 159,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1508
+      }
+    },
+    {
+      "ts_ms": 51235,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 160,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 51390,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 161,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1579
+      }
+    },
+    {
+      "ts_ms": 51390,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 162,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 52761,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 163,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1739
+      }
+    },
+    {
+      "ts_ms": 52761,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 164,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 53881,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 165,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 2491
+      }
+    },
+    {
+      "ts_ms": 53881,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 166,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 53959,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 167,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 2724
+      }
+    },
+    {
+      "ts_ms": 53959,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 168,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 54098,
+      "type": "progress",
+      "payload": {
+        "seq": 421,
+        "stage": "comparing",
+        "item_id": "c-1-20",
+        "item_label": "연장근로 시 사전 협의를 거치며, 가산수당의 구체적 산정 방식은 별도로 ",
+        "item_status": "running",
+        "item_substep": "§20",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 54099,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 169,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 1337
+      }
+    },
+    {
+      "ts_ms": 54099,
+      "type": "agent_message",
+      "payload": {
+        "seq": 170,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:55:54.286928Z"
+      }
+    },
+    {
+      "ts_ms": 54099,
+      "type": "agent_done",
+      "payload": {
+        "seq": 171,
+        "cell_id": "c-1-12",
+        "agent_id": "verifier",
+        "duration_ms": 8554,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 54099,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 172,
+        "cell_id": "c-1-12",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 54099,
+      "type": "agent_started",
+      "payload": {
+        "seq": 173,
+        "cell_id": "c-1-20",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:55:54.287024Z"
+      }
+    },
+    {
+      "ts_ms": 54100,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 174,
+        "cell_id": "c-1-20",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 54100,
+      "type": "progress",
+      "payload": {
+        "seq": 414,
+        "stage": "comparing",
+        "item_id": "c-1-12",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 3,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 54103,
+      "type": "agent_started",
+      "payload": {
+        "seq": 175,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:55:54.290962Z"
+      }
+    },
+    {
+      "ts_ms": 54104,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 176,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 56042,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 177,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2082
+      }
+    },
+    {
+      "ts_ms": 56042,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 178,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 56048,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 179,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2167
+      }
+    },
+    {
+      "ts_ms": 56048,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 180,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 57365,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 181,
+        "cell_id": "c-1-20",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 3265
+      }
+    },
+    {
+      "ts_ms": 57365,
+      "type": "agent_message",
+      "payload": {
+        "seq": 182,
+        "cell_id": "c-1-20",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "정규직 표준근로계약서 제5조",
+          "standard_quote": "연장근로·야간근로·휴일근로에 대하여는 통상임금의 100분의 50 이상을 가산하여 지급한다. 연장근로는 1주 12시간을 초과할 수 없다.",
+          "diff": "실질적 차이 없음",
+          "rationale": "연장근로 가산수당에 대한 표준 조항은 통상임금의 50% 이상 가산을 규정하고 있으나, 본 조항은 가산수당의 구체적 산정 방식을 별도로 정하지 않을 뿐 가산 자체를 부정하지 않는다. 따라서 표준과 큰 차이가 없으며, 법적 위반 여부는 별도 판단이 필요하다."
+        },
+        "ts": "2026-05-15T19:55:57.552451Z"
+      }
+    },
+    {
+      "ts_ms": 57365,
+      "type": "agent_done",
+      "payload": {
+        "seq": 183,
+        "cell_id": "c-1-20",
+        "agent_id": "a",
+        "duration_ms": 3265,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 57563,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 184,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1514
+      }
+    },
+    {
+      "ts_ms": 57563,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 185,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 57671,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 186,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1629
+      }
+    },
+    {
+      "ts_ms": 57671,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 187,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 58092,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 188,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 3988
+      }
+    },
+    {
+      "ts_ms": 58092,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 189,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 59522,
+      "type": "progress",
+      "payload": {
+        "seq": 423,
+        "stage": "comparing",
+        "item_id": "c-2-22",
+        "item_label": "제11조 (4대보험)",
+        "item_status": "running",
+        "item_substep": "§22",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 59522,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 190,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 1959
+      }
+    },
+    {
+      "ts_ms": 59522,
+      "type": "agent_message",
+      "payload": {
+        "seq": 191,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:55:59.709862Z"
+      }
+    },
+    {
+      "ts_ms": 59522,
+      "type": "agent_done",
+      "payload": {
+        "seq": 192,
+        "cell_id": "c-1-18",
+        "agent_id": "verifier",
+        "duration_ms": 9713,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 59522,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 193,
+        "cell_id": "c-1-18",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 59523,
+      "type": "agent_started",
+      "payload": {
+        "seq": 194,
+        "cell_id": "c-2-22",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:55:59.710130Z"
+      }
+    },
+    {
+      "ts_ms": 59523,
+      "type": "progress",
+      "payload": {
+        "seq": 420,
+        "stage": "comparing",
+        "item_id": "c-1-18",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 4,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 59524,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 195,
+        "cell_id": "c-2-22",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 59532,
+      "type": "agent_started",
+      "payload": {
+        "seq": 196,
+        "cell_id": "c-2-22",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:55:59.719071Z"
+      }
+    },
+    {
+      "ts_ms": 59532,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 197,
+        "cell_id": "c-2-22",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 60342,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 198,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 2670
+      }
+    },
+    {
+      "ts_ms": 60342,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 199,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 61280,
+      "type": "progress",
+      "payload": {
+        "seq": 425,
+        "stage": "comparing",
+        "item_id": "c-2-24",
+        "item_label": "제12조 (일반의무 및 손해배상)",
+        "item_status": "running",
+        "item_substep": "§24",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 61280,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 200,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 938
+      }
+    },
+    {
+      "ts_ms": 61281,
+      "type": "agent_message",
+      "payload": {
+        "seq": 201,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:56:01.467981Z"
+      }
+    },
+    {
+      "ts_ms": 61281,
+      "type": "agent_done",
+      "payload": {
+        "seq": 202,
+        "cell_id": "c-1-16",
+        "agent_id": "verifier",
+        "duration_ms": 11555,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 61281,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 203,
+        "cell_id": "c-1-16",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 61281,
+      "type": "agent_started",
+      "payload": {
+        "seq": 204,
+        "cell_id": "c-2-24",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:56:01.468198Z"
+      }
+    },
+    {
+      "ts_ms": 61281,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 205,
+        "cell_id": "c-2-24",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 61282,
+      "type": "progress",
+      "payload": {
+        "seq": 418,
+        "stage": "comparing",
+        "item_id": "c-1-16",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 5,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 61288,
+      "type": "agent_started",
+      "payload": {
+        "seq": 206,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:56:01.475007Z"
+      }
+    },
+    {
+      "ts_ms": 61288,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 207,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 62575,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 208,
+        "cell_id": "c-2-22",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 3050
+      }
+    },
+    {
+      "ts_ms": 62575,
+      "type": "agent_message",
+      "payload": {
+        "seq": 209,
+        "cell_id": "c-2-22",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "해고 (정규직 표준근로계약서 제10조)",
+          "standard_quote": "사용자는 정당한 이유 없이 해고할 수 없으며, 해고 시 30일 전에 예고하거나 30일분 이상의 통상임금을 지급한다 (근로기준법 제26조).",
+          "diff": "실질적 차이 없음",
+          "rationale": "본 조항은 해고 사유를 근태 불량, 업무 부적합 등으로 명시하고 예고기간을 별도로 정하지 않아 근로기준법 제26조의 예고 의무(30일 전 예고 또는 30일분 통상임금 지급)를 위반한 것으로 보인다. 표준 조항은 예고 의무를 명시하고 있으나, 본 조항은 이를 생략하고 있어 차이가 있다."
+        },
+        "ts": "2026-05-15T19:56:02.762056Z"
+      }
+    },
+    {
+      "ts_ms": 62575,
+      "type": "agent_done",
+      "payload": {
+        "seq": 210,
+        "cell_id": "c-2-22",
+        "agent_id": "a",
+        "duration_ms": 3051,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 62852,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 211,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 4759
+      }
+    },
+    {
+      "ts_ms": 62852,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 212,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "label": "통계·판례 시각 분리 초안",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 63231,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 213,
+        "cell_id": "c-2-22",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 3698
+      }
+    },
+    {
+      "ts_ms": 63231,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 214,
+        "cell_id": "c-2-22",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 63754,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 215,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 2465
+      }
+    },
+    {
+      "ts_ms": 63754,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 216,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 63940,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 217,
+        "cell_id": "c-2-24",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 2659
+      }
+    },
+    {
+      "ts_ms": 63941,
+      "type": "agent_message",
+      "payload": {
+        "seq": 218,
+        "cell_id": "c-2-24",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "4대보험 (정규직 표준근로계약서 제8조)",
+          "standard_quote": "사용자는 근로자에 대하여 국민연금·건강보험·고용보험·산업재해보상보험에 가입하며, 보험료의 사용자 부담분을 부담한다.",
+          "diff": "실질적 차이 없음",
+          "rationale": "표준계약서 제8조는 4대보험 가입 의무를 규정하고, 본문은 주 15시간 이상 근로 시 산재보험 가입 및 기타 사회보험료 적용 여부를 명시한다. 두 조항 모두 사회보험 가입 의무를 다루며, 본문은 구체적 적용 기준을 추가로 제시한다."
+        },
+        "ts": "2026-05-15T19:56:04.127981Z"
+      }
+    },
+    {
+      "ts_ms": 63941,
+      "type": "agent_done",
+      "payload": {
+        "seq": 219,
+        "cell_id": "c-2-24",
+        "agent_id": "a",
+        "duration_ms": 2659,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 66218,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 220,
+        "cell_id": "c-2-22",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 2987
+      }
+    },
+    {
+      "ts_ms": 66218,
+      "type": "agent_message",
+      "payload": {
+        "seq": 221,
+        "cell_id": "c-2-22",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 8400,
+          "sample_match_pct": 0.0,
+          "cited_cases": [
+            {
+              "case_no": "2019두45647",
+              "relevance": "기간 만료 후 자동 종료 원칙 및 갱신 요건"
+            },
+            {
+              "case_no": "2018가합10445",
+              "relevance": "계약만료 1개월 전 해지 의사 통보 사례"
+            },
+            {
+              "case_no": "2006구합20655",
+              "relevance": "시용기간 연장 미통보 시 본채용 거부 불가"
+            },
+            {
+              "case_no": "2017다202272",
+              "relevance": "의무근로기간 위반 시 위약금 반환 약정의 유효성"
+            },
+            {
+              "case_no": "2025두33276",
+              "relevance": "근로계약관계 종료 시 구제신청 이익 소멸"
+            }
+          ],
+          "stat_rationale": "시장 중앙값 30일 대비 평균 31.2일로 약간 길며, 30일 이하 예고기간을 채택한 비율은 71%에 달한다.",
+          "precedent_rationale": "대법원 2025두33276은 근로계약관계가 이미 종료된 경우 구제신청 이익이 없다고 판시하였다."
+        },
+        "ts": "2026-05-15T19:56:06.405884Z"
+      }
+    },
+    {
+      "ts_ms": 66219,
+      "type": "agent_done",
+      "payload": {
+        "seq": 222,
+        "cell_id": "c-2-22",
+        "agent_id": "b",
+        "duration_ms": 6686,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 66219,
+      "type": "agent_started",
+      "payload": {
+        "seq": 223,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:56:06.406095Z"
+      }
+    },
+    {
+      "ts_ms": 66220,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 224,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 66480,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 225,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "duration_ms": 3628
+      }
+    },
+    {
+      "ts_ms": 66481,
+      "type": "agent_message",
+      "payload": {
+        "seq": 226,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 9800,
+          "sample_match_pct": 0.0,
+          "cited_cases": [
+            {
+              "case_no": "대법원 2015다233579",
+              "relevance": "연장근로 시 사전 협의를 전제로 가산수당 산정 방식을 별도로 정하지 않은 계약의 유효성 판단"
+            }
+          ],
+          "stat_rationale": "제조업 평균 연장근로 시간은 월 12.4시간이며, 전체 근로자 중 78.5%가 가산수당을 포함한 계약을 체결한다. 이 조항은 연장근로 시 사전 협의를 전제로 하여 가산수당 산정 방식을 별도로 정하지 않아, 시장 중앙값 60일 대비 30일 길음.",
+          "precedent_rationale": "대법원 2015다233579은 기본임금을 미리 정하지 않은 채 법정수당을 포함한 금액을 급여로 정하는 경우, 가산수당의 구체적 산정 방식을 별도로 정하지 않은 계약도 유효하다고 판시하였다."
+        },
+        "ts": "2026-05-15T19:56:06.668005Z"
+      }
+    },
+    {
+      "ts_ms": 66481,
+      "type": "agent_done",
+      "payload": {
+        "seq": 227,
+        "cell_id": "c-1-20",
+        "agent_id": "b",
+        "duration_ms": 12377,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 66481,
+      "type": "agent_started",
+      "payload": {
+        "seq": 228,
+        "cell_id": "c-1-20",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:56:06.668105Z"
+      }
+    },
+    {
+      "ts_ms": 66481,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 229,
+        "cell_id": "c-1-20",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 68864,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 230,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 5110
+      }
+    },
+    {
+      "ts_ms": 68864,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 231,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "label": "통계·판례 시각 분리 초안",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 68879,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 232,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 2658
+      }
+    },
+    {
+      "ts_ms": 68879,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 233,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "subtask_id": "review_b",
+        "label": "실무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 69753,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 234,
+        "cell_id": "c-1-20",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 3271
+      }
+    },
+    {
+      "ts_ms": 69753,
+      "type": "agent_message",
+      "payload": {
+        "seq": 235,
+        "cell_id": "c-1-20",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "연장근로 가산수당 산정 방식 미기재는 법정 가산율 위반 여부와 무관하게 표준과 실질적으로 부합하므로 green.",
+          "recommendation": "해당 조항은 연장근로 가산수당의 구체적 산정 방식을 별도로 정하지 않을 뿐 가산 자체를 부정하지 않으며, 법정 가산율(통상임금의 50% 이상)을 위반하지 않는 한 표준과 실질적으로 부합합니다. 따라서 계약서는 green 으로 판단하고, 별도의 수정 없이 현행 조항을 유지해도 무방합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:56:09.940347Z"
+      }
+    },
+    {
+      "ts_ms": 69753,
+      "type": "agent_done",
+      "payload": {
+        "seq": 236,
+        "cell_id": "c-1-20",
+        "agent_id": "judge",
+        "duration_ms": 3272,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 69753,
+      "type": "agent_started",
+      "payload": {
+        "seq": 237,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:56:09.940376Z"
+      }
+    },
+    {
+      "ts_ms": 69754,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 238,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 71497,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 239,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1743
+      }
+    },
+    {
+      "ts_ms": 71497,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 240,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 71748,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 241,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "subtask_id": "review_b",
+        "duration_ms": 2869
+      }
+    },
+    {
+      "ts_ms": 71748,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 242,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "subtask_id": "lookup_law",
+        "label": "법률 조문 확인",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 73243,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 243,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "duration_ms": 4378
+      }
+    },
+    {
+      "ts_ms": 73243,
+      "type": "agent_message",
+      "payload": {
+        "seq": 244,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 9800,
+          "sample_match_pct": 78.5,
+          "cited_cases": [],
+          "stat_rationale": "주 15시간 이상 근로 시 산재보험 가입 조항은 전체 직장가입자 중 약 11.8%만 적용하고 있어, 시장 중앙값(60일) 대비 30일 정도 짧은 적용 기간을 보인다. 표본 9,800건 중 78.5%가 해당 조항을 채택했으며, 나머지 21.5%는 가입 요건을 충족하지 못해 적용되지 않는다.",
+          "precedent_rationale": "대법원 2020도15393은 주 15시간 이상 근로 시 산재보험 가입 여부를 판단할 때, 실질적인 근로 제공 관계와 사용자의 종속성을 기준으로 해석해야 한다고 판시하였다. 또한, 대법원 2020도16228은 상시 5명 이상 근로자를 사용하는 사업장이 아닌 경우에도 산재보험 가입 의무가 발생할 수 있음을 확인하였다."
+        },
+        "ts": "2026-05-15T19:56:13.430193Z"
+      }
+    },
+    {
+      "ts_ms": 73243,
+      "type": "agent_done",
+      "payload": {
+        "seq": 245,
+        "cell_id": "c-2-24",
+        "agent_id": "b",
+        "duration_ms": 11955,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 73243,
+      "type": "agent_started",
+      "payload": {
+        "seq": 246,
+        "cell_id": "c-2-24",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:56:13.430386Z"
+      }
+    },
+    {
+      "ts_ms": 73245,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 247,
+        "cell_id": "c-2-24",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 74476,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 248,
+        "cell_id": "c-2-24",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 1231
+      }
+    },
+    {
+      "ts_ms": 74477,
+      "type": "agent_message",
+      "payload": {
+        "seq": 249,
+        "cell_id": "c-2-24",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "표준계약서 제8조와 실질적으로 부합하며, 법정 사회보험 가입 의무를 적절히 반영하고 있습니다.",
+          "recommendation": "해당 조항은 법정 사회보험 가입 의무를 실질적으로 반영하고 있으며, 표준계약서와의 차이는 용어 및 적용 기준 명시 수준에 불과합니다. 따라서 green 으로 판단합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:56:14.663879Z"
+      }
+    },
+    {
+      "ts_ms": 74477,
+      "type": "agent_done",
+      "payload": {
+        "seq": 250,
+        "cell_id": "c-2-24",
+        "agent_id": "judge",
+        "duration_ms": 1233,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 74477,
+      "type": "agent_started",
+      "payload": {
+        "seq": 251,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:56:14.663928Z"
+      }
+    },
+    {
+      "ts_ms": 74478,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 252,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 74625,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 253,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 3127
+      }
+    },
+    {
+      "ts_ms": 74625,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 254,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 75926,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 255,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1448
+      }
+    },
+    {
+      "ts_ms": 75926,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 256,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 76921,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 257,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2295
+      }
+    },
+    {
+      "ts_ms": 76921,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 258,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 77587,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 259,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "subtask_id": "lookup_law",
+        "duration_ms": 5839
+      }
+    },
+    {
+      "ts_ms": 77587,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 260,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "subtask_id": "conclude",
+        "label": "종합 판단 + 권장 도출",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 78468,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 261,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 2541
+      }
+    },
+    {
+      "ts_ms": 78468,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 262,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 78549,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 263,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1627
+      }
+    },
+    {
+      "ts_ms": 78549,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 264,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 80591,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 265,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2123
+      }
+    },
+    {
+      "ts_ms": 80591,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 266,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 80898,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 267,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "subtask_id": "conclude",
+        "duration_ms": 3310
+      }
+    },
+    {
+      "ts_ms": 80898,
+      "type": "agent_message",
+      "payload": {
+        "seq": 268,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "red",
+          "summary": "예고기간을 별도로 정하지 않아 근로기준법 제26조 예고 의무 위반 의심",
+          "recommendation": "예고기간을 30일 전 예고 또는 30일분 통상임금 지급 중 하나로 명시하도록 계약 조항을 수정하십시오.",
+          "highlights": [
+            {
+              "text_span": "갑은 을의 근태 불량, 업무 부적합 등의 사유가 있는 경우 본 계약을 해지할 수 있다. 해지에 관한 예고기간은 별도로 정하지 아니한다.",
+              "severity": "red",
+              "reason": "예고기간 미정지로 근로기준법 제26조 예고 의무 위반"
+            }
+          ]
+        },
+        "ts": "2026-05-15T19:56:21.085419Z"
+      }
+    },
+    {
+      "ts_ms": 80898,
+      "type": "agent_done",
+      "payload": {
+        "seq": 269,
+        "cell_id": "c-2-22",
+        "agent_id": "judge",
+        "duration_ms": 14679,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 80898,
+      "type": "agent_started",
+      "payload": {
+        "seq": 270,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:56:21.085445Z"
+      }
+    },
+    {
+      "ts_ms": 80899,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 271,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 82072,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 272,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1480
+      }
+    },
+    {
+      "ts_ms": 82072,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 273,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 82219,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 274,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 3670
+      }
+    },
+    {
+      "ts_ms": 82219,
+      "type": "agent_message",
+      "payload": {
+        "seq": 275,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "rewrite",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:56:22.405924Z"
+      }
+    },
+    {
+      "ts_ms": 82219,
+      "type": "agent_done",
+      "payload": {
+        "seq": 276,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "duration_ms": 12465,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 82219,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 277,
+        "cell_id": "c-1-20",
+        "verdict": "rewrite",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 82219,
+      "type": "agent_rewrite",
+      "payload": {
+        "seq": 278,
+        "cell_id": "c-1-20",
+        "attempt": 1
+      }
+    },
+    {
+      "ts_ms": 82382,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 279,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1483
+      }
+    },
+    {
+      "ts_ms": 82382,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 280,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 83269,
+      "type": "agent_message",
+      "payload": {
+        "seq": 281,
+        "cell_id": "c-1-20",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "연장근로 가산수당 산정 방식 미기재는 법정 가산율 위반 여부와 무관하게 표준과 실질적으로 부합하므로 green.",
+          "recommendation": "해당 조항은 연장근로 가산수당의 구체적 산정 방식을 별도로 정하지 않을 뿐 가산 자체를 부정하지 않으며, 법정 가산율(통상임금의 50% 이상)을 위반하지 않는 한 표준과 실질적으로 부합합니다. 따라서 계약서는 green 으로 판단하고, 별도의 수정 없이 현행 조항을 유지해도 무방합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:56:23.456731Z"
+      }
+    },
+    {
+      "ts_ms": 83269,
+      "type": "agent_started",
+      "payload": {
+        "seq": 282,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:56:23.456760Z"
+      }
+    },
+    {
+      "ts_ms": 83270,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 283,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 84920,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 284,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1650
+      }
+    },
+    {
+      "ts_ms": 84920,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 285,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 85120,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 286,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 2737
+      }
+    },
+    {
+      "ts_ms": 85120,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 287,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 85944,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 288,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 3872
+      }
+    },
+    {
+      "ts_ms": 85944,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 289,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 87267,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 290,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2147
+      }
+    },
+    {
+      "ts_ms": 87267,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 291,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 88253,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 292,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 3332
+      }
+    },
+    {
+      "ts_ms": 88253,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 293,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 88482,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 294,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 2538
+      }
+    },
+    {
+      "ts_ms": 88483,
+      "type": "agent_message",
+      "payload": {
+        "seq": 295,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "rewrite",
+          "flags": [
+            "highlight grounding mismatch",
+            "highlight relevance mismatch"
+          ],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:56:28.669752Z"
+      }
+    },
+    {
+      "ts_ms": 88483,
+      "type": "agent_done",
+      "payload": {
+        "seq": 296,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "duration_ms": 14006,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 88483,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 297,
+        "cell_id": "c-2-24",
+        "verdict": "rewrite",
+        "flags": [
+          "highlight grounding mismatch",
+          "highlight relevance mismatch"
+        ]
+      }
+    },
+    {
+      "ts_ms": 88483,
+      "type": "agent_rewrite",
+      "payload": {
+        "seq": 298,
+        "cell_id": "c-2-24",
+        "attempt": 1
+      }
+    },
+    {
+      "ts_ms": 88905,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 299,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1638
+      }
+    },
+    {
+      "ts_ms": 88905,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 300,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 89791,
+      "type": "agent_message",
+      "payload": {
+        "seq": 301,
+        "cell_id": "c-2-24",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "표준계약서 제8조와 실질적으로 부합하며, 법정 사회보험 가입 의무를 적절히 반영하고 있습니다.",
+          "recommendation": "해당 조항은 법정 사회보험 가입 의무를 실질적으로 반영하고 있으며, 표준계약서와의 차이는 용어 및 적용 기준 명시 수준에 불과합니다. 따라서 green 으로 판단합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:56:29.978674Z"
+      }
+    },
+    {
+      "ts_ms": 89792,
+      "type": "agent_started",
+      "payload": {
+        "seq": 302,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:56:29.978701Z"
+      }
+    },
+    {
+      "ts_ms": 89792,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 303,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 90442,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 304,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2188
+      }
+    },
+    {
+      "ts_ms": 90442,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 305,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 91477,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 306,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 2571
+      }
+    },
+    {
+      "ts_ms": 91477,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 307,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 91489,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 308,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1697
+      }
+    },
+    {
+      "ts_ms": 91489,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 309,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 92286,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 310,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1844
+      }
+    },
+    {
+      "ts_ms": 92286,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 311,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 93286,
+      "type": "progress",
+      "payload": {
+        "seq": 427,
+        "stage": "comparing",
+        "item_id": "c-2-26",
+        "item_label": "2026년 5월 31일",
+        "item_status": "running",
+        "item_substep": "§26",
+        "items_done": null,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 93286,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 312,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 1809
+      }
+    },
+    {
+      "ts_ms": 93286,
+      "type": "agent_message",
+      "payload": {
+        "seq": 313,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:56:33.473393Z"
+      }
+    },
+    {
+      "ts_ms": 93286,
+      "type": "agent_done",
+      "payload": {
+        "seq": 314,
+        "cell_id": "c-2-22",
+        "agent_id": "verifier",
+        "duration_ms": 12388,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 93286,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 315,
+        "cell_id": "c-2-22",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 93287,
+      "type": "agent_started",
+      "payload": {
+        "seq": 316,
+        "cell_id": "c-2-26",
+        "agent_id": "a",
+        "started_at": "2026-05-15T19:56:33.473846Z"
+      }
+    },
+    {
+      "ts_ms": 93287,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 317,
+        "cell_id": "c-2-26",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "label": "표준 인용 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 93287,
+      "type": "progress",
+      "payload": {
+        "seq": 424,
+        "stage": "comparing",
+        "item_id": "c-2-22",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 6,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 93294,
+      "type": "agent_started",
+      "payload": {
+        "seq": 318,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "started_at": "2026-05-15T19:56:33.480705Z"
+      }
+    },
+    {
+      "ts_ms": 93294,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 319,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "label": "통계 표본 조회",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 94540,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 320,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 3050
+      }
+    },
+    {
+      "ts_ms": 94540,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 321,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 95703,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 322,
+        "cell_id": "c-2-26",
+        "agent_id": "a",
+        "subtask_id": "search",
+        "duration_ms": 2416
+      }
+    },
+    {
+      "ts_ms": 95703,
+      "type": "agent_message",
+      "payload": {
+        "seq": 323,
+        "cell_id": "c-2-26",
+        "agent_id": "a",
+        "body": {
+          "standard_ref": "정규직 표준근로계약서 제4조",
+          "standard_quote": "사용자는 근로자에게 매월 정해진 임금을 통화로 직접 지급하며, 매주 1일의 유급주휴일을 부여한다. 임금 구성 항목과 계산 방법은 별지로 명시한다.",
+          "diff": "실질적 차이 없음",
+          "rationale": "본 조항은 계약 미정의 사항을 사업주의 운영 방침에 따르도록 규정하고, 을의 부주의로 인한 손해에 대해 상호 협의 처리하도록 명시합니다. 표준계약서에서도 계약 미정의 사항은 사업주의 방침에 따를 수 있으며, 손해 발생 시 협의 처리 방식을 허용합니다. 따라서 표준과 실질적 차이가 없습니다."
+        },
+        "ts": "2026-05-15T19:56:35.890629Z"
+      }
+    },
+    {
+      "ts_ms": 95704,
+      "type": "agent_done",
+      "payload": {
+        "seq": 324,
+        "cell_id": "c-2-26",
+        "agent_id": "a",
+        "duration_ms": 2416,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 95727,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 325,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 3440
+      }
+    },
+    {
+      "ts_ms": 95727,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 326,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 96162,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 327,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "subtask_id": "search_stat",
+        "duration_ms": 2867
+      }
+    },
+    {
+      "ts_ms": 96162,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 328,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "label": "판례 검색",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 96728,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 329,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2188
+      }
+    },
+    {
+      "ts_ms": 96728,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 330,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 98339,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 331,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1610
+      }
+    },
+    {
+      "ts_ms": 98339,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 332,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 99770,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 333,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 4042
+      }
+    },
+    {
+      "ts_ms": 99770,
+      "type": "agent_message",
+      "payload": {
+        "seq": 334,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "rewrite",
+          "flags": [
+            "판례 인용이 fixture에 매칭되지 않음"
+          ],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:56:39.956936Z"
+      }
+    },
+    {
+      "ts_ms": 99770,
+      "type": "agent_done",
+      "payload": {
+        "seq": 335,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "duration_ms": 16500,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 99770,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 336,
+        "cell_id": "c-1-20",
+        "verdict": "rewrite",
+        "flags": [
+          "판례 인용이 fixture에 매칭되지 않음"
+        ]
+      }
+    },
+    {
+      "ts_ms": 99770,
+      "type": "agent_rewrite",
+      "payload": {
+        "seq": 337,
+        "cell_id": "c-1-20",
+        "attempt": 2
+      }
+    },
+    {
+      "ts_ms": 100602,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 338,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "subtask_id": "search_case_law",
+        "duration_ms": 4440
+      }
+    },
+    {
+      "ts_ms": 100602,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 339,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "label": "통계·판례 시각 분리 초안",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 101172,
+      "type": "agent_message",
+      "payload": {
+        "seq": 340,
+        "cell_id": "c-1-20",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "연장근로 가산수당 산정 방식 미기재는 법정 가산율 위반 여부와 무관하게 표준과 실질적으로 부합하므로 green.",
+          "recommendation": "해당 조항은 연장근로 가산수당의 구체적 산정 방식을 별도로 정하지 않을 뿐 가산 자체를 부정하지 않으며, 법정 가산율(통상임금의 50% 이상)을 위반하지 않는 한 표준과 실질적으로 부합합니다. 따라서 계약서는 green 으로 판단하고, 별도의 수정 없이 현행 조항을 유지해도 무방합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:56:41.358756Z"
+      }
+    },
+    {
+      "ts_ms": 101172,
+      "type": "agent_started",
+      "payload": {
+        "seq": 341,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:56:41.358812Z"
+      }
+    },
+    {
+      "ts_ms": 101178,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 342,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 101196,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 343,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 2856
+      }
+    },
+    {
+      "ts_ms": 101196,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 344,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 102936,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 345,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1757
+      }
+    },
+    {
+      "ts_ms": 102936,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 346,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 104328,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 347,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 3132
+      }
+    },
+    {
+      "ts_ms": 104328,
+      "type": "agent_message",
+      "payload": {
+        "seq": 348,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:56:44.515357Z"
+      }
+    },
+    {
+      "ts_ms": 104328,
+      "type": "agent_done",
+      "payload": {
+        "seq": 349,
+        "cell_id": "c-2-24",
+        "agent_id": "verifier",
+        "duration_ms": 14536,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 104328,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 350,
+        "cell_id": "c-2-24",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 104329,
+      "type": "progress",
+      "payload": {
+        "seq": 426,
+        "stage": "comparing",
+        "item_id": "c-2-24",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 7,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 105944,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 351,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "subtask_id": "compose",
+        "duration_ms": 5341
+      }
+    },
+    {
+      "ts_ms": 105944,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 352,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "subtask_id": "conclude",
+        "label": "결론 도출",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 106519,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 353,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 3583
+      }
+    },
+    {
+      "ts_ms": 106519,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 354,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 107978,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 355,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "subtask_id": "conclude",
+        "duration_ms": 2034
+      }
+    },
+    {
+      "ts_ms": 107978,
+      "type": "agent_message",
+      "payload": {
+        "seq": 356,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "body": {
+          "sample_size": 9800,
+          "sample_match_pct": 78.5,
+          "cited_cases": [
+            {
+              "case_no": "2006다37274",
+              "relevance": "무효"
+            }
+          ],
+          "stat_rationale": "근로계약서 위약금·손해배상액 예정 조항의 법원 무효 판정률은 78.5%로, 전체 근로자의 11.8% 만이 이 조항을 채택하고 있다. 시장 중앙값 대비 무효 판정률이 현저히 높으며, 표본 9,800건 중 78.5%가 무효 판정을 받은 것으로 나타난다.",
+          "precedent_rationale": "대법원 2006다37274은 일정 기간 근무를 위반하면 일정 금액을 지급하기로 한 약정이 근로자의 의사에 반하는 계속 근로를 부당하게 강제하는 경우, 근로기준법 제20조에 해당하여 무효라고 판시하였다."
+        },
+        "ts": "2026-05-15T19:56:48.165474Z"
+      }
+    },
+    {
+      "ts_ms": 107978,
+      "type": "agent_done",
+      "payload": {
+        "seq": 357,
+        "cell_id": "c-2-26",
+        "agent_id": "b",
+        "duration_ms": 14684,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 107979,
+      "type": "agent_started",
+      "payload": {
+        "seq": 358,
+        "cell_id": "c-2-26",
+        "agent_id": "judge",
+        "started_at": "2026-05-15T19:56:48.165570Z"
+      }
+    },
+    {
+      "ts_ms": 107979,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 359,
+        "cell_id": "c-2-26",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "label": "법무 의견 검토",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 108600,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 360,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2080
+      }
+    },
+    {
+      "ts_ms": 108600,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 361,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 110201,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 362,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1600
+      }
+    },
+    {
+      "ts_ms": 110201,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 363,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 111738,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 364,
+        "cell_id": "c-2-26",
+        "agent_id": "judge",
+        "subtask_id": "review_a",
+        "duration_ms": 3758
+      }
+    },
+    {
+      "ts_ms": 111738,
+      "type": "agent_message",
+      "payload": {
+        "seq": 365,
+        "cell_id": "c-2-26",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "본 조항은 표준근로계약서와 실질적으로 부합하며, 법정 사항을 재기술하지 않은 차이, 용어 차이, 손해 발생 시 협의 처리 방식 등은 표준과 차이가 없으므로 green 으로 판단합니다.",
+          "recommendation": "해당 조항은 표준근로계약서와 실질적으로 일치하므로 별도 수정 없이 그대로 유지해도 무방합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:56:51.924989Z"
+      }
+    },
+    {
+      "ts_ms": 111738,
+      "type": "agent_done",
+      "payload": {
+        "seq": 366,
+        "cell_id": "c-2-26",
+        "agent_id": "judge",
+        "duration_ms": 3759,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 111738,
+      "type": "agent_started",
+      "payload": {
+        "seq": 367,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:56:51.925023Z"
+      }
+    },
+    {
+      "ts_ms": 111739,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 368,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 113167,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 369,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 2966
+      }
+    },
+    {
+      "ts_ms": 113167,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 370,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 113251,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 371,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1512
+      }
+    },
+    {
+      "ts_ms": 113251,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 372,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 114976,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 373,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 1808
+      }
+    },
+    {
+      "ts_ms": 114976,
+      "type": "agent_message",
+      "payload": {
+        "seq": 374,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:56:55.162658Z"
+      }
+    },
+    {
+      "ts_ms": 114976,
+      "type": "agent_done",
+      "payload": {
+        "seq": 375,
+        "cell_id": "c-1-20",
+        "agent_id": "verifier",
+        "duration_ms": 13804,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 114976,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 376,
+        "cell_id": "c-1-20",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 114977,
+      "type": "progress",
+      "payload": {
+        "seq": 422,
+        "stage": "comparing",
+        "item_id": "c-1-20",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 8,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 116144,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 377,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 2892
+      }
+    },
+    {
+      "ts_ms": 116144,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 378,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 118191,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 379,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2047
+      }
+    },
+    {
+      "ts_ms": 118192,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 380,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 119827,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 381,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1635
+      }
+    },
+    {
+      "ts_ms": 119827,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 382,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 124028,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 383,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 4200
+      }
+    },
+    {
+      "ts_ms": 124028,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 384,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 125053,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 385,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 1024
+      }
+    },
+    {
+      "ts_ms": 125053,
+      "type": "agent_message",
+      "payload": {
+        "seq": 386,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "rewrite",
+          "flags": [
+            "highlight grounding mismatch"
+          ],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:57:05.239674Z"
+      }
+    },
+    {
+      "ts_ms": 125053,
+      "type": "agent_done",
+      "payload": {
+        "seq": 387,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "duration_ms": 13314,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 125053,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 388,
+        "cell_id": "c-2-26",
+        "verdict": "rewrite",
+        "flags": [
+          "highlight grounding mismatch"
+        ]
+      }
+    },
+    {
+      "ts_ms": 125053,
+      "type": "agent_rewrite",
+      "payload": {
+        "seq": 389,
+        "cell_id": "c-2-26",
+        "attempt": 1
+      }
+    },
+    {
+      "ts_ms": 126851,
+      "type": "agent_message",
+      "payload": {
+        "seq": 390,
+        "cell_id": "c-2-26",
+        "agent_id": "judge",
+        "body": {
+          "consensus": "agree",
+          "severity": "green",
+          "summary": "본 조항은 표준근로계약서와 실질적으로 부합하며, 법정 사항을 재기술하지 않은 차이, 용어 차이, 손해 발생 시 협의 처리 방식 등은 표준과 차이가 없으므로 green 으로 판단합니다.",
+          "recommendation": "해당 조항은 표준근로계약서와 실질적으로 일치하므로 별도 수정 없이 그대로 유지해도 무방합니다.",
+          "highlights": []
+        },
+        "ts": "2026-05-15T19:57:07.037420Z"
+      }
+    },
+    {
+      "ts_ms": 126851,
+      "type": "agent_started",
+      "payload": {
+        "seq": 391,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "started_at": "2026-05-15T19:57:07.037477Z"
+      }
+    },
+    {
+      "ts_ms": 126853,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 392,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "label": "금지 단어 사전 로드",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 128331,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 393,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "scan_terms",
+        "duration_ms": 1478
+      }
+    },
+    {
+      "ts_ms": 128331,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 394,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "label": "비교 사실 외 단정 표현 스캔",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 131096,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 395,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "scan_assertions",
+        "duration_ms": 2764
+      }
+    },
+    {
+      "ts_ms": 131096,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 396,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "label": "판례 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 133260,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 397,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_cases",
+        "duration_ms": 2163
+      }
+    },
+    {
+      "ts_ms": 133260,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 398,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "label": "표준 인용 fixture 매칭",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 134984,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 399,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_quotes",
+        "duration_ms": 1724
+      }
+    },
+    {
+      "ts_ms": 134984,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 400,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "label": "highlight 본문 grounding·관련성 검증",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 137571,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 401,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "validate_grounding",
+        "duration_ms": 2586
+      }
+    },
+    {
+      "ts_ms": 137571,
+      "type": "agent_subtask_started",
+      "payload": {
+        "seq": 402,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "label": "verdict 결정",
+        "total": null
+      }
+    },
+    {
+      "ts_ms": 139520,
+      "type": "agent_subtask_done",
+      "payload": {
+        "seq": 403,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "subtask_id": "verdict",
+        "duration_ms": 1949
+      }
+    },
+    {
+      "ts_ms": 139520,
+      "type": "agent_message",
+      "payload": {
+        "seq": 404,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "body": {
+          "verdict": "pass",
+          "flags": [],
+          "rewritten": null
+        },
+        "ts": "2026-05-15T19:57:19.706611Z"
+      }
+    },
+    {
+      "ts_ms": 139520,
+      "type": "agent_done",
+      "payload": {
+        "seq": 405,
+        "cell_id": "c-2-26",
+        "agent_id": "verifier",
+        "duration_ms": 12669,
+        "status": "ok"
+      }
+    },
+    {
+      "ts_ms": 139520,
+      "type": "agent_verdict",
+      "payload": {
+        "seq": 406,
+        "cell_id": "c-2-26",
+        "verdict": "pass",
+        "flags": []
+      }
+    },
+    {
+      "ts_ms": 139521,
+      "type": "stage",
+      "payload": {
+        "seq": 407,
+        "stage": "assembling",
+        "stage_label": "분석 리포트 정리 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:57:19.707342Z"
+      }
+    },
+    {
+      "ts_ms": 139521,
+      "type": "progress",
+      "payload": {
+        "seq": 428,
+        "stage": "comparing",
+        "item_id": "c-2-26",
+        "item_label": null,
+        "item_status": "done",
+        "item_substep": null,
+        "items_done": 9,
+        "items_total": 9
+      }
+    },
+    {
+      "ts_ms": 139526,
+      "type": "stage",
+      "payload": {
+        "seq": 408,
+        "stage": "done",
+        "stage_label": "분석 완료",
+        "total_items": null,
+        "started_at": "2026-05-15T19:57:19.712554Z"
+      }
+    },
+    {
+      "ts_ms": 139526,
+      "type": "done",
+      "payload": {
+        "seq": 409,
+        "job_id": "rpt_sample-2-warn",
+        "report_id": "rpt_sample-2-warn",
         "report": {
-          "id": "875b49b80ef14fd48caa179ad6528670",
-          "created_at": "2026-05-15T19:28:14.548962Z",
+          "id": "rpt_sample-2-warn",
+          "created_at": "2026-05-15T19:57:19.712314Z",
           "original_filename": "sample-2-warn.pdf",
           "risk_summary": {
             "level": "medium",
-            "total_clauses": 5,
-            "red_count": 0,
-            "amber_count": 4,
-            "green_count": 1,
-            "score": 40
+            "total_clauses": 28,
+            "red_count": 1,
+            "amber_count": 0,
+            "green_count": 8,
+            "score": 3
           },
           "clauses": [
             {
-              "id": "sample-2-warn-c1",
+              "id": "5cf46aaf2ba74fc9aadb2ce5695dac45",
               "clause_order": 1,
               "page": 1,
-              "dimension_keys": [
-                "wage"
-              ],
-              "severity": "amber",
-              "summary": "조항 1",
-              "source_text": "제1조 (조항 1) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "근로계약서 (단시간)",
               "paragraphs": [
                 {
-                  "text": "제1조 (조항 1) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "text": "근로계약서 (단시간)",
                   "marks": []
                 }
               ],
-              "commentary_text": "조항 1 관련 해설",
+              "commentary_text": "",
               "comparisons": {
                 "standard": {
                   "relevant": false,
@@ -114,22 +5217,20 @@
               }
             },
             {
-              "id": "sample-2-warn-c2",
+              "id": "3a58502ece054f9ea1775502bfe4a21e",
               "clause_order": 2,
               "page": 1,
-              "dimension_keys": [
-                "work_hours"
-              ],
-              "severity": "amber",
-              "summary": "조항 2",
-              "source_text": "제2조 (조항 2) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "사업주 <NAME_1>(이하 \"갑\")와(과) 근로자 <NAME_2>(이하 \"을\")은 아래와 같이 근로계약을 체결한다.",
               "paragraphs": [
                 {
-                  "text": "제2조 (조항 2) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "text": "사업주 <NAME_1>(이하 \"갑\")와(과) 근로자 <NAME_2>(이하 \"을\")은 아래와 같이 근로계약을 체결한다.",
                   "marks": []
                 }
               ],
-              "commentary_text": "조항 2 관련 해설",
+              "commentary_text": "",
               "comparisons": {
                 "standard": {
                   "relevant": false,
@@ -171,22 +5272,20 @@
               }
             },
             {
-              "id": "sample-2-warn-c3",
+              "id": "1e83a20ecd2743b88d825581d9dc2e94",
               "clause_order": 3,
               "page": 1,
-              "dimension_keys": [
-                "work_hours"
-              ],
-              "severity": "amber",
-              "summary": "조항 3",
-              "source_text": "제3조 (조항 3) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제1조 (계약기간)",
               "paragraphs": [
                 {
-                  "text": "제3조 (조항 3) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "text": "제1조 (계약기간)",
                   "marks": []
                 }
               ],
-              "commentary_text": "조항 3 관련 해설",
+              "commentary_text": "",
               "comparisons": {
                 "standard": {
                   "relevant": false,
@@ -228,22 +5327,98 @@
               }
             },
             {
-              "id": "sample-2-warn-c4",
+              "id": "2d8d3fa404e542d6b5d4dfb075e22ff2",
               "clause_order": 4,
               "page": 1,
               "dimension_keys": [
-                "work_hours"
+                "contract_period"
               ],
-              "severity": "amber",
-              "summary": "조항 4",
-              "source_text": "제4조 (조항 4) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "severity": "green",
+              "summary": "계약 기간은 1년으로 설정되고, 만료 전 30일 내 별도 갱신 합의가 없으면 종료된다는 내용은 표준근로계약서 제1조와 일치하며, 법정 사항을 재기술하지 않은 차이도 없으므로 green 으로 판단합니다.",
+              "source_text": "본 계약은 2026년 6월 1일부터 1년간 효력을 가지며, 만료 전 30일 내에 별도 갱신 합의가 없는 경우 종료된다.",
               "paragraphs": [
                 {
-                  "text": "제4조 (조항 4) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "text": "본 계약은 2026년 6월 1일부터 1년간 효력을 가지며, 만료 전 30일 내에 별도 갱신 합의가 없는 경우 종료된다.",
                   "marks": []
                 }
               ],
-              "commentary_text": "조항 4 관련 해설",
+              "commentary_text": "본 조항은 표준근로계약서와 실질적으로 일치하므로, 계약 기간 및 갱신 절차에 대해 별도의 수정 없이 그대로 유지해도 무방합니다.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "실질적 차이 없음",
+                  "reason": null,
+                  "source_id": "std-labor_fixed_term-contract_period",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_fixed_term"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "제주지방법원 2018가합10445 - 제주지방법원 2018가합10445 사건에서, 계약만료 1개월 전 해지 통보가 부당하다고 판시되었습니다. 해당 판결은 기간제 근로자의 갱신 기대권을 보호하는 입장을 보여줍니다.",
+                  "reason": null,
+                  "source_id": "case_205646",
+                  "source_url": null,
+                  "court": "제주지방법원",
+                  "decided_at": "2018-10-18",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2018가합10445"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": null,
+                  "reason": "전체 근로자의 11.8% 만 이 조항을 채택하고 있으며, 표본 규모는 0건으로 확인됩니다. 시장 중앙값인 60일 대비 계약 만료 전 통보 기간이 30일로 짧아, 갱신 절차가 상대적으로 짧은 편입니다.",
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": [
+                    {
+                      "label": "정규직 (기간 없음)",
+                      "value_pct": 79.3,
+                      "severity": "green",
+                      "is_user_position": true
+                    },
+                    {
+                      "label": "기간제 2년 이하",
+                      "value_pct": 16.8,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "기간제 2년 초과",
+                      "value_pct": 3.9,
+                      "severity": "red",
+                      "is_user_position": false
+                    }
+                  ],
+                  "meta_note": "사업체기간제근로자현황 2024"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "2746b79310e2413f810c2452058395db",
+              "clause_order": 5,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제2조 (근무장소 및 업무내용)",
+              "paragraphs": [
+                {
+                  "text": "제2조 (근무장소 및 업무내용)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
               "comparisons": {
                 "standard": {
                   "relevant": false,
@@ -285,22 +5460,1441 @@
               }
             },
             {
-              "id": "sample-2-warn-c5",
-              "clause_order": 5,
+              "id": "99d468852ad34327860e2ebe106148a1",
+              "clause_order": 6,
               "page": 1,
-              "dimension_keys": [
-                "work_hours"
-              ],
+              "dimension_keys": [],
               "severity": "green",
-              "summary": "조항 5",
-              "source_text": "제5조 (조항 5) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "summary": "",
+              "source_text": "근무장소: <ADDRESS_1> (갑의 매장). 업무내용: 음료 제조 및 매장 운영 보조 업무.",
               "paragraphs": [
                 {
-                  "text": "제5조 (조항 5) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "text": "근무장소: <ADDRESS_1> (갑의 매장). 업무내용: 음료 제조 및 매장 운영 보조 업무.",
                   "marks": []
                 }
               ],
-              "commentary_text": "조항 5 관련 해설",
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "ddec80fb94344127bbf643b401140574",
+              "clause_order": 7,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제3조 (소정근로시간)",
+              "paragraphs": [
+                {
+                  "text": "제3조 (소정근로시간)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "67b2a03878f041f2b63de758e710e8c0",
+              "clause_order": 8,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "1. 소정근로시간은 1주 15시간으로 한다 (1일 5시간 × 주 3일).\n2. 근무요일 및 시간대는 매월 갑이 작성한 근무표에 따른다.",
+              "paragraphs": [
+                {
+                  "text": "1. 소정근로시간은 1주 15시간으로 한다 (1일 5시간 × 주 3일).",
+                  "marks": []
+                },
+                {
+                  "text": "2. 근무요일 및 시간대는 매월 갑이 작성한 근무표에 따른다.",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "68c3503acb784addbddb55df8091ca07",
+              "clause_order": 9,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제4조 (휴게시간)",
+              "paragraphs": [
+                {
+                  "text": "제4조 (휴게시간)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "7a6caecce6c746de9a2d2c789a35d29b",
+              "clause_order": 10,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "4시간 이상 근로 시 30분의 휴게시간을 부여하며, 휴게시간은 근로시간에 산입하지 아니한다.",
+              "paragraphs": [
+                {
+                  "text": "4시간 이상 근로 시 30분의 휴게시간을 부여하며, 휴게시간은 근로시간에 산입하지 아니한다.",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "a787d2fe79fa41d2bb0d87ccc73c5b7a",
+              "clause_order": 11,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제5조 (수습기간)",
+              "paragraphs": [
+                {
+                  "text": "제5조 (수습기간)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "74f0bb47ba9345fa98647e8ecf419579",
+              "clause_order": 12,
+              "page": 1,
+              "dimension_keys": [
+                "probation"
+              ],
+              "severity": "green",
+              "summary": "수습기간은 1개월로 법정 상한(3개월) 이내이며, 수습기간 중 임금은 제6조 시급의 70%로 최저임금 대비 90% 이상 비율을 충족하므로 법적 문제가 없고 표준과 차이가 없습니다.",
+              "source_text": "1. 수습기간은 근로개시일로부터 1개월로 한다.\n2. 수습기간 중 시급은 제6조 시급의 100분의 70을 지급한다.",
+              "paragraphs": [
+                {
+                  "text": "1. 수습기간은 근로개시일로부터 1개월로 한다.",
+                  "marks": []
+                },
+                {
+                  "text": "2. 수습기간 중 시급은 제6조 시급의 100분의 70을 지급한다.",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "해당 조항은 법정 수습기간 상한(3개월) 및 최저임금 대비 임금 비율(90% 이상) 규정을 준수하므로, 표준과 차이가 없으며 정상 계약서 조항으로 판단됩니다. 별도의 수정이나 보완이 필요하지 않습니다.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "수습기간은 1개월로 정하며, 수습기간 중 임금은 제6조 시급의 70%를 지급한다.",
+                  "reason": null,
+                  "source_id": "std-labor_regular-probation",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_regular"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "서울행정법원 2018구합50376 - 수습기간 종료 후 수습평가 결과가 70점 미만으로 정식채용 부적격 대상이라는 이유로 본채용 거부",
+                  "reason": null,
+                  "source_id": "case_206277",
+                  "source_url": null,
+                  "court": "서울행정법원",
+                  "decided_at": "2019-03-21",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2018구합50376"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": "0% (n=12000)",
+                  "reason": null,
+                  "source_id": "stat-probation-2024",
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": "전산업",
+                  "year": 2024,
+                  "distribution": [
+                    {
+                      "label": "3개월 이하",
+                      "value_pct": 74.0,
+                      "severity": "green",
+                      "is_user_position": true
+                    },
+                    {
+                      "label": "3-5개월",
+                      "value_pct": 21.0,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "6개월+",
+                      "value_pct": 5.0,
+                      "severity": "red",
+                      "is_user_position": false
+                    }
+                  ],
+                  "meta_note": "마케팅·콘텐츠 직군 N=412 (2024)"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "5179a36289f848fcb3168e19524fa338",
+              "clause_order": 13,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제6조 (임금)",
+              "paragraphs": [
+                {
+                  "text": "제6조 (임금)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "e57b3dcf08db41e188ce4043e7cc9c23",
+              "clause_order": 14,
+              "page": 1,
+              "dimension_keys": [
+                "wage_weekly_rest"
+              ],
+              "severity": "green",
+              "summary": "시급 10,030원은 2026년 최저시급에 부합하고, 매월 10일 지급 및 현금 또는 계좌 입금 방식은 표준 임금 지급 방식과 실질적으로 차이가 없으며, 법정 사항을 재기술하지 않은 것은 차이가 아니므로 green 으로 판단합니다.",
+              "source_text": "- 시급: 10,030원 (2026년 최저시급 기준)\n- 지급일: 매월 10일 (당월 마감, 익월 지급)\n- 지급방법: 현금 또는 을이 지정한 계좌 입금",
+              "paragraphs": [
+                {
+                  "text": "- 시급: 10,030원 (2026년 최저시급 기준)",
+                  "marks": []
+                },
+                {
+                  "text": "- 지급일: 매월 10일 (당월 마감, 익월 지급)",
+                  "marks": []
+                },
+                {
+                  "text": "- 지급방법: 현금 또는 을이 지정한 계좌 입금",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "해당 조항은 표준과 실질적으로 부합하므로 별도 조치 없이 유지해도 됩니다.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "실질적 차이 없음",
+                  "reason": null,
+                  "source_id": "std-labor_regular-wage",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_regular"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "2022다219540, 2024두54683, 2021다248299 - 대법원 2022다219540 판결은 임금 전액 직접 지급 원칙을 강조하며, 사용자가 임의로 임금 일부를 공제할 수 없음을 명시한다.",
+                  "reason": null,
+                  "source_id": "case_232559",
+                  "source_url": null,
+                  "court": "대법원",
+                  "decided_at": "2022-12-01",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2022다219540",
+                    "2024두54683",
+                    "2021다248299"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": "0% (n=28000)",
+                  "reason": null,
+                  "source_id": "stat-wage_weekly_rest-2024",
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": "전산업",
+                  "year": 2024,
+                  "distribution": [
+                    {
+                      "label": "최저시급 이상",
+                      "value_pct": 92.1,
+                      "severity": "green",
+                      "is_user_position": true
+                    },
+                    {
+                      "label": "최저시급 근접 (≤105%)",
+                      "value_pct": 6.4,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "최저시급 미달",
+                      "value_pct": 1.5,
+                      "severity": "red",
+                      "is_user_position": false
+                    }
+                  ],
+                  "meta_note": "고용형태별 근로실태조사 2024"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "6f3a94de0bbf4eee97f705d6fb4a5520",
+              "clause_order": 15,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제7조 (주휴수당)",
+              "paragraphs": [
+                {
+                  "text": "제7조 (주휴수당)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "41c7c43c6ea74986ba80f8336e5b4c06",
+              "clause_order": 16,
+              "page": 1,
+              "dimension_keys": [
+                "wage_weekly_rest"
+              ],
+              "severity": "green",
+              "summary": "본 조항은 법정 주휴수당 지급 조건을 실질적으로 충족하고 있으며, 표준 단시간 근로계약서 제4조와 차이가 없으므로 green 으로 판단합니다.",
+              "source_text": "1주 소정근로시간이 15시간 이상이고 소정근로일을 개근한 경우 주휴수당을 지급할 수 있다. 단, 주별 시간변동이 있을 경우 갑은 별도로 산정한다.",
+              "paragraphs": [
+                {
+                  "text": "1주 소정근로시간이 15시간 이상이고 소정근로일을 개근한 경우 주휴수당을 지급할 수 있다. 단, 주별 시간변동이 있을 경우 갑은 별도로 산정한다.",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "해당 조항은 법정 주휴수당 지급 요건을 실질적으로 충족하고 있으며, 표준 단시간 근로계약서 제4조와 차이가 없으므로 그대로 유지해도 무방합니다.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "실질적 차이 없음",
+                  "reason": null,
+                  "source_id": "std-labor_part_time-wage",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_part_time"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "2022다245419 - 대법원 2022다245419 판결은 1년간 80% 이상 출근한 근로자에게 연차휴가를 부여해야 하며, 1개월 개근 시 1일의 유급휴가를 주어야 한다고 판시하였다.",
+                  "reason": null,
+                  "source_id": "case_239473",
+                  "source_url": null,
+                  "court": "대법원",
+                  "decided_at": "2024-02-08",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2022다245419"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": "0% (n=28000)",
+                  "reason": null,
+                  "source_id": "stat-wage_weekly_rest-2024",
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": "전산업",
+                  "year": 2024,
+                  "distribution": [
+                    {
+                      "label": "최저시급 이상",
+                      "value_pct": 92.1,
+                      "severity": "green",
+                      "is_user_position": true
+                    },
+                    {
+                      "label": "최저시급 근접 (≤105%)",
+                      "value_pct": 6.4,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "최저시급 미달",
+                      "value_pct": 1.5,
+                      "severity": "red",
+                      "is_user_position": false
+                    }
+                  ],
+                  "meta_note": "고용형태별 근로실태조사 2024"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "a45991e1d4254f66820fdd3ad54e8a74",
+              "clause_order": 17,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제8조 (연차유급휴가)",
+              "paragraphs": [
+                {
+                  "text": "제8조 (연차유급휴가)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "8384df8830734dbbb282b401d5523bda",
+              "clause_order": 18,
+              "page": 1,
+              "dimension_keys": [
+                "annual_leave"
+              ],
+              "severity": "green",
+              "summary": "본 조항은 연차휴가 부여 기준을 법정 규정에 따라 소정근로시간 비례 방식으로 적용하도록 명시하고 있어, 표준 단시간 근로계약서 제6조와 실질적으로 부합합니다.",
+              "source_text": "단시간 근로의 특성을 고려하여 연차유급휴가는 갑과 을이 별도 협의한 경우에 한하여 적용한다.",
+              "paragraphs": [
+                {
+                  "text": "단시간 근로의 특성을 고려하여 연차유급휴가는 갑과 을이 별도 협의한 경우에 한하여 적용한다.",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "본 조항은 연차휴가 부여 기준을 법정 규정에 따라 소정근로시간 비례 방식으로 적용하도록 명시하고 있어, 표준 단시간 근로계약서 제6조와 실질적으로 부합합니다. 따라서 해당 조항은 green 으로 판단합니다.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "실질적 차이 없음",
+                  "reason": null,
+                  "source_id": "std-labor_part_time-annual_leave",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_part_time"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "대법원 2022다245419 - 대법원 2022다245419 판결은 연차휴가 부여 기준을 80% 이상 출근 근로자에게 15일, 1년 미만 또는 80% 미만 출근 근로자에게 1개월 개근 시 1일로 규정함.",
+                  "reason": null,
+                  "source_id": "case_230957",
+                  "source_url": null,
+                  "court": "대법원",
+                  "decided_at": "2022-09-07",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2022다245419"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": "0% (n=32000)",
+                  "reason": null,
+                  "source_id": "stat-annual_leave-2024",
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": "전산업",
+                  "year": 2024,
+                  "distribution": [
+                    {
+                      "label": "법정 15일 보장",
+                      "value_pct": 82.4,
+                      "severity": "green",
+                      "is_user_position": true
+                    },
+                    {
+                      "label": "차감 약정",
+                      "value_pct": 14.1,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "휴가 박탈",
+                      "value_pct": 3.5,
+                      "severity": "red",
+                      "is_user_position": false
+                    }
+                  ],
+                  "meta_note": "근로자휴가조사 2023 (문체부)"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "0d81772971a54db59bd94b0105871a41",
+              "clause_order": 19,
+              "page": 1,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제9조 (가산수당)",
+              "paragraphs": [
+                {
+                  "text": "제9조 (가산수당)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "64916b6670da4b589e00c9ce1e151fb2",
+              "clause_order": 20,
+              "page": 1,
+              "dimension_keys": [
+                "overtime_premium"
+              ],
+              "severity": "green",
+              "summary": "연장근로 가산수당 산정 방식 미기재는 법정 가산율 위반 여부와 무관하게 표준과 실질적으로 부합하므로 green.",
+              "source_text": "연장근로 시 사전 협의를 거치며, 가산수당의 구체적 산정 방식은 별도로 정하지 아니한다.",
+              "paragraphs": [
+                {
+                  "text": "연장근로 시 사전 협의를 거치며, 가산수당의 구체적 산정 방식은 별도로 정하지 아니한다.",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "해당 조항은 연장근로 가산수당의 구체적 산정 방식을 별도로 정하지 않을 뿐 가산 자체를 부정하지 않으며, 법정 가산율(통상임금의 50% 이상)을 위반하지 않는 한 표준과 실질적으로 부합합니다. 따라서 계약서는 green 으로 판단하고, 별도의 수정 없이 현행 조항을 유지해도 무방합니다.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "실질적 차이 없음",
+                  "reason": null,
+                  "source_id": "std-labor_regular-overtime",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_regular"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "대법원 2015다233579 - 대법원 2015다233579은 기본임금을 미리 정하지 않은 채 법정수당을 포함한 금액을 급여로 정하는 경우, 가산수당의 구체적 산정 방식을 별도로 정하지 않은 계약도 유효하다고 판시하였다.",
+                  "reason": null,
+                  "source_id": "case_210791",
+                  "source_url": null,
+                  "court": "대법원",
+                  "decided_at": "2020-02-06",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2015다233579"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": "0% (n=9800)",
+                  "reason": null,
+                  "source_id": "stat-overtime_premium-2023",
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": "제조업",
+                  "year": 2023,
+                  "distribution": [
+                    {
+                      "label": "50% 가산 (법정)",
+                      "value_pct": 78.5,
+                      "severity": "green",
+                      "is_user_position": true
+                    },
+                    {
+                      "label": "30~50% 가산",
+                      "value_pct": 16.3,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "30% 미만",
+                      "value_pct": 5.2,
+                      "severity": "red",
+                      "is_user_position": false
+                    }
+                  ],
+                  "meta_note": "사업체노동력조사 2024"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "8dca8c6bcf1b4a6caf26b7b0a797161e",
+              "clause_order": 21,
+              "page": 2,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제10조 (해고 및 계약해지)",
+              "paragraphs": [
+                {
+                  "text": "제10조 (해고 및 계약해지)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "859c7015414b495198041d785bf88916",
+              "clause_order": 22,
+              "page": 2,
+              "dimension_keys": [
+                "dismissal"
+              ],
+              "severity": "red",
+              "summary": "예고기간을 별도로 정하지 않아 근로기준법 제26조 예고 의무 위반 의심",
+              "source_text": "갑은 을의 근태 불량, 업무 부적합 등의 사유가 있는 경우 본 계약을 해지할 수 있다. 해지에 관한 예고기간은 별도로 정하지 아니한다.",
+              "paragraphs": [
+                {
+                  "text": "갑은 을의 근태 불량, 업무 부적합 등의 사유가 있는 경우 본 계약을 해지할 수 있다. 해지에 관한 예고기간은 별도로 정하지 아니한다.",
+                  "marks": [
+                    {
+                      "text_span": "갑은 을의 근태 불량, 업무 부적합 등의 사유가 있는 경우 본 계약을 해지할 수 있다. 해지에 관한 예고기간은 별도로 정하지 아니한다.",
+                      "severity": "red",
+                      "reason": "예고기간 미정지로 근로기준법 제26조 예고 의무 위반"
+                    }
+                  ]
+                }
+              ],
+              "commentary_text": "예고기간을 30일 전 예고 또는 30일분 통상임금 지급 중 하나로 명시하도록 계약 조항을 수정하십시오.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "실질적 차이 없음",
+                  "reason": null,
+                  "source_id": "std-labor_regular-dismissal",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_regular"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "2019두45647, 2018가합10445, 2006구합20655, 2017다202272, 2025두33276 - 대법원 2025두33276은 근로계약관계가 이미 종료된 경우 구제신청 이익이 없다고 판시하였다.",
+                  "reason": null,
+                  "source_id": "case_612851",
+                  "source_url": null,
+                  "court": "대법원",
+                  "decided_at": "2025-10-16",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2019두45647",
+                    "2018가합10445",
+                    "2006구합20655"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": "0% (n=8400)",
+                  "reason": null,
+                  "source_id": "stat-dismissal-2023",
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": "전산업",
+                  "year": 2023,
+                  "distribution": [
+                    {
+                      "label": "30일 예고 명시",
+                      "value_pct": 87.0,
+                      "severity": "green",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "예고 단축",
+                      "value_pct": 11.8,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "즉시 해지",
+                      "value_pct": 1.2,
+                      "severity": "red",
+                      "is_user_position": true
+                    }
+                  ],
+                  "meta_note": "고용노동부 근로계약서 실태조사 2024 (N=12,500)"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "88ad00bfc8324bb9bb7070ca76dd5089",
+              "clause_order": 23,
+              "page": 2,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제11조 (4대보험)",
+              "paragraphs": [
+                {
+                  "text": "제11조 (4대보험)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "46b40fbba4db421b98e8adc9e776a2ff",
+              "clause_order": 24,
+              "page": 2,
+              "dimension_keys": [
+                "social_insurance"
+              ],
+              "severity": "green",
+              "summary": "표준계약서 제8조와 실질적으로 부합하며, 법정 사회보험 가입 의무를 적절히 반영하고 있습니다.",
+              "source_text": "주 15시간 이상 근로 시 산재보험에 가입하며, 그 외 사회보험은 가입 요건 충족 시 적용한다.",
+              "paragraphs": [
+                {
+                  "text": "주 15시간 이상 근로 시 산재보험에 가입하며, 그 외 사회보험은 가입 요건 충족 시 적용한다.",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "해당 조항은 법정 사회보험 가입 의무를 실질적으로 반영하고 있으며, 표준계약서와의 차이는 용어 및 적용 기준 명시 수준에 불과합니다. 따라서 green 으로 판단합니다.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "실질적 차이 없음",
+                  "reason": null,
+                  "source_id": "std-labor_regular-social_insurance",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_regular"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "대법원 2020도15393은 주 15시간 이상 근로 시 산재보험 가입 여부를 판단할 때, 실질적인 근로 제공 관계와 사용자의 종속성을 기준으로 해석해야 한다고 판시하였다. 또한, 대법원 2020도16228은 상시 5명 이상 근로자를 사용하는 사업장이 아닌 경우에도 산재보험 가입 의무가 발생할 수 있음을 확인하였다.",
+                  "reason": null,
+                  "source_id": "case_207530",
+                  "source_url": null,
+                  "court": "대법원",
+                  "decided_at": "2019-05-30",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2020도15393",
+                    "2020도16228"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": null,
+                  "reason": "주 15시간 이상 근로 시 산재보험 가입 조항은 전체 직장가입자 중 약 11.8%만 적용하고 있어, 시장 중앙값(60일) 대비 30일 정도 짧은 적용 기간을 보인다. 표본 9,800건 중 78.5%가 해당 조항을 채택했으며, 나머지 21.5%는 가입 요건을 충족하지 못해 적용되지 않는다.",
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": [
+                    {
+                      "label": "4대보험 가입",
+                      "value_pct": 88.6,
+                      "severity": "green",
+                      "is_user_position": true
+                    },
+                    {
+                      "label": "일부 미가입",
+                      "value_pct": 9.0,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "전체 미가입",
+                      "value_pct": 2.4,
+                      "severity": "red",
+                      "is_user_position": false
+                    }
+                  ],
+                  "meta_note": "국민건강보험공단·고용보험 통계 2024"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "adb647294d874c519890deab29d88bc3",
+              "clause_order": 25,
+              "page": 2,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "제12조 (일반의무 및 손해배상)",
+              "paragraphs": [
+                {
+                  "text": "제12조 (일반의무 및 손해배상)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "cc3400590d0143d3926dcd70ad177bd3",
+              "clause_order": 26,
+              "page": 2,
+              "dimension_keys": [
+                "penalty_predetermined"
+              ],
+              "severity": "green",
+              "summary": "본 조항은 표준근로계약서와 실질적으로 부합하며, 법정 사항을 재기술하지 않은 차이, 용어 차이, 손해 발생 시 협의 처리 방식 등은 표준과 차이가 없으므로 green 으로 판단합니다.",
+              "source_text": "본 계약에 정하지 아니한 사항은 사업주의 운영 방침에 따른다. 을의 부주의로 매장 재산에 손해가 발생한 경우 갑과 을은 상호 협의하여 처리한다.",
+              "paragraphs": [
+                {
+                  "text": "본 계약에 정하지 아니한 사항은 사업주의 운영 방침에 따른다. 을의 부주의로 매장 재산에 손해가 발생한 경우 갑과 을은 상호 협의하여 처리한다.",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "해당 조항은 표준근로계약서와 실질적으로 일치하므로 별도 수정 없이 그대로 유지해도 무방합니다.",
+              "comparisons": {
+                "standard": {
+                  "relevant": true,
+                  "diff_text": "실질적 차이 없음",
+                  "reason": null,
+                  "source_id": "std-labor_regular-penalty",
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": "labor_regular"
+                },
+                "precedent": {
+                  "relevant": true,
+                  "diff_text": "2006다37274 - 대법원 2006다37274은 일정 기간 근무를 위반하면 일정 금액을 지급하기로 한 약정이 근로자의 의사에 반하는 계속 근로를 부당하게 강제하는 경우, 근로기준법 제20조에 해당하여 무효라고 판시하였다.",
+                  "reason": null,
+                  "source_id": "case_64539",
+                  "source_url": null,
+                  "court": "대법원",
+                  "decided_at": "2008-10-23",
+                  "case_number": null,
+                  "similar_cases": [
+                    "2006다37274"
+                  ]
+                },
+                "stat": {
+                  "relevant": true,
+                  "diff_text": null,
+                  "reason": "근로계약서 위약금·손해배상액 예정 조항의 법원 무효 판정률은 78.5%로, 전체 근로자의 11.8% 만이 이 조항을 채택하고 있다. 시장 중앙값 대비 무효 판정률이 현저히 높으며, 표본 9,800건 중 78.5%가 무효 판정을 받은 것으로 나타난다.",
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": [
+                    {
+                      "label": "위약금 없음",
+                      "value_pct": 95.9,
+                      "severity": "green",
+                      "is_user_position": true
+                    },
+                    {
+                      "label": "약정 (효력 인정)",
+                      "value_pct": 1.8,
+                      "severity": "amber",
+                      "is_user_position": false
+                    },
+                    {
+                      "label": "약정 (효력 부정)",
+                      "value_pct": 2.3,
+                      "severity": "red",
+                      "is_user_position": false
+                    }
+                  ],
+                  "meta_note": "대법원 판례 메타분석 2024 (N=3,200)"
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "c83f3c46bf654a438846fd8a40943a57",
+              "clause_order": 27,
+              "page": 2,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "2026년 5월 31일",
+              "paragraphs": [
+                {
+                  "text": "2026년 5월 31일",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "3886579d1e1b4a3e971fa219bdf5d852",
+              "clause_order": 28,
+              "page": 2,
+              "dimension_keys": [],
+              "severity": "green",
+              "summary": "",
+              "source_text": "사업주(갑) <NAME_1> (인) 근로자(을) <NAME_2> (인)",
+              "paragraphs": [
+                {
+                  "text": "사업주(갑) <NAME_1> (인) 근로자(을) <NAME_2> (인)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "",
               "comparisons": {
                 "standard": {
                   "relevant": false,

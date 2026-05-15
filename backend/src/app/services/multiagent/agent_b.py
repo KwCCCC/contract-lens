@@ -40,7 +40,8 @@ async def run_agent_b(
             {"role": "system", "content": SYSTEM_PROMPT_B},
             {"role": "user", "content": _format_cell_prompt(cell, context)},
         ]
-        tool_registry = _build_tool_registry(context, chroma)
+        tool_context = {**context, "dimension_keys_focus": cell.get("dimension_keys", [])}
+        tool_registry = _build_tool_registry(tool_context, chroma)
         result = await run_phase_loop(
             agent_id="b",
             phases=ANALYZER_B_PHASES,
@@ -94,13 +95,30 @@ def _build_tool_registry(
     from app.services.multiagent.collection_query import query_collection
 
     async def lookup_statistics(query: str, limit: int = 3) -> str:
-        seed = [s.get("document_text", "") for s in context.get("stats", [])]
+        from app.domain.dim_stat_guide import get_guide
+
+        seed_docs = [s.get("document_text", "") for s in context.get("stats", [])]
         if chroma is None or chroma.stats is None:
-            return "\n---\n".join(seed)
-        hits = await query_collection(chroma.stats, query, top_k=max(1, min(limit, 5)))
-        if not hits:
-            return "\n---\n".join(seed)
-        return "\n---\n".join(h["document_text"] for h in hits)
+            body = "\n---\n".join(seed_docs)
+        else:
+            hits = await query_collection(chroma.stats, query, top_k=max(1, min(limit, 5)))
+            if not hits:
+                body = "\n---\n".join(seed_docs)
+            else:
+                body = "\n---\n".join(h["document_text"] for h in hits)
+
+        focus_dims = context.get("dimension_keys_focus") or []
+        guide_lines: list[str] = []
+        for dim in focus_dims:
+            g = get_guide(dim)
+            if g is not None:
+                guide_lines.append(
+                    f"[dim={dim}] narrative_type={g['narrative_type']} "
+                    f"primary={g['label']}({g['primary_key']}) 단위={g['unit']}"
+                )
+        if guide_lines:
+            return "[GUIDE]\n" + "\n".join(guide_lines) + "\n[DATA]\n" + body
+        return body
 
     async def lookup_case_law(query: str, limit: int = 3) -> str:
         seed = [p.get("document_text", "") for p in context.get("precedents", [])]

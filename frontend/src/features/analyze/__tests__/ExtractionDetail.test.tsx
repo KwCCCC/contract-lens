@@ -29,3 +29,27 @@ describe("ExtractionDetail", () => {
     expect(text).not.toMatch(/홍길동|김철수/);
   });
 });
+
+describe("ExtractionDetail motion", () => {
+  test("pending 필드 안에 al-typing span 존재", () => {
+    const { container } = render(<ExtractionDetail />);
+    expect(container.querySelector(".al-typing")).not.toBeNull();
+  });
+
+  test("마스킹 필드는 al-mask-wipe + data-plain + data-mask 갖춤", () => {
+    const { container } = render(<ExtractionDetail />);
+    const masks = Array.from(container.querySelectorAll(".al-mask-wipe"));
+    expect(masks.length).toBeGreaterThanOrEqual(2);
+    masks.forEach((m) => {
+      expect(m.getAttribute("data-plain")).toBeTruthy();
+      expect(m.getAttribute("data-mask")).toBeTruthy();
+    });
+  });
+
+  test("개인정보 알림 박스에 al-breathe 클래스 부여", () => {
+    const { container } = render(<ExtractionDetail />);
+    const breathe = container.querySelector(".al-breathe");
+    expect(breathe).not.toBeNull();
+    expect(breathe?.textContent ?? "").toContain("개인정보");
+  });
+});

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from sqlalchemy import delete
+from sqlalchemy import delete, func
 from sqlmodel import Session, select
 
 from app.models import CacheEntry, Report
@@ -30,3 +30,23 @@ def increment_hit_count(session: Session, *, sha: str) -> None:
 def clear_all(session: Session) -> int:
     result = session.exec(delete(CacheEntry))
     return int(result.rowcount or 0)
+
+
+def list_recent(
+    session: Session, *, limit: int = 100
+) -> tuple[list[CacheEntry], int]:
+    items = session.exec(
+        select(CacheEntry)
+        .order_by(CacheEntry.created_at.desc())  # type: ignore[attr-defined]
+        .limit(limit)
+    ).all()
+    total = int(session.exec(select(func.count()).select_from(CacheEntry)).one())
+    return list(items), total
+
+
+def delete_by_sha(session: Session, *, sha: str) -> bool:
+    entry = session.get(CacheEntry, sha)
+    if entry is None:
+        return False
+    session.delete(entry)
+    return True

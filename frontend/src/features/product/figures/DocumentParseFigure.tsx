@@ -8,7 +8,13 @@ function Dots() {
   );
 }
 
-function PageThumb({ recognized }: { recognized: boolean }) {
+function PageThumb({
+  recognized,
+  scanning,
+}: {
+  recognized: boolean;
+  scanning?: boolean;
+}) {
   return (
     <div
       className={`flex-1 h-[42px] rounded-[3px] border relative ${
@@ -18,6 +24,12 @@ function PageThumb({ recognized }: { recognized: boolean }) {
       }`}
     >
       <span className="absolute left-1 right-1 top-1.5 h-0.5 bg-ink-100 shadow-[0_4px_0_theme(colors.ink.100),0_8px_0_theme(colors.ink.100)]" />
+      {recognized && (
+        <span className="absolute left-1 right-1 top-[22px] h-1 rounded-sm bg-cta-700/20" />
+      )}
+      {scanning && (
+        <span className="absolute left-1 right-1 top-3.5 h-px bg-cta-700/55" />
+      )}
     </div>
   );
 }
@@ -38,7 +50,7 @@ export function DocumentParseFigure() {
         <div className="flex gap-1.5 mb-2.5">
           <PageThumb recognized />
           <PageThumb recognized />
-          <PageThumb recognized={false} />
+          <PageThumb recognized={false} scanning />
         </div>
         <div className="text-[7px] text-ink-500 leading-[1.7]">
           페이지 레이아웃 인식 <strong className="text-risk-green">3/3</strong>

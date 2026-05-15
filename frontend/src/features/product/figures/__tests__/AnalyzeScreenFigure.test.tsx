@@ -12,6 +12,6 @@ describe("AnalyzeScreenFigure", () => {
   it("loop 대화 피드 + 검증 단계 문구 노출", () => {
     render(<AnalyzeScreenFigure />);
     expect(screen.getByText(/표준·판례 대조/)).toBeInTheDocument();
-    expect(screen.getByText(/검증 · 표현 점검/)).toBeInTheDocument();
+    expect(screen.getByText(/검증 · 분석 내용 검증 에이전트/)).toBeInTheDocument();
   });
 });

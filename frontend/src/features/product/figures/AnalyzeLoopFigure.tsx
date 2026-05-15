@@ -66,14 +66,14 @@ export function AnalyzeLoopFigure() {
           </span>
           <div className="bg-white border border-ink-100 rounded-md px-2.5 py-2 mb-1.5">
             <div className="text-[7.5px] font-bold text-cta-500 mb-1">
-              행동 · 기준 검토
+              행동 · 기준 검토 에이전트
             </div>
             <div className="h-[5px] rounded-[3px] bg-ink-100 mb-[3px] w-[80%]" />
             <div className="h-[5px] rounded-[3px] bg-ink-100 w-[55%]" />
           </div>
           <div className="bg-white border border-ink-100 rounded-md px-2.5 py-2">
             <div className="text-[7.5px] font-bold text-risk-amber mb-1">
-              검증 · 표현 점검
+              검증 · 분석 내용 검증 에이전트
             </div>
             <div className="h-[5px] rounded-[3px] bg-ink-100 w-[72%]" />
           </div>

@@ -13,7 +13,7 @@ describe("ExtractionFigure", () => {
     render(<ExtractionFigure />);
     expect(screen.getByText(/Information Extract/)).toBeInTheDocument();
     expect(
-      screen.getByText(/개인정보를 가린 뒤 분석합니다/),
+      screen.getByText(/개인정보 5건을 가린 뒤 분석을 진행합니다/),
     ).toBeInTheDocument();
   });
 });

@@ -115,25 +115,25 @@ export function AnalyzeScreenFigure() {
               </span>
               <span className="w-1.5 h-px bg-ink-300" />
               <span className="w-[18px] h-[13px] rounded-[3px] bg-riskBg-amber text-risk-amber text-[5px] flex items-center justify-center">
-                점검
+                검증
               </span>
               <span className="w-[18px] h-[13px] rounded-[3px] bg-slate-100 text-[5px] text-ink-500 flex items-center justify-center -ml-5 mt-3.5">
                 사례
               </span>
             </div>
             <Msg
-              role="행동 · 기준 검토"
+              role="행동 · 기준 검토 에이전트"
               roleColor="text-cta-500"
               meta="RAG ×3"
               text="표준계약서 제12조와 비교하면 위약금 비율이 통상 범위를 상회합니다."
             />
             <Msg
-              role="판단 · 종합 검토"
+              role="판단 · 종합 검토 에이전트"
               roleColor="text-cta-500"
               text="위약금 조항이 임차인에게 불리하게 설정돼 있습니다."
             />
             <Msg
-              role="검증 · 표현 점검"
+              role="검증 · 분석 내용 검증 에이전트"
               roleColor="text-risk-amber"
               meta="재작성 요청"
               text="단정적 표현 감지 — 비교 사실 위주로 재작성 필요."

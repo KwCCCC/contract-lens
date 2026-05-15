@@ -17,4 +17,5 @@ class Sample(SQLModel, table=True):
     prebaked_report_id: str | None = Field(default=None, foreign_key="reports.id")
     risk_summary: str
     display_order: int = Field(default=0, index=True)
+    sse_recording_path: str | None = Field(default=None)
     created_at: datetime = Field(default_factory=utcnow)

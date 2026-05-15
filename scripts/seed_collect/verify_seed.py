@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
+from app.domain.dim_stat_guide import get_guide
 from app.domain.seed_schemas import CaseSeed, StandardSeed, StatSeed
 from pydantic import BaseModel, ValidationError
 from scripts.check_url_liveness import check_urls
@@ -154,6 +155,23 @@ def verify_pydantic(rows: list[dict[str, Any]], *, kind: Kind) -> VerifyResult:
     return VerifyResult(ok=not rejected, rejected=rejected)
 
 
+def check_stat_primary_key(rows: list[dict]) -> list[str]:
+    """Rule 9: stat row 는 DIM_STAT_GUIDE[dim].primary_key 를 value 에 포함해야 함."""
+    errors: list[str] = []
+    for r in rows:
+        dim = r.get("dimension_key")
+        guide = get_guide(dim) if dim else None
+        if guide is None:
+            continue  # unknown dim 은 다른 룰에서 처리
+        pk = guide["primary_key"]
+        value = r.get("value", {})
+        if pk not in value:
+            errors.append(
+                f"id={r.get('id')} dim={dim} 의 primary_key={pk} 가 value 에 없음"
+            )
+    return errors
+
+
 def run_all(
     rows: list[dict[str, Any]],
     *,
@@ -187,6 +205,15 @@ def main() -> int:
             print(f"[FAIL] {name}: {len(res.rejected) + len(res.failures)} issue(s)", file=sys.stderr)
             for item in (res.rejected[:5] + res.failures[:5]):
                 print(f"  - {item}", file=sys.stderr)
+
+    if args.kind == "stat":
+        err9 = check_stat_primary_key(rows)
+        if err9:
+            print(f"Rule 9 (stat primary_key) 위반 {len(err9)}건:", file=sys.stderr)
+            for e in err9:
+                print(f"  - {e}", file=sys.stderr)
+            failed.append("stat_primary_key")
+
     if failed:
         print(f"\nFAILED checks: {failed}", file=sys.stderr)
         return 1

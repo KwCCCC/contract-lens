@@ -52,6 +52,7 @@ export type DecidedAt = string | null;
 export type DiffText = string | null;
 export type Reason = string | null;
 export type Relevant = boolean;
+export type SimilarCases = string[] | null;
 export type SourceId = string | null;
 export type SourceUrl = string | null;
 export type ContractType = string | null;
@@ -62,7 +63,13 @@ export type SourceId1 = string | null;
 export type SourceTitle = string | null;
 export type SourceUrl1 = string | null;
 export type DiffText2 = string | null;
+export type Distribution = DistributionPoint[] | null;
+export type IsUserPosition = boolean;
+export type Label = string;
+export type Severity = "green" | "amber" | "red";
+export type ValuePct = number;
 export type Industry = string | null;
+export type MetaNote = string | null;
 export type Reason2 = string | null;
 export type Relevant2 = boolean;
 export type SourceId2 = string | null;
@@ -77,12 +84,12 @@ export type HasStamp = boolean;
 export type HasTable = boolean;
 export type Page = number;
 export type Reason3 = string;
-export type Severity = "red" | "amber" | "green";
+export type Severity1 = "red" | "amber" | "green";
 export type TextSpan = string;
 export type Marks = Mark[];
 export type Text = string;
 export type Paragraphs = Paragraph[];
-export type Severity1 = "red" | "amber" | "green";
+export type Severity2 = "red" | "amber" | "green";
 export type SourceText = string;
 export type Summary = string;
 export type Clauses = ClauseCard[];
@@ -112,7 +119,7 @@ export type StartedAt1 = string;
 export type Type5 = "agent_started";
 export type AgentId1 = "a" | "b" | "judge" | "verifier";
 export type CellId1 = string;
-export type Label = string;
+export type Label1 = string;
 export type Seq6 = number;
 export type SubtaskId = string;
 export type Total = number | null;
@@ -193,7 +200,7 @@ export interface ClauseCard {
   metadata: ClauseMetadata;
   page: Page;
   paragraphs: Paragraphs;
-  severity: Severity1;
+  severity: Severity2;
   source_text: SourceText;
   summary: Summary;
 }
@@ -209,6 +216,7 @@ export interface PrecedentCell {
   diff_text?: DiffText;
   reason?: Reason;
   relevant: Relevant;
+  similar_cases?: SimilarCases;
   source_id?: SourceId;
   source_url?: SourceUrl;
 }
@@ -223,13 +231,21 @@ export interface StandardCell {
 }
 export interface StatCell {
   diff_text?: DiffText2;
+  distribution?: Distribution;
   industry?: Industry;
+  meta_note?: MetaNote;
   reason?: Reason2;
   relevant: Relevant2;
   source_id?: SourceId2;
   source_url?: SourceUrl2;
   value_label?: ValueLabel;
   year?: Year;
+}
+export interface DistributionPoint {
+  is_user_position?: IsUserPosition;
+  label: Label;
+  severity: Severity;
+  value_pct: ValuePct;
 }
 export interface ClauseMetadata {
   has_handwriting?: HasHandwriting;
@@ -242,7 +258,7 @@ export interface Paragraph {
 }
 export interface Mark {
   reason: Reason3;
-  severity: Severity;
+  severity: Severity1;
   text_span: TextSpan;
 }
 export interface RiskSummary {
@@ -275,7 +291,7 @@ export interface AgentStartedEvent {
 export interface AgentSubtaskStartedEvent {
   agent_id: AgentId1;
   cell_id: CellId1;
-  label: Label;
+  label: Label1;
   seq: Seq6;
   subtask_id: SubtaskId;
   total?: Total;

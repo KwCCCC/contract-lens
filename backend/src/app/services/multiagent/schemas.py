@@ -24,7 +24,8 @@ class AnalyzerBOut(BaseModel):
     sample_size: int
     sample_match_pct: float
     cited_cases: list[CaseLawCite] = Field(default_factory=list)
-    rationale: str
+    stat_rationale: str
+    precedent_rationale: str
 
 
 class Highlight(BaseModel):

@@ -24,7 +24,8 @@ def test_analyzer_b_out_with_cited_cases() -> None:
         sample_size=124,
         sample_match_pct=19.0,
         cited_cases=[CaseLawCite(case_no="2024나2013287", relevance="한도 다툼")],
-        rationale="유사 표본 19%, 판례 1건",
+        stat_rationale="유사 표본 19%, 한도 미기재 비율",
+        precedent_rationale="판례 2024나2013287: 한도 다툼 확인",
     )
     assert out.cited_cases[0].case_no == "2024나2013287"
 

@@ -52,7 +52,9 @@ async def test_judge_uses_lookup_law_tool(tmp_path: Path) -> None:
 
     a_out = AnalyzerAOut(standard_ref="§6 ②", standard_quote="...", diff="누락", rationale="x")
     b_out = AnalyzerBOut(sample_size=124, sample_match_pct=19.0,
-                         cited_cases=[CaseLawCite(case_no="2024나1", relevance="다툼")], rationale="y")
+                         cited_cases=[CaseLawCite(case_no="2024나1", relevance="다툼")],
+                         stat_rationale="표본 19%, 한도 미기재",
+                         precedent_rationale="판례 2024나1: 다툼 확인")
     cell = {"id": "c1", "clause_text": "...", "dimension_keys": ["overtime_premium"]}
 
     out = await run_agent_judge(

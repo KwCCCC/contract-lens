@@ -403,6 +403,23 @@ export interface components {
             status: "queued" | "done";
         };
         DimensionKey: string;
+        /** DistributionPoint */
+        DistributionPoint: {
+            /**
+             * Is User Position
+             * @default false
+             */
+            is_user_position: boolean;
+            /** Label */
+            label: string;
+            /**
+             * Severity
+             * @enum {string}
+             */
+            severity: "green" | "amber" | "red";
+            /** Value Pct */
+            value_pct: number;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -534,6 +551,8 @@ export interface components {
             reason?: string | null;
             /** Relevant */
             relevant: boolean;
+            /** Similar Cases */
+            similar_cases?: string[] | null;
             /** Source Id */
             source_id?: string | null;
             /** Source Url */
@@ -653,8 +672,12 @@ export interface components {
         StatCell: {
             /** Diff Text */
             diff_text?: string | null;
+            /** Distribution */
+            distribution?: components["schemas"]["DistributionPoint"][] | null;
             /** Industry */
             industry?: string | null;
+            /** Meta Note */
+            meta_note?: string | null;
             /** Reason */
             reason?: string | null;
             /** Relevant */

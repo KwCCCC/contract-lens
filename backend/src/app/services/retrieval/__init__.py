@@ -25,6 +25,7 @@ class RetrievedHits:
     standard: CollectionHit | None
     precedent: CollectionHit | None
     stat: CollectionHit | None
+    precedent_extras: tuple[CollectionHit, ...] = ()
 
 
 def _rrf_combine(
@@ -107,6 +108,37 @@ def _post_precedents(
     return None
 
 
+def _post_precedents_top_k(
+    rrf_ranked: list[tuple[str, float]],
+    card_dims: list[DimensionKey],
+    metas: dict[str, dict[str, Any]],
+    docs: dict[str, str],
+    k: int,
+) -> list[CollectionHit]:
+    priority_dims = _select_priority_dimensions(card_dims)
+    out: list[CollectionHit] = []
+    seen: set[str] = set()
+    for cid, _score in rrf_ranked:
+        meta = metas.get(cid)
+        if meta is None:
+            continue
+        if meta.get("dimension_key") not in priority_dims:
+            continue
+        case_no = meta.get("case_number") or meta.get("case_no") or meta.get("id", cid)
+        if case_no in seen:
+            continue
+        seen.add(case_no)
+        out.append(CollectionHit(
+            base_id=meta.get("id", cid),
+            chroma_id=cid,
+            metadata=meta,
+            document_text=docs.get(cid, ""),
+        ))
+        if len(out) >= k:
+            break
+    return out
+
+
 def _post_stats(
     rrf_ranked: list[tuple[str, float]],
     card_dims: list[DimensionKey],
@@ -141,7 +173,7 @@ async def _retrieve_one_collection(
     bm25_base_to_chroma: dict[str, list[str]] | None,
     chroma_collection: Any,
     k_each: int = 20,
-) -> CollectionHit | None:
+) -> tuple[CollectionHit | None, list[CollectionHit]]:
     dense_res = chroma_collection.query(
         query_embeddings=[qvec],
         n_results=k_each,
@@ -169,15 +201,20 @@ async def _retrieve_one_collection(
         dense_ids, [bid for bid, _ in bm25_top], k=settings.rrf_k
     )
     if not rrf_ranked or rrf_ranked[0][1] < settings.rrf_min_score:
-        return None
+        return None, []
 
     if collection_name == "standards":
-        return _post_standards(rrf_ranked, card.dimension_keys, dense_metas, dense_docs)
+        return _post_standards(rrf_ranked, card.dimension_keys, dense_metas, dense_docs), []
     if collection_name == "precedents":
-        return _post_precedents(rrf_ranked, card.dimension_keys, dense_metas, dense_docs)
+        top = _post_precedents_top_k(
+            rrf_ranked, card.dimension_keys, dense_metas, dense_docs, k=4,
+        )
+        main = top[0] if top else None
+        extras = top[1:] if len(top) > 1 else []
+        return main, extras
     if collection_name == "stats":
-        return _post_stats(rrf_ranked, card.dimension_keys, dense_metas, dense_docs)
-    return None
+        return _post_stats(rrf_ranked, card.dimension_keys, dense_metas, dense_docs), []
+    return None, []
 
 
 @dataclass(frozen=True)
@@ -216,34 +253,38 @@ async def run_retrieving(
             await on_item_start(card)
         async with sem:
             qvec = qvec_map[card.clause.id]
+            standard_hit, _ = await _retrieve_one_collection(
+                "standards",
+                card,
+                qvec,
+                bm25.standards,
+                bm25.standards_ids,
+                bm25.standards_base_to_chroma,
+                chroma.standards,
+            )
+            precedent_hit, precedent_extras = await _retrieve_one_collection(
+                "precedents",
+                card,
+                qvec,
+                bm25.precedents,
+                bm25.precedents_ids,
+                None,
+                chroma.precedents,
+            )
+            stat_hit, _ = await _retrieve_one_collection(
+                "stats",
+                card,
+                qvec,
+                bm25.stats,
+                bm25.stats_ids,
+                None,
+                chroma.stats,
+            )
             hits = RetrievedHits(
-                standard=await _retrieve_one_collection(
-                    "standards",
-                    card,
-                    qvec,
-                    bm25.standards,
-                    bm25.standards_ids,
-                    bm25.standards_base_to_chroma,
-                    chroma.standards,
-                ),
-                precedent=await _retrieve_one_collection(
-                    "precedents",
-                    card,
-                    qvec,
-                    bm25.precedents,
-                    bm25.precedents_ids,
-                    None,
-                    chroma.precedents,
-                ),
-                stat=await _retrieve_one_collection(
-                    "stats",
-                    card,
-                    qvec,
-                    bm25.stats,
-                    bm25.stats_ids,
-                    None,
-                    chroma.stats,
-                ),
+                standard=standard_hit,
+                precedent=precedent_hit,
+                stat=stat_hit,
+                precedent_extras=tuple(precedent_extras),
             )
         items_done += 1
         if on_item_done is not None:

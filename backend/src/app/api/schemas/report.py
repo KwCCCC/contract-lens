@@ -31,6 +31,15 @@ class ClauseMetadata(BaseModel):
     has_handwriting: bool = False
 
 
+class DistributionPoint(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    label: str
+    value_pct: float
+    severity: Literal["green", "amber", "red"]
+    is_user_position: bool = False
+
+
 class StandardCell(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -54,6 +63,7 @@ class PrecedentCell(BaseModel):
     court: str | None = None
     decided_at: date | None = None
     case_number: str | None = None
+    similar_cases: list[str] | None = None
 
 
 class StatCell(BaseModel):
@@ -67,6 +77,8 @@ class StatCell(BaseModel):
     value_label: str | None = None
     industry: str | None = None
     year: int | None = None
+    distribution: list[DistributionPoint] | None = None
+    meta_note: str | None = None
 
 
 class Comparisons(BaseModel):

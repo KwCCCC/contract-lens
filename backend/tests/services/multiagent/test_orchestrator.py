@@ -43,7 +43,8 @@ async def test_compare_cell_happy_path(monkeypatch: pytest.MonkeyPatch) -> None:
     async def fake_a(**kw: Any) -> AnalyzerAOut:
         return AnalyzerAOut(standard_ref="§6", standard_quote="x", diff="누락", rationale="r")
     async def fake_b(**kw: Any) -> AnalyzerBOut:
-        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[],
+                            stat_rationale="표본 20%", precedent_rationale="관련 판례 없음")
     async def fake_judge(**kw: Any) -> JudgeOut:
         return JudgeOut(consensus="agree", severity="amber", summary="s", recommendation="r")
     async def fake_verifier(**kw: Any) -> VerifierOut:
@@ -77,7 +78,8 @@ async def test_compare_cell_emits_verdict_and_rewrite_events(
     async def fake_a(**kw: Any) -> AnalyzerAOut:
         return AnalyzerAOut(standard_ref="§6", standard_quote="x", diff="누락", rationale="r")
     async def fake_b(**kw: Any) -> AnalyzerBOut:
-        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[],
+                            stat_rationale="표본 20%", precedent_rationale="관련 판례 없음")
     async def fake_judge(**kw: Any) -> JudgeOut:
         return JudgeOut(consensus="agree", severity="amber", summary="s", recommendation="r")
 
@@ -133,7 +135,8 @@ async def test_compare_cell_fails_if_analyzer_a_raises(monkeypatch: pytest.Monke
     async def fake_a(**kw: Any) -> AnalyzerAOut:
         raise RuntimeError("a fail")
     async def fake_b(**kw: Any) -> AnalyzerBOut:
-        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[],
+                            stat_rationale="표본 20%", precedent_rationale="관련 판례 없음")
 
     monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_a", fake_a)
     monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_b", fake_b)
@@ -160,7 +163,8 @@ async def test_compare_cell_verifier_non_pass_keeps_judge_verdict(
     async def fake_a(**kw: Any) -> AnalyzerAOut:
         return AnalyzerAOut(standard_ref="§6", standard_quote="x", diff="누락", rationale="r")
     async def fake_b(**kw: Any) -> AnalyzerBOut:
-        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[],
+                            stat_rationale="표본 20%", precedent_rationale="관련 판례 없음")
     async def fake_judge(**kw: Any) -> JudgeOut:
         return JudgeOut(consensus="agree", severity="red", summary="s", recommendation="r")
     async def fake_verifier(**kw: Any) -> VerifierOut:
@@ -202,7 +206,8 @@ async def test_compare_cell_retries_once_on_transient_failure(
             raise RuntimeError("transient")
         return AnalyzerAOut(standard_ref="§6", standard_quote="x", diff="누락", rationale="r")
     async def fake_b(**kw: Any) -> AnalyzerBOut:
-        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[],
+                            stat_rationale="표본 20%", precedent_rationale="관련 판례 없음")
     async def fake_judge(**kw: Any) -> JudgeOut:
         return JudgeOut(consensus="agree", severity="amber", summary="s", recommendation="r")
     async def fake_verifier(**kw: Any) -> VerifierOut:

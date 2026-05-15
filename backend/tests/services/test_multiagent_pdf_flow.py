@@ -64,7 +64,7 @@ async def test_multi_agent_emits_agent_events_per_cell(
     ) -> AnalyzerBOut:
         await broadcaster.agent_started(cell_id=cell_id, agent_id="b")
         await broadcaster.agent_done(cell_id=cell_id, agent_id="b", duration_ms=1, status="ok")
-        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], rationale="r")
+        return AnalyzerBOut(sample_size=100, sample_match_pct=20.0, cited_cases=[], stat_rationale="통계 표본 r", precedent_rationale="판례 r")
 
     async def fake_judge(
         *,
@@ -160,7 +160,7 @@ async def test_cell_inflight_cap_enforced(monkeypatch: pytest.MonkeyPatch) -> No
         llm_call: Any,
         chroma: Any = None,
     ) -> AnalyzerBOut:
-        return AnalyzerBOut(sample_size=1, sample_match_pct=0.0, cited_cases=[], rationale="x")
+        return AnalyzerBOut(sample_size=1, sample_match_pct=0.0, cited_cases=[], stat_rationale="통계 x", precedent_rationale="판례 x")
 
     async def fake_judge(
         *,

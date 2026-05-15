@@ -63,7 +63,8 @@ async def test_agent_b_uses_chroma_for_precedents(
         ("submit_analyzer_b", {
             "sample_size": 100, "sample_match_pct": 20.0,
             "cited_cases": [{"case_no": "2024나2013287", "relevance": "한도 다툼"}],
-            "rationale": "판례 1건 확인",
+            "stat_rationale": "표본 n=100, 미기재 20%",
+            "precedent_rationale": "판례 2024나2013287: 한도 다툼 확인",
         }),
     ])
 
@@ -107,7 +108,8 @@ async def test_agent_b_case_no_matching_via_chroma(
         ("submit_analyzer_b", {
             "sample_size": 50, "sample_match_pct": 10.0,
             "cited_cases": [{"case_no": "2024나999", "relevance": "임금 지연"}],
-            "rationale": "chroma 조회 확인",
+            "stat_rationale": "표본 n=50, 임금 지연 10%",
+            "precedent_rationale": "판례 2024나999: 임금 지연 확인",
         }),
     ])
 

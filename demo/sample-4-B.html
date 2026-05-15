@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>계약돋보기 — 데모 (sample-4-complex-B · 근로계약서)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans KR"', 'system-ui', 'sans-serif'] },
+          colors: {
+            ink: { 950: '#020617', 900: '#0F172A', 700: '#334155', 500: '#64748B', 400: '#94A3B8' },
+            cta: { 700: '#0369A1', 600: '#0284C7' },
+            paper: '#F8FAFC',
+            risk: { red: '#DC2626', amber: '#D97706', green: '#059669' },
+          },
+          boxShadow: {
+            card: '0 1px 2px rgba(2,6,23,0.04), 0 1px 3px rgba(2,6,23,0.06)',
+            cardHover: '0 4px 12px rgba(2,6,23,0.08), 0 2px 4px rgba(2,6,23,0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    html, body { font-family: 'Noto Sans KR', system-ui, sans-serif; background: #F8FAFC; color: #020617; }
+    .num-mono { font-variant-numeric: tabular-nums; }
+    .clause-anchor[data-active="true"] { background-color: #FEF3C7; transition: background 200ms; }
+    .underline-dotted { text-decoration: underline dotted; text-underline-offset: 3px; text-decoration-color: #94A3B8; }
+    .underline-dotted:hover { text-decoration-color: #0369A1; color: #0369A1; }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+    details[open] .chev { transform: rotate(90deg); }
+    .chev { transition: transform 200ms; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body class="antialiased">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-ink-900 flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="21" y1="21" x2="16.5" y2="16.5"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="font-semibold text-ink-900 leading-tight">계약돋보기</div>
+          <div class="text-xs text-ink-500 leading-tight">표준 · 통계 · 판례 비교 분석</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="hidden md:inline-flex items-center gap-1.5 text-xs text-ink-700 bg-slate-100 px-2.5 py-1 rounded-full">
+          <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+          체험 데모 — sample-4-complex-B
+        </span>
+        <a href="#" class="text-sm text-ink-700 hover:text-ink-900 cursor-pointer">분석 시작</a>
+        <button class="text-sm font-medium bg-cta-700 hover:bg-cta-600 text-white px-3.5 py-1.5 rounded-md transition-colors duration-200 cursor-pointer">
+          내 계약서 분석 5만 원
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-6 py-8">
+    <section class="mb-8">
+      <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-5">
+        <div>
+          <div class="text-xs font-medium text-cta-700 uppercase tracking-wider mb-1.5">분석 완료</div>
+          <h1 class="text-2xl md:text-3xl font-bold text-ink-950 tracking-tight">
+            근로계약서 · 마케팅 콘텐츠 매니저
+          </h1>
+          <p class="text-sm text-ink-500 mt-1">
+            업로드 파일: <span class="text-ink-700">sample-4-complex-B.pdf</span>
+            <span class="mx-2 text-ink-400">·</span>
+            <span>2페이지 (본문 11조 + 별지 임금명세)</span>
+            <span class="mx-2 text-ink-400">·</span>
+            <span class="num-mono">13.2초 만에 분석 완료</span>
+          </p>
+        </div>
+        <div class="flex items-center gap-2 text-xs text-ink-500">
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="10"></circle></svg>
+            Document Parse
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="10"></circle></svg>
+            Information Extract
+          </span>
+          <span class="flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="10"></circle></svg>
+            Solar Pro 3
+          </span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-card">
+          <div class="text-xs text-ink-500 mb-1">총 조항 분석</div>
+          <div class="text-2xl font-semibold text-ink-950 num-mono">11<span class="text-base text-ink-400 ml-1">개</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-card">
+          <div class="flex items-center gap-1.5 text-xs text-risk-green mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>
+            표준 일치
+          </div>
+          <div class="text-2xl font-semibold text-ink-950 num-mono">4<span class="text-base text-ink-400 ml-1">개</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-card">
+          <div class="flex items-center gap-1.5 text-xs text-risk-amber mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+            표준과 상이
+          </div>
+          <div class="text-2xl font-semibold text-ink-950 num-mono">2<span class="text-base text-ink-400 ml-1">개</span></div>
+        </div>
+        <div class="bg-white border border-slate-200 rounded-lg p-4 shadow-card">
+          <div class="flex items-center gap-1.5 text-xs text-risk-red mb-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+            판례상 위험
+          </div>
+          <div class="text-2xl font-semibold text-ink-950 num-mono">5<span class="text-base text-ink-400 ml-1">개</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <aside class="lg:col-span-5">
+        <div class="sticky top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-semibold text-ink-700 uppercase tracking-wider">계약서 원본</h2>
+            <div class="flex items-center gap-2 text-xs text-ink-500">
+              <button class="hover:text-ink-900 cursor-pointer px-2 py-1 rounded hover:bg-slate-100">페이지 ←</button>
+              <span class="num-mono">1 / 2</span>
+              <button class="hover:text-ink-900 cursor-pointer px-2 py-1 rounded hover:bg-slate-100">→</button>
+            </div>
+          </div>
+          <div class="bg-white border border-slate-200 rounded-lg shadow-card overflow-hidden">
+            <div class="px-6 py-5 max-h-[640px] overflow-y-auto text-[13px] leading-7 text-ink-900">
+              <div class="text-center text-xs text-ink-500 mb-4 num-mono">— 1 —</div>
+
+              <p class="font-semibold mb-3">제3조 (수습기간)</p>
+              <p class="clause-anchor" data-clause="c3">
+                ① <mark class="bg-red-50 text-risk-red font-semibold px-1 rounded">수습기간은 입사일로부터 6개월</mark>로 한다. 수습기간 중 임금은 <mark class="bg-red-50 text-risk-red font-semibold px-1 rounded">본봉의 80%</mark>로 지급한다.
+              </p>
+              <p class="mt-2 clause-anchor" data-clause="c3">
+                ② 수습평가 결과에 따라 갑은 본 계약을 해지할 수 있다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제5조 (포괄임금)</p>
+              <p class="clause-anchor" data-clause="c5">
+                ① 본 계약상 임금은 월 60시간까지의 연장·야간근로 수당을 포함하는 포괄임금으로 한다.
+              </p>
+              <p class="mt-2 clause-anchor" data-clause="c5">
+                ② 60시간 초과 연장근로분은 통상시급의 <mark class="bg-red-50 text-risk-red font-semibold px-1 rounded">30%를 가산</mark>하여 별도 지급한다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제6조 (연차유급휴가)</p>
+              <p class="clause-anchor" data-clause="c6">
+                ① 을은 <mark class="bg-amber-50 text-risk-amber font-semibold px-1 rounded">근로기준법 제56조</mark>에 따라 1년간 80% 이상 출근한 경우 15일의 유급휴가를 부여받는다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제8조 (계약의 해지)</p>
+              <p class="clause-anchor" data-clause="c8">
+                ① 갑은 회사 사정에 따라 본 계약을 <mark class="bg-red-50 text-risk-red font-semibold px-1 rounded">즉시 해지할 수 있으며, 이 경우 별도의 보상이나 예고는 요구되지 아니한다</mark>.
+              </p>
+              <p class="mt-2 clause-anchor" data-clause="c8">
+                ② 을이 무단결근 3일 이상, 직무 태만, 회사 기밀 누설 등 사유가 있는 때에도 동일하다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제9조 (비밀유지 및 경업금지)</p>
+              <p class="clause-anchor" data-clause="c9">
+                ① 을은 퇴사 후 <mark class="bg-amber-50 text-risk-amber font-semibold px-1 rounded">5년간 동종 업종에 종사하지 아니한다</mark>.
+              </p>
+              <p class="mt-2 clause-anchor" data-clause="c9">
+                ② 위반 시 을은 갑에게 <mark class="bg-amber-50 text-risk-amber font-semibold px-1 rounded">1억원을 손해배상금으로 지급한다</mark>.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제10조 (퇴직금)</p>
+              <p class="clause-anchor" data-clause="c10">
+                ① 갑은 을이 1년 이상 계속 근로 후 퇴직하는 경우 <mark class="bg-red-50 text-risk-red font-semibold px-1 rounded">통상임금의 30일분</mark>에 근속년수를 곱한 금액을 퇴직금으로 지급한다.
+              </p>
+
+              <p class="font-semibold mt-6 mb-3">제11조 (퇴사 통보)</p>
+              <p class="clause-anchor" data-clause="c11">
+                ① 을이 자진 퇴사 시 30일 전에 서면으로 통보하여야 한다.
+              </p>
+              <p class="mt-2 clause-anchor" data-clause="c11">
+                ② 이를 위반하는 경우 을은 갑에게 <mark class="bg-red-50 text-risk-red font-semibold px-1 rounded">통상월급의 1개월분을 위약금으로 지급한다</mark>.
+              </p>
+
+              <div class="mt-8 text-center text-xs text-ink-400 num-mono">— 다음 페이지 (별지 임금명세) —</div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <article class="lg:col-span-7">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-sm font-semibold text-ink-700 uppercase tracking-wider">조항별 분석 결과</h2>
+          <div class="flex items-center gap-1.5 text-xs">
+            <button class="px-2.5 py-1 rounded-md bg-ink-900 text-white cursor-pointer">위험순</button>
+            <button class="px-2.5 py-1 rounded-md text-ink-700 hover:bg-slate-100 cursor-pointer">조항순</button>
+          </div>
+        </div>
+
+        <ul class="space-y-2.5">
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200 open:border-risk-red/30 open:shadow-cardHover" data-clause-link="c8">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-red bg-red-50 px-2 py-0.5 rounded border border-red-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                  판례상 위험
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제8조 — 회사 사정 시 즉시 해지·예고 없음</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">근로기준법 §26 해고예고 30일 의무와 차이 — 표준 부합 87%, 본 계약 하위 1.2%</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-4">
+                <div>
+                  <div class="flex items-center gap-2 mb-2">
+                    <span class="text-xs font-semibold text-ink-700">내 계약 — 제8조 ①</span>
+                  </div>
+                  <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                    "갑은 회사 사정에 따라 본 계약을 즉시 해지할 수 있으며, 이 경우 별도의 보상이나 예고는 요구되지 아니한다."
+                  </blockquote>
+                </div>
+
+                <div class="bg-emerald-50/50 border border-emerald-100 rounded-md p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-green">
+                      <span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>
+                      표준 대비
+                    </div>
+                    <a href="https://www.law.go.kr/법령/근로기준법/제26조" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500 inline-flex items-center gap-1">
+                      근로기준법 §26 (해고예고)
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    </a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    표준은 "사용자는 정당한 이유 없이 해고할 수 없으며, 해고 시 <span class="font-semibold num-mono">30일 전 예고</span> 또는 <span class="font-semibold num-mono">30일분 통상임금 지급</span>" 으로 정합니다. 본 계약은 <span class="text-risk-red font-semibold">예고·보상 모두 면제</span>한다는 점에서 큰 차이.
+                  </p>
+                </div>
+
+                <div class="bg-amber-50/50 border border-amber-100 rounded-md p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-amber">
+                      <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+                      시장 통계 대비
+                    </div>
+                    <a href="https://www.moel.go.kr/info/publict/publictDataList.do" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500">
+                      고용노동부 근로계약서 실태조사 2024
+                    </a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6 mb-3">
+                    근로계약서 중 "30일 해고예고 명시" <span class="font-semibold num-mono">87.0%</span>, "즉시 해지 가능" 명시 <span class="text-risk-red font-semibold num-mono">1.2%</span>. 본 계약은 분포 하위 <span class="text-risk-red font-semibold">1.2%</span> 군.
+                  </p>
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-ink-500 w-28 num-mono shrink-0">30일 예고 명시</span>
+                      <div class="flex-1 h-2 bg-emerald-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-green/60 rounded-full" style="width: 87%"></div>
+                      </div>
+                      <span class="text-xs text-ink-700 w-10 num-mono text-right">87.0%</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-ink-500 w-28 num-mono shrink-0">예고 단축</span>
+                      <div class="flex-1 h-2 bg-amber-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-amber/60 rounded-full" style="width: 11.8%"></div>
+                      </div>
+                      <span class="text-xs text-ink-700 w-10 num-mono text-right">11.8%</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-risk-red w-28 num-mono shrink-0 font-semibold">즉시 해지 명시</span>
+                      <div class="flex-1 h-2 bg-red-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-red rounded-full" style="width: 1.2%"></div>
+                      </div>
+                      <span class="text-xs text-risk-red w-24 num-mono text-right font-semibold">1.2% ← 본 계약</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="bg-red-50/50 border border-red-100 rounded-md p-4">
+                  <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-red">
+                      <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                      판례 대비
+                    </div>
+                    <a href="https://glaw.scourt.go.kr/wsjo/panre/sjo100.do" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500 inline-flex items-center gap-1">
+                      대법원 2017다270961
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+                    </a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6 mb-2">
+                    <span class="font-semibold">대법원 2017다270961 (2018-09-13)</span> — 경영상 필요라도 해고예고 절차를 면제한다는 약정은 <span class="text-risk-red font-semibold">근로기준법 §26 강행규정 위반으로 효력 인정 받지 못함</span>.
+                  </p>
+                  <p class="text-xs text-ink-500 italic">
+                    유사 판례: 서울행정법원 2019구합54891, 부산고등법원 2020나10543
+                  </p>
+                </div>
+
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200 open:border-risk-red/30 open:shadow-cardHover" data-clause-link="c3">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-red bg-red-50 px-2 py-0.5 rounded border border-red-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                  판례상 위험
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제3조 — 수습 6개월 + 임금 80%</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">동종 직군 평균 수습 2.4개월·95% — 본 계약은 기간 2.5배, 임금 -15%p</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-4">
+                <div>
+                  <div class="text-xs font-semibold text-ink-700 mb-2">내 계약 — 제3조 ①</div>
+                  <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                    "수습기간은 입사일로부터 6개월로 한다. 수습기간 중 임금은 본봉의 80%로 지급한다."
+                  </blockquote>
+                </div>
+                <div class="bg-emerald-50/50 border border-emerald-100 rounded-md p-4">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-green"><span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>표준 대비</div>
+                    <a href="https://www.moel.go.kr/info/lawinfo/instruction/list.do" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500">고용노동부 표준근로계약서</a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    표준은 <span class="font-semibold">수습 3개월 한도</span>, 임금 <span class="font-semibold num-mono">100%</span> 지급(또는 최저임금의 90% 이상)을 권고. 본 계약은 기간 2배·임금 80% 로 양쪽 모두 차이.
+                  </p>
+                </div>
+                <div class="bg-amber-50/50 border border-amber-100 rounded-md p-4">
+                  <div class="flex items-center justify-between gap-2 mb-3">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-amber"><span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>시장 통계 대비</div>
+                    <a href="https://www.moel.go.kr/info/publict/publictDataList.do" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500">고용형태별 근로실태조사 2024</a>
+                  </div>
+                  <div class="space-y-1.5">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-ink-500 w-28 num-mono shrink-0">3개월 이하</span>
+                      <div class="flex-1 h-2 bg-emerald-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-green/60 rounded-full" style="width: 74%"></div>
+                      </div>
+                      <span class="text-xs text-ink-700 w-10 num-mono text-right">74%</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-ink-500 w-28 num-mono shrink-0">3~5개월</span>
+                      <div class="flex-1 h-2 bg-amber-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-amber/60 rounded-full" style="width: 21%"></div>
+                      </div>
+                      <span class="text-xs text-ink-700 w-10 num-mono text-right">21%</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs text-risk-red w-28 num-mono shrink-0 font-semibold">6개월+</span>
+                      <div class="flex-1 h-2 bg-red-100 rounded-full overflow-hidden">
+                        <div class="h-full bg-risk-red rounded-full" style="width: 5%"></div>
+                      </div>
+                      <span class="text-xs text-risk-red w-24 num-mono text-right font-semibold">5% ← 본 계약</span>
+                    </div>
+                  </div>
+                  <p class="text-xs text-ink-500 mt-2.5">마케팅·콘텐츠 직군 N=412, 평균 수습 2.4개월·임금 본봉 95%.</p>
+                </div>
+                <div class="bg-red-50/50 border border-red-100 rounded-md p-4">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-red"><span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>판례 대비</div>
+                    <a href="https://glaw.scourt.go.kr/wsjo/panre/sjo100.do" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500">서울중앙지법 2019가단5183822</a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    <span class="font-semibold">서울중앙지방법원 2019가단5183822 (2020-06-11)</span> — 수습 6개월·80% 임금 약정에 대해 <span class="text-risk-red font-semibold">3개월 초과분의 차액 20% 를 임금체불로 인정</span>한 사례.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200 open:border-risk-red/30 open:shadow-cardHover" data-clause-link="c11">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-red bg-red-50 px-2 py-0.5 rounded border border-red-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                  판례상 위험
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제11조 — 퇴사 위약금 1개월분 약정</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">근로기준법 §20 위약 예정의 금지 — 근로계약서 포함률 4.1%, 대부분 효력 부정</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-4">
+                <div>
+                  <div class="text-xs font-semibold text-ink-700 mb-2">내 계약 — 제11조 ②</div>
+                  <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                    "이를 위반하는 경우 을은 갑에게 통상월급의 1개월분을 위약금으로 가맹본부에 지급한다."
+                  </blockquote>
+                </div>
+                <div class="bg-emerald-50/50 border border-emerald-100 rounded-md p-4">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-green"><span class="w-1.5 h-1.5 rounded-full bg-risk-green"></span>표준 대비</div>
+                    <a href="https://www.law.go.kr/법령/근로기준법/제20조" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500">근로기준법 §20</a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    근기법 §20 은 "사용자는 근로계약 불이행에 대한 <span class="font-semibold">위약금 또는 손해배상액을 예정하는 계약</span>을 체결하지 못한다" 고 정합니다. 표준은 30일 전 통보 권고만 명시하고 위약금 조항을 두지 않습니다.
+                  </p>
+                </div>
+                <div class="bg-amber-50/50 border border-amber-100 rounded-md p-4">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-amber"><span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>시장 통계 대비</div>
+                    <a href="https://www.moel.go.kr/info/publict/publictDataList.do" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500">근로계약서 실태조사 2024</a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    근로계약서 중 퇴사 위약금 조항 포함률 <span class="font-semibold num-mono">4.1%</span> — 대부분 강행규정 위반으로 효력이 인정되지 않음.
+                  </p>
+                </div>
+                <div class="bg-red-50/50 border border-red-100 rounded-md p-4">
+                  <div class="flex items-center justify-between gap-2 mb-2">
+                    <div class="flex items-center gap-2 text-xs font-semibold text-risk-red"><span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>판례 대비</div>
+                    <a href="https://glaw.scourt.go.kr/wsjo/panre/sjo100.do" target="_blank" rel="noreferrer noopener" class="text-xs underline-dotted text-ink-500">대법원 2008다44368</a>
+                  </div>
+                  <p class="text-sm text-ink-900 leading-6">
+                    <span class="font-semibold">대법원 2008다44368 (2008-10-23)</span> — 퇴사 시 위약금 약정은 <span class="text-risk-red font-semibold">근기법 §20 강행규정 위반으로 효력 인정 받지 못함</span>.
+                  </p>
+                </div>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200" data-clause-link="c5">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-red bg-red-50 px-2 py-0.5 rounded border border-red-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                  판례상 위험
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제5조 — 60h 초과 가산수당 30%</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">근로기준법 §56 가산율 50% 의무 — 5인 이상 사업장 준수율 92.4%</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-3">
+                <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                  "60시간 초과 연장근로분은 통상시급의 30%를 가산하여 별도 지급한다."
+                </blockquote>
+                <p class="text-sm text-ink-900 leading-6">
+                  표준은 연장 50%·야간 50%·휴일 50% 가산. <a href="https://glaw.scourt.go.kr/wsjo/panre/sjo100.do" target="_blank" rel="noreferrer noopener" class="underline-dotted text-cta-700">대법원 2010다93707</a> 는 가산율 미달 약정을 강행규정 위반으로 효력 부정.
+                </p>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200" data-clause-link="c10">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-red bg-red-50 px-2 py-0.5 rounded border border-red-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-red"></span>
+                  판례상 위험
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제10조 — 퇴직금 통상임금 기준</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">근퇴법 §8 평균임금 30일분 의무 — 평균/통상 격차 평균 12.7%, 1년차 약 -36만 원</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-3">
+                <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                  "1년 이상 계속 근로 후 퇴직하는 경우 통상임금의 30일분에 근속년수를 곱한 금액을 퇴직금으로 지급한다."
+                </blockquote>
+                <p class="text-sm text-ink-900 leading-6">
+                  <a href="https://www.law.go.kr/법령/근로자퇴직급여보장법/제8조" target="_blank" rel="noreferrer noopener" class="underline-dotted text-cta-700">근로자퇴직급여 보장법 §8</a> 은 평균임금 30일분 이상을 명시. <a href="https://glaw.scourt.go.kr/wsjo/panre/sjo100.do" target="_blank" rel="noreferrer noopener" class="underline-dotted text-cta-700">대법원 2016다255422</a> 는 통상임금 기준 약정은 근퇴법 미달로 효력 부정.
+                </p>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200" data-clause-link="c9">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-amber bg-amber-50 px-2 py-0.5 rounded border border-amber-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+                  표준과 상이
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제9조 — 경업금지 5년 + 1억 손해배상</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">동종 직군 평균 경업금지 0.8년 — 본 계약 6.25배, 보상 명시 없음</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-3">
+                <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                  "을은 퇴사 후 5년간 동종 업종에 종사하지 아니한다. 위반 시 1억원을 손해배상금으로 지급한다."
+                </blockquote>
+                <p class="text-sm text-ink-900 leading-6">
+                  영업비밀보호·경업금지 약정은 기간·지역·대상·보상의 합리성에 따라 효력이 판단됩니다. <a href="https://glaw.scourt.go.kr/wsjo/panre/sjo100.do" target="_blank" rel="noreferrer noopener" class="underline-dotted text-cta-700">대법원 2009다82244</a> 는 보상 없이 2년 초과하는 광범위 경업금지 약정을 효력 부정.
+                </p>
+              </div>
+            </details>
+          </li>
+
+          <li>
+            <details class="group bg-white border border-slate-200 rounded-lg shadow-card hover:shadow-cardHover transition-shadow duration-200" data-clause-link="c6">
+              <summary class="cursor-pointer px-5 py-4 flex items-start gap-3">
+                <span class="mt-0.5 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-risk-amber bg-amber-50 px-2 py-0.5 rounded border border-amber-100 whitespace-nowrap">
+                  <span class="w-1.5 h-1.5 rounded-full bg-risk-amber"></span>
+                  표준과 상이
+                </span>
+                <div class="flex-1 min-w-0">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-semibold text-ink-950">제6조 — 연차 근거 조문 오인용 (§56 → §60)</span>
+                    <svg class="chev w-4 h-4 text-ink-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </div>
+                  <p class="text-sm text-ink-500 mt-1">§56 은 가산수당 조항. 연차는 §60. 표준 인용율 99.6%, 본 계약은 0.2% 미만</p>
+                </div>
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-5 space-y-3">
+                <blockquote class="border-l-2 border-slate-300 pl-3 text-sm text-ink-700 leading-6 italic">
+                  "을은 근로기준법 제56조에 따라 1년간 80% 이상 출근한 경우 15일의 유급휴가를 부여받는다."
+                </blockquote>
+                <p class="text-sm text-ink-900 leading-6">
+                  표준은 <a href="https://www.law.go.kr/법령/근로기준법/제60조" target="_blank" rel="noreferrer noopener" class="underline-dotted text-cta-700">근로기준법 §60</a> 을 인용. §56 은 연장·야간·휴일 가산수당 조항. 효력 자체에 직접적 영향은 작으나 분쟁 시 해석상 혼란을 낳을 수 있습니다.
+                </p>
+              </div>
+            </details>
+          </li>
+        </ul>
+
+        <div class="mt-6 bg-gradient-to-b from-slate-50 to-white border border-slate-200 rounded-lg p-5">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <h3 class="font-semibold text-ink-950">위험 조항 5건 + 표준 상이 2건 검출</h3>
+              <p class="text-sm text-ink-500 mt-1">표준계약서·시장 통계·판례와의 비교 사실만 제시했습니다. 위법 여부 판단은 하지 않습니다.</p>
+            </div>
+            <a href="#" class="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium bg-cta-700 hover:bg-cta-600 text-white px-3.5 py-2 rounded-md transition-colors duration-200 cursor-pointer">
+              내 계약서 분석 시작
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+            </a>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="mt-12 max-w-3xl mx-auto">
+      <div class="bg-slate-100 border border-slate-200 rounded-lg p-5 text-sm text-ink-700 leading-6">
+        <div class="font-semibold text-ink-900 mb-2">면책 / 서비스 안내</div>
+        <p>
+          본 서비스는 <span class="font-semibold">표준계약서 · 시장 통계 · 판례와의 비교 사실만 제공</span>하며, 위법 여부 또는 개별 사건의 결과에 대한 법률 판단을 내리지 않습니다. 변호사법 제109조에 따른 법률 자문이 필요한 경우 별도의 전문가 조력을 구하시기 바랍니다.
+        </p>
+      </div>
+      <div class="text-center text-xs text-ink-400 mt-6">
+        계약돋보기 — 연고전 AI 해커톤 2026 (Business Track) · 팀 집에가지마
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.querySelectorAll('details[data-clause-link]').forEach((d) => {
+      const target = d.getAttribute('data-clause-link');
+      const anchors = document.querySelectorAll(`.clause-anchor[data-clause="${target}"]`);
+      const setActive = (on) => anchors.forEach((a) => a.setAttribute('data-active', on ? 'true' : 'false'));
+      d.addEventListener('mouseenter', () => setActive(true));
+      d.addEventListener('mouseleave', () => setActive(false));
+      d.addEventListener('toggle', () => {
+        if (d.open) {
+          setActive(true);
+          document.querySelectorAll('details[data-clause-link]').forEach((other) => {
+            if (other !== d) other.open = false;
+          });
+          const firstAnchor = anchors[0];
+          if (firstAnchor) {
+            const container = firstAnchor.closest('.overflow-y-auto');
+            if (container) {
+              const offset = firstAnchor.offsetTop - container.offsetTop - 20;
+              container.scrollTo({ top: offset, behavior: 'smooth' });
+            }
+          }
+        } else {
+          setActive(false);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

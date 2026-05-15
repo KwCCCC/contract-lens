@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from datetime import UTC, date, datetime
 from typing import Literal
 from uuid import uuid4
@@ -9,6 +10,7 @@ from app.api.schemas.report import (
     ClauseCard,
     ClauseMetadata,
     Comparisons,
+    DistributionPoint,
     Mark,
     Paragraph,
     PrecedentCell,
@@ -17,6 +19,7 @@ from app.api.schemas.report import (
     StandardCell,
     StatCell,
 )
+from app.domain.dim_distribution import get_distribution_rule
 from app.services.classify import ClassifiedClause, ExtractedClause
 from app.services.comparison import (
     SolarComparisonCell,
@@ -88,14 +91,14 @@ def _locate_marks(
 def _assemble_standard(
     hit: CollectionHit | None, solar: SolarComparisonCell
 ) -> StandardCell:
-    if hit is None or not solar.relevant:
+    if hit is None:
         return StandardCell(
             relevant=False,
-            reason=solar.reason or ("해당 표준조항 미가용" if hit is None else None),
+            reason=solar.reason or "해당 표준조항 미가용",
         )
     return StandardCell(
         relevant=True,
-        diff_text=solar.diff_text,
+        diff_text=solar.diff_text or solar.reason or hit.document_text,
         source_id=hit.metadata.get("base_id"),
         source_url=hit.metadata.get("source_url"),
         source_title=hit.metadata.get("source_title"),
@@ -103,50 +106,126 @@ def _assemble_standard(
     )
 
 
+_CASE_NO_RE = re.compile(r"\d{4}[가-힣]+\d+")
+
+
+def _extract_case_nos_from_reason(reason: str | None, limit: int = 3) -> list[str]:
+    if not reason:
+        return []
+    matches = _CASE_NO_RE.findall(reason)
+    out: list[str] = []
+    for m in matches:
+        if m not in out:
+            out.append(m)
+        if len(out) >= limit:
+            break
+    return out
+
+
 def _assemble_precedent(
-    hit: CollectionHit | None, solar: SolarComparisonCell
+    hit: CollectionHit | None,
+    solar: SolarComparisonCell,
+    extra_hits: list[CollectionHit] | None = None,
 ) -> PrecedentCell:
-    if hit is None or not solar.relevant:
+    similar_cases: list[str] | None = None
+    if extra_hits:
+        collected: list[str] = []
+        for h in extra_hits[:3]:
+            cn = h.metadata.get("case_number") or h.metadata.get("case_no")
+            if cn:
+                collected.append(cn)
+        similar_cases = collected or None
+    if similar_cases is None:
+        fallback = _extract_case_nos_from_reason(solar.reason)
+        if hit is not None:
+            primary = hit.metadata.get("case_number") or hit.metadata.get("case_no")
+            fallback = [c for c in fallback if c != primary]
+        similar_cases = fallback or None
+
+    if hit is None:
         return PrecedentCell(
             relevant=False,
-            reason=solar.reason or ("관련 판례 미가용" if hit is None else None),
+            reason=solar.reason or "관련 판례 미가용",
+            similar_cases=similar_cases,
         )
     decided_iso = hit.metadata.get("decided_at_iso")
+    diff = solar.diff_text or solar.reason
+    if not diff:
+        parts = hit.document_text.split("\n", 1)
+        diff = parts[1] if len(parts) > 1 else hit.document_text
     return PrecedentCell(
         relevant=True,
-        diff_text=solar.diff_text,
+        diff_text=diff,
         source_id=hit.metadata.get("id"),
         source_url=hit.metadata.get("source_url"),
         court=hit.metadata.get("court"),
         decided_at=date.fromisoformat(decided_iso) if decided_iso else None,
         case_number=hit.metadata.get("case_number"),
+        similar_cases=similar_cases,
     )
 
 
-def _assemble_stat(hit: CollectionHit | None, solar: SolarComparisonCell) -> StatCell:
-    if hit is None or not solar.relevant:
+def _build_distribution(
+    dim: str | None, clause_severity: str
+) -> tuple[list[DistributionPoint] | None, str | None]:
+    rule = get_distribution_rule(dim) if dim else None
+    if rule is None:
+        return None, None
+    distribution = [
+        DistributionPoint(
+            label=b["label"],
+            value_pct=b["value_pct"],
+            severity=b["severity"],
+            is_user_position=(b["severity"] == clause_severity),
+        )
+        for b in rule["buckets"]
+    ]
+    return distribution, rule["meta_note"]
+
+
+def _assemble_stat(
+    hit: CollectionHit | None,
+    solar: SolarComparisonCell,
+    clause_severity: str,
+    clause_dims: list[str] | None = None,
+) -> StatCell:
+    dim = hit.metadata.get("dimension_key") if hit is not None else None
+    if dim is None and clause_dims:
+        dim = clause_dims[0]
+    distribution, meta_note = _build_distribution(dim, clause_severity)
+    if hit is None:
         return StatCell(
-            relevant=False,
-            reason=solar.reason or ("공식 통계 미가용" if hit is None else None),
+            relevant=bool(distribution),
+            reason=solar.reason or "공식 통계 미가용",
+            distribution=distribution,
+            meta_note=meta_note,
         )
     return StatCell(
         relevant=True,
-        diff_text=solar.diff_text,
+        diff_text=solar.diff_text or solar.reason or hit.document_text,
         source_id=hit.metadata.get("id"),
         source_url=hit.metadata.get("source_url"),
         value_label=hit.metadata.get("value_label"),
         industry=hit.metadata.get("industry_or_total"),
         year=hit.metadata.get("year"),
+        distribution=distribution,
+        meta_note=meta_note,
     )
 
 
 def _assemble_comparisons(
-    hit: RetrievedHits, solar_cmp: SolarComparisons
+    hit: RetrievedHits,
+    solar_cmp: SolarComparisons,
+    severity: str,
+    clause_dims: list[str] | None = None,
 ) -> Comparisons:
+    extras = getattr(hit, "precedent_extras", None) or []
     return Comparisons(
         standard=_assemble_standard(hit.standard, solar_cmp.standard),
-        precedent=_assemble_precedent(hit.precedent, solar_cmp.precedent),
-        stat=_assemble_stat(hit.stat, solar_cmp.stat),
+        precedent=_assemble_precedent(hit.precedent, solar_cmp.precedent, extra_hits=extras),
+        stat=_assemble_stat(
+            hit.stat, solar_cmp.stat, clause_severity=severity, clause_dims=clause_dims,
+        ),
     )
 
 
@@ -226,7 +305,12 @@ def _assemble_clause(
             for i, t in enumerate(paragraphs_text)
         ],
         commentary_text=solar.commentary,
-        comparisons=_assemble_comparisons(hit, solar.comparisons),
+        comparisons=_assemble_comparisons(
+            hit,
+            solar.comparisons,
+            severity=solar.severity,
+            clause_dims=card.dimension_keys,
+        ),
         metadata=ClauseMetadata(),
     )
 

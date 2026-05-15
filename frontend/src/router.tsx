@@ -7,6 +7,7 @@ import { AnalyzePage } from "@/features/analyze/AnalyzePage";
 import { LandingPage } from "@/features/landing/LandingPage";
 import { ProductPage } from "@/features/product/ProductPage";
 import { ReportPage } from "@/features/report/ReportPage";
+import { Sample4BShowcasePage } from "@/features/report/showcase/Sample4BShowcasePage";
 
 export const routes: RouteObject[] = [
   {
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
       { path: "product", element: <ProductPage /> },
       { path: "analyze/:jobId", element: <AnalyzePage /> },
       { path: "report/:reportId", element: <ReportPage /> },
+      { path: "showcase/sample-4-B", element: <Sample4BShowcasePage /> },
       { path: "admin", element: <AdminPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],

@@ -47,7 +47,7 @@ def test_dim_distribution_meets_targets() -> None:
 
 def test_synth_stats_use_allowed_industries() -> None:
     rows = load_stats(_STAT_JSON)
-    synth = [r for r in rows if r.id.startswith("stat-synth-")]
+    synth = [r for r in rows if "synth" in r.id]
     assert len(synth) >= 70
     allowed = {"전산업", "IT", "외식", "제조", "도소매", "서비스"}
     for r in synth:
@@ -68,18 +68,33 @@ def test_synth_stats_value_pattern_keys() -> None:
 
     pattern_keys = {
         frozenset({"hourly_krw", "monthly_209hr_krw", "yoy_change_pct"}),
+        frozenset({"hourly_krw", "monthly_209hr_krw", "increase_pct"}),
         frozenset({"hourly_krw", "monthly_209hr_krw"}),
         frozenset({"total_subscribers_thousands", "coverage_pct"}),
         frozenset({"incident_rate_pct", "n_workers", "total_cases"}),
         frozenset({"incident_rate_pct", "n_workers"}),
         frozenset({"avg_days", "median_days", "p25_days", "p75_days"}),
+        frozenset({"avg_days", "median_days", "p25_days", "p75_days", "max_days_legal"}),
         frozenset({"avg_days", "median_days"}),
+        frozenset({"avg_days", "avg_used_days", "median_days"}),
+        frozenset({"avg_days", "avg_used_days", "median_days", "p25_days", "p75_days"}),
+        frozenset({"autonomy_pct", "avg_used_days"}),
         frozenset({"median_krw", "p25_krw", "p75_krw", "sample_size"}),
         frozenset({"median_krw", "p25_krw", "p75_krw"}),
         frozenset({"agreement_pct", "dispute_pct", "nullified_pct"}),
         frozenset({"agreement_pct", "dispute_pct"}),
         frozenset({"total_cases", "resolution_rate_pct", "avg_resolution_days"}),
         frozenset({"total_cases", "resolution_rate_pct"}),
+        frozenset({"nullified_pct", "resolution_rate_pct", "total_cases"}),
+        frozenset({"nullified_pct", "total_cases", "avg_resolution_days"}),
+        frozenset({"fixed_term_ratio_pct", "written_contract_rate_pct"}),
+        frozenset({"fixed_term_ratio_pct", "total_workers"}),
+        frozenset({"regional_thousands", "total_thousands", "workplace_general_thousands"}),
+        frozenset({"workplace_general_thousands", "regional_thousands"}),
+        frozenset({"total_assets_trillion_krw", "yoy_change_pct"}),
+        frozenset({"total_assets_trillion_krw", "share_of_private_pension_pct"}),
+        frozenset({"affected_workers", "resolution_rate_pct", "total_arrears_100m_krw"}),
+        frozenset({"affected_workers", "total_arrears_100m_krw", "resolution_rate_pct", "unresolved_100m_krw", "yoy_change_pct"}),
     }
     union = frozenset().union(*pattern_keys)
     for r in synth:

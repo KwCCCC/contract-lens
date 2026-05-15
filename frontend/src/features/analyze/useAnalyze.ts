@@ -5,8 +5,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/api/client";
 import { ProblemError } from "@/api/problem";
 import { openSseStream } from "@/api/sse";
+import type { SampleDetail } from "@/api/queries";
 
 import { mapSseEventToAction } from "./sseMapper";
+import { useRecordedStream } from "./useRecordedStream";
 import {
   analyzeReducer,
   initialState as idleState,
@@ -16,18 +18,57 @@ import {
   type ReportResponse,
 } from "./state";
 
-export type TierOneNavState = {
+export type RecordedReplayNavState = {
+  recordedReplay: true;
+  sampleId: string;
+  reportId: string;
+  fileName: string;
+};
+
+export type TierOneCacheHitNavState = {
   tier1: true;
   reportId: string;
   fileName: string;
 };
 
+export type AnalyzeNavState = RecordedReplayNavState | TierOneCacheHitNavState;
+
+// 하위 호환 alias (외부 import 유지)
+export type TierOneNavState = AnalyzeNavState;
+
 function deriveInitialState(
   jobIdFromUrl: string,
-  navState: TierOneNavState | null,
+  navState: AnalyzeNavState | null,
   cachedReport: ReportResponse | null,
+  cachedSample: SampleDetail | null,
 ): AnalyzeState {
-  if (navState?.tier1 && cachedReport) {
+  if (
+    navState &&
+    "recordedReplay" in navState &&
+    navState.recordedReplay &&
+    cachedSample?.sse_recording &&
+    cachedReport
+  ) {
+    return {
+      status: "recorded_replay",
+      sampleId: navState.sampleId,
+      reportId: navState.reportId,
+      fileName: navState.fileName,
+      recording: cachedSample.sse_recording,
+      stage: "queued",
+      stageLabel: "분석 요청 접수",
+      progress: [],
+      itemsDone: null,
+      itemsTotal: null,
+      isCatchUpPending: false,
+      cells: [],
+      active_cell_index: null,
+      prep_started_at: Date.now(),
+      prep_ended_at: null,
+      prep_duration_ms: null,
+    };
+  }
+  if (navState && "tier1" in navState && navState.tier1 && cachedReport) {
     return {
       status: "tier1_fake",
       jobId: jobIdFromUrl,
@@ -65,16 +106,26 @@ function deriveInitialState(
 export function useAnalyze(jobIdFromUrl: string) {
   const location = useLocation();
   const queryClient = useQueryClient();
-  const navState = (location.state ?? null) as TierOneNavState | null;
-  const cachedReport =
-    navState?.tier1 && navState.reportId
-      ? queryClient.getQueryData<ReportResponse>(["report", navState.reportId]) ?? null
-      : null;
+  const navState = (location.state ?? null) as AnalyzeNavState | null;
+
+  const reportId =
+    navState && "reportId" in navState ? navState.reportId : "";
+  const sampleId =
+    navState && "recordedReplay" in navState && navState.recordedReplay
+      ? navState.sampleId
+      : "";
+
+  const cachedReport = reportId
+    ? queryClient.getQueryData<ReportResponse>(["report", reportId]) ?? null
+    : null;
+  const cachedSample = sampleId
+    ? queryClient.getQueryData<SampleDetail>(["sample", sampleId]) ?? null
+    : null;
 
   const [state, dispatch] = useReducer(
     analyzeReducer,
     null,
-    () => deriveInitialState(jobIdFromUrl, navState, cachedReport),
+    () => deriveInitialState(jobIdFromUrl, navState, cachedReport, cachedSample),
   );
 
   const [isOptInSubmitting, setIsOptInSubmitting] = useState(false);
@@ -118,6 +169,8 @@ export function useAnalyze(jobIdFromUrl: string) {
     );
     return close;
   }, [jobIdForSse]);
+
+  useRecordedStream(state, dispatch);
 
   const cancel = useCallback(async () => {
     if (state.status !== "streaming") return;

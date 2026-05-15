@@ -5,6 +5,7 @@ from typing import Any
 
 import chromadb
 
+from app.domain.dim_stat_guide import get_guide
 from app.domain.seed_schemas import CaseSeed, StandardSeed, StatSeed
 from app.upstage.embed import EMBED_BATCH_SIZE, embed_batch
 
@@ -86,14 +87,30 @@ async def index_precedents_to_chroma(
         )
 
 
+def _format_stat_document_text(r: StatSeed) -> str:
+    guide = get_guide(r.dimension_key)
+    industry = r.industry or "전체"
+    if guide is None:
+        return f"{r.dimension_key} {r.value} {industry} ({r.year})"
+    primary_key = guide["primary_key"]
+    if primary_key not in r.value:
+        return (
+            f"{r.dimension_key} 통계 자료 부족 (primary_key={primary_key} 없음) "
+            f"{industry} ({r.year})"
+        )
+    primary_val = r.value[primary_key]
+    return (
+        f"{r.dimension_key} | {guide['label']}={primary_val}{guide['unit']} "
+        f"| narrative_type={guide['narrative_type']} | {industry} ({r.year})"
+    )
+
+
 async def index_stats_to_chroma(
     client: chromadb.api.ClientAPI,
     rows: list[StatSeed],
 ) -> None:
     col = client.get_or_create_collection("stats")
-    texts = [
-        f"{r.dimension_key} {r.value} {r.industry or '전체'} ({r.year})" for r in rows
-    ]
+    texts = [_format_stat_document_text(r) for r in rows]
     vecs = await _embed_all(texts)
     ids = [r.id for r in rows]
     metadatas: list[dict[str, Any]] = [

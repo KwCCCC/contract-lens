@@ -37,15 +37,6 @@ export function readableAgentText(body: Record<string, unknown> | undefined): st
   return main || reco;
 }
 
-/** 완료 조항의 판정 라벨 */
-export function doneCellVerdictLabel(cell: CellSlice): string {
-  const lastVerify = [...cell.loop_turns].reverse().find((t) => t.role === "verify");
-  const passed = lastVerify?.verdict === "pass";
-  if (!passed) return "검토 실패";
-  if (cell.rewrite_attempts > 0) return `재작성 ${cell.rewrite_attempts}회 → 통과`;
-  return "통과";
-}
-
 /** 에이전트 슬라이스의 표시용 텍스트 */
 export function agentDisplayText(slice: AgentSlice): string {
   return readableAgentText(slice.message);

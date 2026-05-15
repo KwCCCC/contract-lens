@@ -1,6 +1,6 @@
 import type { CellSlice } from "../agentState";
 import { ClauseTrace } from "../ClauseTrace";
-import { doneCellVerdictLabel, splitCells } from "../comparingView";
+import { doneCellLabel, doneCellOutcome, splitCells } from "../comparingView";
 
 interface Props {
   cells: CellSlice[];
@@ -10,6 +10,12 @@ interface Props {
 
 const DONE_VISIBLE = 4;
 
+const COMPLETED_BADGE =
+  "al-badgepop text-[9.5px] font-bold text-risk-green bg-riskBg-green border border-emerald-100 rounded-sm px-2 py-0.5";
+
+const FAILED_BADGE =
+  "al-badgepop text-[9.5px] font-bold text-ink-500 bg-ink-100 border border-ink-300/40 rounded-sm px-2 py-0.5";
+
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <div className="text-[10px] uppercase tracking-wide text-ink-400 mt-3 mb-1.5">{children}</div>
@@ -17,20 +23,12 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 }
 
 function DoneRow({ cell }: { cell: CellSlice }) {
-  const label = doneCellVerdictLabel(cell);
-  const failed = label === "검토 실패";
+  const outcome = doneCellOutcome(cell);
+  const label = doneCellLabel(outcome);
   return (
     <div className="flex items-center justify-between text-[11.5px] py-1.5 border-b border-ink-200/60 text-ink-700">
       <span>{cell.title}</span>
-      <span
-        className={
-          failed
-            ? "al-badgepop text-[9.5px] font-bold text-risk-red bg-riskBg-red border border-risk-red/20 rounded-sm px-2 py-0.5"
-            : "al-badgepop text-[9.5px] font-bold text-risk-green bg-riskBg-green border border-emerald-100 rounded-sm px-2 py-0.5"
-        }
-      >
-        {label}
-      </span>
+      <span className={outcome === "failed" ? FAILED_BADGE : COMPLETED_BADGE}>{label}</span>
     </div>
   );
 }

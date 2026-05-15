@@ -43,13 +43,22 @@ describe("ComparingDetail", () => {
     expect(getByTestId("clause-trace-i")).toBeInTheDocument();
   });
 
-  test("완료 조항은 판정 배지와 함께", () => {
-    const done = cell({ cell_id: "d", title: "제7조", status: "done", rewrite_attempts: 1,
-      loop_turns: [{ role: "verify", agent_id: "verifier", verdict: "pass", flags: [] }] });
+  test("완료 조항은 '검토 완료' 라벨로 표시", () => {
+    const done = cell({
+      cell_id: "d", title: "제7조", status: "done", rewrite_attempts: 1,
+      agents: {
+        a: { status: "done", subtasks: [] },
+        b: { status: "done", subtasks: [] },
+        judge: { status: "done", subtasks: [] },
+        verifier: { status: "done", subtasks: [] },
+      },
+      loop_turns: [{ role: "verify", agent_id: "verifier", verdict: "pass", flags: [] }],
+    });
     const text = render(<ComparingDetail cells={[done]} itemsDone={1} itemsTotal={1} />)
       .container.textContent ?? "";
     expect(text).toContain("제7조");
-    expect(text).toContain("재작성 1회 → 통과");
+    expect(text).toContain("검토 완료");
+    expect(text).not.toContain("재작성");
   });
 
   test("완료 4개 초과 시 오래된 항목은 접고 '외 N개 완료' 요약", () => {
@@ -72,12 +81,15 @@ describe("ComparingDetail", () => {
     expect(text).not.toContain("제1조");
   });
 
-  test("검토 실패 완료 조항은 '검토 실패' 빨강 배지", () => {
+  test("agent 단위 실패가 있는 완료 조항은 '검토 실패' 회색 배지", () => {
     const failedCell = cell({
-      cell_id: "f",
-      title: "제9조",
-      status: "done",
-      loop_turns: [{ role: "verify", agent_id: "verifier", verdict: "fail", flags: [] }],
+      cell_id: "f", title: "제9조", status: "done",
+      agents: {
+        a: { status: "failed", subtasks: [] },
+        b: { status: "done", subtasks: [] },
+        judge: { status: "pending", subtasks: [] },
+        verifier: { status: "pending", subtasks: [] },
+      },
     });
     const { container } = render(
       <ComparingDetail cells={[failedCell]} itemsDone={1} itemsTotal={1} />,
@@ -86,6 +98,29 @@ describe("ComparingDetail", () => {
     const badge = Array.from(container.querySelectorAll("span")).find(
       (el) => el.textContent === "검토 실패",
     );
-    expect(badge?.className).toContain("text-risk-red");
+    expect(badge?.className).toContain("text-ink-500");
+    expect(badge?.className).not.toContain("text-risk-red");
+  });
+
+  test("verifier verdict=fail 이지만 agents 가 다 ok 인 셀은 '검토 완료' 초록 배지 (가드 흡수)", () => {
+    const guardedCell = cell({
+      cell_id: "g", title: "제10조", status: "done",
+      agents: {
+        a: { status: "done", subtasks: [] },
+        b: { status: "done", subtasks: [] },
+        judge: { status: "done", subtasks: [] },
+        verifier: { status: "done", subtasks: [] },
+      },
+      loop_turns: [
+        { role: "verify", agent_id: "verifier", verdict: "fail", flags: ["판례 인용 부재"] },
+      ],
+    });
+    const { container } = render(
+      <ComparingDetail cells={[guardedCell]} itemsDone={1} itemsTotal={1} />,
+    );
+    const badge = Array.from(container.querySelectorAll("span")).find(
+      (el) => el.textContent === "검토 완료",
+    );
+    expect(badge?.className).toContain("text-risk-green");
   });
 });

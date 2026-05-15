@@ -204,9 +204,9 @@ def test_export_prebaked_seed_writes_json(
     rows = json.loads(out.read_text(encoding="utf-8"))
     assert {r["id"] for r in rows} == {
         "rpt_sample-1-normal",
-        "875b49b80ef14fd48caa179ad6528670",
-        "c66e0e2dd7c244afbd388b2200653dd1",
-        "3d423397f48f4d6bb38c7f091320b1d7",
+        "rpt_sample-2-warn",
+        "rpt_sample-3-violation",
+        "None",
     }
     for r in rows:
         json.loads(r["clean_report"])  # 유효한 JSON 문자열

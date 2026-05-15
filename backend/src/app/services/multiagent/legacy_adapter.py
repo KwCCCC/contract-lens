@@ -21,12 +21,16 @@ def to_legacy_output(*, judge_out: JudgeOut, a_out: AnalyzerAOut, b_out: Analyze
             "precedent": {
                 "relevant": bool(b_out.cited_cases),
                 "diff_text": None,
-                "reason": f"{cited_str} - {b_out.rationale}" if cited_str else b_out.rationale,
+                "reason": (
+                    f"{cited_str} - {b_out.precedent_rationale}"
+                    if cited_str
+                    else b_out.precedent_rationale
+                ),
             },
             "stat": {
-                "relevant": True,
+                "relevant": b_out.sample_size > 0,
                 "diff_text": f"{b_out.sample_match_pct:.0f}% (n={b_out.sample_size})",
-                "reason": b_out.rationale,
+                "reason": b_out.stat_rationale,
             },
         },
         "highlights": [h.model_dump() for h in judge_out.highlights],

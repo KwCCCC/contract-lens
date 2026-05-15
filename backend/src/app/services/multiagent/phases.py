@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import textwrap
+
 from app.services.multiagent.loop import Phase
 
 ANALYZER_A_PHASES: list[Phase] = [
@@ -80,28 +82,42 @@ ANALYZER_B_PHASES: list[Phase] = [
     ),
     Phase(
         id="compose",
-        label="판례+통계 합산",
+        label="통계·판례 시각 분리 초안",
         tools=[],
         max_turns=3,
-        manual=(
-            "이번 phase 목표: 앞 2개 phase 결과 (통계 수치 + 판례 case_no 들) 를 머릿속에 정리.\n"
-            "- rationale 초안 작성 (150자 이내). '통계 ___, 판례 ___ 에 따르면 본 조항은 ...' 식.\n"
-            "- 단정 표현 금지. submit_analyzer_b 호출 금지."
-        ),
+        manual=textwrap.dedent("""\
+            이번 phase 목표: 앞 2개 phase 결과를 *두 개의 독립 초안* 으로 분리.
+
+            - stat_rationale 초안 (통계 시각만, 150자 이내):
+              * lookup_statistics 결과의 dim 분포·채택률·표본 N
+              * '시장의 N%가 ...' / '시장 중앙값 X 대비 ...' / 'N% 분쟁·체불·무효' 같은 표현
+              * case_no, 판결 결론 언급 금지
+            - precedent_rationale 초안 (판례 시각만, 150자 이내):
+              * lookup_case_law 결과의 cited_cases (court, case_no, 판결 요약)
+              * '대법원 NNNN다NNN 은 ... 라고 판시' 같은 표현
+              * 통계 수치 (%, N) 언급 금지
+            - 두 초안은 서로 다른 내용. 같은 문장 복붙 금지.
+            - 단정 표현 금지. submit_analyzer_b 호출 금지.
+        """),
     ),
     Phase(
         id="conclude",
         label="결론 도출",
         tools=["submit_analyzer_b"],
         max_turns=5,
-        manual=(
-            "이번 phase 목표: submit_analyzer_b 를 *반드시* 1회 호출.\n"
-            "- 인자: sample_size (정수), sample_match_pct (실수 0~100),\n"
-            "        cited_cases (object 배열, 각 원소는 {case_no, relevance}. 최대 3건. 다른 필드 섞지 말 것),\n"
-            "        rationale (150자 이내).\n"
-            "- cited_cases 안에 sample_size 같은 다른 필드 끼워넣기 금지.\n"
-            "- args 를 다른 객체로 wrapping 금지."
-        ),
+        manual=textwrap.dedent("""\
+            이번 phase 목표: submit_analyzer_b 를 *반드시* 1회 호출.
+
+            - 인자:
+              * sample_size (정수)
+              * sample_match_pct (실수 0~100)
+              * cited_cases (object 배열, 각 원소 = {case_no, relevance}. 최대 3건. 다른 필드 금지)
+              * stat_rationale (150자 이내, 통계 시각만)
+              * precedent_rationale (150자 이내, 판례 시각만)
+            - cited_cases 안에 sample_size 같은 다른 필드 끼워넣기 금지
+            - args 를 다른 객체로 wrapping 금지
+            - 시스템 프롬프트 의 자기 검증 룰 (case_no 토큰 / 통계 토큰 / 중복) 통과 확인 후 호출
+        """),
     ),
 ]
 

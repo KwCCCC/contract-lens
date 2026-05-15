@@ -43,6 +43,9 @@ for (const html of htmls) {
     }, cropSelector);
     await page.setViewportSize({ width: VW, height: cutY });
     await page.screenshot({ path: resolve(tmpDir, "01-upload-top.png"), fullPage: false });
+  } else if (html === "07-report.html") {
+    // mockup 부분만 tmp 에 저장 (compose 단계에서 production 카드 이어붙임)
+    await page.screenshot({ path: resolve(tmpDir, "07-report-top.png"), fullPage: true });
   } else {
     await page.screenshot({ path: resolve(demoDir, png), fullPage: true });
   }
@@ -74,6 +77,79 @@ for (const html of htmls) {
     fullPage: true,
   });
   console.log("captured 08-product.png");
+  await page.close();
+}
+
+// production sample 리포트 (첫 번째 sample-card click → fullPage) 캡처
+{
+  const page = await ctx.newPage();
+  await page.goto(PROD_URL, { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500);
+  await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let last = -1;
+    for (let i = 0; i < 60; i++) {
+      window.scrollBy(0, 600);
+      await sleep(120);
+      if (window.scrollY === last) break;
+      last = window.scrollY;
+    }
+    window.scrollTo(0, 0);
+    await sleep(500);
+  });
+
+  const card = page.locator('[data-testid^="sample-card-"]').first();
+  await card.waitFor({ state: "visible", timeout: 10000 });
+  await card.click();
+  await page.waitForURL(/\/(report|analyze)/, { timeout: 15000 });
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(2500);
+
+  // 분석 진행 중이면 끝날 때까지 대기 (max 30s)
+  await page.waitForFunction(
+    () => !document.body.innerText.includes("분석 중"),
+    { timeout: 30000 },
+  ).catch(() => {});
+  await page.waitForTimeout(1000);
+
+  // lazy 컴포넌트/이미지 강제 로드
+  await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let last = -1;
+    for (let i = 0; i < 80; i++) {
+      window.scrollBy(0, 800);
+      await sleep(150);
+      if (window.scrollY === last) break;
+      last = window.scrollY;
+    }
+    window.scrollTo(0, 0);
+    await sleep(800);
+  });
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(1000);
+
+  // "이 계약서, 이미 서명하셨나요?" 카드 top y 좌표
+  const cutY = await page.evaluate(() => {
+    const headings = [...document.querySelectorAll("*")].filter(
+      (el) => el.children.length === 0 && el.textContent?.trim() === "이 계약서, 이미 서명하셨나요?",
+    );
+    if (!headings.length) return null;
+    let card = headings[0];
+    for (let i = 0; i < 6 && card.parentElement; i++) {
+      card = card.parentElement;
+      if (card.offsetWidth > 600) break;
+    }
+    const r = card.getBoundingClientRect();
+    return Math.max(0, Math.floor(r.top + window.scrollY - 24));
+  });
+
+  if (cutY == null) {
+    console.warn("'이 계약서, 이미 서명하셨나요?' 카드 못 찾음 — 07-report.png 그대로 둠");
+  } else {
+    await page.screenshot({ path: resolve(tmpDir, "07-report-prod.png"), fullPage: true });
+    writeFileSync(resolve(tmpDir, "07-report-cut.txt"), String(cutY * SCALE));
+    console.log("captured prod report, cutY(css px)=", cutY);
+  }
   await page.close();
 }
 

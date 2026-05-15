@@ -6,7 +6,7 @@ samples:
     description: "음료 제조·매장 보조 / 1주 15시간. 수습 시급 70%·해고 예고 미명시 등 표준과 차이가 있는 사례."
     risk_summary: "주의 2건 · 27개 조항"
     risk_tier: "medium"
-    prebaked_report_id: "875b49b80ef14fd48caa179ad6528670"
+    prebaked_report_id: "rpt_sample-2-warn"
     display_order: 1
     html_path: "backend/seed/samples/sample-2-warn.html"
     pdf_path: "backend/seed/sample_pdfs/sample-2-warn.pdf"
@@ -18,7 +18,7 @@ samples:
     description: "소프트웨어 개발 외주 / 주 6일·12시간. 수습 6개월·임금 50%, 위약금 200만원, 경업금지 24개월 등 위반 의심 사례."
     risk_summary: "위반 의심 5건 · 33개 조항"
     risk_tier: "high"
-    prebaked_report_id: "c66e0e2dd7c244afbd388b2200653dd1"
+    prebaked_report_id: "rpt_sample-3-violation"
     display_order: 2
     html_path: "backend/seed/samples/sample-3-violation.html"
     pdf_path: "backend/seed/sample_pdfs/sample-3-violation.pdf"
@@ -30,7 +30,7 @@ samples:
     description: "매장 진열·결제·청소 / 1주 18시간. 연차 사용시기 일방 결정·해고 예고 7일 등 표준 미달 사례."
     risk_summary: "주의 3건 · 28개 조항"
     risk_tier: "medium"
-    prebaked_report_id: "3d423397f48f4d6bb38c7f091320b1d7"
+    prebaked_report_id: null
     display_order: 3
     html_path: "backend/seed/samples/sample-4-live.html"
     pdf_path: "backend/seed/sample_pdfs/sample-4-live.pdf"

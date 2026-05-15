@@ -24,14 +24,20 @@ def install_middleware(
     allowed_origins: list[str],
     *,
     dev_localhost: bool = False,
+    allowed_origin_regex: str | None = None,
 ) -> None:
     app.state.allowed_origins = list(allowed_origins)
+    if allowed_origin_regex:
+        regex = allowed_origin_regex
+    elif dev_localhost:
+        regex = r"^http://(localhost|127\.0\.0\.1):\d+$"
+    else:
+        regex = None
+    app.state.allowed_origin_regex = regex
     app.add_middleware(
         CORSMiddleware,
         allow_origins=list(allowed_origins),
-        allow_origin_regex=(
-            r"^http://(localhost|127\.0\.0\.1):\d+$" if dev_localhost else None
-        ),
+        allow_origin_regex=regex,
         allow_credentials=False,
         allow_methods=["GET", "POST", "OPTIONS"],
         allow_headers=["content-type", "x-admin-token", "x-request-id"],

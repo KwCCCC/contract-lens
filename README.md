@@ -8,28 +8,39 @@
 
 ## 데모
 
-![리포트 화면](docs/mockups/demo/07-report.png)
+### 1. 계약서 업로드
 
-<details>
-<summary>전체 플로우 (업로드 → 분석 5단계 → 리포트)</summary>
+![](docs/mockups/demo/01-upload.png)
 
-| 단계 | 화면 |
-|------|------|
-| 1. 계약서 업로드 | ![](docs/mockups/demo/01-upload.png) |
-| 2. 분석 1단계 — Document Parse | ![](docs/mockups/demo/02-analyzing-step1.png) |
-| 3. 분석 2단계 — Information Extract | ![](docs/mockups/demo/03-analyzing-step2.png) |
-| 4. 분석 3단계 — 표준계약서 비교 | ![](docs/mockups/demo/04-analyzing-step3.png) |
-| 5. 분석 4단계 — 판례 매칭 | ![](docs/mockups/demo/05-analyzing-step4.png) |
-| 6. 분석 5단계 — 리포트 합성 | ![](docs/mockups/demo/06-analyzing-step5.png) |
-| 7. 리포트 | ![](docs/mockups/demo/07-report.png) |
+### 2. 분석 1단계 — Document Parse
+
+![](docs/mockups/demo/02-analyzing-step1.png)
+
+### 3. 분석 2단계 — Information Extract
+
+![](docs/mockups/demo/03-analyzing-step2.png)
+
+### 4. 분석 3단계 — 표준계약서 비교
+
+![](docs/mockups/demo/04-analyzing-step3.png)
+
+### 5. 분석 4단계 — 판례 매칭
+
+![](docs/mockups/demo/05-analyzing-step4.png)
+
+### 6. 분석 5단계 — 리포트 합성
+
+![](docs/mockups/demo/06-analyzing-step5.png)
+
+### 7. 리포트
+
+![](docs/mockups/demo/07-report.png)
 
 원본 HTML 목업은 `docs/mockups/demo/*.html`. PNG 재생성:
 
 ```bash
 cd frontend && node capture-mockups.mjs
 ```
-
-</details>
 
 ---
 

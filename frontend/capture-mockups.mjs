@@ -16,15 +16,29 @@ const ctx = await browser.newContext({
   deviceScaleFactor: 2,
 });
 
+const cropSelectors = {
+  "01-upload.html": "section.hero",
+};
+
 for (const html of htmls) {
   const page = await ctx.newPage();
   const url = "file://" + resolve(demoDir, html);
   await page.goto(url, { waitUntil: "networkidle" });
   const png = html.replace(/\.html$/, ".png");
-  await page.screenshot({
-    path: resolve(demoDir, png),
-    fullPage: true,
-  });
+
+  const cropSelector = cropSelectors[html];
+  if (cropSelector) {
+    const cutY = await page.evaluate((sel) => {
+      const el = document.querySelector(sel);
+      if (!el) return 0;
+      const r = el.getBoundingClientRect();
+      return Math.ceil(r.top + window.scrollY + r.height + 32);
+    }, cropSelector);
+    await page.setViewportSize({ width: 1280, height: cutY });
+    await page.screenshot({ path: resolve(demoDir, png), fullPage: false });
+  } else {
+    await page.screenshot({ path: resolve(demoDir, png), fullPage: true });
+  }
   console.log("captured", png);
   await page.close();
 }

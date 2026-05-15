@@ -11,12 +11,15 @@ usage:
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 
 from sqlmodel import Session
 
 from app.db import engine, init_db
+from app.models.sample import Sample
 from app.prebake.sample_cli import (
+    BACKEND_DIR,
     PREBAKED_REPORTS_PATH,
     _load_samples_yaml,
     _seed_samples_table,
@@ -38,13 +41,43 @@ def load_prebaked_reports(
     return count
 
 
+def load_prebaked_sse_paths(
+    session_factory: Callable[[], Session], *, seed_dir: Path | None = None
+) -> int:
+    """seed_dir 내 *.json 파일을 스캔하여 Sample.sse_recording_path 를 갱신.
+
+    Returns:
+        업데이트된 row 수.
+    """
+    seed_dir = seed_dir or (BACKEND_DIR / "seed" / "prebaked_sse")
+    if not seed_dir.exists():
+        return 0
+    n = 0
+    with session_factory() as session:
+        for jf in sorted(seed_dir.glob("*.json")):
+            sample_id = jf.stem
+            row = session.get(Sample, sample_id)
+            if row is None:
+                continue
+            row.sse_recording_path = str(jf.resolve())
+            session.add(row)
+            n += 1
+        session.commit()
+    return n
+
+
 def main() -> int:
     init_db()
+
+    def _session_factory() -> Session:
+        return Session(engine)
+
     with Session(engine) as session:
         # reports 먼저 (samples.prebaked_report_id FK 제약 충족)
         n_reports = load_prebaked_reports(session)
         n_samples = _seed_samples_table(session, _load_samples_yaml())
-    print(f"OK prebaked reports={n_reports} samples={n_samples}")
+    n_sse = load_prebaked_sse_paths(_session_factory)
+    print(f"OK prebaked reports={n_reports} samples={n_samples} sse={n_sse}")
     return 0
 
 

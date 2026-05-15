@@ -110,9 +110,12 @@ async def test_dry_run_aborts_on_invalid_suffix(
     monkeypatch.setenv("SEEDS_DIR", str(tmp_path / "seeds"))
     monkeypatch.setenv("CHROMA_PATH", str(tmp_path / "chroma"))
     get_settings.cache_clear()
-
-    with pytest.raises(SeedValidationError):
-        await run_prebake(chroma_only=True, dry_run=True)
+    try:
+        with pytest.raises(SeedValidationError):
+            await run_prebake(chroma_only=True, dry_run=True)
+    finally:
+        # tmp_path 가 사라진 뒤 후속 test 가 stale 캐시된 seeds_dir 를 따라가지 않도록 클리어
+        get_settings.cache_clear()
 
 
 def test_cli_entry_point() -> None:

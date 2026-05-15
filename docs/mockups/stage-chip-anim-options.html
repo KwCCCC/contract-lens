@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>StageRow done chip — animation candidates</title>
+<style>
+  :root {
+    --ink-900: hsl(220 13% 18%);
+    --ink-700: hsl(220 9% 35%);
+    --ink-500: hsl(220 9% 50%);
+    --ink-400: hsl(220 9% 62%);
+    --ink-300: hsl(220 9% 75%);
+    --ink-200: hsl(220 14% 88%);
+    --ink-100: hsl(220 20% 95%);
+    --muted: hsl(220 20% 96%);
+    --risk-green: hsl(151 70% 38%);
+    --cta-700: hsl(217 90% 50%);
+    --bg: hsl(220 25% 98%);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink-900);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", sans-serif;
+    padding: 32px 28px 80px;
+  }
+  h1 { font-size: 18px; margin: 0 0 4px; }
+  .sub { color: var(--ink-500); font-size: 13px; margin-bottom: 24px; }
+  .toolbar {
+    position: sticky; top: 0; z-index: 10;
+    background: var(--bg);
+    padding: 8px 0 16px;
+    display: flex; gap: 10px; align-items: center;
+    border-bottom: 1px solid var(--ink-200);
+    margin-bottom: 20px;
+  }
+  button {
+    font: inherit;
+    padding: 7px 14px;
+    border: 1px solid var(--ink-300);
+    background: white;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  button.primary {
+    background: var(--cta-700);
+    color: white;
+    border-color: var(--cta-700);
+  }
+  button:hover { filter: brightness(0.97); }
+  label { font-size: 13px; color: var(--ink-500); display: flex; align-items: center; gap: 6px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--ink-200);
+    border-radius: 10px;
+    padding: 18px 20px 20px;
+  }
+  .card h2 {
+    font-size: 14px;
+    margin: 0 0 2px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card h2 .tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--ink-100);
+    color: var(--ink-700);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .card h2 .tag.current { background: hsl(0 80% 95%); color: hsl(0 60% 40%); }
+  .card .note { font-size: 11.5px; color: var(--ink-500); margin: 0 0 14px; line-height: 1.45; }
+  .stage {
+    display: flex; flex-direction: column; gap: 0;
+  }
+  .row { display: flex; gap: 12px; }
+  .rail { display: flex; flex-direction: column; align-items: center; padding-top: 1px; }
+  .dot {
+    width: 16px; height: 16px;
+    border-radius: 9999px;
+    background: var(--risk-green);
+    display: flex; align-items: center; justify-content: center;
+    color: white;
+    font-size: 10px;
+  }
+  .line { width: 1px; flex: 1; min-height: 14px; margin: 4px 0; background: var(--risk-green); border-radius: 9999px; }
+  .body { flex: 1; padding-bottom: 12px; }
+  .label {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-900);
+  }
+  .row-line { display: flex; align-items: center; gap: 10px; min-height: 21px; }
+  .chip {
+    font-size: 11px;
+    color: var(--ink-700);
+    background: var(--muted);
+    border-radius: 6px;
+    padding: 2px 8px;
+    display: inline-block;
+    will-change: transform, opacity, clip-path;
+  }
+
+  /* candidate A: current — scale 0.5 → 1.25 → 1 */
+  .anim-current .chip.run {
+    animation: pop-current 0.4s ease-out;
+  }
+  @keyframes pop-current {
+    0%   { opacity: 0; transform: scale(0.5); }
+    60%  { opacity: 1; transform: scale(1.25); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* candidate B: fade + 4px slide */
+  .anim-fade-slide .chip.run {
+    animation: pop-fade-slide 0.32s ease-out;
+  }
+  @keyframes pop-fade-slide {
+    0%   { opacity: 0; transform: translateX(-4px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+
+  /* candidate C: subtle scale 0.92 → 1 */
+  .anim-soft-scale .chip.run {
+    animation: pop-soft-scale 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes pop-soft-scale {
+    0%   { opacity: 0; transform: scale(0.92); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+
+  /* candidate D: pure fade */
+  .anim-fade .chip.run {
+    animation: pop-fade 0.3s ease-out;
+  }
+  @keyframes pop-fade {
+    0%   { opacity: 0; }
+    100% { opacity: 1; }
+  }
+
+  /* candidate E: clip-path wipe left → right */
+  .anim-wipe .chip.run {
+    animation: pop-wipe 0.45s ease-out;
+  }
+  @keyframes pop-wipe {
+    0%   { clip-path: inset(0 100% 0 0); opacity: 0; }
+    20%  { opacity: 1; }
+    100% { clip-path: inset(0 0 0 0); opacity: 1; }
+  }
+
+  /* candidate F: shimmer-in (loading bar 처럼 한 번 훑고 나타남) */
+  .anim-shimmer .chip.run {
+    position: relative;
+    animation: pop-shimmer-fade 0.5s ease-out;
+  }
+  .anim-shimmer .chip.run::after {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: 6px;
+    background: linear-gradient(90deg,
+      transparent 0%,
+      hsl(217 90% 50% / 0.25) 50%,
+      transparent 100%);
+    animation: pop-shimmer-sweep 0.6s ease-out;
+    pointer-events: none;
+  }
+  @keyframes pop-shimmer-fade {
+    0%   { opacity: 0; }
+    40%  { opacity: 1; }
+    100% { opacity: 1; }
+  }
+  @keyframes pop-shimmer-sweep {
+    0%   { transform: translateX(-100%); opacity: 0; }
+    30%  { opacity: 1; }
+    100% { transform: translateX(100%); opacity: 0; }
+  }
+
+  /* 시작 상태 — chip 숨김. JS 가 .run 붙이면 animation 발동 */
+  .chip:not(.run) { opacity: 0; }
+
+  .keyframes {
+    margin-top: 10px;
+    background: hsl(220 25% 97%);
+    border: 1px solid var(--ink-200);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
+    color: var(--ink-700);
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+  <h1>done chip 등장 애니메이션 — 비교</h1>
+  <div class="sub">현재 (Current) vs 후보 5종. 모든 카드가 동시에 재생되어 같은 타임라인에서 차이를 비교.</div>
+
+  <div class="toolbar">
+    <button class="primary" id="replay">다시 재생</button>
+    <label><input type="checkbox" id="loop" /> 자동 반복 (2s)</label>
+    <label><input type="range" id="speed" min="0.3" max="2" step="0.1" value="1" /> 속도 <span id="speedv">1.0x</span></label>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <div class="card">
+      <h2>Current <span class="tag current">현재</span></h2>
+      <p class="note">scale 0.5 → 1.25 → 1. 오버슈트 pop. 사용자가 "튀어나온다" 고 느낀 버전.</p>
+      <div class="stage anim-current">
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">문서 읽기</span>
+              <span class="chip">3페이지 · 표 2개 · 도장 1개</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">항목 추출 · 개인정보 보호</span>
+              <span class="chip">핵심 항목 6개 · 개인정보 5건 보호</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">조항 분류</span>
+              <span class="chip">12개 조항 분류</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="keyframes">opacity 0, scale(0.5)   →   60% opacity 1, scale(1.25)   →   opacity 1, scale(1)
+duration 0.4s · ease-out</div>
+    </div>
+
+    <div class="card">
+      <h2>A · fade + slide <span class="tag">차분</span></h2>
+      <p class="note">opacity 0→1 + 왼쪽에서 4px 미끄러져 들어옴. 가장 무난, 자연스러운 진입.</p>
+      <div class="stage anim-fade-slide">
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">문서 읽기</span>
+              <span class="chip">3페이지 · 표 2개 · 도장 1개</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">항목 추출 · 개인정보 보호</span>
+              <span class="chip">핵심 항목 6개 · 개인정보 5건 보호</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">조항 분류</span>
+              <span class="chip">12개 조항 분류</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="keyframes">opacity 0, translateX(-4px)   →   opacity 1, translateX(0)
+duration 0.32s · ease-out</div>
+    </div>
+
+    <div class="card">
+      <h2>B · soft scale <span class="tag">정제된 pop</span></h2>
+      <p class="note">scale 0.92→1, 오버슈트 제거. pop 느낌은 살리되 튀지 않음.</p>
+      <div class="stage anim-soft-scale">
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">문서 읽기</span>
+              <span class="chip">3페이지 · 표 2개 · 도장 1개</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">항목 추출 · 개인정보 보호</span>
+              <span class="chip">핵심 항목 6개 · 개인정보 5건 보호</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">조항 분류</span>
+              <span class="chip">12개 조항 분류</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="keyframes">opacity 0, scale(0.92)   →   opacity 1, scale(1)
+duration 0.28s · cubic-bezier(0.16, 1, 0.3, 1)</div>
+    </div>
+
+    <div class="card">
+      <h2>C · fade only <span class="tag">조용</span></h2>
+      <p class="note">opacity 만. 가장 조용함, 모션 거의 없음.</p>
+      <div class="stage anim-fade">
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">문서 읽기</span>
+              <span class="chip">3페이지 · 표 2개 · 도장 1개</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">항목 추출 · 개인정보 보호</span>
+              <span class="chip">핵심 항목 6개 · 개인정보 5건 보호</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">조항 분류</span>
+              <span class="chip">12개 조항 분류</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="keyframes">opacity 0   →   opacity 1
+duration 0.3s · ease-out</div>
+    </div>
+
+    <div class="card">
+      <h2>D · wipe (좌→우) <span class="tag">데이터 채워짐</span></h2>
+      <p class="note">왼쪽에서 오른쪽으로 길이가 늘어남. 값이 "채워지는" 메타포.</p>
+      <div class="stage anim-wipe">
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">문서 읽기</span>
+              <span class="chip">3페이지 · 표 2개 · 도장 1개</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">항목 추출 · 개인정보 보호</span>
+              <span class="chip">핵심 항목 6개 · 개인정보 5건 보호</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">조항 분류</span>
+              <span class="chip">12개 조항 분류</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="keyframes">clip-path inset(0 100% 0 0), opacity 0
+  →   20% opacity 1
+  →   clip-path inset(0 0 0 0)
+duration 0.45s · ease-out</div>
+    </div>
+
+    <div class="card">
+      <h2>E · shimmer in <span class="tag">스캔감</span></h2>
+      <p class="note">fade 와 동시에 파란 빛이 한 번 훑고 지나감. "방금 계산했어요" 느낌.</p>
+      <div class="stage anim-shimmer">
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">문서 읽기</span>
+              <span class="chip">3페이지 · 표 2개 · 도장 1개</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div><div class="line"></div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">항목 추출 · 개인정보 보호</span>
+              <span class="chip">핵심 항목 6개 · 개인정보 5건 보호</span>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="rail"><div class="dot">v</div></div>
+          <div class="body">
+            <div class="row-line">
+              <span class="label">조항 분류</span>
+              <span class="chip">12개 조항 분류</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="keyframes">chip: opacity 0 → 40% opacity 1 → opacity 1
+overlay: translateX(-100%) → translateX(100%), 빛 sweep
+duration 0.5s + 0.6s · ease-out</div>
+    </div>
+
+  </div>
+
+<script>
+  const grid = document.getElementById("grid");
+  const replayBtn = document.getElementById("replay");
+  const loopChk = document.getElementById("loop");
+  const speed = document.getElementById("speed");
+  const speedv = document.getElementById("speedv");
+
+  function applySpeed() {
+    const r = parseFloat(speed.value);
+    speedv.textContent = r.toFixed(1) + "x";
+    document.querySelectorAll(".chip").forEach((c) => {
+      c.style.animationDuration = "";
+      // chip 자체와 ::after 양쪽 모두 영향: animation-duration 을 1/r 로
+      c.style.setProperty("animation-duration", "");
+    });
+    // 간단히: keyframes 의 duration 을 그대로 두되, JS 로 stagger 만 조절
+  }
+
+  function replay() {
+    // 모든 chip 의 .run 클래스 제거 → reflow → 순차적으로 .run 다시 부여 (각 카드 안에서 stagger)
+    const chips = document.querySelectorAll(".chip");
+    chips.forEach((c) => c.classList.remove("run"));
+    // force reflow
+    void document.body.offsetWidth;
+
+    const r = parseFloat(speed.value);
+    const stagger = 350 / r;
+
+    document.querySelectorAll(".card").forEach((card) => {
+      const localChips = card.querySelectorAll(".chip");
+      localChips.forEach((c, i) => {
+        setTimeout(() => c.classList.add("run"), i * stagger);
+      });
+    });
+  }
+
+  replayBtn.addEventListener("click", replay);
+  speed.addEventListener("input", () => {
+    speedv.textContent = parseFloat(speed.value).toFixed(1) + "x";
+  });
+
+  let loopTimer = null;
+  loopChk.addEventListener("change", () => {
+    if (loopChk.checked) {
+      replay();
+      loopTimer = setInterval(replay, 2000);
+    } else {
+      clearInterval(loopTimer);
+    }
+  });
+
+  // 첫 로드 시 한 번 재생
+  setTimeout(replay, 200);
+</script>
+
+</body>
+</html>

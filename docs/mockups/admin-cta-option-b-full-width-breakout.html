@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<title>옵션 B — AdminCTAPanel 만 full-width break out</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --ink-900: #0f1729;
+    --ink-700: #1f2a44;
+    --ink-500: #5a6478;
+    --ink-400: #7a8497;
+    --ink-300: #aab1c0;
+    --ink-200: #d6dae3;
+    --ink-100: #eef0f4;
+    --ink-50:  #f6f7fa;
+    --risk-red:   #d83a3a;
+    --risk-amber: #d97706;
+    --risk-green: #15803d;
+  }
+  body { background: var(--ink-50); color: var(--ink-900); font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif; }
+  .label-red    { background: #fde7e7; color: var(--risk-red); }
+  .label-amber  { background: #fdecd2; color: var(--risk-amber); }
+  .label-green  { background: #dcf3e1; color: var(--risk-green); }
+  .dot-red    { background: var(--risk-red); }
+  .dot-amber  { background: var(--risk-amber); }
+  .dot-green  { background: var(--risk-green); }
+  .hl-amber { background: #fde9b4; padding: 0 2px; border-radius: 2px; }
+  .hl-red   { color: var(--risk-red); font-weight: 700; }
+</style>
+</head>
+<body class="px-12 py-10">
+  <div class="max-w-[1400px] mx-auto">
+
+    <!-- 변경점 표지: 옵션 B -->
+    <div class="mb-6 text-xs font-bold tracking-wider" style="color: var(--ink-500)">
+      OPTION B &middot; AdminCTAPanel 만 그리드 밖으로 (5/7 발췌 컬럼 폭은 그대로, CTA 만 full-width)
+    </div>
+
+    <!-- Hero -->
+    <header class="pb-8 mb-10">
+      <div class="flex items-start justify-between gap-6">
+        <h1 class="text-[40px] font-extrabold leading-[1.12] -tracking-[0.028em]" style="color: var(--ink-900)">
+          외주_계약서_샘플.pdf
+        </h1>
+        <div class="text-right flex-shrink-0 mt-1">
+          <div class="inline-flex items-center gap-2 text-[13px] font-bold" style="color: var(--risk-red)">
+            <span class="w-[7px] h-[7px] rounded-full dot-red"></span>
+            위법 의심
+          </div>
+          <div class="text-[13px] mt-1.5" style="color: var(--ink-400)">2026.05.15</div>
+        </div>
+      </div>
+      <p class="text-base mt-2 max-w-[720px]" style="color: var(--ink-500)">
+        표준 &middot; 통계 &middot; 판례 대비 11개 차이가 검출되었습니다.
+      </p>
+    </header>
+
+    <!-- Body: 기존 5 / 7 grid 유지 -->
+    <section class="grid grid-cols-12 gap-x-8 gap-y-8">
+
+      <!-- LEFT -->
+      <aside class="col-span-5">
+        <div class="sticky top-20">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-[15px] font-bold" style="color: var(--ink-900)">계약서 원본 (발췌)</h2>
+            <div class="flex items-center gap-2 text-xs" style="color: var(--ink-500)">
+              <button class="w-7 h-7 rounded-full border flex items-center justify-center" style="border-color: var(--ink-200); color: var(--ink-700)">&lsaquo;</button>
+              <span>2 / 2</span>
+              <button class="w-7 h-7 rounded-full border flex items-center justify-center" style="border-color: var(--ink-200); color: var(--ink-700)">&rsaquo;</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-7 leading-relaxed text-[14px]" style="color: var(--ink-700); box-shadow: 0 1px 2px rgba(15,23,41,.04)">
+            <div class="text-center text-xs mb-5" style="color: var(--ink-400)">— 2 —</div>
+
+            <p class="mb-4">갑은 다음 각 호의 사유가 있는 경우 사전 예고 없이 즉시 본 계약을 해지할 수 있다.</p>
+            <ol class="space-y-1 mb-5">
+              <li>1. <span class="hl-amber">업무 성과가 회사의 기대에 미치지 못하는 경우</span></li>
+              <li>2. 회사의 운영 방침에 따르지 아니하는 경우</li>
+              <li>3. 고객으로부터 부정적인 평가가 있는 경우</li>
+            </ol>
+            <p class="mb-5">해고예고수당 또는 30일 전 예고는 본 외주 계약의 성격상 적용하지 아니한다.</p>
+
+            <p class="font-semibold mb-2">제9조 (퇴직금)</p>
+            <p class="mb-1">-</p>
+            <p class="mb-5">본 계약은 외주 계약이므로 퇴직금은 지급하지 아니한다.</p>
+
+            <p class="font-semibold mb-2">제10조 (위약금 예정)</p>
+            <p>
+              을이 계약기간 만료 전에 임의로 퇴사하거나 회사의 업무에 손해를 끼친 경우, 을은 회사에
+              <span class="hl-red">위약금 명목으로 금 2,000,000원을 즉시 지급한다</span>. 위 위약금은 손해배상액의 예정으로 간주한다.
+            </p>
+          </div>
+        </div>
+      </aside>
+
+      <!-- RIGHT (분석 카드만 — AdminCTAPanel 은 제거) -->
+      <article class="col-span-7 space-y-8">
+        <div class="flex items-center justify-between">
+          <h2 class="text-[15px] font-bold" style="color: var(--ink-900)">계약서 분석 정보</h2>
+          <div class="flex items-center gap-1">
+            <button class="px-3.5 py-1.5 rounded-full text-[12px] font-bold text-white" style="background: var(--ink-900)">위험순</button>
+            <button class="px-3.5 py-1.5 text-[12px] font-bold" style="color: var(--ink-400)">조항순</button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="bg-white rounded-2xl p-5" style="box-shadow: 0 1px 2px rgba(15,23,41,.04)">
+            <div class="flex items-start gap-5">
+              <span class="label-red text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap mt-0.5"><span class="dot-red inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle"></span>판례상 위험</span>
+              <div class="flex-1 text-[14px] leading-[1.6]" style="color: var(--ink-700)">
+                주 6일 &middot; 1일 12시간 근무는 주 72시간으로, 근로기준법 제50조(주 40시간)와 제53조(연장근로 주 12시간 한도)의 명문 기준을 크게 초과해 위반 의심에 해당합니다.
+              </div>
+              <span style="color: var(--ink-300)">&#9662;</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5" style="box-shadow: 0 1px 2px rgba(15,23,41,.04)">
+            <div class="flex items-start gap-5">
+              <span class="label-red text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap mt-0.5"><span class="dot-red inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle"></span>판례상 위험</span>
+              <div class="flex-1">
+                <div class="text-[15px] font-bold mb-1" style="color: var(--ink-900)">수습기간 &middot; 해고예고 &middot; 해고사유</div>
+                <div class="text-[14px] leading-[1.6]" style="color: var(--ink-700)">
+                  수습기간 6개월 설정, 최저임금 50% 지급, 사전 예고 없는 즉시 해고 조항은 표준과 차이가 있으며, 명백한 법 위반 의심 사항이 포함되어 있어 red 로 판단됩니다.
+                </div>
+              </div>
+              <span style="color: var(--ink-300)">&#9662;</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5" style="box-shadow: 0 1px 2px rgba(15,23,41,.04)">
+            <div class="flex items-start gap-5">
+              <span class="label-red text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap mt-0.5"><span class="dot-red inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle"></span>판례상 위험</span>
+              <div class="flex-1">
+                <div class="text-[15px] font-bold mb-1" style="color: var(--ink-900)">4대보험</div>
+                <div class="text-[14px] leading-[1.6]" style="color: var(--ink-700)">
+                  4대 사회보험 가입 의무를 사용자가 배제하고 을이 직접 가입하도록 규정, 근로기준법과 충돌
+                </div>
+              </div>
+              <span style="color: var(--ink-300)">&#9662;</span>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5" style="box-shadow: 0 1px 2px rgba(15,23,41,.04)">
+            <div class="flex items-start gap-5">
+              <span class="label-amber text-[11px] font-bold px-2.5 py-1 rounded-full whitespace-nowrap mt-0.5"><span class="dot-amber inline-block w-1.5 h-1.5 rounded-full mr-1.5 align-middle"></span>표준과 상이</span>
+              <div class="flex-1">
+                <div class="text-[15px] font-bold mb-1" style="color: var(--ink-900)">해고예고 &middot; 해고사유</div>
+                <div class="text-[14px] leading-[1.6]" style="color: var(--ink-700)">
+                  해당 조항은 해고 사유를 구체적으로 열거하고 있으나, 표준 조항과 달리 해고 예고 &middot; 임금 지급 등 절차적 요건을 명시하지 않아 차이가 있다.
+                </div>
+              </div>
+              <span style="color: var(--ink-300)">&#9662;</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- AdminCTAPanel — 그리드 밖, full-width -->
+    <section class="mt-12">
+      <div class="bg-white rounded-3xl overflow-hidden" style="box-shadow: 0 4px 24px rgba(15,23,41,.06)">
+
+        <div class="px-9 pt-7 pb-6 flex items-center justify-between" style="border-bottom: 1px solid var(--ink-100)">
+          <div>
+            <div class="text-[20px] font-bold" style="color: var(--ink-900)">이 계약서, 이미 서명하셨나요?</div>
+            <p class="text-[14px] mt-1" style="color: var(--ink-500)">위험 9건이 검출된 본 계약에 대해, 회사에 공식적으로 시정을 요구할 수 있습니다.</p>
+          </div>
+          <div class="flex gap-1.5">
+            <span class="text-[11px] px-2 py-1 rounded" style="background: var(--ink-100); color: var(--ink-500)">행정사법 §35</span>
+            <span class="text-[11px] px-2 py-1 rounded" style="background: var(--ink-100); color: var(--ink-500)">변호사법 §109</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-9 p-9">
+
+          <!-- 다크 CTA: 더 넓게 펼침 -->
+          <div class="col-span-5 rounded-2xl p-8 text-white flex flex-col justify-between min-h-[280px]" style="background: linear-gradient(180deg, #0f1729 0%, #1b2540 100%)">
+            <div>
+              <div class="text-[13px] opacity-80 mb-3">위험 조항 9건의 시정을 요구한다면</div>
+              <div class="text-[28px] font-extrabold leading-tight">시정 요구<br />내용증명 만들기</div>
+              <div class="mt-5 h-[2px] w-12 rounded" style="background: rgba(255,255,255,.35)"></div>
+            </div>
+            <div>
+              <div class="flex items-baseline gap-2">
+                <span class="text-[40px] font-extrabold leading-none">9,900</span>
+                <span class="text-[15px] opacity-80">원</span>
+                <span class="text-[12px] opacity-60 ml-1">&middot; 1회 결제</span>
+              </div>
+              <button class="mt-6 w-full inline-flex items-center justify-between gap-3 px-6 py-3.5 rounded-full text-[14px] font-bold" style="background: rgba(255,255,255,.94); color: var(--ink-900)">
+                <span>빈칸 채우고 문서 받기</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-full" style="background: var(--ink-100); color: var(--ink-500)">준비 중</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 체크리스트: 가로 3열 풀어놓음 (full-width 의 이점) -->
+          <div class="col-span-7 flex flex-col justify-between">
+            <div>
+              <p class="text-[15px] leading-relaxed mb-6" style="color: var(--ink-700)">
+                이미 서명한 계약의 무효 의심 조항에 대해, 회사에 공식적으로 시정을 요구하는 내용증명입니다.
+                다음 3단계로 진행됩니다.
+              </p>
+
+              <div class="grid grid-cols-3 gap-5">
+                <div class="rounded-xl p-5" style="background: var(--ink-50)">
+                  <div class="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold mb-3" style="background: var(--ink-900); color: white">1</div>
+                  <div class="text-[14px] font-bold mb-1.5" style="color: var(--ink-900)">초안 자동 채움</div>
+                  <p class="text-[13px] leading-relaxed" style="color: var(--ink-500)">위험 9건이 빈칸에 미리 채워진 내용증명 초안</p>
+                </div>
+                <div class="rounded-xl p-5" style="background: var(--ink-50)">
+                  <div class="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold mb-3" style="background: var(--ink-900); color: white">2</div>
+                  <div class="text-[14px] font-bold mb-1.5" style="color: var(--ink-900)">빈칸 직접 채우기</div>
+                  <p class="text-[13px] leading-relaxed" style="color: var(--ink-500)">내가 빈칸을 채우면 표준 양식으로 자동 정리</p>
+                </div>
+                <div class="rounded-xl p-5" style="background: var(--ink-50)">
+                  <div class="w-7 h-7 rounded-full flex items-center justify-center text-[12px] font-bold mb-3" style="background: var(--ink-900); color: white">3</div>
+                  <div class="text-[14px] font-bold mb-1.5" style="color: var(--ink-900)">.hwp / .pdf 다운로드</div>
+                  <p class="text-[13px] leading-relaxed" style="color: var(--ink-500)">완성본을 우체국 내용증명으로 그대로 발송 가능</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-6 pt-5" style="border-top: 1px solid var(--ink-100)">
+              <p class="text-[12px] leading-relaxed" style="color: var(--ink-500)">
+                표준 양식과 절차 안내만 제공합니다. 문서 본문 자동 작성 &middot; 대행은 하지 않으며, 빈칸은 사용자가 직접 채웁니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 다른 상황 트레이: 가로 한 줄로 -->
+        <div class="px-9 py-5 flex items-center gap-3 text-[13px]" style="background: var(--ink-50); color: var(--ink-500); border-top: 1px solid var(--ink-100)">
+          <span class="font-medium">다른 상황인가요?</span>
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white" style="border: 1px solid var(--ink-200); color: var(--ink-700)">
+            변경 합의서 &middot; 부속합의서 (9,900원)
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background: var(--ink-100); color: var(--ink-500)">준비 중</span>
+          </span>
+          <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white" style="border: 1px solid var(--ink-200); color: var(--ink-700)">
+            해고 &middot; 임금 체불 진정서 (9,900원)
+            <span class="text-[10px] font-bold px-1.5 py-0.5 rounded" style="background: var(--ink-100); color: var(--ink-500)">준비 중</span>
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

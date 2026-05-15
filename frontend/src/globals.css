@@ -181,9 +181,8 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
   58%, 100% { transform: scale(1); }
 }
 @keyframes al-badgepop {
-  0%   { opacity: 0; transform: scale(0.5); }
-  60%  { opacity: 1; transform: scale(1.25); }
-  100% { opacity: 1; transform: scale(1); }
+  0%   { opacity: 0; transform: translateX(-4px); }
+  100% { opacity: 1; transform: translateX(0); }
 }
 @keyframes al-checkdraw {
   to { stroke-dashoffset: 0; }
@@ -247,7 +246,7 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
 /* 에이전트 완료 체크 pop */
 .al-checkpop { animation: al-checkpop 0.45s ease-out; }
 /* 판정 배지 pop-in */
-.al-badgepop { animation: al-badgepop 0.4s ease-out; }
+.al-badgepop { animation: al-badgepop 0.32s ease-out; }
 /* done 페이지 라인이 좌→우로 그려진 듯 */
 .al-line-draw { transform-origin: left center; animation: al-line-draw 1.4s ease-out backwards; }
 /* 표 셀 배경 한 박자 깜박 */

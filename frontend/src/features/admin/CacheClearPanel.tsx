@@ -28,6 +28,9 @@ type ListState =
 const CONFIRM_CLEAR_ALL =
   "응답 캐시 매핑을 모두 삭제합니다. 기존 보고서 URL은 유지되지만, 다음 분석은 캐시 미스로 진행됩니다. 진행할까요?";
 
+const CONFIRM_DELETE_ONE =
+  "이 캐시 항목을 삭제할까요? 다음에 같은 파일을 분석하면 캐시 미스로 처리됩니다.";
+
 function formatCreatedAt(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return iso;
@@ -38,6 +41,7 @@ function formatCreatedAt(iso: string): string {
 export function CacheClearPanel() {
   const [clearState, setClearState] = useState<ClearState>({ kind: "idle" });
   const [listState, setListState] = useState<ListState>({ kind: "loading" });
+  const [deletingShas, setDeletingShas] = useState<Set<string>>(new Set());
 
   async function loadEntries() {
     setListState({ kind: "loading" });
@@ -56,6 +60,37 @@ export function CacheClearPanel() {
   useEffect(() => {
     void loadEntries();
   }, []);
+
+  async function handleDeleteOne(sha256: string) {
+    if (!window.confirm(CONFIRM_DELETE_ONE)) return;
+    setDeletingShas((prev) => {
+      const next = new Set(prev);
+      next.add(sha256);
+      return next;
+    });
+    try {
+      await adminFetch<{ deleted: boolean }>(
+        `/api/v1/admin/cache/entries/${sha256}`,
+        { method: "DELETE" },
+      );
+      setListState((prev) => {
+        if (prev.kind !== "loaded") return prev;
+        return {
+          kind: "loaded",
+          items: prev.items.filter((e) => e.sha256 !== sha256),
+          total: Math.max(0, prev.total - 1),
+        };
+      });
+    } catch {
+      /* 삭제 실패 시 행은 유지 — 사용자가 다시 시도 */
+    } finally {
+      setDeletingShas((prev) => {
+        const next = new Set(prev);
+        next.delete(sha256);
+        return next;
+      });
+    }
+  }
 
   async function handleClearAll() {
     if (!window.confirm(CONFIRM_CLEAR_ALL)) return;
@@ -181,7 +216,17 @@ export function CacheClearPanel() {
                         열기 ↗
                       </a>
                     </td>
-                    <td className="py-2 pl-3 text-right">&nbsp;</td>
+                    <td className="py-2 pl-3 text-right">
+                      <button
+                        type="button"
+                        data-testid="cache-entry-delete"
+                        onClick={() => void handleDeleteOne(e.sha256)}
+                        disabled={deletingShas.has(e.sha256)}
+                        className="text-xs font-medium px-2.5 py-1 rounded border border-red-300 text-red-700 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {deletingShas.has(e.sha256) ? "삭제 중..." : "삭제"}
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>

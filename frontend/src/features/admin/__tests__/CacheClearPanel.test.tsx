@@ -184,6 +184,90 @@ describe("CacheClearPanel", () => {
     });
   });
 
+  test("행 삭제 버튼: confirm → DELETE 호출 → 행 사라짐", async () => {
+    confirmSpy.mockReturnValue(true);
+    fetchSpy
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ "content-type": "application/json" }),
+        json: async () => ({
+          items: [
+            {
+              sha256: "a".repeat(64),
+              report_id: "r1",
+              hit_count: 1,
+              created_at: "2026-05-15T05:00:00Z",
+            },
+            {
+              sha256: "b".repeat(64),
+              report_id: "r2",
+              hit_count: 2,
+              created_at: "2026-05-14T05:00:00Z",
+            },
+          ],
+          total: 2,
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ "content-type": "application/json" }),
+        json: async () => ({ deleted: true }),
+      });
+
+    render(<CacheClearPanel />);
+    await waitFor(() => {
+      expect(screen.getAllByTestId("cache-entry-row")).toHaveLength(2);
+    });
+
+    const deleteButtons = screen.getAllByTestId("cache-entry-delete");
+    fireEvent.click(deleteButtons[0]!);
+
+    await waitFor(() => {
+      const calls = fetchSpy.mock.calls;
+      const deleteCall = calls.find(
+        (c) =>
+          String(c[0]).match(
+            new RegExp(`/admin/cache/entries/${"a".repeat(64)}$`),
+          ) && (c[1] as RequestInit).method === "DELETE",
+      );
+      expect(deleteCall).toBeDefined();
+    });
+
+    await waitFor(() => {
+      expect(screen.getAllByTestId("cache-entry-row")).toHaveLength(1);
+    });
+  });
+
+  test("행 삭제 confirm 취소 → DELETE 호출 안 함", async () => {
+    confirmSpy.mockReturnValue(false);
+    fetchSpy.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      headers: new Headers({ "content-type": "application/json" }),
+      json: async () => ({
+        items: [
+          {
+            sha256: "a".repeat(64),
+            report_id: "r1",
+            hit_count: 1,
+            created_at: "2026-05-15T05:00:00Z",
+          },
+        ],
+        total: 1,
+      }),
+    });
+    render(<CacheClearPanel />);
+    await waitFor(() => {
+      expect(screen.getAllByTestId("cache-entry-row")).toHaveLength(1);
+    });
+
+    const deleteBtn = screen.getByTestId("cache-entry-delete");
+    fireEvent.click(deleteBtn);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
   test("total > items.length 일 때 추가 안내 표시", async () => {
     fetchSpy.mockResolvedValueOnce({
       ok: true,

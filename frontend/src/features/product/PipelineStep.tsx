@@ -21,23 +21,8 @@ export function PipelineStep({
 }: PipelineStepProps) {
   const reveal = useReveal<HTMLDivElement>({ delay: 0 });
 
-  const textBlock = (
-    <div
-      className={`px-0 sm:px-6 py-4 ${
-        side === "left" ? "sm:text-right" : "sm:text-left"
-      }`}
-    >
-      <span className="inline-block text-[9px] font-bold text-cta-500 bg-cta-500/10 rounded-md px-2 py-1 mb-2">
-        {badge}
-      </span>
-      <h3 className="text-[18px] font-extrabold text-ink-900 tracking-[-0.02em] mb-1.5">
-        {title}
-      </h3>
-      <p className="text-[12px] leading-[1.75] text-ink-700">{body}</p>
-    </div>
-  );
-
-  const figureBlock = <div className="px-1">{figure}</div>;
+  const textOrder = side === "left" ? "sm:order-1" : "sm:order-3";
+  const figureOrder = side === "left" ? "sm:order-3" : "sm:order-1";
 
   return (
     <div
@@ -47,13 +32,25 @@ export function PipelineStep({
       style={reveal.style}
       data-reveal={reveal["data-reveal"]}
     >
-      {side === "left" ? textBlock : figureBlock}
-      <div className="hidden sm:flex justify-center">
+      <div
+        className={`${textOrder} px-0 sm:px-6 py-4 ${
+          side === "left" ? "sm:text-right" : "sm:text-left"
+        }`}
+      >
+        <span className="inline-block text-[9px] font-bold text-cta-500 bg-cta-500/10 rounded-md px-2 py-1 mb-2">
+          {badge}
+        </span>
+        <h3 className="text-[18px] font-extrabold text-ink-900 tracking-[-0.02em] mb-1.5">
+          {title}
+        </h3>
+        <p className="text-[12px] leading-[1.75] text-ink-700">{body}</p>
+      </div>
+      <div className="hidden sm:flex sm:order-2 justify-center">
         <div className="w-[38px] h-[38px] rounded-full bg-white border-2 border-ink-900 text-ink-900 font-extrabold text-[15px] flex items-center justify-center z-10">
           {n}
         </div>
       </div>
-      {side === "left" ? figureBlock : textBlock}
+      <div className={`${figureOrder} px-1`}>{figure}</div>
     </div>
   );
 }

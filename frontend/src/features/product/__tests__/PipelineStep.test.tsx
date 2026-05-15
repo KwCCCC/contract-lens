@@ -39,8 +39,8 @@ describe("PipelineStep", () => {
     expect(screen.getByTestId("pipeline-step-3")).toBeInTheDocument();
   });
 
-  it("side=left 면 텍스트 블록이 figure 블록보다 앞에 위치", () => {
-    renderStep("left");
+  it("mobile DOM 순서는 항상 텍스트 → figure (side 무관)", () => {
+    renderStep("right");
     const txt = screen.getByRole("heading", { name: "표준·판례 대조" });
     const fig = screen.getByTestId("stub-figure");
     expect(
@@ -48,13 +48,24 @@ describe("PipelineStep", () => {
     ).toBeTruthy();
   });
 
-  it("side=right 면 figure 블록이 텍스트 블록보다 앞에 위치", () => {
+  it("side=left 면 desktop 에서 텍스트는 sm:order-1, figure 는 sm:order-3", () => {
+    renderStep("left");
+    const txtWrap = screen.getByRole("heading", { name: "표준·판례 대조" })
+      .parentElement as HTMLElement;
+    const figWrap = screen.getByTestId("stub-figure")
+      .parentElement as HTMLElement;
+    expect(txtWrap.className).toContain("sm:order-1");
+    expect(figWrap.className).toContain("sm:order-3");
+  });
+
+  it("side=right 면 desktop 에서 figure 가 sm:order-1, 텍스트가 sm:order-3", () => {
     renderStep("right");
-    const txt = screen.getByRole("heading", { name: "표준·판례 대조" });
-    const fig = screen.getByTestId("stub-figure");
-    expect(
-      fig.compareDocumentPosition(txt) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
+    const txtWrap = screen.getByRole("heading", { name: "표준·판례 대조" })
+      .parentElement as HTMLElement;
+    const figWrap = screen.getByTestId("stub-figure")
+      .parentElement as HTMLElement;
+    expect(figWrap.className).toContain("sm:order-1");
+    expect(txtWrap.className).toContain("sm:order-3");
   });
 
   it("step wrapper 가 .reveal class", () => {

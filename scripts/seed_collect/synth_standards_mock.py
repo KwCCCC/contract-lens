@@ -215,6 +215,7 @@ _TEXT_POOLS: dict[str, dict[str, list[str]]] = {
             "연소근로자는 근로기준법 제68조에 따라 독자적으로 임금을 청구할 수 있으며, 친권자 또는 후견인은 미성년자의 임금을 대신 수령할 수 없다.",
             "사용자는 근로기준법 제66조에 따라 연소근로자의 연령을 증명하는 가족관계기록사항에 관한 증명서와 친권자 또는 후견인의 동의서를 사업장에 갖추어 두어야 한다.",
             "연소근로자와의 기간제 근로계약은 기간제 및 단시간근로자 보호 등에 관한 법률의 적용을 받으며, 계약기간이 2년을 초과하면 기간의 정함이 없는 계약으로 전환된다.",
+            "사용자는 근로기준법 제65조에 따라 18세 미만자를 갱내근로 또는 대통령령으로 정하는 유해·위험한 사업에 사용하지 못한다.",
         ],
         "wage_weekly_rest": [
             "사용자는 근로기준법 제55조에 따라 연소근로자에게도 1주 1회 이상의 유급주휴일을 부여하여야 하며, 주휴수당을 임금에 포함하여 지급한다.",
@@ -253,9 +254,6 @@ _TEXT_POOLS: dict[str, dict[str, list[str]]] = {
             "연소근로자가 1년 이상 계속 근로한 경우 근로자퇴직급여 보장법에 따라 퇴직금 청구권이 발생하며, 미성년자 여부는 퇴직금 수급권에 영향을 주지 않는다.",
             "연소근로자는 근로기준법 제68조에 따라 독자적으로 퇴직금을 청구할 수 있으며, 친권자가 대신 수령하는 것은 허용되지 않는다.",
             "연소근로자의 계속근로 기간은 아르바이트·임시직 여부를 불문하고 실제 근무 기간을 기준으로 산정하며, 1년 이상이면 퇴직금이 발생한다.",
-        ],
-        "contract_period_extra": [
-            "사용자는 근로기준법 제65조에 따라 18세 미만자를 갱내근로 또는 대통령령으로 정하는 유해·위험한 사업에 사용하지 못한다.",
         ],
     },
     "labor_simple_labor": {
@@ -332,34 +330,21 @@ def synth_contract_type(
     rng = random.Random(seed)
     source_urls = _SOURCE_URLS[:]
     rng.shuffle(source_urls)
-    dims = list(_DIMS)
-    text_pool: dict[str, list[str]] = _TEXT_POOLS.get(contract_type, {})
+    ct_pools: dict[str, list[str]] = _TEXT_POOLS.get(contract_type, {})
+    # dim_cycle 을 해당 contract_type 의 TEXT_POOLS 키로 제한 → fallback 없이 dim-text 정합 보장
+    ct_dims = [d for d in ct_pools if ct_pools[d]]
 
     rows: list[dict] = []
-    dim_cycle = list(dims)
-    dim_idx = 0
     article_base = 3
 
-    while len(rows) < count:
-        dim = dim_cycle[dim_idx % len(dim_cycle)]
-        dim_idx += 1
-
-        candidates = text_pool.get(dim, [])
-        if not candidates:
-            for _pool_dim, pool_texts in text_pool.items():
-                if pool_texts:
-                    candidates = pool_texts
-                    break
-        if not candidates:
-            candidates = [
-                f"사용자는 근로기준법 제17조에 따라 {dim.replace('_', ' ')} 에 관한 사항을 근로계약서에 서면으로 명시하고 근로자에게 교부하여야 한다.",
-            ]
-
-        text = candidates[len(rows) % len(candidates)]
-        article_n = article_base + (len(rows) % 10)
+    for idx in range(count):
+        dim = ct_dims[idx % len(ct_dims)]
+        text_pool = ct_pools[dim]
+        text = text_pool[idx % len(text_pool)]
+        article_n = article_base + (idx % 10)
         title = _make_title(contract_type, dim, article_n)
-        source = source_urls[len(rows) % len(source_urls)]
-        n = offset + len(rows) + 1
+        source = source_urls[idx % len(source_urls)]
+        n = offset + idx + 1
         base_id = f"std-{contract_type}-mock-{dim}-{n}"
         row_id = f"std-{contract_type}-mock-{dim}-{n:03d}"
 
@@ -367,7 +352,6 @@ def synth_contract_type(
             "id": row_id,
             "base_id": base_id,
             "contract_type": contract_type,
-            "dimension_key": dim,
             "dimension_keys": [dim],
             "title": title,
             "text": text,

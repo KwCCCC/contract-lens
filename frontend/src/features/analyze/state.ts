@@ -12,6 +12,7 @@ import {
   type AgentId,
   type CellSlice,
 } from "./agentState";
+import type { SseRecording } from "@/api/queries";
 
 export type JobStage =
   | "queued"
@@ -96,6 +97,24 @@ export type AnalyzeState =
       prep_duration_ms: number | null;
     }
   | {
+      status: "recorded_replay";
+      sampleId: string;
+      reportId: string;
+      fileName: string;
+      recording: SseRecording;
+      stage: JobStage;
+      stageLabel: string;
+      progress: ProgressItem[];
+      itemsDone: number | null;
+      itemsTotal: number | null;
+      isCatchUpPending: false;
+      cells: CellSlice[];
+      active_cell_index: number | null;
+      prep_started_at: number;
+      prep_ended_at: number | null;
+      prep_duration_ms: number | null;
+    }
+  | {
       status: "opt_in_pending";
       jobId: string;
       reportInline: ReportResponse;
@@ -158,6 +177,87 @@ function mergeProgress(
   const idx = items.findIndex((x) => x.id === incoming.id);
   if (idx === -1) return [...items, incoming];
   return items.map((x, i) => (i === idx ? incoming : x));
+}
+
+type StreamingLike = Extract<
+  AnalyzeState,
+  { status: "streaming" | "recorded_replay" }
+>;
+
+function applyStreamingEvent<S extends StreamingLike>(
+  state: S,
+  event: AnalyzeEvent,
+): S {
+  if (event.type === "SSE_STAGE") {
+    const PREP: JobStage[] = ["queued", "format_conversion", "validate_post_conversion"];
+    const wasPrep = PREP.includes(state.stage);
+    const isPrep = PREP.includes(event.stage);
+    const prepJustEnded = wasPrep && !isPrep && state.prep_ended_at === null;
+    return {
+      ...state,
+      stage: event.stage,
+      stageLabel: event.stageLabel,
+      isCatchUpPending: false,
+      prep_ended_at: prepJustEnded ? event.now : state.prep_ended_at,
+      prep_duration_ms: prepJustEnded ? event.now - state.prep_started_at : state.prep_duration_ms,
+    };
+  }
+  if (event.type === "SSE_PROGRESS") {
+    if (event.item) {
+      return {
+        ...state,
+        progress: mergeProgress(state.progress, event.item),
+        itemsDone: event.itemsDone,
+        itemsTotal: event.itemsTotal,
+        isCatchUpPending: false,
+      };
+    }
+    return {
+      ...state,
+      itemsDone: event.itemsDone,
+      itemsTotal: event.itemsTotal,
+      isCatchUpPending: false,
+    };
+  }
+  if (event.type === "CELL_STARTED") {
+    const nextCells = applyCellStarted(state.cells, event);
+    const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
+    return { ...state, cells: nextCells, active_cell_index: idx };
+  }
+  if (event.type === "CELL_DONE") {
+    return { ...state, cells: applyCellDone(state.cells, event) };
+  }
+  if (event.type === "AGENT_STARTED") {
+    const nextCells = applyAgentStarted(state.cells, event);
+    const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
+    return {
+      ...state,
+      cells: nextCells,
+      active_cell_index: idx >= 0 ? idx : state.active_cell_index,
+    };
+  }
+  if (event.type === "AGENT_SUBTASK_STARTED") {
+    return { ...state, cells: applyAgentSubtaskStarted(state.cells, event) };
+  }
+  if (event.type === "AGENT_SUBTASK_PROGRESS") {
+    return { ...state, cells: applyAgentSubtaskProgress(state.cells, event) };
+  }
+  if (event.type === "AGENT_SUBTASK_DONE") {
+    return { ...state, cells: applyAgentSubtaskDone(state.cells, event) };
+  }
+  if (event.type === "AGENT_MESSAGE") {
+    return { ...state, cells: applyAgentMessage(state.cells, event) };
+  }
+  if (event.type === "AGENT_DONE") {
+    return { ...state, cells: applyAgentDone(state.cells, event) };
+  }
+  if (event.type === "AGENT_VERDICT") {
+    return { ...state, cells: applyAgentVerdict(state.cells, event) };
+  }
+  if (event.type === "AGENT_REWRITE") {
+    return { ...state, cells: applyAgentRewrite(state.cells, event) };
+  }
+  return state;
 }
 
 export const initialState: AnalyzeState = { status: "idle" };
@@ -235,37 +335,6 @@ export function analyzeReducer(
       return state;
 
     case "streaming":
-      if (event.type === "SSE_STAGE") {
-        const PREP: JobStage[] = ["queued", "format_conversion", "validate_post_conversion"];
-        const wasPrep = PREP.includes(state.stage);
-        const isPrep = PREP.includes(event.stage);
-        const prepJustEnded = wasPrep && !isPrep && state.prep_ended_at === null;
-        return {
-          ...state,
-          stage: event.stage,
-          stageLabel: event.stageLabel,
-          isCatchUpPending: false,
-          prep_ended_at: prepJustEnded ? event.now : state.prep_ended_at,
-          prep_duration_ms: prepJustEnded ? event.now - state.prep_started_at : state.prep_duration_ms,
-        };
-      }
-      if (event.type === "SSE_PROGRESS") {
-        if (event.item) {
-          return {
-            ...state,
-            progress: mergeProgress(state.progress, event.item),
-            itemsDone: event.itemsDone,
-            itemsTotal: event.itemsTotal,
-            isCatchUpPending: false,
-          };
-        }
-        return {
-          ...state,
-          itemsDone: event.itemsDone,
-          itemsTotal: event.itemsTotal,
-          isCatchUpPending: false,
-        };
-      }
       if (event.type === "SSE_DONE_PERSISTED") {
         return { status: "opt_in_redirect", reportId: event.reportId };
       }
@@ -311,45 +380,7 @@ export function analyzeReducer(
       if (event.type === "GONE") {
         return { status: "gone", message: event.message };
       }
-      if (event.type === "CELL_STARTED") {
-        const nextCells = applyCellStarted(state.cells, event);
-        const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
-        return { ...state, cells: nextCells, active_cell_index: idx };
-      }
-      if (event.type === "CELL_DONE") {
-        return { ...state, cells: applyCellDone(state.cells, event) };
-      }
-      if (event.type === "AGENT_STARTED") {
-        const nextCells = applyAgentStarted(state.cells, event);
-        const idx = nextCells.findIndex((c) => c.cell_id === event.cell_id);
-        return {
-          ...state,
-          cells: nextCells,
-          active_cell_index: idx >= 0 ? idx : state.active_cell_index,
-        };
-      }
-      if (event.type === "AGENT_SUBTASK_STARTED") {
-        return { ...state, cells: applyAgentSubtaskStarted(state.cells, event) };
-      }
-      if (event.type === "AGENT_SUBTASK_PROGRESS") {
-        return { ...state, cells: applyAgentSubtaskProgress(state.cells, event) };
-      }
-      if (event.type === "AGENT_SUBTASK_DONE") {
-        return { ...state, cells: applyAgentSubtaskDone(state.cells, event) };
-      }
-      if (event.type === "AGENT_MESSAGE") {
-        return { ...state, cells: applyAgentMessage(state.cells, event) };
-      }
-      if (event.type === "AGENT_DONE") {
-        return { ...state, cells: applyAgentDone(state.cells, event) };
-      }
-      if (event.type === "AGENT_VERDICT") {
-        return { ...state, cells: applyAgentVerdict(state.cells, event) };
-      }
-      if (event.type === "AGENT_REWRITE") {
-        return { ...state, cells: applyAgentRewrite(state.cells, event) };
-      }
-      return state;
+      return applyStreamingEvent(state, event);
 
     case "cancel_requested":
       if (event.type === "SSE_CANCELLED") return { status: "cancelled" };
@@ -400,6 +431,16 @@ export function analyzeReducer(
         return { ...state, cells: applyAgentRewrite(state.cells, event) };
       }
       return state;
+
+    case "recorded_replay": {
+      if (event.type === "SSE_DONE_PERSISTED") {
+        return { status: "tier1_redirect", reportId: event.reportId };
+      }
+      if (event.type === "SSE_DONE_INLINE") {
+        return { status: "tier1_redirect", reportId: state.reportId };
+      }
+      return applyStreamingEvent(state, event);
+    }
 
     case "opt_in_pending":
       if (event.type === "OPT_IN_SUBMITTED") {

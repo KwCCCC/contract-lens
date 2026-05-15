@@ -1,4 +1,4 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, it, test } from "vitest";
 
 import {
   analyzeReducer,
@@ -8,6 +8,7 @@ import {
   type ProgressItem,
   type ReportResponse,
 } from "../state";
+import type { SseRecording } from "@/api/queries";
 
 const FAKE_REPORT: ReportResponse = { report_id: "r1", job_id: null };
 
@@ -576,5 +577,52 @@ describe("analyzeReducer — cells / agents", () => {
     if (s.status !== "streaming") throw new Error("expected streaming");
     expect(s.cells[0]!.pending_rewrite).toBe(true);
     expect(s.cells[0]!.rewrite_attempts).toBe(1);
+  });
+});
+
+describe("recorded_replay state", () => {
+  const baseRecorded: AnalyzeState = {
+    status: "recorded_replay",
+    sampleId: "sample-A",
+    reportId: "r-1",
+    fileName: "샘플",
+    recording: { captured_at: new Date().toISOString(), duration_ms: 1000, events: [] } as SseRecording,
+    stage: "queued",
+    stageLabel: "대기",
+    progress: [],
+    itemsDone: null,
+    itemsTotal: null,
+    isCatchUpPending: false,
+    cells: [],
+    active_cell_index: null,
+    prep_started_at: 0,
+    prep_ended_at: null,
+    prep_duration_ms: null,
+  };
+
+  it("CELL_STARTED 가 streaming 과 동일하게 처리됨", () => {
+    const next = analyzeReducer(baseRecorded, {
+      type: "CELL_STARTED",
+      cell_id: "c1",
+      cell_index: 0,
+      title: "제1조",
+      clause_ref: "1",
+    });
+    expect(next.status).toBe("recorded_replay");
+    if (next.status === "recorded_replay") {
+      expect(next.cells.length).toBe(1);
+      expect(next.active_cell_index).toBe(0);
+    }
+  });
+
+  it("SSE_DONE_PERSISTED 가 tier1_redirect 로 전이", () => {
+    const next = analyzeReducer(baseRecorded, {
+      type: "SSE_DONE_PERSISTED",
+      reportId: "r-1",
+    });
+    expect(next.status).toBe("tier1_redirect");
+    if (next.status === "tier1_redirect") {
+      expect(next.reportId).toBe("r-1");
+    }
   });
 });

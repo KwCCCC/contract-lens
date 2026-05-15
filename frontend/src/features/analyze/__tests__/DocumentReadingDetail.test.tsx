@@ -17,4 +17,9 @@ describe("DocumentReadingDetail", () => {
     expect(text).toContain("표·도장 구조 추출");
     expect(text).toContain("조항 경계 분할");
   });
+
+  test("running 페이지에 OCR 스캐너 라인 오버레이가 존재", () => {
+    const { container } = render(<DocumentReadingDetail />);
+    expect(container.querySelector(".al-scan")).not.toBeNull();
+  });
 });

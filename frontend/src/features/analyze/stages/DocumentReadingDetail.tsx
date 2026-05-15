@@ -35,23 +35,35 @@ export function DocumentReadingDetail() {
             key={i}
             data-testid="page-thumb"
             className={[
-              "w-[62px] h-20 rounded-[5px] px-1.5 py-[7px] flex flex-col gap-[3.5px] bg-white border transition-colors",
+              "relative overflow-hidden w-[62px] h-20 rounded-[5px] px-1.5 py-[7px] flex flex-col gap-[3.5px] bg-white border transition-colors al-rise",
               p.running
                 ? "border-cta-700 shadow-[0_0_0_2px_hsl(var(--cta-700)/0.08)] al-breathe"
                 : "border-ink-200",
             ].join(" ")}
+            style={{ animationDelay: `${i * 0.15}s` }}
           >
             {p.lines.map((ln, j) => (
               <div
                 key={j}
-                className={
+                className={[
                   ln.table
-                    ? "bg-cta-700/20 rounded-[2px] h-[9px]"
-                    : "bg-ink-100 rounded-[2px] h-[3px]"
-                }
-                style={{ width: ln.w }}
+                    ? "bg-cta-700/20 rounded-[2px] h-[9px] al-line-draw al-table-pulse"
+                    : "bg-ink-100 rounded-[2px] h-[3px] al-line-draw",
+                ].join(" ")}
+                style={{ width: ln.w, animationDelay: `${i * 0.15 + j * 0.15}s` }}
               />
             ))}
+            {p.running && (
+              <div
+                aria-hidden
+                className="al-scan absolute inset-x-0 top-0 h-[2px] pointer-events-none"
+                style={{
+                  background:
+                    "linear-gradient(180deg, hsl(var(--cta-700) / 0) 0%, hsl(var(--cta-700) / 0.55) 50%, hsl(var(--cta-700) / 0) 100%)",
+                  filter: "blur(0.5px)",
+                }}
+              />
+            )}
           </div>
         ))}
       </div>

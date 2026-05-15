@@ -6,6 +6,9 @@ import { ProblemError } from "./problem";
 
 export type ConfigResponse = components["schemas"]["ConfigResponse"];
 export type SampleMeta = components["schemas"]["SampleMeta"];
+export type SampleDetail = components["schemas"]["SampleDetail"];
+export type SseRecording = components["schemas"]["SseRecording"];
+export type SseRecordingEvent = components["schemas"]["SseRecordingEvent"];
 export type ReportResponse = components["schemas"]["ReportResponse"];
 
 export const CONFIG_FALLBACK: ConfigResponse = {
@@ -14,6 +17,18 @@ export const CONFIG_FALLBACK: ConfigResponse = {
   max_pages: 100,
   max_upload_mb: 30,
 };
+
+export const useSampleDetail = (sampleId: string) =>
+  useQuery({
+    queryKey: ["sample", sampleId] as const,
+    queryFn: async () => {
+      const { data } = await api.GET("/api/v1/samples/{sample_id}", {
+        params: { path: { sample_id: sampleId } },
+      });
+      return data!;
+    },
+    enabled: Boolean(sampleId),
+  });
 
 export const useSamples = () =>
   useQuery({

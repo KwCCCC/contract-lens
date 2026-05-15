@@ -873,6 +873,69 @@
         "title": "RiskSummary",
         "type": "object"
       },
+      "SampleDetail": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "description": "간단 설명",
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "description": "샘플 식별자",
+            "title": "Id",
+            "type": "string"
+          },
+          "industry": {
+            "description": "업종",
+            "title": "Industry",
+            "type": "string"
+          },
+          "prebaked_report_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "사전 분석 리포트 id (참조: GET /reports/{id})",
+            "title": "Prebaked Report Id"
+          },
+          "risk_summary": {
+            "description": "리스크 한줄 라벨 (예: '안내 1-2건')",
+            "title": "Risk Summary",
+            "type": "string"
+          },
+          "sse_recording": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SseRecording"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "prebake 시 캡처된 SSE 녹화 (없으면 null)"
+          },
+          "title": {
+            "description": "샘플 제목",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "industry",
+          "description",
+          "prebaked_report_id",
+          "risk_summary"
+        ],
+        "title": "SampleDetail",
+        "type": "object"
+      },
       "SampleMeta": {
         "additionalProperties": false,
         "properties": {
@@ -923,6 +986,67 @@
           "risk_summary"
         ],
         "title": "SampleMeta",
+        "type": "object"
+      },
+      "SseRecording": {
+        "additionalProperties": false,
+        "properties": {
+          "captured_at": {
+            "description": "녹화 시작 시각",
+            "format": "date-time",
+            "title": "Captured At",
+            "type": "string"
+          },
+          "duration_ms": {
+            "description": "총 길이",
+            "minimum": 0.0,
+            "title": "Duration Ms",
+            "type": "integer"
+          },
+          "events": {
+            "description": "ts_ms 비감소 순서 (동일 값 허용)",
+            "items": {
+              "$ref": "#/components/schemas/SseRecordingEvent"
+            },
+            "title": "Events",
+            "type": "array"
+          }
+        },
+        "required": [
+          "captured_at",
+          "duration_ms",
+          "events"
+        ],
+        "title": "SseRecording",
+        "type": "object"
+      },
+      "SseRecordingEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "additionalProperties": true,
+            "description": "SSE wire event payload",
+            "title": "Payload",
+            "type": "object"
+          },
+          "ts_ms": {
+            "description": "capture 시작 0 기준 wall-clock offset (ms)",
+            "minimum": 0.0,
+            "title": "Ts Ms",
+            "type": "integer"
+          },
+          "type": {
+            "description": "SSE wire event 타입",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ts_ms",
+          "type",
+          "payload"
+        ],
+        "title": "SseRecordingEvent",
         "type": "object"
       },
       "StandardCell": {
@@ -1932,7 +2056,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SampleMeta"
+                  "$ref": "#/components/schemas/SampleDetail"
                 }
               }
             },

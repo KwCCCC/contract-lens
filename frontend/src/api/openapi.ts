@@ -697,6 +697,41 @@ export interface components {
             /** Total Clauses */
             total_clauses: number;
         };
+        /** SampleDetail */
+        SampleDetail: {
+            /**
+             * Description
+             * @description 간단 설명
+             */
+            description: string;
+            /**
+             * Id
+             * @description 샘플 식별자
+             */
+            id: string;
+            /**
+             * Industry
+             * @description 업종
+             */
+            industry: string;
+            /**
+             * Prebaked Report Id
+             * @description 사전 분석 리포트 id (참조: GET /reports/{id})
+             */
+            prebaked_report_id: string | null;
+            /**
+             * Risk Summary
+             * @description 리스크 한줄 라벨 (예: '안내 1-2건')
+             */
+            risk_summary: string;
+            /** @description prebake 시 캡처된 SSE 녹화 (없으면 null) */
+            sse_recording?: components["schemas"]["SseRecording"] | null;
+            /**
+             * Title
+             * @description 샘플 제목
+             */
+            title: string;
+        };
         /** SampleMeta */
         SampleMeta: {
             /**
@@ -729,6 +764,45 @@ export interface components {
              * @description 샘플 제목
              */
             title: string;
+        };
+        /** SseRecording */
+        SseRecording: {
+            /**
+             * Captured At
+             * Format: date-time
+             * @description 녹화 시작 시각
+             */
+            captured_at: string;
+            /**
+             * Duration Ms
+             * @description 총 길이
+             */
+            duration_ms: number;
+            /**
+             * Events
+             * @description ts_ms 비감소 순서 (동일 값 허용)
+             */
+            events: components["schemas"]["SseRecordingEvent"][];
+        };
+        /** SseRecordingEvent */
+        SseRecordingEvent: {
+            /**
+             * Payload
+             * @description SSE wire event payload
+             */
+            payload: {
+                [key: string]: unknown;
+            };
+            /**
+             * Ts Ms
+             * @description capture 시작 0 기준 wall-clock offset (ms)
+             */
+            ts_ms: number;
+            /**
+             * Type
+             * @description SSE wire event 타입
+             */
+            type: string;
         };
         /** StandardCell */
         StandardCell: {
@@ -1311,7 +1385,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SampleMeta"];
+                    "application/json": components["schemas"]["SampleDetail"];
                 };
             };
             /** @description Validation Error */

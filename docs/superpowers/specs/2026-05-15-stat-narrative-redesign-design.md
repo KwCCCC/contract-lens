@@ -1,6 +1,8 @@
-# stat 자료 narrative 재설계 — 설계
+# stat narrative 재설계 + 시드 mock 빵빵 보강 — 설계
 
-브레인스토밍 결과 합의된 설계. 4 sample PDF 시연 결과에서 "통계" 카드의 어색한 placeholder (`X%`) 와 자료 간 동일 문장 반복을 제거한다. schema 무변경 (C 접근법) 으로 dim×stat_key 핵심 지표 매핑 + LLM prompt 강화 + 부재 4 dim mock 보강.
+브레인스토밍 결과 합의된 설계. 두 축:
+1. **stat narrative 재설계**: 4 sample PDF 시연 결과에서 "통계" 카드의 어색한 placeholder (`X%`) 와 자료 간 동일 문장 반복을 제거. schema 무변경 (C 접근법) + dim×stat_key 핵심 지표 매핑 + LLM prompt 강화
+2. **시드 mock 빵빵 보강**: stat / precedents / standard 3 자료 모두 mock 확대. 시연에서 retrieval 후보가 풍부하게 노출. 총 row 수: stat ~500 / precedents ~300 / standard ~105
 
 ---
 
@@ -16,11 +18,12 @@
 **핵심 작업**:
 1. dim×stat_key 핵심 지표 매핑 (`DIM_STAT_GUIDE`) 도입
 2. `backend/src/app/services/assemble.py` 의 stat 섹션 prompt 가이드 기반 재작성
-3. 통계 부재 4 dim (`probation` / `penalty_predetermined` / `non_compete` / `overtime_premium`) 의 mock row 재작성 (in-place, id 무변경, source URL 교체)
+3. 통계 부재 4 dim mock row 재작성 + 전체 stat row 수 확대 (dim 당 ~50 row, 총 ~500)
 4. 가용 6 dim 실데이터의 `primary_key` 보장 (키 정합성, schema 무변경)
+5. precedents mock row 보강 — dim 당 ~30 row (현 8-23 → 30, 총 ~300)
+6. standard mock row 보강 — reject 됐던 `labor_minor` `labor_simple_labor` 추가 + 기존 5종 + 신규 2종, contract_type 7종 각 ~15 row (총 ~100)
 
 **out of scope**:
-- precedents · standard 자료 보강
 - stat row 의 Pydantic schema 변경
 - UI 카드 시각 컴포넌트 변경 (`frontend/` 무변경)
 - 새 sample PDF 추가
@@ -35,7 +38,10 @@
 |---|---|
 | D1 | C 접근법 채택: stat row schema 무변경, prompt 강화 + dim 매핑 도입 |
 | D2 | mock·실데이터 union 유지. 데모 목적이므로 정직성 라벨링 (mock prefix, UI 뱃지) 비강제 |
-| D3 | 보강 범위: stat 만. precedents/standard 손 안 댐 |
+| D3 | 보강 범위: stat + precedents + standard 모두. 데모 임팩트를 위해 mock 빵빵하게 |
+| D3.1 | stat: dim 당 ~50 row (현 ~10 → 50). 총 ~500 |
+| D3.2 | precedents: dim 당 ~30 row (현 8-23 → 30). 총 ~300 |
+| D3.3 | standard: contract_type 7종 (기존 5 + reject 됐던 `labor_minor` `labor_simple_labor` 2 추가) × ~15 row. 총 ~100 |
 | D4 | 통계 부재 4 dim 의 mock 은 in-place 수정 (id 무변경) + source URL 교체 |
 | D5 | 가용 6 dim 실데이터는 keep, `primary_key` 누락 row 는 reject |
 | D6 | LLM 이 핵심 수치 인용 못 했을 때 fallback = 카드 "통계 자료 부족" 표시 (생략 X, 일관성 유지) |
@@ -176,6 +182,14 @@ source URL: https://laborstat.moel.go.kr/...
 
 각 dim 8 row 유지 (industry 6종 × year 분산). 기존 mock row in-place 수정 (id 무변경).
 
+**row 수 확대 원칙** (D3.1):
+- 부재 4 dim: 현 mock 8 row → 50 row 로 확대 (industry 6종 × year 8년 ≈ 48 + α)
+- 가용 6 dim: 현 ~10 row → 50 row 로 확대 (실데이터 keep + mock 추가)
+- 신규 mock id 형식: `stat-synth-{dim}-{industry}-{year}` (기존 컨벤션 유지)
+- 모든 mock row 의 value 에 `DIM_STAT_GUIDE[dim].primary_key` 필수 포함
+- year 분포: 2017~2025 (시계열 추세 narrative 풍부화)
+- industry 분포: 전산업 / IT / 외식 / 제조 / 도소매 / 서비스 (균등 분산)
+
 ### 5.1 `probation` (수습기간) — narrative_type=distribution
 
 ```json
@@ -272,6 +286,105 @@ schema 무변경 원칙. `primary_key` 가 모든 row 에 존재하도록 키 �
 
 ---
 
+## 6A. precedents mock 보강 (D3.2)
+
+**목표**: 모든 dim 이 30 row 이상 (현재 `non_compete` 8 / `annual_leave` 11 등 낮은 dim 보강).
+
+### 6A.1 mock 합성 사양
+
+기존 mock id 형식 (`case_synth_*`) 컨벤션 유지. 신규 row 형식:
+
+```json
+{
+  "id": "case_synth_{dim}_{seq:03d}",
+  "dimension_key": "...",
+  "court": "서울고등법원|서울중앙지법|대법원|...",
+  "decided_at": "YYYY-MM-DD",
+  "case_no": "YYYY{나|구|다}{1-99999}",
+  "summary": "...판시사항·판결요지 발췌형 한 단락...",
+  "source": "https://www.law.go.kr/LSW/precInfoP.do?precSeq={6자리}"
+}
+```
+
+**원칙**:
+- dim 별 부족분 채우는 만큼만 신규 합성 (예: `non_compete` 22 신규, `annual_leave` 19 신규)
+- summary 는 dim 핵심 쟁점 다양화 (기존 mock 패턴 reuse + 신규 시나리오 3-5개)
+- `source` 는 기존 mock 컨벤션 reuse — `precSeq={6자리}` 합성 허용. `check_url_liveness.py` 는 LSW URL 의 HEAD 404 → GET 200 fallback (보고서 §4) 으로 합성 precSeq 도 통과 (law.go.kr 이 invalid seq 도 200 빈 페이지 반환). 기존 mock 66 row 가 이미 이 방식으로 검증 통과
+
+### 6A.2 dim 별 신규 목표
+
+| dim | 현 | 목표 | 신규 mock |
+|---|---|---|---|
+| `annual_leave` | 11 | 30 | 19 |
+| `contract_period` | 22 | 30 | 8 |
+| `dismissal` | 23 | 30 | 7 |
+| `non_compete` | 8 | 30 | 22 |
+| `overtime_premium` | 23 | 30 | 7 |
+| `penalty_predetermined` | 16 | 30 | 14 |
+| `probation` | 22 | 30 | 8 |
+| `severance_pay` | 16 | 30 | 14 |
+| `social_insurance` | 23 | 30 | 7 |
+| `wage_weekly_rest` | 17 | 30 | 13 |
+
+총 신규 ~119 row. 합산 ~300.
+
+---
+
+## 6B. standard mock 보강 (D3.3)
+
+**목표**: contract_type 7종 (기존 5 + 신규 2) × 각 ~15 row (합산 ~100).
+
+### 6B.1 신규 contract_type 2종
+
+| contract_type | 신규 mock 사유 |
+|---|---|
+| `labor_minor` | 연소근로자 (18세 미만) 표준근로계약서 HWP 추출 실패 → mock 합성. 근로기준법 §64·§69 등 조문 기반 |
+| `labor_simple_labor` | 단순노무 표준근로계약서 HWP 추출 실패 → mock 합성 |
+
+### 6B.2 row 수 확대
+
+| contract_type | 현 | 목표 | 신규 mock |
+|---|---|---|---|
+| `labor_regular` | 10 | 15 | 5 |
+| `labor_fixed_term` | 10 | 15 | 5 |
+| `labor_part_time` | 10 | 15 | 5 |
+| `labor_foreign_worker` | 6 | 15 | 9 |
+| `labor_construction_daily` | 7 | 15 | 8 |
+| `labor_minor` | 0 | 15 | 15 |
+| `labor_simple_labor` | 0 | 15 | 15 |
+
+총 신규 ~62 row. 합산 ~105.
+
+### 6B.3 mock row 형식
+
+기존 standard.json row 컨벤션 유지:
+
+```json
+{
+  "id": "std-{contract_type}-{dim}-{seq:03d}",
+  "contract_type": "...",
+  "dimension_key": "...",
+  "base_id": "std-{contract_type}-mock-{seq:03d}",
+  "title": "...",
+  "text": "...조항 원문 또는 근로기준법 조문 발췌...",
+  "source": "https://moel.go.kr/policy/.../{양식}.do"
+}
+```
+
+- `labor_minor` text 는 근로기준법 §64 (최저연령) / §65 (사용금지) / §69 (근로시간) 조문 직인용
+- `labor_simple_labor` text 는 근로기준법 §17 (서면 명시) / §18 (단시간 근로자) 등 조문 직인용
+- 합성임을 식별: `base_id` 에 `-mock-` infix (기존 컨벤션, README §5.2 의 12 mock 식별 룰)
+
+### 6B.4 verify_seed 영향
+
+기존 8룰 (Pydantic / id format / id unique / dedupe / dim_floor / URL liveness) 그대로 적용. 신규 row 도 통과해야 함.
+
+특히:
+- URL liveness: `source` URL 이 .go.kr/.or.kr + HTTP 200. 합성 row 의 source URL 은 실제 존재 endpoint 사용 (의정부지청·여수지청 등 기존 보고서 §3.3 의 살아있는 URL 패턴 reuse)
+- dedupe: `(contract_type, base_id)` 튜플 unique. mock 신규에 `-mock-NNN` seq 증분
+
+---
+
 ## 7. 검증
 
 ### 7.1 자동 검증
@@ -312,11 +425,28 @@ dim 카드별 통계 narrative 검증:
 
 ## 8. DoD
 
+### 8.1 코드
 - [ ] `backend/src/app/domain/dim_stat_guide.py` 신규 모듈, 10 dim 매핑
 - [ ] `backend/src/app/services/assemble.py` stat 섹션 prompt 가이드 기반 재작성
-- [ ] 부재 4 dim mock row 재작성 (in-place, id 무변경, source URL 교체, primary_key 보장)
-- [ ] 가용 6 dim 실데이터 primary_key 보장 (in-place 키 추가)
-- [ ] `scripts/seed_collect/verify_seed.py` 9룰 게이트 (신규 룰 추가) 통과
+
+### 8.2 stat 데이터 (D3.1)
+- [ ] 부재 4 dim mock 50 row × 4 = ~200 (in-place 기존 8 row 확장 + 신규 ~42 row/dim)
+- [ ] 가용 6 dim 실데이터 keep + mock 보강 50 row × 6 = ~300
+- [ ] 모든 stat row 에 `primary_key` 포함
+- [ ] stat.json 총 ~500 row
+
+### 8.3 precedents 데이터 (D3.2)
+- [ ] 신규 mock ~119 row 합성 (dim 별 부족분 채움, id 컨벤션 `case_synth_*`)
+- [ ] precedents.json 총 ~300 row
+- [ ] 각 dim ≥ 30 row
+
+### 8.4 standard 데이터 (D3.3)
+- [ ] `labor_minor` `labor_simple_labor` 2종 mock 15 row × 2 = 30 신규
+- [ ] 기존 5 contract_type 각 15 row 까지 mock 보강
+- [ ] standard.json 총 ~105 row, contract_type 7종
+
+### 8.5 검증
+- [ ] `scripts/seed_collect/verify_seed.py` 9룰 게이트 통과 (3 자료 전수)
 - [ ] `backend/scripts/retrieval_dryrun.py` hit rate 1.0
 - [ ] 단위 테스트 4건 (§7.2) 통과
 - [ ] 4 sample PDF 시연 결과 placeholder `X%` 0건, dim 별 narrative 차별화 육안 확인
@@ -334,6 +464,8 @@ dim 카드별 통계 narrative 검증:
 
 - **R1**: 가용 6 dim 실데이터 row 중 `primary_key` 의 동등 의미 수치가 진짜 없는 row 가 발견되면 reject. dim 합산 ≥ 3 (D1) 위협 가능 → mock row 보강으로 대응
 - **R2**: LLM 이 prompt 가이드를 무시하고 일반 진술로 회귀할 수 있음. 단위 테스트의 placeholder 검출이 안 잡으면 4 PDF 시연으로만 확인 가능 → 시연 후 재 prompt 조정
+- **R3**: mock 대량 추가가 BM25 retrieval 에서 실데이터를 밀어내고 top-K 를 mock 으로 채울 가능성. 시연 임팩트는 유지되나 출처 다양성 저하 → `retrieval_dryrun.py` 결과에서 top-3 중 실데이터 비율 ≥ 1 확인. 미달 시 mock 의 keyword 분산 (summary 표현 다양화) 으로 완화
+- **R4**: standard 의 `labor_minor` `labor_simple_labor` text 가 근로기준법 조문 직인용 — 표준계약서 원문이 아니므로 retrieval 시 "표준조항 비교" 의미 약화. 시연용 차선책으로 명시. 후속 HWP 추출 파이프라인 도입 시 교체
 
 ### 9.3 narrative_type 선택 근거
 

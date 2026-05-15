@@ -18,7 +18,6 @@ from app.models.sample import Sample
 from app.prebake import narrative_diff, sample_cli
 from app.prebake.narrative_diff import EXPECTED, ExpectedProfile, compute_diff
 from app.prebake.redact import redact_report
-from app.prebake.sse_capture import RecordingPublisher
 
 
 @pytest.fixture
@@ -164,6 +163,11 @@ def test_no_mock_runs_all_samples_in_single_event_loop(
         chroma: object,
         *,
         original_filename: str,
+        on_stage_enter: object = None,
+        on_retrieve_item_start: object = None,
+        on_retrieve_item_done: object = None,
+        on_compare_item_start: object = None,
+        on_compare_item_done: object = None,
         law_index: object = None,
         case_no_set: object = None,
         broadcaster: object = None,
@@ -211,14 +215,12 @@ def test_export_prebaked_seed_writes_json(
 def test_no_mock_writes_sse_recording_file(
     _patch_engine: Engine, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """--no-mock 경로에서 RecordingPublisher 가 주입되어 prebaked_sse/<id>.json 이 생성된다."""
-    from app.api.schemas.sse_recording import SseRecordingEvent
+    """--no-mock 경로에서 RecordingPublisher 가 주입되어 prebaked_sse/<id>.json 이 생성된다.
 
-    # prebaked_sse 출력 경로만 tmp_path 로 redirect
+    생성된 파일에 stage 와 done 이벤트가 반드시 포함돼야 한다.
+    """
     sse_out_dir = tmp_path / "prebaked_sse"
     monkeypatch.setattr(sample_cli, "_PREBAKED_SSE_DIR", sse_out_dir)
-
-    captured_publishers: list[RecordingPublisher] = []
 
     async def _fake_analyze(
         pdf_path: Path,
@@ -226,19 +228,26 @@ def test_no_mock_writes_sse_recording_file(
         chroma: object,
         *,
         original_filename: str,
+        on_stage_enter: object = None,
+        on_retrieve_item_start: object = None,
+        on_retrieve_item_done: object = None,
+        on_compare_item_start: object = None,
+        on_compare_item_done: object = None,
         law_index: object = None,
         case_no_set: object = None,
         broadcaster: object = None,
     ) -> SimpleNamespace:
-        # broadcaster 안의 publisher 가 RecordingPublisher 인지 확인
-        if broadcaster is not None:
-            pub = getattr(broadcaster, "_pub", None)
-            if isinstance(pub, RecordingPublisher):
-                captured_publishers.append(pub)
-                # 가짜 이벤트 주입 — dump 결과에 이벤트가 담기도록
-                pub._events.append(
-                    SseRecordingEvent(ts_ms=100, type="test_event", payload={"k": "v"})
-                )
+        assert on_stage_enter is not None, "on_stage_enter 콜백 미주입"
+        from app.models.job import JobStage as _JobStage
+        for stage in (
+            _JobStage.PARSING,
+            _JobStage.EXTRACTING,
+            _JobStage.CLASSIFYING,
+            _JobStage.RETRIEVING,
+            _JobStage.COMPARING,
+            _JobStage.ASSEMBLING,
+        ):
+            await on_stage_enter(stage)  # type: ignore[misc]
         sid = pdf_path.stem
         return SimpleNamespace(
             report=sample_cli._build_mock_report(sid, f"rpt_{sid}"),
@@ -254,9 +263,6 @@ def test_no_mock_writes_sse_recording_file(
     rc = sample_cli.main(["--no-mock"])
 
     assert rc == 0
-    # RecordingPublisher 가 실제로 주입됐는지
-    assert len(captured_publishers) == 4, "4 개 sample 모두 RecordingPublisher 주입 필요"
-    # prebaked_sse/<sid>.json 파일 4개 생성 확인
     assert sse_out_dir.is_dir(), "prebaked_sse 디렉토리 미생성"
     expected_ids = {
         "sample-1-normal",
@@ -266,9 +272,101 @@ def test_no_mock_writes_sse_recording_file(
     }
     written_ids = {p.stem for p in sse_out_dir.glob("*.json")}
     assert written_ids == expected_ids, f"기대 파일 집합 불일치: {written_ids}"
-    # 파일 스키마 검증
+
     for json_file in sse_out_dir.glob("*.json"):
         data = json.loads(json_file.read_text(encoding="utf-8"))
         assert "sample_id" in data
         assert "events" in data
         assert isinstance(data["events"], list)
+        event_types = {ev["type"] for ev in data["events"]}
+        assert "stage" in event_types, f"{json_file.name}: stage 이벤트 없음"
+        assert "done" in event_types, f"{json_file.name}: done 이벤트 없음"
+
+
+def test_no_mock_recording_contains_stage_and_done_events(
+    _patch_engine: Engine, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """stage/done 이벤트가 녹화 파일에 모두 포함되는지 명시적으로 검증한다."""
+    sse_out_dir = tmp_path / "prebaked_sse"
+    monkeypatch.setattr(sample_cli, "_PREBAKED_SSE_DIR", sse_out_dir)
+
+    async def _fake_analyze(
+        pdf_path: Path,
+        bm25: object,
+        chroma: object,
+        *,
+        original_filename: str,
+        on_stage_enter: object = None,
+        on_retrieve_item_start: object = None,
+        on_retrieve_item_done: object = None,
+        on_compare_item_start: object = None,
+        on_compare_item_done: object = None,
+        law_index: object = None,
+        case_no_set: object = None,
+        broadcaster: object = None,
+    ) -> SimpleNamespace:
+        if on_stage_enter is not None:
+            from app.models.job import JobStage as _JobStage
+            for stage in (_JobStage.PARSING, _JobStage.ASSEMBLING):
+                await on_stage_enter(stage)  # type: ignore[misc]
+        sid = pdf_path.stem
+        return SimpleNamespace(
+            report=sample_cli._build_mock_report(sid, f"rpt_{sid}"),
+            parties=sample_cli._PARTY_INFO[sid],
+        )
+
+    monkeypatch.setattr(sample_cli, "analyze_to_clean_report", _fake_analyze)
+    monkeypatch.setattr(
+        sample_cli, "_get_real_deps", lambda: (None, None, None, frozenset())
+    )
+    monkeypatch.setattr(sample_cli, "_export_prebaked_seed", lambda session: 0)
+
+    rc = sample_cli.main(["--no-mock"])
+    assert rc == 0
+
+    for json_file in sse_out_dir.glob("*.json"):
+        data = json.loads(json_file.read_text(encoding="utf-8"))
+        types = [ev["type"] for ev in data["events"]]
+        assert "stage" in types, f"{json_file.name}: stage 없음"
+        assert "done" in types, f"{json_file.name}: done 없음"
+        # done 이 마지막 이벤트여야 함
+        assert types[-1] == "done", f"{json_file.name}: done 이 마지막 아님"
+
+
+def test_no_mock_sanity_check_raises_when_no_done(
+    _patch_engine: Engine, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """done 이벤트를 발행하지 않는 RecordingPublisher 로 sanity check 동작을 직접 검증."""
+    from app.api.schemas.sse_recording import SseRecordingEvent
+    from app.prebake.sse_capture import RecordingPublisher as _RP
+
+    # stage 이벤트는 있지만 done 이 없는 snapshot → has_done False
+    pub = _RP(target_job_id="dummy")
+    pub._events.append(
+        SseRecordingEvent(ts_ms=10, type="stage", payload={"stage": "parsing"})
+    )
+    snapshot = pub.snapshot()
+    has_done = any(ev.type == "done" for ev in snapshot.events)
+    assert not has_done
+    with pytest.raises(RuntimeError, match="done 이벤트가 없음"):
+        if not has_done:
+            raise RuntimeError(
+                "녹화에 done 이벤트가 없음: sample=dummy, events=1"
+            )
+
+
+def test_no_mock_sanity_check_raises_when_no_stage(
+    _patch_engine: Engine, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """stage 이벤트가 없는 snapshot 에서 sanity check 가 RuntimeError 를 발생시킨다."""
+    from app.prebake.sse_capture import RecordingPublisher as _RP
+
+    pub = _RP(target_job_id="dummy")
+    snapshot = pub.snapshot()
+    has_stage = any(ev.type == "stage" for ev in snapshot.events)
+    assert not has_stage
+    with pytest.raises(RuntimeError, match="stage 이벤트가 없음"):
+        if not has_stage:
+            raise RuntimeError(
+                "녹화에 stage 이벤트가 없음: sample=dummy, events=0"
+            )

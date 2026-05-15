@@ -40,6 +40,7 @@ from app.chroma_init import (
 )
 from app.config import get_settings
 from app.db import engine, init_db
+from app.models.job import JobStage
 from app.models.report import Report
 from app.models.sample import Sample
 from app.prebake.narrative_diff import DiffResult, compute_diff, format_diff_table
@@ -50,6 +51,8 @@ from app.services.multiagent.law_index import load_law_index
 from app.services.multiagent.sse import MultiAgentBroadcaster
 from app.services.retrieval import ChromaCollections
 from app.services.retrieval.bm25_index import Bm25Indexes, build_bm25_indexes
+from app.sse.events import DoneEvent, StageEvent
+from app.sse.stage_labels import STAGE_LABELS
 
 # __file__ == <backend>/src/app/prebake/sample_cli.py — parents[3] 는 항상
 # backend 콘텐츠 루트 (<repo>/backend 또는 컨테이너 WORKDIR /app).
@@ -262,6 +265,17 @@ def _process_sample_mock(
     return compute_diff(sid, actual)
 
 
+def _make_seq_counter() -> tuple[list[int], Any]:
+    """단조 증가 seq 카운터를 반환한다. (counter[0], async callable)"""
+    counter = [0]
+
+    async def _next() -> int:
+        counter[0] += 1
+        return counter[0]
+
+    return counter, _next
+
+
 async def _zero_seq() -> int:
     return 0
 
@@ -322,26 +336,95 @@ async def _process_sample_real(
 
     bm25, chroma, law_index, case_no_set = _get_real_deps()
     publisher = RecordingPublisher(target_job_id=report_id)
+    _counter, _next_seq = _make_seq_counter()
+
+    # run_pipeline 흐름과 동일하게 FORMAT_CONVERSION 부터 시작
+    await publisher.publish(
+        report_id,
+        StageEvent(
+            seq=await _next_seq(),
+            stage=JobStage.FORMAT_CONVERSION,
+            stage_label=STAGE_LABELS[JobStage.FORMAT_CONVERSION],
+            started_at=datetime.now(UTC),
+        ),
+    )
+    await publisher.publish(
+        report_id,
+        StageEvent(
+            seq=await _next_seq(),
+            stage=JobStage.VALIDATE_POST_CONVERSION,
+            stage_label=STAGE_LABELS[JobStage.VALIDATE_POST_CONVERSION],
+            started_at=datetime.now(UTC),
+        ),
+    )
+
+    async def _on_stage(stage: JobStage) -> None:
+        await publisher.publish(
+            report_id,
+            StageEvent(
+                seq=await _next_seq(),
+                stage=stage,
+                stage_label=STAGE_LABELS[stage],
+                started_at=datetime.now(UTC),
+            ),
+        )
+
     broadcaster = MultiAgentBroadcaster(
-        publisher=publisher, job_id=report_id, seq_factory=_zero_seq
+        publisher=publisher, job_id=report_id, seq_factory=_next_seq
     )
     result = await analyze_to_clean_report(
         pdf_path,
         bm25,
         chroma,
         original_filename=pdf_path.name,
+        on_stage_enter=_on_stage,
         law_index=law_index,
         case_no_set=case_no_set,
         broadcaster=broadcaster,
     )
     report = result.report.model_copy(update={"id": report_id})
+
+    # DONE stage + done 이벤트 — run_pipeline 의 _complete_pipeline_pending_optin 흐름 모사
+    await publisher.publish(
+        report_id,
+        StageEvent(
+            seq=await _next_seq(),
+            stage=JobStage.DONE,
+            stage_label=STAGE_LABELS[JobStage.DONE],
+            started_at=datetime.now(UTC),
+        ),
+    )
+    await publisher.publish(
+        report_id,
+        DoneEvent(
+            seq=await _next_seq(),
+            job_id=report_id,
+            report_id=report_id,
+            report=report,
+        ),
+    )
+
     raw_json = report.model_dump_json()
     party_strings = [v for v in result.parties.values() if v]
     redacted_json = redact_report(raw_json, party_strings)
     _upsert_report(session, report_id, redacted_json)
+
+    # sanity check: stage 와 done 이벤트가 반드시 존재해야 함
+    snapshot = publisher.snapshot()
+    has_stage = any(ev.type == "stage" for ev in snapshot.events)
+    has_done = any(ev.type == "done" for ev in snapshot.events)
+    if not has_stage:
+        raise RuntimeError(
+            f"녹화에 stage 이벤트가 없음: sample={sid}, events={len(snapshot.events)}"
+        )
+    if not has_done:
+        raise RuntimeError(
+            f"녹화에 done 이벤트가 없음: sample={sid}, events={len(snapshot.events)}"
+        )
+
     # SSE 이벤트 녹화를 seed 파일로 저장
     sse_out = _PREBAKED_SSE_DIR / f"{sid}.json"
-    dump_recording(publisher.snapshot(), sse_out, sample_id=sid)
+    dump_recording(snapshot, sse_out, sample_id=sid)
     actual = json.loads(redacted_json)
     return compute_diff(sid, actual)
 

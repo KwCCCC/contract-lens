@@ -17,6 +17,36 @@
 
 ---
 
+## Mock 합성 공통 원칙 (Task 7/8/9/10 모두 적용)
+
+**원칙: 실데이터 패턴 모방.**
+
+각 mock 합성 task 의 첫 step 으로 다음을 반드시 수행한다:
+
+1. **실데이터 sampling 분석** — 합성 직전, 같은 자료의 실데이터 row 를 최소 10건 직접 읽고 다음 5가지 패턴 추출:
+   - `value` dict 의 키 명명 컨벤션 (예: `hourly_krw`, `fixed_term_ratio_pct`)
+   - `value` 수치 범위·단위·소수 자릿수 (예: 시급은 4-5자리 정수, 비율은 한 자리 소수)
+   - `industry` 표기 패턴 (예: `전산업` vs `전체`)
+   - `source` host 분포 (예: `laborstat.moel.go.kr`, `nhis.or.kr`)
+   - `decided_at` 또는 `year` 의 분포 (실데이터의 연도 범위 안에서 mock 도 생성)
+
+2. **합성 수치 범위는 실데이터 범위 안** — random 범위는 실데이터의 min/max 를 ±10% 안으로. 실데이터에 없는 극단치 (예: 시급 1000원 / 100만원) 금지.
+
+3. **value 키는 실데이터에서 자주 등장하는 키 사용** — primary_key 외 추가 키도 실데이터의 키 풀에서 선택. 임의 키 (예: `incident_rate_pct` 같이 실데이터에 없는 키) 추가 금지.
+
+4. **source URL 은 실데이터 host 와 일치** — mock 의 source 가 실데이터의 host (예: `laborstat.moel.go.kr/lsm/bbs/selectBbsDetail.do?bbsId=...`) 패턴을 따라야 함. 임의 URL 금지.
+
+5. **precedents 의 summary 는 실데이터 summary 의 문장 구조 모방** — 실 row 의 summary 가 "법원이 ... 라고 판시하였다" 형태면 mock 도 같은 종결. 길이도 비슷 (1-3 문장).
+
+6. **standard 의 text 는 실 standard text 의 조문 인용 패턴 모방** — "근로기준법 제N조" 의 인용 형식, 조문 발췌 길이.
+
+각 합성 스크립트의 첫 step 은 따라서:
+- "Step 0: 실데이터 패턴 분석 — `python3 -c "import json; rows = json.load(open('backend/seed/<자료>.json')); ..."` 같은 oneliner 로 실 row 10건 출력 + 패턴 5가지 메모. **memo 는 합성 스크립트 의 docstring 에 박는다.**"
+
+이 원칙은 시연 임팩트의 핵심: mock 이 실 row 옆에 섞여있어도 구분 안 되는 수준.
+
+---
+
 ## Task 0: 작업 시작 환경 정리
 
 **Files:**
@@ -784,6 +814,27 @@ git commit -m "feat(verify_seed): 9번째 룰 — stat row 의 primary_key 보�
 
 **Context:** D3.1 부재 4 dim (`probation` / `penalty_predetermined` / `non_compete` / `overtime_premium`) 을 dim 당 50 row 까지 mock 합성. 결정적 (seed=42), industry 6종 × year 8년 → 48 row + α. spec §5 의 value 형식 사용. source URL 교체.
 
+**Mock 합성 공통 원칙 (위 섹션 참조)**: 실데이터 패턴 모방. Step 0 으로 실데이터 sampling.
+
+- [ ] **Step 0: 실데이터 패턴 분석**
+
+```bash
+python3 -c "
+import json
+rows = json.load(open('backend/seed/stat.json'))
+# 가용 6 dim 의 실 row 10건 출력
+real = [r for r in rows if not r['id'].startswith('stat-synth-')][:10]
+import pprint; pprint.pprint(real)
+print('---source hosts---')
+print({r['source'].split('/')[2] for r in real})
+print('---value keys 분포---')
+from collections import Counter
+print(Counter(k for r in real for k in r['value'].keys()))
+"
+```
+
+실 row 의 value 키 빈도·단위·소수 자릿수·source host·year 분포를 메모. 합성 스크립트의 모듈 docstring 에 박는다.
+
 - [ ] **Step 1: failing test 작성**
 
 ```python
@@ -1019,6 +1070,27 @@ git commit -m "feat(seed): stat 부재 4 dim mock 50 row 씩 합성 (총 200, pr
 - Test: `backend/tests/scripts/test_synth_stats_available6.py`
 
 **Context:** D3.1 가용 6 dim 의 실데이터는 keep 하되, primary_key 가 없는 row 는 (a) 동등 의미 수치를 primary_key 키로 추가 또는 (b) reject. 그 다음 mock 추가로 dim 당 ~50 row 까지 채움.
+
+**Mock 합성 공통 원칙 (위 섹션 참조)**: 실데이터 패턴 모방. Step 0 으로 실데이터 sampling.
+
+- [ ] **Step 0: 실데이터 패턴 분석**
+
+```bash
+python3 -c "
+import json
+from collections import Counter
+rows = json.load(open('backend/seed/stat.json'))
+for dim in ['wage_weekly_rest','annual_leave','contract_period','social_insurance','severance_pay','dismissal']:
+    real = [r for r in rows if r['dimension_key']==dim and not r['id'].startswith('stat-synth-')]
+    print(f'=== {dim}: {len(real)} real ===')
+    if real:
+        print('  키:', sorted({k for r in real for k in r['value'].keys()}))
+        print('  source host:', {r['source'].split('/')[2] for r in real})
+        print('  year range:', min(r['year'] for r in real), '-', max(r['year'] for r in real))
+"
+```
+
+dim 별 실 row 의 value 키·host·year 메모. 합성 스크립트의 `_value_for(dim, ...)` 함수에서 이 키 풀만 사용.
 
 - [ ] **Step 1: failing test 작성**
 
@@ -1288,6 +1360,29 @@ git commit -m "feat(seed): stat 가용 6 dim primary_key 보강 + mock 보강 (�
 
 **Context:** D3.2. 각 dim ≥ 30 row 목표. 신규 ~119 row. 기존 `case_synth_*` 컨벤션 reuse. summary 는 dim 별 시나리오 풀에서 변형.
 
+**Mock 합성 공통 원칙 (위 섹션 참조)**: 실 판례의 summary 문장 구조·길이·종결 모방.
+
+- [ ] **Step 0: 실 판례 패턴 분석**
+
+```bash
+python3 -c "
+import json
+rows = json.load(open('backend/seed/precedents.json'))
+# 실 row (case_synth_ 아닌) 12건
+real = [r for r in rows if not r['id'].startswith('case_synth_')][:12]
+for r in real:
+    print(f\"[{r['court']} {r['decided_at']} {r['case_no']}]\")
+    print(f\"  summary: {r['summary'][:200]}\")
+    print()
+print('---court 분포---')
+print({r['court'] for r in real})
+print('---case_no 형식 예시---')
+print([r['case_no'] for r in real[:8]])
+"
+```
+
+실 판례의 summary 가 어떤 문장 구조 (예: "법원은 ... 라고 판시하였다", "원고의 청구를 ... 한다")·길이·종결을 쓰는지 메모. 합성 SCENARIOS 풀의 표현이 실 row 와 섞여도 어색하지 않게 작성.
+
 - [ ] **Step 1: failing test 작성**
 
 ```python
@@ -1531,7 +1626,26 @@ git commit -m "feat(seed): precedents mock 119 row 합성 (각 dim ≥ 30, 총 ~
 
 **Context:** D3.3. contract_type 7종 × ~15 row. 신규 2종 (`labor_minor` / `labor_simple_labor`) 은 근로기준법 조문 직인용. 기존 5종 보강 row 도 추가.
 
+**Mock 합성 공통 원칙 (위 섹션 참조)**: 실 standard text 의 조문 인용 패턴·길이 모방.
+
 먼저 신규 contract_type 2종이 Pydantic schema 의 `ContractTypeLiteral` 에 등록돼있는지 확인 (seed_schemas.py).
+
+- [ ] **Step 0: 실 standard 패턴 분석**
+
+```bash
+python3 -c "
+import json
+rows = json.load(open('backend/seed/standard.json'))
+real = [r for r in rows if '-mock-' not in r.get('base_id','')][:10]
+for r in real:
+    print(f\"[{r['contract_type']} / {r['dimension_key']}] {r['title']}\")
+    print(f\"  text: {r['text'][:250]}\")
+    print(f\"  source: {r['source']}\")
+    print()
+"
+```
+
+실 standard 의 text 가 "사용자는 근로기준법 제N조에 따라 ..." 패턴인지, 조문 발췌 길이는 어느 정도인지 메모. mock 의 text 도 같은 패턴.
 
 - [ ] **Step 1: ContractTypeLiteral 확인**
 

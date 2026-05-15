@@ -44,6 +44,7 @@ from app.models.report import Report
 from app.models.sample import Sample
 from app.prebake.narrative_diff import DiffResult, compute_diff, format_diff_table
 from app.prebake.redact import redact_report
+from app.prebake.sse_capture import RecordingPublisher, dump_recording
 from app.services.analyze import analyze_to_clean_report
 from app.services.multiagent.law_index import load_law_index
 from app.services.multiagent.sse import MultiAgentBroadcaster
@@ -53,6 +54,9 @@ from app.services.retrieval.bm25_index import Bm25Indexes, build_bm25_indexes
 # __file__ == <backend>/src/app/prebake/sample_cli.py — parents[3] 는 항상
 # backend 콘텐츠 루트 (<repo>/backend 또는 컨테이너 WORKDIR /app).
 BACKEND_DIR = Path(__file__).resolve().parents[3]
+
+# --no-mock 실행이 생성하는 SSE 녹화 파일 디렉토리. tests 에서 monkeypatch 가능.
+_PREBAKED_SSE_DIR = BACKEND_DIR / "seed" / "prebaked_sse"
 
 
 def _resolve_seed_path(rel: str) -> Path:
@@ -258,13 +262,6 @@ def _process_sample_mock(
     return compute_diff(sid, actual)
 
 
-class _NoopPublisher:
-    """prebake 는 SSE 구독자가 없다 — multiagent 이벤트를 버린다."""
-
-    async def publish(self, job_id: str, event: Any) -> None:
-        return None
-
-
 async def _zero_seq() -> int:
     return 0
 
@@ -324,8 +321,9 @@ async def _process_sample_real(
         raise FileNotFoundError(f"sample PDF not found: {pdf_path}")
 
     bm25, chroma, law_index, case_no_set = _get_real_deps()
+    publisher = RecordingPublisher(target_job_id=report_id)
     broadcaster = MultiAgentBroadcaster(
-        publisher=_NoopPublisher(), job_id=report_id, seq_factory=_zero_seq
+        publisher=publisher, job_id=report_id, seq_factory=_zero_seq
     )
     result = await analyze_to_clean_report(
         pdf_path,
@@ -341,6 +339,9 @@ async def _process_sample_real(
     party_strings = [v for v in result.parties.values() if v]
     redacted_json = redact_report(raw_json, party_strings)
     _upsert_report(session, report_id, redacted_json)
+    # SSE 이벤트 녹화를 seed 파일로 저장
+    sse_out = _PREBAKED_SSE_DIR / f"{sid}.json"
+    dump_recording(publisher.snapshot(), sse_out, sample_id=sid)
     actual = json.loads(redacted_json)
     return compute_diff(sid, actual)
 

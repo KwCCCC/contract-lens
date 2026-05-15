@@ -18,6 +18,7 @@ from app.models.sample import Sample
 from app.prebake import narrative_diff, sample_cli
 from app.prebake.narrative_diff import EXPECTED, ExpectedProfile, compute_diff
 from app.prebake.redact import redact_report
+from app.prebake.sse_capture import RecordingPublisher
 
 
 @pytest.fixture
@@ -205,3 +206,69 @@ def test_export_prebaked_seed_writes_json(
     }
     for r in rows:
         json.loads(r["clean_report"])  # 유효한 JSON 문자열
+
+
+def test_no_mock_writes_sse_recording_file(
+    _patch_engine: Engine, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """--no-mock 경로에서 RecordingPublisher 가 주입되어 prebaked_sse/<id>.json 이 생성된다."""
+    from app.api.schemas.sse_recording import SseRecordingEvent
+
+    # prebaked_sse 출력 경로만 tmp_path 로 redirect
+    sse_out_dir = tmp_path / "prebaked_sse"
+    monkeypatch.setattr(sample_cli, "_PREBAKED_SSE_DIR", sse_out_dir)
+
+    captured_publishers: list[RecordingPublisher] = []
+
+    async def _fake_analyze(
+        pdf_path: Path,
+        bm25: object,
+        chroma: object,
+        *,
+        original_filename: str,
+        law_index: object = None,
+        case_no_set: object = None,
+        broadcaster: object = None,
+    ) -> SimpleNamespace:
+        # broadcaster 안의 publisher 가 RecordingPublisher 인지 확인
+        if broadcaster is not None:
+            pub = getattr(broadcaster, "_pub", None)
+            if isinstance(pub, RecordingPublisher):
+                captured_publishers.append(pub)
+                # 가짜 이벤트 주입 — dump 결과에 이벤트가 담기도록
+                pub._events.append(
+                    SseRecordingEvent(ts_ms=100, type="test_event", payload={"k": "v"})
+                )
+        sid = pdf_path.stem
+        return SimpleNamespace(
+            report=sample_cli._build_mock_report(sid, f"rpt_{sid}"),
+            parties=sample_cli._PARTY_INFO[sid],
+        )
+
+    monkeypatch.setattr(sample_cli, "analyze_to_clean_report", _fake_analyze)
+    monkeypatch.setattr(
+        sample_cli, "_get_real_deps", lambda: (None, None, None, frozenset())
+    )
+    monkeypatch.setattr(sample_cli, "_export_prebaked_seed", lambda session: 0)
+
+    rc = sample_cli.main(["--no-mock"])
+
+    assert rc == 0
+    # RecordingPublisher 가 실제로 주입됐는지
+    assert len(captured_publishers) == 4, "4 개 sample 모두 RecordingPublisher 주입 필요"
+    # prebaked_sse/<sid>.json 파일 4개 생성 확인
+    assert sse_out_dir.is_dir(), "prebaked_sse 디렉토리 미생성"
+    expected_ids = {
+        "sample-1-normal",
+        "sample-2-warn",
+        "sample-3-violation",
+        "sample-4-live",
+    }
+    written_ids = {p.stem for p in sse_out_dir.glob("*.json")}
+    assert written_ids == expected_ids, f"기대 파일 집합 불일치: {written_ids}"
+    # 파일 스키마 검증
+    for json_file in sse_out_dir.glob("*.json"):
+        data = json.loads(json_file.read_text(encoding="utf-8"))
+        assert "sample_id" in data
+        assert "events" in data
+        assert isinstance(data["events"], list)

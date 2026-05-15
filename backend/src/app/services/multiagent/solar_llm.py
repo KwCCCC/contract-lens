@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import asyncio
 import json
 import logging
-import time
 from typing import Any
 
 import httpx
@@ -16,36 +14,6 @@ logger = logging.getLogger(__name__)
 _MODEL = "solar-pro3"
 _MAX_TOKENS = 32768
 _RATE_LIMIT_MAX_RETRIES = 4
-
-_BUCKET_CAPACITY = 80.0
-_BUCKET_REFILL_PER_SEC = 80.0 / 60.0
-
-
-class _TokenBucket:
-    def __init__(self, capacity: float, refill_per_sec: float):
-        self.capacity = capacity
-        self.refill_per_sec = refill_per_sec
-        self.tokens = capacity
-        self.last_refill = time.monotonic()
-        self.lock = asyncio.Lock()
-
-    async def acquire(self) -> None:
-        while True:
-            async with self.lock:
-                now = time.monotonic()
-                elapsed = now - self.last_refill
-                self.tokens = min(
-                    self.capacity, self.tokens + elapsed * self.refill_per_sec
-                )
-                self.last_refill = now
-                if self.tokens >= 1:
-                    self.tokens -= 1
-                    return
-                wait_sec = (1.0 - self.tokens) / self.refill_per_sec
-            await asyncio.sleep(wait_sec)
-
-
-_global_bucket = _TokenBucket(_BUCKET_CAPACITY, _BUCKET_REFILL_PER_SEC)
 
 
 def _strip_surrogates(value: str | None) -> str | None:
@@ -133,7 +101,6 @@ def make_solar_chat_caller(timeout_sec: float) -> LlmCall:
         tool_schemas: list[dict[str, Any]],
         force_tool: str | None = None,
     ) -> dict[str, Any]:
-        await _global_bucket.acquire()
         body = _build_request_body(messages, tool_schemas, force_tool)
         try:
             response = await _upstage_call(

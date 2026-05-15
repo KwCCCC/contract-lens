@@ -1,0 +1,406 @@
+{
+  "sample_id": "sample-3-violation",
+  "captured_at": "2026-05-15T19:28:14.551654Z",
+  "duration_ms": 0,
+  "events": [
+    {
+      "ts_ms": 0,
+      "type": "stage",
+      "payload": {
+        "seq": 1,
+        "stage": "format_conversion",
+        "stage_label": "문서 형식 변환 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:28:14.551657Z"
+      }
+    },
+    {
+      "ts_ms": 0,
+      "type": "stage",
+      "payload": {
+        "seq": 2,
+        "stage": "validate_post_conversion",
+        "stage_label": "변환 무결성 검증 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:28:14.551673Z"
+      }
+    },
+    {
+      "ts_ms": 0,
+      "type": "stage",
+      "payload": {
+        "seq": 3,
+        "stage": "done",
+        "stage_label": "분석 완료",
+        "total_items": null,
+        "started_at": "2026-05-15T19:28:14.551731Z"
+      }
+    },
+    {
+      "ts_ms": 0,
+      "type": "done",
+      "payload": {
+        "seq": 4,
+        "job_id": "c66e0e2dd7c244afbd388b2200653dd1",
+        "report_id": "c66e0e2dd7c244afbd388b2200653dd1",
+        "report": {
+          "id": "c66e0e2dd7c244afbd388b2200653dd1",
+          "created_at": "2026-05-15T19:28:14.551722Z",
+          "original_filename": "sample-3-violation.pdf",
+          "risk_summary": {
+            "level": "high",
+            "total_clauses": 6,
+            "red_count": 5,
+            "amber_count": 1,
+            "green_count": 0,
+            "score": 160
+          },
+          "clauses": [
+            {
+              "id": "sample-3-violation-c1",
+              "clause_order": 1,
+              "page": 1,
+              "dimension_keys": [
+                "wage"
+              ],
+              "severity": "red",
+              "summary": "조항 1",
+              "source_text": "제1조 (조항 1) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+              "paragraphs": [
+                {
+                  "text": "제1조 (조항 1) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 1 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-3-violation-c2",
+              "clause_order": 2,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "red",
+              "summary": "조항 2",
+              "source_text": "제2조 (조항 2) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+              "paragraphs": [
+                {
+                  "text": "제2조 (조항 2) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 2 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-3-violation-c3",
+              "clause_order": 3,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "red",
+              "summary": "조항 3",
+              "source_text": "제3조 (조항 3) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+              "paragraphs": [
+                {
+                  "text": "제3조 (조항 3) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 3 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-3-violation-c4",
+              "clause_order": 4,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "red",
+              "summary": "조항 4",
+              "source_text": "제4조 (조항 4) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+              "paragraphs": [
+                {
+                  "text": "제4조 (조항 4) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 4 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-3-violation-c5",
+              "clause_order": 5,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "red",
+              "summary": "조항 5",
+              "source_text": "제5조 (조항 5) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+              "paragraphs": [
+                {
+                  "text": "제5조 (조항 5) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 5 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-3-violation-c6",
+              "clause_order": 6,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "amber",
+              "summary": "조항 6",
+              "source_text": "제6조 (조항 6) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+              "paragraphs": [
+                {
+                  "text": "제6조 (조항 6) — 주식회사 IT파트너스 (대표 이도현, 010-3456-7890, 사업자번호 345-67-89012)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 6 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

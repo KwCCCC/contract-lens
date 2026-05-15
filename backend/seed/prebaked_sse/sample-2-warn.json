@@ -1,0 +1,349 @@
+{
+  "sample_id": "sample-2-warn",
+  "captured_at": "2026-05-15T19:28:14.548856Z",
+  "duration_ms": 0,
+  "events": [
+    {
+      "ts_ms": 0,
+      "type": "stage",
+      "payload": {
+        "seq": 1,
+        "stage": "format_conversion",
+        "stage_label": "문서 형식 변환 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:28:14.548862Z"
+      }
+    },
+    {
+      "ts_ms": 0,
+      "type": "stage",
+      "payload": {
+        "seq": 2,
+        "stage": "validate_post_conversion",
+        "stage_label": "변환 무결성 검증 중",
+        "total_items": null,
+        "started_at": "2026-05-15T19:28:14.548899Z"
+      }
+    },
+    {
+      "ts_ms": 0,
+      "type": "stage",
+      "payload": {
+        "seq": 3,
+        "stage": "done",
+        "stage_label": "분석 완료",
+        "total_items": null,
+        "started_at": "2026-05-15T19:28:14.548974Z"
+      }
+    },
+    {
+      "ts_ms": 0,
+      "type": "done",
+      "payload": {
+        "seq": 4,
+        "job_id": "875b49b80ef14fd48caa179ad6528670",
+        "report_id": "875b49b80ef14fd48caa179ad6528670",
+        "report": {
+          "id": "875b49b80ef14fd48caa179ad6528670",
+          "created_at": "2026-05-15T19:28:14.548962Z",
+          "original_filename": "sample-2-warn.pdf",
+          "risk_summary": {
+            "level": "medium",
+            "total_clauses": 5,
+            "red_count": 0,
+            "amber_count": 4,
+            "green_count": 1,
+            "score": 40
+          },
+          "clauses": [
+            {
+              "id": "sample-2-warn-c1",
+              "clause_order": 1,
+              "page": 1,
+              "dimension_keys": [
+                "wage"
+              ],
+              "severity": "amber",
+              "summary": "조항 1",
+              "source_text": "제1조 (조항 1) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "paragraphs": [
+                {
+                  "text": "제1조 (조항 1) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 1 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-2-warn-c2",
+              "clause_order": 2,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "amber",
+              "summary": "조항 2",
+              "source_text": "제2조 (조항 2) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "paragraphs": [
+                {
+                  "text": "제2조 (조항 2) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 2 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-2-warn-c3",
+              "clause_order": 3,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "amber",
+              "summary": "조항 3",
+              "source_text": "제3조 (조항 3) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "paragraphs": [
+                {
+                  "text": "제3조 (조항 3) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 3 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-2-warn-c4",
+              "clause_order": 4,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "amber",
+              "summary": "조항 4",
+              "source_text": "제4조 (조항 4) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "paragraphs": [
+                {
+                  "text": "제4조 (조항 4) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 4 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            },
+            {
+              "id": "sample-2-warn-c5",
+              "clause_order": 5,
+              "page": 1,
+              "dimension_keys": [
+                "work_hours"
+              ],
+              "severity": "green",
+              "summary": "조항 5",
+              "source_text": "제5조 (조항 5) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+              "paragraphs": [
+                {
+                  "text": "제5조 (조항 5) — 카페 모닝브루 (대표 박지영, 010-2345-6789, 사업자번호 234-56-78901)",
+                  "marks": []
+                }
+              ],
+              "commentary_text": "조항 5 관련 해설",
+              "comparisons": {
+                "standard": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "source_title": null,
+                  "contract_type": null
+                },
+                "precedent": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "court": null,
+                  "decided_at": null,
+                  "case_number": null,
+                  "similar_cases": null
+                },
+                "stat": {
+                  "relevant": false,
+                  "diff_text": null,
+                  "reason": null,
+                  "source_id": null,
+                  "source_url": null,
+                  "value_label": null,
+                  "industry": null,
+                  "year": null,
+                  "distribution": null,
+                  "meta_note": null
+                }
+              },
+              "metadata": {
+                "has_table": false,
+                "has_stamp": false,
+                "has_handwriting": false
+              }
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

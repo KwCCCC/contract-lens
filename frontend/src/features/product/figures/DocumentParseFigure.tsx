@@ -8,31 +8,33 @@ function Dots() {
   );
 }
 
-function PageThumb({
-  recognized,
-  scanning,
-}: {
-  recognized: boolean;
-  scanning?: boolean;
-}) {
-  return (
-    <div
-      className={`flex-1 h-[42px] rounded-[3px] border relative ${
-        recognized
-          ? "border-risk-green/40 bg-riskBg-green"
-          : "border-ink-100 bg-slate-50"
-      }`}
-    >
-      <span className="absolute left-1 right-1 top-1.5 h-0.5 bg-ink-100 shadow-[0_4px_0_theme(colors.ink.100),0_8px_0_theme(colors.ink.100)]" />
-      {recognized && (
-        <span className="absolute left-1 right-1 top-[22px] h-1 rounded-sm bg-cta-700/20" />
-      )}
-      {scanning && (
-        <span className="absolute left-1 right-1 top-3.5 h-px bg-cta-700/55" />
-      )}
-    </div>
-  );
+interface FigLine {
+  w: string;
+  table?: boolean;
 }
+
+interface FigPage {
+  lines: FigLine[];
+  scanning?: boolean;
+}
+
+const PAGES: FigPage[] = [
+  { lines: [{ w: "88%" }, { w: "100%", table: true }, { w: "66%" }, { w: "80%" }] },
+  { lines: [{ w: "75%" }, { w: "92%" }, { w: "70%", table: true }, { w: "60%" }] },
+  { lines: [{ w: "70%" }, { w: "48%" }], scanning: true },
+];
+
+interface SubItem {
+  label: string;
+  meta: string;
+  status: "done" | "running";
+}
+
+const SUBITEMS: SubItem[] = [
+  { label: "페이지 레이아웃 인식", meta: "3 / 3", status: "done" },
+  { label: "표·도장 구조 추출", meta: "표 2개 · 도장 1개", status: "done" },
+  { label: "조항 경계 분할 중", meta: "12개 발견", status: "running" },
+];
 
 export function DocumentParseFigure() {
   return (
@@ -44,20 +46,69 @@ export function DocumentParseFigure() {
         <Dots />
       </div>
       <div className="p-3.5">
-        <div className="text-[7.5px] font-bold text-ink-400 tracking-[0.06em] uppercase mb-2.5">
-          문서 읽기 · Document Parse
+        <div className="flex items-baseline gap-1.5 mb-1">
+          <span className="text-[8px] font-bold text-ink-700">
+            계약서의 페이지·표·조항 구조 인식
+          </span>
+          <span className="text-[6.5px] text-ink-400">Upstage Document Parse</span>
         </div>
-        <div className="flex gap-1.5 mb-2.5">
-          <PageThumb recognized />
-          <PageThumb recognized />
-          <PageThumb recognized={false} scanning />
+        <p className="text-[6.5px] text-ink-500 mb-2">
+          페이지 레이아웃과 표·도장을 보존하며 문서를 읽는 중입니다.
+        </p>
+
+        <div className="flex gap-[6px] mb-2.5">
+          {PAGES.map((p, i) => (
+            <div
+              key={i}
+              data-testid="fig-page-thumb"
+              className={[
+                "relative overflow-hidden flex-1 h-[46px] rounded-[3px] px-1 py-[5px] flex flex-col gap-[3px] bg-white border",
+                p.scanning
+                  ? "border-cta-700 shadow-[0_0_0_1.5px_hsl(var(--cta-700)/0.08)]"
+                  : "border-ink-200",
+              ].join(" ")}
+            >
+              {p.lines.map((ln, j) => (
+                <div
+                  key={j}
+                  className={[
+                    "rounded-[2px]",
+                    ln.table
+                      ? "bg-cta-700/20 h-[5px]"
+                      : "bg-ink-100 h-[2px]",
+                  ].join(" ")}
+                  style={{ width: ln.w }}
+                />
+              ))}
+              {p.scanning && (
+                <div
+                  data-testid="fig-scanner-line"
+                  aria-hidden
+                  className="absolute inset-x-0 top-0 h-[2px] pointer-events-none"
+                  style={{
+                    background:
+                      "linear-gradient(180deg, hsl(var(--cta-700) / 0) 0%, hsl(var(--cta-700) / 0.55) 50%, hsl(var(--cta-700) / 0) 100%)",
+                  }}
+                />
+              )}
+            </div>
+          ))}
         </div>
-        <div className="text-[7px] text-ink-500 leading-[1.7]">
-          페이지 레이아웃 인식 <strong className="text-risk-green">3/3</strong>
-          <br />표 구조 추출 <strong className="text-risk-green">2개</strong> ·
-          조항 경계 분할{" "}
-          <strong className="text-risk-green">12개</strong> 발견
-        </div>
+
+        <ul className="m-0 p-0 list-none">
+          {SUBITEMS.map((it) => (
+            <li key={it.label} className="flex items-center gap-[5px] py-[3px]">
+              <span
+                className={[
+                  "w-1.5 h-1.5 rounded-full shrink-0",
+                  it.status === "done" ? "bg-risk-green" : "bg-cta-700",
+                ].join(" ")}
+              />
+              <span className="text-[7px] text-ink-700 flex-1">{it.label}</span>
+              <span className="text-[6.5px] text-ink-400 ml-auto">{it.meta}</span>
+            </li>
+          ))}
+        </ul>
       </div>
     </div>
   );

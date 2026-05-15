@@ -10,21 +10,17 @@ function Dots() {
 
 function KvCell({ k, v }: { k: string; v: string }) {
   return (
-    <div className="border border-slate-100 rounded-[3px] px-1.5 py-1">
-      <span className="block text-[5.5px] text-ink-400 font-bold uppercase tracking-[0.04em]">
-        {k}
-      </span>
-      <p className="mt-px text-[7px] text-ink-700 font-semibold">{v}</p>
+    <div className="border border-ink-200 rounded-[3px] px-1.5 py-1 bg-paper">
+      <span className="block text-[5.5px] text-ink-400">{k}</span>
+      <p className="mt-px text-[7px] text-ink-900 font-semibold leading-tight">{v}</p>
     </div>
   );
 }
 
 function MaskedKvCell({ k, mask }: { k: string; mask: string }) {
   return (
-    <div className="border border-slate-100 rounded-[3px] px-1.5 py-1">
-      <span className="block text-[5.5px] text-ink-400 font-bold uppercase tracking-[0.04em]">
-        {k}
-      </span>
+    <div className="border border-ink-200 rounded-[3px] px-1.5 py-1 bg-paper">
+      <span className="block text-[5.5px] text-ink-400">{k}</span>
       <span className="mt-px inline-block text-[7px] font-semibold bg-riskBg-red text-risk-red rounded-sm px-1 tracking-[0.12em]">
         {mask}
       </span>
@@ -32,8 +28,18 @@ function MaskedKvCell({ k, mask }: { k: string; mask: string }) {
   );
 }
 
+function PendingKvCell({ k, v }: { k: string; v: string }) {
+  return (
+    <div className="border border-dashed border-ink-200 rounded-[3px] px-1.5 py-1 bg-paper">
+      <span className="block text-[5.5px] text-ink-400">{k}</span>
+      <p className="mt-px text-[7px] text-ink-400 font-semibold leading-tight">{v}</p>
+    </div>
+  );
+}
+
+const PII_CHIPS = ["이름 2", "주소 1", "연락처 2"];
+
 export function ExtractionFigure() {
-  const piiKinds = ["이름 2", "주소 1", "연락처 2"];
   return (
     <div
       data-testid="figure-extraction"
@@ -43,26 +49,34 @@ export function ExtractionFigure() {
         <Dots />
       </div>
       <div className="p-3.5">
-        <div className="text-[7.5px] font-bold text-ink-400 tracking-[0.06em] uppercase mb-2.5">
-          항목 추출 · Information Extract
+        <div className="flex items-baseline gap-1.5 mb-1">
+          <span className="text-[8px] font-bold text-ink-700">계약 핵심 항목을 정형 데이터로</span>
+          <span className="text-[6.5px] text-ink-400">Upstage Information Extract</span>
         </div>
-        <div className="grid grid-cols-2 gap-1 mb-2">
-          <MaskedKvCell k="임대인" mask="█████" />
-          <MaskedKvCell k="임차인" mask="███" />
-          <KvCell k="보증금" v="3,000만원" />
-          <KvCell k="월 차임" v="180만원" />
+        <p className="text-[6.5px] text-ink-500 mb-2">
+          핵심 항목을 뽑고, 개인정보는 Upstage AI 에 보내기 전 가립니다.
+        </p>
+
+        <div className="grid grid-cols-3 gap-1 mb-2">
+          <KvCell k="계약 종류" v="표준근로계약" />
+          <KvCell k="근무 시작일" v="2024-03-01" />
+          <KvCell k="월 급여" v="2,400,000원" />
+          <MaskedKvCell k="사용자" mask="█████" />
+          <MaskedKvCell k="근로자" mask="███" />
+          <PendingKvCell k="근무 장소" v="추출 중…" />
         </div>
+
         <div className="bg-amber-50 border border-amber-100 rounded-md px-[7px] py-1.5">
           <div className="text-[7px] font-bold text-risk-amber mb-1">
             개인정보 5건을 가린 뒤 분석을 진행합니다
           </div>
           <div className="flex gap-[3px] flex-wrap">
-            {piiKinds.map((k) => (
+            {PII_CHIPS.map((c) => (
               <span
-                key={k}
-                className="text-[6px] bg-riskBg-amber border border-amber-100 text-risk-amber rounded-full px-1.5 py-px"
+                key={c}
+                className="text-[6px] bg-white border border-amber-100 text-risk-amber rounded-sm px-1.5 py-px"
               >
-                {k}
+                {c}
               </span>
             ))}
           </div>

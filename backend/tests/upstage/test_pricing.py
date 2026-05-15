@@ -64,16 +64,17 @@ async def test_cost_event_inserted_after_call(
     monkeypatch.setattr(client_module, "_global_transport", httpx.MockTransport(handler))
     await _upstage_call(
         "chat",
-        stage="compare",
-        mode="live",
-        job_id="J-1",
+        cost_stage="compare",
+        cost_mode="live",
+        cost_job_id="J-1",
+        cost_model="solar-pro2",
         json_body={"messages": []},
     )
     assert len(inserted) == 1
     assert inserted[0]["api"] == "chat"
     assert inserted[0]["stage"] == "compare"
     assert inserted[0]["job_id"] == "J-1"
-    assert isinstance(inserted[0]["cost_usd"], Decimal)
+    assert isinstance(inserted[0]["cost_usd"], float)
 
 
 async def test_cost_event_db_insert(tmp_path: Any, monkeypatch: pytest.MonkeyPatch) -> None:

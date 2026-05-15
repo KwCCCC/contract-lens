@@ -69,9 +69,8 @@ async def test_upstage_call_wrapper_signature() -> None:
     sig = inspect.signature(_upstage_call)
     params = sig.parameters
     assert "api" in params
-    assert "stage" in params and params["stage"].kind == inspect.Parameter.KEYWORD_ONLY
-    assert "mode" in params and params["mode"].kind == inspect.Parameter.KEYWORD_ONLY
-    assert "job_id" in params and params["job_id"].kind == inspect.Parameter.KEYWORD_ONLY
+    for name in ("cost_stage", "cost_mode", "cost_job_id", "json_body", "files", "data"):
+        assert name in params and params[name].kind == inspect.Parameter.KEYWORD_ONLY
 
 
 @pytest.mark.asyncio

@@ -1,18 +1,14 @@
-import asyncio
-import time
 from typing import Any
 
 import httpx
 from pydantic import BaseModel, Field
 
 from app.config import get_settings
-from app.upstage import pricing
-from app.upstage.client import SEMAPHORE_TABLE, UPSTAGE_API_BASE
+from app.upstage.client import _upstage_call
 from app.upstage.errors import UpstageSchemaMismatch
 
 _transport: httpx.AsyncBaseTransport | None = None
 
-_CHAT_URL = "/v1/chat/completions"
 _TIMEOUT_SEC = 120.0
 _MAX_ATTEMPTS = 4
 _RATE_LIMIT_BACKOFF_BASE_SEC = 2.0
@@ -62,13 +58,6 @@ async def chat(
     stage: str = "classifying",
     temperature: float = 0.0,
 ) -> ChatResponse:
-    settings = get_settings()
-    sem = SEMAPHORE_TABLE["chat"]
-    headers = {
-        "Authorization": f"Bearer {settings.upstage_api_key}",
-        "Content-Type": "application/json",
-    }
-    # temperature 기본 0 — 법률 분석·추출은 결정적이어야 한다.
     body: dict[str, Any] = {
         "model": model or _DEFAULT_MODEL,
         "messages": messages,
@@ -81,40 +70,14 @@ async def chat(
     if max_tokens is not None:
         body["max_tokens"] = max_tokens
 
-    last_error: httpx.HTTPStatusError | None = None
-
-    async with (
-        sem,
-        httpx.AsyncClient(
-            base_url=UPSTAGE_API_BASE,
-            headers=headers,
-            timeout=httpx.Timeout(_TIMEOUT_SEC),
-            transport=_transport,
-        ) as client,
-    ):
-        for attempt in range(1, _MAX_ATTEMPTS + 1):
-            started = time.monotonic()
-            response = await client.post(_CHAT_URL, json=body)
-            if response.status_code == 429 or response.status_code >= 500:
-                try:
-                    response.raise_for_status()
-                except httpx.HTTPStatusError as e:
-                    last_error = e
-                    if attempt >= _MAX_ATTEMPTS:
-                        raise
-                    await asyncio.sleep(_RATE_LIMIT_BACKOFF_BASE_SEC * (2 ** (attempt - 1)))
-                    continue
-            response.raise_for_status()
-            payload = response.json()
-            latency_ms = int((time.monotonic() - started) * 1000)
-            await pricing.record_cost(
-                "chat",
-                stage=stage,
-                response_json=payload,
-                latency_ms=latency_ms,
-                model=body["model"],
-            )
-            return _parse_response(payload)
-
-    assert last_error is not None
-    raise last_error
+    response = await _upstage_call(
+        "chat",
+        json_body=body,
+        timeout=_TIMEOUT_SEC,
+        max_attempts=_MAX_ATTEMPTS,
+        cost_stage=stage,
+        cost_model=body["model"],
+        backoff_base=_RATE_LIMIT_BACKOFF_BASE_SEC,
+        transport=_transport,
+    )
+    return _parse_response(response.json())

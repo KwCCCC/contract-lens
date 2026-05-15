@@ -13,6 +13,9 @@ class Settings(BaseSettings):
     )
 
     upstage_api_key: str
+    upstage_api_keys: str = ""
+    upstage_key_cooldown_sec: float = 30.0
+    upstage_key_auth_cooldown_sec: float = 3600.0
     admin_token: str
     lawsearch_api_key: str
     libreoffice_path: str
@@ -60,3 +63,12 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def resolved_upstage_keys() -> list[str]:
+    settings = get_settings()
+    raw = settings.upstage_api_keys.strip()
+    keys = [k.strip() for k in raw.split(",") if k.strip()] if raw else []
+    if not keys and settings.upstage_api_key:
+        keys = [settings.upstage_api_key]
+    return keys

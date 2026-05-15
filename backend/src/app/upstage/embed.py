@@ -3,13 +3,11 @@ from typing import Any
 import httpx
 from pydantic import BaseModel
 
-from app.config import get_settings
-from app.upstage.client import SEMAPHORE_TABLE, UPSTAGE_API_BASE
+from app.upstage.client import _upstage_call
 from app.upstage.errors import UpstageSchemaMismatch
 
 _transport: httpx.AsyncBaseTransport | None = None
 
-_EMBED_URL = "/v1/embeddings"
 _TIMEOUT_SEC = 15.0
 _MAX_ATTEMPTS = 2
 
@@ -53,37 +51,13 @@ async def embed_batch(texts: list[str]) -> list[Vector]:
     if not texts:
         return []
 
-    settings = get_settings()
-    sem = SEMAPHORE_TABLE["embed"]
-    headers = {
-        "Authorization": f"Bearer {settings.upstage_api_key}",
-        "Content-Type": "application/json",
-    }
     body: dict[str, Any] = {"model": EMBED_MODEL, "input": texts}
-
-    last_error: httpx.HTTPStatusError | None = None
-
-    async with (
-        sem,
-        httpx.AsyncClient(
-            base_url=UPSTAGE_API_BASE,
-            headers=headers,
-            timeout=httpx.Timeout(_TIMEOUT_SEC),
-            transport=_transport,
-        ) as client,
-    ):
-        for attempt in range(1, _MAX_ATTEMPTS + 1):
-            response = await client.post(_EMBED_URL, json=body)
-            if response.status_code >= 500:
-                try:
-                    response.raise_for_status()
-                except httpx.HTTPStatusError as e:
-                    last_error = e
-                    if attempt >= _MAX_ATTEMPTS:
-                        raise
-                    continue
-            response.raise_for_status()
-            return _parse_response(response.json(), expected=len(texts))
-
-    assert last_error is not None
-    raise last_error
+    response = await _upstage_call(
+        "embed",
+        json_body=body,
+        timeout=_TIMEOUT_SEC,
+        max_attempts=_MAX_ATTEMPTS,
+        record_cost=False,
+        transport=_transport,
+    )
+    return _parse_response(response.json(), expected=len(texts))

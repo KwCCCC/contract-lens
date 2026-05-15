@@ -8,20 +8,15 @@ from typing import Any
 
 import httpx
 
-from app.config import get_settings
 from app.services.multiagent.loop import LlmCall
-from app.upstage import pricing
-from app.upstage.client import SEMAPHORE_TABLE, UPSTAGE_API_BASE
+from app.upstage.client import _upstage_call
 
 logger = logging.getLogger(__name__)
 
-_CHAT_URL = "/v1/chat/completions"
 _MODEL = "solar-pro3"
 _MAX_TOKENS = 32768
 _RATE_LIMIT_MAX_RETRIES = 4
-_RATE_LIMIT_DEFAULT_BACKOFF_SEC = 2.0
 
-# Upstage Tier 0 = 100 RPM. 80 RPM cap 로 여유.
 _BUCKET_CAPACITY = 80.0
 _BUCKET_REFILL_PER_SEC = 80.0 / 60.0
 
@@ -139,64 +134,19 @@ def make_solar_chat_caller(timeout_sec: float) -> LlmCall:
         force_tool: str | None = None,
     ) -> dict[str, Any]:
         await _global_bucket.acquire()
-        settings = get_settings()
-        sem = SEMAPHORE_TABLE["chat"]
-        headers = {
-            "Authorization": f"Bearer {settings.upstage_api_key}",
-            "Content-Type": "application/json",
-        }
         body = _build_request_body(messages, tool_schemas, force_tool)
-
-        async with (
-            sem,
-            httpx.AsyncClient(
-                base_url=UPSTAGE_API_BASE,
-                headers=headers,
-                timeout=httpx.Timeout(timeout_sec),
-            ) as client,
-        ):
-            payload: dict[str, Any] | None = None
-            for attempt in range(1, _RATE_LIMIT_MAX_RETRIES + 1):
-                started = time.monotonic()
-                try:
-                    resp = await asyncio.wait_for(
-                        client.post(_CHAT_URL, json=body),
-                        timeout=timeout_sec,
-                    )
-                except TimeoutError:
-                    logger.warning("solar tools call timeout %.1fs", timeout_sec)
-                    return {"content": None, "tool_calls": []}
-
-                if resp.status_code == 429:
-                    retry_after = resp.headers.get("Retry-After")
-                    try:
-                        delay = float(retry_after) if retry_after else _RATE_LIMIT_DEFAULT_BACKOFF_SEC * (2 ** (attempt - 1))
-                    except ValueError:
-                        delay = _RATE_LIMIT_DEFAULT_BACKOFF_SEC * (2 ** (attempt - 1))
-                    logger.warning("solar 429 rate limit, retry %d after %.1fs", attempt, delay)
-                    if attempt < _RATE_LIMIT_MAX_RETRIES:
-                        await asyncio.sleep(delay)
-                        continue
-                    return {"content": None, "tool_calls": []}
-
-                if resp.status_code >= 400:
-                    logger.warning("solar tools call %d: %s", resp.status_code, resp.text[:300])
-                    return {"content": None, "tool_calls": []}
-
-                payload = resp.json()
-                latency_ms = int((time.monotonic() - started) * 1000)
-                await pricing.record_cost(
-                    "chat",
-                    stage="comparing",
-                    response_json=payload,
-                    latency_ms=latency_ms,
-                    model=_MODEL,
-                )
-                break
-
-            if payload is None:
-                return {"content": None, "tool_calls": []}
-
-        return _parse_chat_payload(payload)
+        try:
+            response = await _upstage_call(
+                "chat",
+                json_body=body,
+                timeout=timeout_sec,
+                max_attempts=_RATE_LIMIT_MAX_RETRIES,
+                cost_stage="comparing",
+                cost_model=_MODEL,
+            )
+        except (httpx.HTTPStatusError, httpx.TimeoutException, httpx.ConnectError, TimeoutError) as e:
+            logger.warning("solar tools call failed: %s", e)
+            return {"content": None, "tool_calls": []}
+        return _parse_chat_payload(response.json())
 
     return llm_call

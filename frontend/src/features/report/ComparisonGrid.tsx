@@ -34,9 +34,9 @@ export function ComparisonGrid({ clause }: { clause: ClauseCard }) {
         quote={formatPii(clause.source_text)}
         clauseLabel={label}
       />
-      <ComparisonRow kind="standard" severity="green" label="표준 대비" cell={standard} />
-      <ComparisonRow kind="stat" severity="amber" label="시장 통계 대비" cell={stat} />
-      <ComparisonRow kind="precedent" severity="red" label="판례 대비" cell={precedent} />
+      <ComparisonRow kind="standard" label="표준 대비" cell={standard} />
+      <ComparisonRow kind="stat" label="시장 통계 대비" cell={stat} />
+      <ComparisonRow kind="precedent" label="판례 대비" cell={precedent} />
     </div>
   );
 }

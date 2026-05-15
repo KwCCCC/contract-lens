@@ -7,30 +7,29 @@ type PrecedentCell = components["schemas"]["PrecedentCell"];
 type StatCell = components["schemas"]["StatCell"];
 type Cell = StandardCell | PrecedentCell | StatCell;
 
-type RowSeverity = "red" | "amber" | "green";
 type RowKind = "standard" | "precedent" | "stat";
 
-const ROW_TONE: Record<
-  RowSeverity,
+const KIND_TONE: Record<
+  RowKind,
   { bg: string; border: string; dot: string; text: string }
 > = {
-  red: {
-    bg: "bg-risk-red/5",
-    border: "border-risk-red/20",
-    dot: "bg-risk-red",
-    text: "text-risk-red",
+  standard: {
+    bg: "bg-emerald-50/50",
+    border: "border-emerald-100",
+    dot: "bg-risk-green",
+    text: "text-risk-green",
   },
-  amber: {
-    bg: "bg-risk-amber/5",
-    border: "border-risk-amber/20",
+  stat: {
+    bg: "bg-amber-50/50",
+    border: "border-amber-100",
     dot: "bg-risk-amber",
     text: "text-risk-amber",
   },
-  green: {
-    bg: "bg-risk-green/5",
-    border: "border-risk-green/20",
-    dot: "bg-risk-green",
-    text: "text-risk-green",
+  precedent: {
+    bg: "bg-red-50/50",
+    border: "border-red-100",
+    dot: "bg-risk-red",
+    text: "text-risk-red",
   },
 };
 
@@ -45,26 +44,29 @@ function isAllowedSourceHost(url: string | null | undefined): boolean {
   }
 }
 
-function sourceLabel(cell: Cell): string {
-  if ("court" in cell && cell.court) {
-    return `${cell.court}${cell.case_number ? ` ${cell.case_number}` : ""}`;
+function sourceLabel(kind: RowKind, cell: Cell): string {
+  if (kind === "precedent" && "court" in cell && cell.court) {
+    const pc = cell as PrecedentCell;
+    return `${pc.court}${pc.case_number ? ` ${pc.case_number}` : ""}`;
   }
-  if ("value_label" in cell && cell.value_label) {
-    return `${cell.value_label}${cell.year ? ` (${cell.year})` : ""}`;
+  if (kind === "stat" && "value_label" in cell && cell.value_label) {
+    const sc = cell as StatCell;
+    return `${sc.value_label}${sc.year ? ` (${sc.year})` : ""}`;
   }
-  if ("source_title" in cell && cell.source_title) return cell.source_title;
+  if (kind === "standard" && "source_title" in cell && cell.source_title) {
+    return cell.source_title;
+  }
   return "원문 확인";
 }
 
 type Props = {
   kind: RowKind;
-  severity: RowSeverity;
   label: string;
   cell: Cell;
 };
 
-export function ComparisonRow({ kind, severity, label, cell }: Props) {
-  const tone = ROW_TONE[severity];
+export function ComparisonRow({ kind, label, cell }: Props) {
+  const tone = KIND_TONE[kind];
   const testid = `comparison-row-${kind}`;
 
   if (!cell.relevant) {
@@ -72,15 +74,13 @@ export function ComparisonRow({ kind, severity, label, cell }: Props) {
       <div
         data-testid={testid}
         data-relevant="false"
-        className="rounded-[10px] px-4 py-3.5 border bg-ink-50 border-ink-100"
+        className="rounded-md px-4 py-3.5 border bg-ink-50 border-ink-100"
       >
         <div className="flex items-center gap-2 text-xs font-semibold text-ink-500 mb-1">
           <span className="w-1.5 h-1.5 rounded-full bg-ink-300" />
           {label}
         </div>
-        <p className="text-sm text-ink-500 italic">
-          {cell.reason ?? "자료 미가용"}
-        </p>
+        <p className="text-sm text-ink-500 italic">{cell.reason ?? "자료 미가용"}</p>
       </div>
     );
   }
@@ -91,7 +91,7 @@ export function ComparisonRow({ kind, severity, label, cell }: Props) {
     <div
       data-testid={testid}
       data-relevant="true"
-      className={cn("rounded-[10px] px-4 py-3.5 border", tone.bg, tone.border)}
+      className={cn("rounded-md p-4 border", tone.bg, tone.border)}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className={cn("flex items-center gap-2 text-xs font-semibold", tone.text)}>
@@ -104,16 +104,16 @@ export function ComparisonRow({ kind, severity, label, cell }: Props) {
             target="_blank"
             rel="noreferrer noopener"
             data-testid={`${testid}-source`}
-            className="text-[11.5px] text-ink-400 inline-flex items-center gap-1 underline decoration-dotted underline-offset-[3px] hover:text-ink-700"
+            className="text-xs text-ink-500 inline-flex items-center gap-1 underline decoration-dotted underline-offset-[3px] hover:text-ink-700"
           >
-            {sourceLabel(cell)}
+            {sourceLabel(kind, cell)}
           </a>
         )}
       </div>
       {cell.diff_text && (
-        <div className="text-sm text-ink-900 leading-[1.7] break-keep">
+        <p className="text-sm text-ink-900 leading-6 break-keep">
           {formatPii(cell.diff_text)}
-        </div>
+        </p>
       )}
     </div>
   );

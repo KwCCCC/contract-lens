@@ -140,11 +140,12 @@ JUDGE_PHASES: list[Phase] = [
         label="실무 의견 검토",
         tools=[],
         max_turns=2,
-        manual=(
-            "이번 phase 목표: Analyzer B 의 출력 (sample_size, sample_match_pct, cited_cases, rationale) 을 검토.\n"
-            "- 통계 수치와 판례가 본문 조항의 dimension 과 일관성 있는지 확인.\n"
-            "- submit_judge 호출 금지."
-        ),
+        manual=textwrap.dedent("""\
+            이번 phase 목표: Analyzer B 의 출력 (sample_size, sample_match_pct, cited_cases, stat_rationale, precedent_rationale) 을 검토.
+            - 통계 수치와 판례가 본문 조항의 dimension 과 일관성 있는지 확인.
+            - stat_rationale 에 case_no, precedent_rationale 에 % / N= 같은 cross-pollution 이 있으면 rewrite 권고.
+            - submit_judge 호출 금지.
+        """),
     ),
     Phase(
         id="lookup_law",

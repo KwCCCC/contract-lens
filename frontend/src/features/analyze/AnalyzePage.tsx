@@ -86,7 +86,12 @@ function PageHead({
   cancelling: boolean;
   tier1: boolean;
 }) {
-  const fileName = "fileName" in state && state.fileName ? state.fileName : "업로드한 파일";
+  const fileNameFromState = "fileName" in state ? state.fileName : null;
+  const fileNameFromSession =
+    !fileNameFromState && "jobId" in state && state.jobId && typeof sessionStorage !== "undefined"
+      ? sessionStorage.getItem(`job_${state.jobId}_filename`)
+      : null;
+  const fileName = fileNameFromState || fileNameFromSession || "업로드한 파일";
   return (
     <div
       data-testid="page-head"

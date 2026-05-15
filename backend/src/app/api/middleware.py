@@ -39,7 +39,7 @@ def install_middleware(
         allow_origins=list(allowed_origins),
         allow_origin_regex=regex,
         allow_credentials=False,
-        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
         allow_headers=["content-type", "x-admin-token", "x-request-id"],
         expose_headers=["x-request-id"],
         max_age=600,

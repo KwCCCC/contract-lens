@@ -267,3 +267,41 @@ def clear_cache(session: SessionDep) -> CacheClearResponse:
     deleted = cache_repo.clear_all(session)
     session.commit()
     return CacheClearResponse(deleted=deleted)
+
+
+class CacheEntryItem(BaseModel):
+    sha256: str = Field(..., description="64자 sha256 hex digest")
+    report_id: str = Field(..., description="매핑된 reports.id")
+    hit_count: int = Field(..., description="누적 캐시 히트 수")
+    created_at: datetime = Field(..., description="cache_entries.created_at (UTC)")
+
+
+class CacheEntriesResponse(BaseModel):
+    items: list[CacheEntryItem] = Field(
+        ..., description="최근 created_at DESC 정렬, 최대 100건"
+    )
+    total: int = Field(..., description="cache_entries 전체 행 수")
+
+
+_CACHE_ENTRIES_LIMIT = 100
+
+
+@router.get(
+    "/cache/entries",
+    response_model=CacheEntriesResponse,
+    operation_id="admin_list_cache_entries",
+)
+def list_cache_entries(session: SessionDep) -> CacheEntriesResponse:
+    items, total = cache_repo.list_recent(session, limit=_CACHE_ENTRIES_LIMIT)
+    return CacheEntriesResponse(
+        items=[
+            CacheEntryItem(
+                sha256=e.sha256,
+                report_id=e.report_id,
+                hit_count=e.hit_count,
+                created_at=e.created_at,
+            )
+            for e in items
+        ],
+        total=total,
+    )

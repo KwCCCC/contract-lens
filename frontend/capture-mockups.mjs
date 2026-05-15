@@ -17,7 +17,7 @@ const ctx = await browser.newContext({
 });
 
 const cropSelectors = {
-  "01-upload.html": "section.hero",
+  "01-upload.html": "section.hero .cta-row",
 };
 
 for (const html of htmls) {

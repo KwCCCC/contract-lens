@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>계약돋보기 파비콘 배경 비교</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px;
+    font-family: -apple-system, "Pretendard", sans-serif;
+    background: #f6f8fb;
+    color: #0b1220;
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: #5a6478; font-size: 13px; margin-bottom: 28px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .card {
+    background: white;
+    border: 1px solid #e2e6ee;
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .card h2 {
+    font-size: 14px;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tag {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #eaeef5;
+    color: #5a6478;
+    font-weight: normal;
+  }
+  .recommend {
+    background: #cdebff;
+    color: #0466a0;
+  }
+  .concept { font-size: 11.5px; color: #5a6478; margin: 0 0 14px; line-height: 1.5; min-height: 50px; }
+
+  /* 환경 미리보기 */
+  .env {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .env-cell {
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 6px;
+    position: relative;
+  }
+  .env-cell .icon-frame {
+    width: 70%;
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .env-cell .label {
+    position: absolute;
+    bottom: 2px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: 8px;
+    color: rgba(255,255,255,0.6);
+  }
+  .env-cell.light { background: #ffffff; border: 1px solid #e2e6ee; }
+  .env-cell.light .label { color: #5a6478; }
+  .env-cell.dark { background: #1c2230; }
+  .env-cell.ios { background: linear-gradient(135deg, #243b5e, #0f1a2e); }
+  .env-cell.win { background: #006fc7; }
+
+  /* size 배지 */
+  .sizes {
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    gap: 8px;
+    padding: 10px;
+    background: #f6f8fb;
+    border-radius: 8px;
+    border: 1px solid #e2e6ee;
+  }
+  .size { text-align: center; }
+  .size .label { font-size: 9px; color: #5a6478; margin-top: 3px; }
+  .size .frame {
+    display: inline-grid;
+    place-items: center;
+    background: white;
+    border-radius: 3px;
+    border: 1px solid #e2e6ee;
+  }
+  .s-16 .frame { width: 16px; height: 16px; }
+  .s-32 .frame { width: 32px; height: 32px; }
+  .s-48 .frame { width: 48px; height: 48px; }
+  .s-64 .frame { width: 64px; height: 64px; }
+  .frame svg { width: 100%; height: 100%; display: block; }
+
+  /* 다크 모드 탭 미리보기 */
+  .tab-row {
+    margin-top: 12px;
+    display: flex;
+    gap: 6px;
+  }
+  .tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 6px 6px 0 0;
+    font-size: 10px;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .tab svg { width: 12px; height: 12px; flex-shrink: 0; }
+  .tab.light { background: #eaeef5; color: #0b1220; }
+  .tab.dark { background: #2a3344; color: #e5e9f0; }
+</style>
+</head>
+<body>
+  <h1>파비콘 배경 비교 (4안)</h1>
+  <p class="sub">동일한 BrandMark 를 4가지 배경 처리로 비교. 각 카드 상단은 라이트탭 / 다크탭 / iOS / Windows 환경 시뮬레이션.</p>
+
+  <div class="grid">
+
+    <!-- 1. 투명 (현재) -->
+    <div class="card">
+      <h2>1안 투명 <span class="tag">현재</span></h2>
+      <p class="concept">배경 없음. 라이트 탭에선 또렷, 다크 탭/iOS 검은 배경에선 왼쪽 회색 원이 거의 사라짐.</p>
+      <div class="env">
+        <div class="env-cell light"><div class="icon-frame">
+          <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/>
+            <circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/>
+            <path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/>
+            <circle cx="32" cy="32" r="1.9" fill="#0466a0"/>
+          </svg>
+        </div><div class="label">light</div></div>
+        <div class="env-cell dark"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">dark tab</div></div>
+        <div class="env-cell ios"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">iOS home</div></div>
+        <div class="env-cell win"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">Win pin</div></div>
+      </div>
+      <div class="sizes">
+        <div class="size s-16"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">16</div></div>
+        <div class="size s-32"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">32</div></div>
+        <div class="size s-48"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">48</div></div>
+        <div class="size s-64"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">64</div></div>
+      </div>
+    </div>
+
+    <!-- 2. 정사각 흰 배경 -->
+    <div class="card">
+      <h2>2안 흰 정사각</h2>
+      <p class="concept">캔버스 전체를 흰색으로. 가장 단순. 단 사각 모서리가 다크 모드 탭에서 두드러져 박스 같은 느낌.</p>
+      <div class="env">
+        <div class="env-cell light"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">light</div></div>
+        <div class="env-cell dark"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">dark tab</div></div>
+        <div class="env-cell ios"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">iOS home</div></div>
+        <div class="env-cell win"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">Win pin</div></div>
+      </div>
+      <div class="sizes">
+        <div class="size s-16"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">16</div></div>
+        <div class="size s-32"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">32</div></div>
+        <div class="size s-48"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">48</div></div>
+        <div class="size s-64"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">64</div></div>
+      </div>
+    </div>
+
+    <!-- 3. 라운드 흰 배경 (squircle) -->
+    <div class="card">
+      <h2>3안 흰 라운드 <span class="tag recommend">권장</span></h2>
+      <p class="concept">모서리 r=12 라운드 사각. 다크 탭/iOS 에서 자연스러운 앱 아이콘 느낌. 마크 사이즈는 그대로.</p>
+      <div class="env">
+        <div class="env-cell light"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">light</div></div>
+        <div class="env-cell dark"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">dark tab</div></div>
+        <div class="env-cell ios"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">iOS home</div></div>
+        <div class="env-cell win"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg>
+        </div><div class="label">Win pin</div></div>
+      </div>
+      <div class="sizes">
+        <div class="size s-16"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">16</div></div>
+        <div class="size s-32"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">32</div></div>
+        <div class="size s-48"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">48</div></div>
+        <div class="size s-64"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#ffffff"/><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.4"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="1.9" fill="#0466a0"/></svg></div><div class="label">64</div></div>
+      </div>
+    </div>
+
+    <!-- 4. 라운드 흰 배경 + 패딩 + 마크 살짝 키움 -->
+    <div class="card">
+      <h2>4안 라운드 + 패딩</h2>
+      <p class="concept">3안 기반에 마크를 약간 축소하고 패딩 확보. iOS 가이드 친화적. 16px 에선 마크가 살짝 작아 보일 수 있음.</p>
+      <div class="env">
+        <div class="env-cell light"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff"/><g transform="translate(32 32) scale(0.78) translate(-32 -32)"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2.4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.8"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="2.1" fill="#0466a0"/></g></svg>
+        </div><div class="label">light</div></div>
+        <div class="env-cell dark"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff"/><g transform="translate(32 32) scale(0.78) translate(-32 -32)"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2.4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.8"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="2.1" fill="#0466a0"/></g></svg>
+        </div><div class="label">dark tab</div></div>
+        <div class="env-cell ios"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff"/><g transform="translate(32 32) scale(0.78) translate(-32 -32)"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2.4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.8"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="2.1" fill="#0466a0"/></g></svg>
+        </div><div class="label">iOS home</div></div>
+        <div class="env-cell win"><div class="icon-frame">
+          <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff"/><g transform="translate(32 32) scale(0.78) translate(-32 -32)"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2.4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.8"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="2.1" fill="#0466a0"/></g></svg>
+        </div><div class="label">Win pin</div></div>
+      </div>
+      <div class="sizes">
+        <div class="size s-16"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff"/><g transform="translate(32 32) scale(0.78) translate(-32 -32)"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2.4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.8"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="2.1" fill="#0466a0"/></g></svg></div><div class="label">16</div></div>
+        <div class="size s-32"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff"/><g transform="translate(32 32) scale(0.78) translate(-32 -32)"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2.4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.8"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="2.1" fill="#0466a0"/></g></svg></div><div class="label">32</div></div>
+        <div class="size s-48"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff"/><g transform="translate(32 32) scale(0.78) translate(-32 -32)"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2.4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.8"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="2.1" fill="#0466a0"/></g></svg></div><div class="label">48</div></div>
+        <div class="size s-64"><div class="frame"><svg viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffffff"/><g transform="translate(32 32) scale(0.78) translate(-32 -32)"><circle cx="24" cy="32" r="15" fill="none" stroke="#b6c0cf" stroke-width="2.4"/><circle cx="40" cy="32" r="15" fill="none" stroke="#0466a0" stroke-width="2.8"/><path d="M32 17.5A15 15 0 0 1 32 46.5A15 15 0 0 1 32 17.5Z" fill="#0466a0" fill-opacity="0.1"/><circle cx="32" cy="32" r="2.1" fill="#0466a0"/></g></svg></div><div class="label">64</div></div>
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

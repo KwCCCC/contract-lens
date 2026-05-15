@@ -121,6 +121,7 @@ describe("ComparingDetail", () => {
     const badge = Array.from(container.querySelectorAll("span")).find(
       (el) => el.textContent === "검토 완료",
     );
+    expect(badge).toBeDefined();
     expect(badge?.className).toContain("text-risk-green");
   });
 });

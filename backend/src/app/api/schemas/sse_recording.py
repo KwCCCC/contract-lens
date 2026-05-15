@@ -19,7 +19,7 @@ class SseRecording(BaseModel):
 
     captured_at: datetime = Field(..., description="녹화 시작 시각")
     duration_ms: int = Field(..., ge=0, description="총 길이")
-    events: list[SseRecordingEvent] = Field(..., description="ts_ms 오름차순")
+    events: list[SseRecordingEvent] = Field(..., description="ts_ms 비감소 순서 (동일 값 허용)")
 
     @model_validator(mode="after")
     def _check_monotonic(self) -> SseRecording:

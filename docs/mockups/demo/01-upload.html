@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계약돋보기 — 계약서 업로드</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* === Landing-specific (덮어쓰지 않는 추가 토큰) === */
+  .landing-bg {
+    pointer-events: none;
+    position: absolute; inset: 0;
+    overflow: hidden;
+  }
+  .landing-bg .grid {
+    position: absolute; left: 0; right: 0; top: 0;
+    height: 520px; opacity: 0.32;
+    background-image:
+      linear-gradient(hsl(var(--ink-100)) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(var(--ink-100)) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 0%, black 55%, transparent 100%);
+  }
+  .landing-wrap {
+    position: relative;
+    max-width: 1024px;
+    margin: 0 auto;
+    padding: 96px 24px 128px;
+  }
+  .hero h1 {
+    font-size: 60px;
+    line-height: 1.08;
+    font-weight: 800;
+    color: hsl(var(--ink-900));
+    letter-spacing: -0.025em;
+    margin: 0 0 28px;
+    word-break: keep-all;
+  }
+  .hero h1 .gray { color: hsl(var(--ink-400)); font-weight: 700; }
+  .hero h1 .underline-wrap { position: relative; display: inline-block; }
+  .hero h1 .underline-wrap .text { position: relative; z-index: 1; }
+  .hero h1 .underline-wrap svg {
+    position: absolute;
+    bottom: -4px;
+    left: 0;
+    width: 100%;
+    height: 10px;
+  }
+  .lede {
+    font-size: 17px;
+    line-height: 1.75;
+    color: hsl(var(--ink-700));
+    max-width: 40rem;
+    margin: 0 0 48px;
+    word-break: keep-all;
+  }
+  .lede .em {
+    font-weight: 600;
+    color: hsl(var(--ink-900));
+    text-decoration: underline;
+    text-decoration-color: hsl(var(--cta-500));
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .cta-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 64px;
+  }
+  .btn-upload {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: hsl(var(--ink-900));
+    color: hsl(var(--paper));
+    padding: 16px 28px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: background 0.2s;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.4),
+      0 8px 24px -12px rgba(15,23,42,0.5);
+  }
+  .btn-upload:hover { background: hsl(var(--ink-700)); }
+  .btn-upload .ext {
+    color: hsl(var(--ink-300));
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    margin-left: 6px;
+  }
+  .drop-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: hsl(var(--ink-400));
+    font-size: 13px;
+    padding: 0 8px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .drop-hint:hover { color: hsl(var(--ink-700)); }
+  .drop-hint .lim {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 10px;
+    color: hsl(var(--ink-300));
+  }
+
+  /* Numbers */
+  .numbers {
+    border-top: 1px solid hsl(var(--ink-100));
+    border-bottom: 1px solid hsl(var(--ink-100));
+    padding: 32px 0;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .number-item { padding-left: 24px; border-left: 1px solid hsl(var(--ink-100)); }
+  .number-item:first-child { padding-left: 0; border-left: none; }
+  .number-item .num {
+    font-size: 40px;
+    line-height: 1;
+    font-weight: 800;
+    color: hsl(var(--ink-900));
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .number-item .num .suffix {
+    font-size: 15px;
+    font-weight: 500;
+    color: hsl(var(--ink-400));
+    margin-left: 2px;
+    letter-spacing: normal;
+  }
+  .number-item .lbl {
+    font-size: 11px;
+    font-weight: 500;
+    color: hsl(var(--ink-400));
+    margin-top: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  /* Mission */
+  .mission {
+    margin-top: 96px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 56px;
+    align-items: start;
+  }
+  .mission .col-l { padding-top: 4px; }
+  .mission .eyebrow {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: hsl(var(--ink-400));
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .mission h2 {
+    font-size: 30px;
+    font-weight: 800;
+    color: hsl(var(--ink-900));
+    letter-spacing: -0.022em;
+    line-height: 1.2;
+    margin: 0 0 20px;
+    word-break: keep-all;
+  }
+  .mission p {
+    font-size: 14.5px;
+    line-height: 1.75;
+    color: hsl(var(--ink-700));
+    margin: 0;
+    word-break: keep-all;
+  }
+  .mission .pillars {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .pillar {
+    background: white;
+    border: 1px solid hsl(var(--ink-100));
+    border-radius: 10px;
+    padding: 20px 22px;
+    display: flex;
+    gap: 16px;
+  }
+  .pillar .num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: hsl(var(--cta-700));
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    padding-top: 2px;
+  }
+  .pillar .body { flex: 1; }
+  .pillar .body .h {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: hsl(var(--ink-900));
+    letter-spacing: -0.015em;
+    margin-bottom: 6px;
+  }
+  .pillar .body .d {
+    font-size: 12.5px;
+    color: hsl(var(--ink-500));
+    line-height: 1.6;
+    word-break: keep-all;
+  }
+
+  /* Samples */
+  .samples {
+    margin-top: 88px;
+  }
+  .samples .head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid hsl(var(--ink-100));
+  }
+  .samples .head h3 {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: hsl(var(--ink-900));
+    margin: 0;
+  }
+  .samples .head .hint {
+    font-size: 12.5px;
+    color: hsl(var(--ink-500));
+  }
+  .samples .head .hint b {
+    color: hsl(var(--ink-900));
+    font-weight: 600;
+  }
+  .samples-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  .sample-card {
+    background: white;
+    border: 1px solid hsl(var(--ink-100));
+    border-radius: 10px;
+    padding: 18px 18px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: all 0.15s;
+    cursor: pointer;
+  }
+  .sample-card:hover {
+    transform: translateY(-1px);
+    border-color: hsl(var(--ink-200));
+    box-shadow: 0 8px 24px -16px rgba(15,23,42,0.18);
+  }
+  .sample-card.featured {
+    border-color: hsl(var(--ink-900));
+    background: hsl(var(--ink-900));
+    color: white;
+  }
+  .sample-card.featured .desc { color: hsl(var(--ink-300)); }
+  .sample-card.featured .meta { color: hsl(var(--ink-300)); }
+  .sample-card .top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .sample-card .icon-box {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    background: hsl(var(--cta-700) / 0.1);
+    color: hsl(var(--cta-700));
+    display: grid;
+    place-items: center;
+  }
+  .sample-card.featured .icon-box {
+    background: rgba(255,255,255,0.1);
+    color: white;
+  }
+  .sample-card .badge {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: hsl(var(--ink-400));
+    font-weight: 600;
+    font-family: "IBM Plex Mono", monospace;
+  }
+  .sample-card.featured .badge { color: hsl(var(--cta-300)); }
+  .sample-card .ttl {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.018em;
+    color: hsl(var(--ink-900));
+  }
+  .sample-card.featured .ttl { color: white; }
+  .sample-card .desc {
+    font-size: 12px;
+    color: hsl(var(--ink-500));
+    line-height: 1.55;
+  }
+  .sample-card .meta {
+    margin-top: auto;
+    font-size: 11px;
+    color: hsl(var(--ink-400));
+    font-family: "IBM Plex Mono", monospace;
+    letter-spacing: 0.02em;
+    padding-top: 6px;
+    border-top: 1px dashed hsl(var(--ink-100));
+    display: flex;
+    justify-content: space-between;
+  }
+  .sample-card.featured .meta { border-top-color: rgba(255,255,255,0.12); }
+
+  /* Footnote */
+  .footnote {
+    margin-top: 128px;
+    border-top: 1px solid hsl(var(--ink-100));
+    padding: 56px 0 80px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: hsl(var(--ink-500));
+    font-size: 12.5px;
+  }
+  .footnote .brand-line strong {
+    color: hsl(var(--ink-900));
+    font-weight: 700;
+  }
+  .footnote .mono-line {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    line-height: 1.7;
+    color: hsl(var(--ink-300));
+    max-width: 28rem;
+    margin-top: 8px;
+  }
+
+  /* Upload Modal preview overlay (decorative — 우측 상단 떠 있는 미니 모달) */
+  .float-modal {
+    position: absolute;
+    top: 72px;
+    right: 32px;
+    width: 360px;
+    background: white;
+    border: 1px solid hsl(var(--ink-200));
+    border-radius: 12px;
+    box-shadow:
+      0 20px 60px -20px rgba(15,23,42,0.25),
+      0 6px 14px -6px rgba(15,23,42,0.08);
+    padding: 20px 22px;
+    z-index: 10;
+    transform: rotate(2deg);
+  }
+  .float-modal .label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: hsl(var(--cta-700));
+    font-weight: 600;
+    margin-bottom: 8px;
+  }
+  .float-modal h4 {
+    font-size: 15.5px;
+    font-weight: 700;
+    color: hsl(var(--ink-900));
+    margin: 0 0 14px;
+    letter-spacing: -0.018em;
+  }
+  .float-modal .dropzone {
+    border: 1.5px dashed hsl(var(--ink-200));
+    border-radius: 8px;
+    padding: 22px 16px;
+    text-align: center;
+    background: hsl(var(--paper));
+    transition: all 0.2s;
+  }
+  .float-modal .dropzone .ico {
+    width: 28px; height: 28px;
+    margin: 0 auto 8px;
+    color: hsl(var(--cta-700));
+  }
+  .float-modal .dropzone .mt {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: hsl(var(--ink-900));
+    margin-bottom: 2px;
+  }
+  .float-modal .dropzone .ms {
+    font-size: 11px;
+    color: hsl(var(--ink-400));
+    font-family: "IBM Plex Mono", monospace;
+    letter-spacing: 0.02em;
+  }
+  .float-modal .opt-in {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 7px;
+    background: hsl(var(--risk-bg-amber));
+    border: 1px solid #FDE68A;
+  }
+  .float-modal .opt-in .t {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: hsl(var(--risk-amber));
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .float-modal .opt-in .ring {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid hsl(var(--risk-amber));
+    position: relative;
+  }
+  .float-modal .opt-in .ring::after {
+    content: ""; position: absolute; inset: -3px;
+    border-radius: 999px; border: 1.5px solid hsl(var(--risk-amber));
+    animation: al-pulse 1.5s ease-out infinite;
+  }
+  .float-modal .opt-in p {
+    font-size: 10.5px;
+    color: hsl(var(--ink-700));
+    margin: 4px 0 0;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="inner">
+    <button class="brand-row" aria-label="홈으로 이동">
+      <svg class="brand-mark" viewBox="0 0 56 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+        <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+        <path d="M27 9.5A13 13 0 0 1 27 30.5A13 13 0 0 1 27 9.5Z" fill="hsl(var(--cta-500) / 0.1)"/>
+        <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+      </svg>
+      <span class="brand-name">계약돋보기</span>
+    </button>
+    <nav class="nav-pill">
+      <a href="#" class="active">홈</a>
+      <a href="#">제품 소개</a>
+      <a href="#">관리자</a>
+    </nav>
+  </div>
+</header>
+
+<main style="position: relative;">
+  <div class="landing-bg" aria-hidden="true">
+    <div class="grid"></div>
+  </div>
+
+  <div class="landing-wrap">
+
+    <!-- Floating upload modal (decorative for VC capture) -->
+    <div class="float-modal" aria-hidden="true">
+      <div class="label">새 계약서 분석</div>
+      <h4>여기에 끌어다 놓으세요</h4>
+      <div class="dropzone">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <path d="M12 16V4M7 9l5-5 5 5"/>
+          <path d="M4 20h16"/>
+        </svg>
+        <div class="mt">PDF · JPG · PNG · HWP</div>
+        <div class="ms">≤ 10MB · 5p</div>
+      </div>
+      <div class="opt-in">
+        <div class="t"><span class="ring"></span>분석에만 30분 사용 후 폐기</div>
+        <p>개인정보는 자동으로 가리고 분석합니다. 저장에 동의하면 1주일 보관됩니다.</p>
+      </div>
+    </div>
+
+    <section class="hero">
+      <h1>
+        내 계약서가<br>
+        <span class="gray">표준과 어디서</span>
+        <span class="underline-wrap">
+          <span class="text">다른지</span>
+          <svg viewBox="0 0 220 12" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M2 8 C 60 2, 130 12, 218 4"
+              stroke="hsl(var(--cta-500))"
+              stroke-width="3"
+              fill="none"
+              stroke-linecap="round"/>
+          </svg>
+        </span><span class="gray">.</span>
+      </h1>
+
+      <p class="lede">
+        계약서 PDF 한 장을 올리면 고용노동부·공정위·국토부 표준계약서, 대법원 판례,
+        업종 통계와 조항별로 맞춰보고 <span class="em">차이가 있는 부분만 추려서</span> 보여드립니다.
+      </p>
+
+      <div class="cta-row">
+        <button class="btn-upload" type="button">
+          <svg viewBox="0 0 16 16" width="14" height="14" fill="none" aria-hidden="true">
+            <path d="M8 2v9m0-9-3 3m3-3 3 3M3 12v1.5A1.5 1.5 0 0 0 4.5 15h7a1.5 1.5 0 0 0 1.5-1.5V12"
+              stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          계약서 올려보기
+          <span class="ext">PDF,JPG,PNG,HWP</span>
+        </button>
+        <span class="drop-hint">
+          또는 끌어 놓기
+          <span class="lim">≤ 10MB · 5p</span>
+        </span>
+      </div>
+
+      <!-- Numbers (from real LandingPage) -->
+      <div class="numbers">
+        <div class="number-item">
+          <div class="num">18<span class="suffix">건</span></div>
+          <div class="lbl">정부 표준계약서 조항</div>
+        </div>
+        <div class="number-item">
+          <div class="num">55<span class="suffix">건</span></div>
+          <div class="lbl">대법원·하급심 판례</div>
+        </div>
+        <div class="number-item">
+          <div class="num">6<span class="suffix">종</span></div>
+          <div class="lbl">업종별 임금·근로 통계</div>
+        </div>
+        <div class="number-item">
+          <div class="num">30<span class="suffix">초</span></div>
+          <div class="lbl">평균 분석 소요</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mission -->
+    <section class="mission">
+      <div class="col-l">
+        <div class="eyebrow">우리가 하는 일</div>
+        <h2>법률 판단은 변호사 몫.<br>비교는 30초 안에 끝냅니다.</h2>
+        <p>
+          계약돋보기는 위법 여부를 판단하지 않습니다. 정부 표준계약서·대법원 판례·업종 통계와 조항별로
+          어디가 어떻게 다른지 <strong>사실만</strong> 보여드립니다. 우려가 되는 조항은 제휴 변호사 유료 상담으로 바로 연결됩니다.
+        </p>
+      </div>
+      <div class="pillars">
+        <div class="pillar">
+          <span class="num">01</span>
+          <div class="body">
+            <div class="h">변호사법 §109 준수</div>
+            <div class="d">"위법" 판단을 직접 내리지 않습니다. 표준과 다르다는 사실, 판례와 다른 부분만 가시화합니다.</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <span class="num">02</span>
+          <div class="body">
+            <div class="h">개인정보 자동 가림</div>
+            <div class="d">이름·주소·연락처는 분석 전 자동 마스킹. Upstage AI에 평문이 가지 않고, 리포트 표시에서만 복원됩니다.</div>
+          </div>
+        </div>
+        <div class="pillar">
+          <span class="num">03</span>
+          <div class="body">
+            <div class="h">한국 계약 전용 AI 파이프라인</div>
+            <div class="d">한국어 표·도장·손글씨 특약·다중 페이지를 Upstage Document Parse로 보존. Solar Pro 3가 4개 에이전트로 검토합니다.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Samples -->
+    <section class="samples">
+      <div class="head">
+        <h3>샘플 계약서로 30초 만에 체험</h3>
+        <div class="hint">파일이 없어도 됩니다. <b>로그인 불필요.</b></div>
+      </div>
+      <div class="samples-grid">
+        <div class="sample-card featured">
+          <div class="top-row">
+            <div class="icon-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <rect x="5" y="3" width="14" height="18" rx="2"/>
+                <path d="M9 8h6M9 12h6M9 16h4"/>
+              </svg>
+            </div>
+            <span class="badge">RECOMMENDED</span>
+          </div>
+          <div class="ttl">표준근로계약서</div>
+          <div class="desc">월 급여 · 경업금지 · 해고 예고 등 12개 조항. 위반 의심 2개 포함.</div>
+          <div class="meta"><span>조항 12개</span><span>→ 시작</span></div>
+        </div>
+
+        <div class="sample-card">
+          <div class="top-row">
+            <div class="icon-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M3 21V9l9-6 9 6v12"/>
+                <path d="M9 21v-8h6v8"/>
+              </svg>
+            </div>
+            <span class="badge">상가</span>
+          </div>
+          <div class="ttl">상가건물 임대차</div>
+          <div class="desc">보증금 · 갱신 · 권리금 회수 등 18개 조항. 표준 부합 11개.</div>
+          <div class="meta"><span>조항 18개</span><span>→ 시작</span></div>
+        </div>
+
+        <div class="sample-card">
+          <div class="top-row">
+            <div class="icon-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path d="M5 12h14M5 7h14M5 17h8"/>
+                <circle cx="17" cy="17" r="2"/>
+              </svg>
+            </div>
+            <span class="badge">가맹</span>
+          </div>
+          <div class="ttl">가맹 계약서</div>
+          <div class="desc">로열티 · 영업지역 · 위약금 22개 조항. 위반 의심 4개 포함.</div>
+          <div class="meta"><span>조항 22개</span><span>→ 시작</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footnote -->
+    <footer class="footnote">
+      <div class="brand-line"><strong>계약돋보기</strong> · 연고전 AI 해커톤 Business Track</div>
+      <div>위탁 고지 · Upstage AI · 자동 폐기</div>
+      <p class="mono-line">
+        ※ 본 서비스는 비교 사실만 제공합니다. 위법 여부 판단은 변호사법 §109 에
+        따라 하지 않으며, 구체적 사안은 변호사 자문이 필요합니다.
+      </p>
+    </footer>
+
+  </div>
+</main>
+
+</body>
+</html>

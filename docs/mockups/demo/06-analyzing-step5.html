@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계약돋보기 — 대조 분석 진행 중</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="inner">
+    <button class="brand-row" aria-label="홈으로 이동">
+      <svg class="brand-mark" viewBox="0 0 56 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+        <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+        <path d="M27 9.5A13 13 0 0 1 27 30.5A13 13 0 0 1 27 9.5Z" fill="hsl(var(--cta-500) / 0.1)"/>
+        <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+      </svg>
+      <span class="brand-name">계약돋보기</span>
+    </button>
+    <nav class="nav-pill">
+      <a href="#">홈</a>
+      <a href="#">제품 소개</a>
+      <a href="#">관리자</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <div class="page-head">
+    <div>
+      <div class="label"><span class="dot"></span>계약서 검토 중 · AI 검토팀</div>
+      <h1>표준근로계약서_2026_김민수.pdf</h1>
+    </div>
+    <button class="btn-cancel">분석 취소</button>
+  </div>
+
+  <div class="stage-list">
+
+    <!-- 1. 문서 읽기 (done) -->
+    <div class="stage-row done">
+      <div class="dot-col">
+        <span class="stage-dot done">
+          <svg class="check" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="line done"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">문서 읽기</span>
+          <span class="chip-done">3페이지 · 표 2개 · 도장 1개</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 항목 추출 · 개인정보 보호 (done) -->
+    <div class="stage-row done">
+      <div class="dot-col">
+        <span class="stage-dot done">
+          <svg class="check" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="line done"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">항목 추출 · 개인정보 보호</span>
+          <span class="chip-done">핵심 항목 6개 · 개인정보 5건 보호</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 조항 분류 (done) -->
+    <div class="stage-row done">
+      <div class="dot-col">
+        <span class="stage-dot done">
+          <svg class="check" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="line done"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">조항 분류</span>
+          <span class="chip-done">12개 조항 분류</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 근거 검색 (done) -->
+    <div class="stage-row done">
+      <div class="dot-col">
+        <span class="stage-dot done">
+          <svg class="check" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="line"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">근거 검색</span>
+          <span class="chip-done">조항별 근거 매칭 완료</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 대조 분석 (active) -->
+    <div class="stage-row active">
+      <div class="dot-col">
+        <span class="stage-dot active">
+          <span class="inner"></span>
+        </span>
+        <span class="line"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">대조 분석</span>
+        </div>
+
+        <!-- Detail card: ComparingDetail -->
+        <div class="detail-card">
+
+          <div class="compare-header">
+            <span class="ttl">표준계약서·판례 대조</span>
+            <span class="cnt">3 / 22 조항 · 동시 3</span>
+          </div>
+          <div class="compare-progress">
+            <div class="fill" style="width: 13.6%"></div>
+            <div class="sheen"></div>
+          </div>
+
+          <div class="section-label">검토 중 · 3</div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+
+            <!-- Clause trace 1 -->
+            <div class="clause-trace">
+              <div class="head">
+                <span class="ttl">제1조 (계약기간)</span>
+                <span class="badge">검토 중</span>
+              </div>
+              <div class="agent-row done">
+                <span class="trace-dot done">
+                  <svg viewBox="0 0 12 12" style="width:9px;height:9px" aria-hidden="true">
+                    <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <div class="agbody">
+                  <span class="agname">기준 검토 에이전트</span>
+                  <span class="dur">+8.0s</span>
+                  <div class="out">실질적 차이 없음</div>
+                </div>
+              </div>
+              <div class="agent-row running">
+                <span class="trace-dot running"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">사례 검토 에이전트</span>
+                  <div class="out">판례·업종 통계와 대조 중</div>
+                </div>
+              </div>
+              <div class="agent-row pending">
+                <span class="trace-dot pending"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">종합 검토 에이전트</span>
+                </div>
+              </div>
+              <div class="agent-row pending">
+                <span class="trace-dot pending"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">분석 내용 검증 에이전트</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clause trace 2 -->
+            <div class="clause-trace">
+              <div class="head">
+                <span class="ttl">본 계약은 2026년 6월 1일부터 2027년 5월 31일까지 한다.</span>
+                <span class="badge">검토 중</span>
+              </div>
+              <div class="agent-row done">
+                <span class="trace-dot done">
+                  <svg viewBox="0 0 12 12" style="width:9px;height:9px" aria-hidden="true">
+                    <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <div class="agbody">
+                  <span class="agname">기준 검토 에이전트</span>
+                  <span class="dur">+10.1s</span>
+                  <div class="out">실질적 차이 없음</div>
+                </div>
+              </div>
+              <div class="agent-row running">
+                <span class="trace-dot running"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">사례 검토 에이전트</span>
+                  <div class="out">유사 1년 기간계약 판례 검토</div>
+                </div>
+              </div>
+              <div class="agent-row pending">
+                <span class="trace-dot pending"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">종합 검토 에이전트</span>
+                </div>
+              </div>
+              <div class="agent-row pending">
+                <span class="trace-dot pending"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">분석 내용 검증 에이전트</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clause trace 3 -->
+            <div class="clause-trace">
+              <div class="head">
+                <span class="ttl">제4조 (보수)</span>
+                <span class="badge">검토 중</span>
+              </div>
+              <div class="agent-row done">
+                <span class="trace-dot done">
+                  <svg viewBox="0 0 12 12" style="width:9px;height:9px" aria-hidden="true">
+                    <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+                <div class="agbody">
+                  <span class="agname">기준 검토 에이전트</span>
+                  <span class="dur">+10.7s</span>
+                  <div class="out">실질적 차이 없음</div>
+                </div>
+              </div>
+              <div class="agent-row running">
+                <span class="trace-dot running"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">사례 검토 에이전트</span>
+                  <div class="out">포괄임금제 판례 검토 중</div>
+                </div>
+              </div>
+              <div class="agent-row pending">
+                <span class="trace-dot pending"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">종합 검토 에이전트</span>
+                </div>
+              </div>
+              <div class="agent-row pending">
+                <span class="trace-dot pending"><span class="inner"></span></span>
+                <div class="agbody">
+                  <span class="agname">분석 내용 검증 에이전트</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="section-label">대기</div>
+          <div class="queued-row">
+            제5조 (수습기간 및 평가), 제6조 (연차유급휴가), 제7조 (4대보험), 제8조 (해고 및 계약 종료), 제9조 (퇴직금), 제10조 (위약금 예정), 제11조 (경업금지), 제12조 (비밀유지), 월 보수 3,200,000원 (포괄임금), 수습기간은 근로개시일로부터 6개월로 한다, 본 계약은 외주(용역) 계약이므로 연차유급휴가는 적용하지 아니한다, 본 계약은 프로젝트성 외주 계약의 성격을 가지므로 국민연금·건강보험·고용보험 적용하지 아니, 같은 다음 각 호의 사유가 있는 경우 사전 예고 없이 즉시 본 계약을 해, 해고예고수당 또는 30일 전 예고는 본 외주 계약의 성격상 적용하지 아니, 본 계약은 외주 계약이므로 퇴직금을 지급하지 아니한다, 돌이 계약기간 만료 전에 임의로 퇴사하거나 회사의 업무에 손해를 끼친 경우, 을은 본 계약 종료일로부터 24개월간 회사와 동종 또는 유사한 업종, 을은 재직 중 및 계약 종료 후 무기한으로 갑의 영업비밀을 외부에 누설하 — 19개 조항 대기 중
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. 리포트 작성 (pending) -->
+    <div class="stage-row pending">
+      <div class="dot-col">
+        <span class="stage-dot pending">
+          <span class="inner"></span>
+        </span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">리포트 작성</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+</body>
+</html>

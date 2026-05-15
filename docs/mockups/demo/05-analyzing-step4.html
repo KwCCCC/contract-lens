@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>계약돋보기 — 근거 검색 진행 중</title>
+<link rel="stylesheet" href="shared.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="inner">
+    <button class="brand-row" aria-label="홈으로 이동">
+      <svg class="brand-mark" viewBox="0 0 56 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle cx="20" cy="20" r="13" fill="none" stroke="hsl(var(--ink-300))" stroke-width="1.6"/>
+        <circle cx="34" cy="20" r="13" fill="none" stroke="hsl(var(--cta-500))" stroke-width="2"/>
+        <path d="M27 9.5A13 13 0 0 1 27 30.5A13 13 0 0 1 27 9.5Z" fill="hsl(var(--cta-500) / 0.1)"/>
+        <circle cx="27" cy="20" r="1.6" fill="hsl(var(--cta-500))"/>
+      </svg>
+      <span class="brand-name">계약돋보기</span>
+    </button>
+    <nav class="nav-pill">
+      <a href="#">홈</a>
+      <a href="#">제품 소개</a>
+      <a href="#">관리자</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <div class="page-head">
+    <div>
+      <div class="label"><span class="dot"></span>계약서 검토 중 · AI 검토팀</div>
+      <h1>표준근로계약서_2026_김민수.pdf</h1>
+    </div>
+    <button class="btn-cancel">분석 취소</button>
+  </div>
+
+  <div class="stage-list">
+
+    <!-- 1. 문서 읽기 (done) -->
+    <div class="stage-row done">
+      <div class="dot-col">
+        <span class="stage-dot done">
+          <svg class="check" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="line done"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">문서 읽기</span>
+          <span class="chip-done">3페이지 · 표 2개 · 도장 1개</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 항목 추출 (done) -->
+    <div class="stage-row done">
+      <div class="dot-col">
+        <span class="stage-dot done">
+          <svg class="check" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="line done"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">항목 추출 · 개인정보 보호</span>
+          <span class="chip-done">핵심 항목 6개 · 개인정보 5건 보호</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 조항 분류 (done) -->
+    <div class="stage-row done">
+      <div class="dot-col">
+        <span class="stage-dot done">
+          <svg class="check" viewBox="0 0 12 12" aria-hidden="true">
+            <path d="M2.5 6.3 L5 8.8 L9.5 3.5" stroke="hsl(var(--risk-green))" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="line done"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">조항 분류</span>
+          <span class="chip-done">12개 조항 분류</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. 근거 검색 (active) -->
+    <div class="stage-row active">
+      <div class="dot-col">
+        <span class="stage-dot active"><span class="inner"></span></span>
+        <span class="line"></span>
+      </div>
+      <div class="body">
+        <div class="label-row">
+          <span class="label">근거 검색</span>
+        </div>
+
+        <div class="detail-card">
+          <div class="detail-head">
+            <span class="title">각 조항에 맞는 근거 자료 검색</span>
+            <span class="tech">RAG · Chroma + BM25</span>
+          </div>
+          <p class="detail-desc">조항마다 표준조항·판례·업종 통계·법령을 검색해 모으는 중입니다.</p>
+
+          <div class="retr-row">
+            <span class="lbl">근거 자료 검색 중</span>
+            <span class="count">7 <span class="sep">/</span> 12</span>
+          </div>
+          <div class="progress-bar">
+            <div class="fill" style="width: 58%"></div>
+            <div class="sheen"></div>
+          </div>
+
+          <div class="source-chips">
+            <span>표준계약서</span>
+            <span>판례</span>
+            <span>업종 통계</span>
+            <span>법령</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 대조 분석 (pending) -->
+    <div class="stage-row pending">
+      <div class="dot-col">
+        <span class="stage-dot pending"><span class="inner"></span></span>
+        <span class="line"></span>
+      </div>
+      <div class="body"><div class="label-row"><span class="label">대조 분석</span></div></div>
+    </div>
+
+    <!-- 6. 리포트 작성 (pending) -->
+    <div class="stage-row pending">
+      <div class="dot-col">
+        <span class="stage-dot pending"><span class="inner"></span></span>
+      </div>
+      <div class="body"><div class="label-row"><span class="label">리포트 작성</span></div></div>
+    </div>
+
+  </div>
+</main>
+
+</body>
+</html>

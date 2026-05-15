@@ -1,9 +1,10 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 
+import { api } from "@/api/client";
 import type { SampleMeta } from "@/api/queries";
 import { CONFIG_FALLBACK } from "@/api/queries";
 
@@ -31,8 +32,10 @@ vi.mock("@/api/queries", async (importOriginal) => {
 });
 
 vi.mock("@/api/client", () => ({
-  api: { POST: vi.fn() },
+  api: { GET: vi.fn(), POST: vi.fn() },
 }));
+
+const apiGet = api.GET as unknown as ReturnType<typeof vi.fn>;
 
 function wrap(ui: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -57,6 +60,7 @@ describe("LandingPage", () => {
     navigateMock.mockReset();
     useSamplesMock.mockReset();
     useConfigMock.mockReset();
+    apiGet.mockReset();
     useConfigMock.mockReturnValue(CONFIG_FALLBACK);
   });
 
@@ -76,10 +80,23 @@ describe("LandingPage", () => {
     expect(screen.getAllByTestId("sample-skeleton")).toHaveLength(3);
   });
 
-  test("SampleCard 클릭 → navigate('/report/:prebaked_report_id')", () => {
+  test("SampleCard 클릭 → sse_recording 없으면 navigate('/report/:prebaked_report_id')", async () => {
+    apiGet.mockResolvedValueOnce({
+      data: {
+        id: "s1",
+        title: "표준 임대차계약서 (서울)",
+        industry: "주거 임대",
+        description: "표준조항 일치 샘플",
+        risk_summary: "안내 1-2건",
+        prebaked_report_id: "r1",
+        sse_recording: null,
+      },
+    });
+    apiGet.mockResolvedValueOnce({ data: { id: "r1" } });
     useSamplesMock.mockReturnValue({ data: [sampleA], isLoading: false });
     render(wrap(<LandingPage />));
     fireEvent.click(screen.getByTestId("sample-card-s1"));
+    await waitFor(() => expect(navigateMock).toHaveBeenCalled());
     expect(navigateMock).toHaveBeenCalledWith("/report/r1");
   });
 

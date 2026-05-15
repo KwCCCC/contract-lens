@@ -1,6 +1,10 @@
+import { useState } from "react";
+
+import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
 
-import type { SampleMeta } from "@/api/queries";
+import { api } from "@/api/client";
+import type { SampleDetail, SampleMeta } from "@/api/queries";
 import { useReveal } from "@/lib/useReveal";
 
 type Props = {
@@ -73,22 +77,63 @@ const TIER_STYLE: Record<
 
 export function SampleCard({ sample, delay = 0 }: Props) {
   const navigate = useNavigate();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState(false);
   const reveal = useReveal<HTMLButtonElement>({ delay });
   const disabled = !sample.prebaked_report_id;
   const risk = parseRisk(sample.risk_summary);
   const style = TIER_STYLE[risk.tier];
+
+  const handleClick = async () => {
+    if (!sample.prebaked_report_id || busy) return;
+    const reportId = sample.prebaked_report_id;
+    setBusy(true);
+    try {
+      const [detail] = await Promise.all([
+        qc.fetchQuery<SampleDetail>({
+          queryKey: ["sample", sample.id],
+          queryFn: async () => {
+            const { data } = await api.GET("/api/v1/samples/{sample_id}", {
+              params: { path: { sample_id: sample.id } },
+            });
+            return data!;
+          },
+        }),
+        qc.prefetchQuery({
+          queryKey: ["report", reportId],
+          queryFn: async () => {
+            const { data } = await api.GET("/api/v1/reports/{report_id}", {
+              params: { path: { report_id: reportId } },
+            });
+            return data!;
+          },
+        }),
+      ]);
+
+      if (detail?.sse_recording) {
+        navigate(`/analyze/sample-${sample.id}`, {
+          state: {
+            recordedReplay: true,
+            sampleId: sample.id,
+            reportId,
+            fileName: sample.title,
+          },
+        });
+      } else {
+        navigate(`/report/${reportId}`);
+      }
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <button
       ref={reveal.ref}
       type="button"
       data-testid={`sample-card-${sample.id}`}
-      onClick={() => {
-        if (sample.prebaked_report_id) {
-          navigate(`/report/${sample.prebaked_report_id}`);
-        }
-      }}
-      disabled={disabled}
+      onClick={handleClick}
+      disabled={disabled || busy}
       style={reveal.style}
       data-reveal={reveal["data-reveal"]}
       className={`${reveal.className} group relative bg-white border border-ink-100 rounded-[14px] p-[22px] text-left transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-[3px] hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)] hover:border-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-500 disabled:opacity-50 disabled:cursor-not-allowed flex flex-col`}

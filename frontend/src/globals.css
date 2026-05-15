@@ -227,6 +227,37 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
 @keyframes al-checkdraw {
   to { stroke-dashoffset: 0; }
 }
+@keyframes al-line-draw {
+  0%   { transform: scaleX(0); opacity: 0.25; }
+  100% { transform: scaleX(1); opacity: 1;    }
+}
+@keyframes al-table-pulse {
+  0%, 60%, 100% { background: hsl(var(--cta-700) / 0.20); }
+  72%           { background: hsl(var(--cta-700) / 0.55); }
+}
+@keyframes al-scan {
+  0%   { transform: translateY(0);    opacity: 0; }
+  8%   { opacity: 1; }
+  92%  { opacity: 1; }
+  100% { transform: translateY(78px); opacity: 0; }
+}
+@keyframes al-typing {
+  0%   { content: ""; }
+  25%  { content: "."; }
+  50%  { content: ".."; }
+  75%  { content: "..."; }
+  100% { content: ""; }
+}
+@keyframes al-mask-wipe-text {
+  0%, 30%  { opacity: 1; }
+  40%, 90% { opacity: 0; }
+  100%     { opacity: 1; }
+}
+@keyframes al-mask-wipe-mask {
+  0%, 30%  { clip-path: inset(0 100% 0 0); }
+  50%, 95% { clip-path: inset(0 0     0 0); }
+  100%     { clip-path: inset(0 100% 0 0); }
+}
 
 /* 진행 중 상태 도트 pulse 링 */
 .al-pulse-ring::after {
@@ -256,3 +287,46 @@ mark.is-cued[data-severity="green"] { --mark-strong: hsl(var(--risk-green-200));
 .al-checkpop { animation: al-checkpop 0.45s ease-out; }
 /* 판정 배지 pop-in */
 .al-badgepop { animation: al-badgepop 0.4s ease-out; }
+/* done 페이지 라인이 좌→우로 그려진 듯 */
+.al-line-draw { transform-origin: left center; animation: al-line-draw 1.4s ease-out backwards; }
+/* 표 셀 배경 한 박자 깜박 */
+.al-table-pulse { animation: al-table-pulse 2.4s ease-in-out infinite; }
+/* running 페이지 위 OCR 스캐너 라인 위→아래 */
+.al-scan { animation: al-scan 1.6s linear infinite; }
+/* pending 필드 점 타이핑 (… 반복). 빈 span 의 ::after 가 점 사이클 출력 */
+.al-typing::after { content: ""; display: inline-block; animation: al-typing 1.4s steps(4) infinite; }
+/* 마스킹 wipe — 평문 → ███ 트랜지션 루프 */
+.al-mask-wipe { position: relative; display: inline-block; overflow: hidden; }
+.al-mask-wipe > .plain { visibility: hidden; }
+.al-mask-wipe::before {
+  content: attr(data-plain);
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: hsl(var(--ink-900));
+  background: hsl(var(--paper));
+  letter-spacing: normal;
+  animation: al-mask-wipe-text 4s ease-in-out infinite;
+}
+.al-mask-wipe::after {
+  content: attr(data-mask);
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  color: hsl(var(--risk-red));
+  background: hsl(var(--risk-bg-red));
+  letter-spacing: 0.16em;
+  clip-path: inset(0 100% 0 0);
+  animation: al-mask-wipe-mask 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al-line-draw,
+  .al-table-pulse,
+  .al-scan,
+  .al-typing::after,
+  .al-mask-wipe::before,
+  .al-mask-wipe::after { animation: none !important; }
+  .al-line-draw { transform: none; opacity: 1; }
+  .al-typing::after { content: "..."; }
+  .al-mask-wipe::before { opacity: 0; }
+  .al-mask-wipe::after  { clip-path: inset(0 0 0 0); }
+}

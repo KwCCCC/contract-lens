@@ -11,7 +11,7 @@ describe("ReportScreenFigure", () => {
 
   it("확정 리포트 구조 노출 — 제목 + 요약 라인 + 분석 정보 섹션", () => {
     render(<ReportScreenFigure />);
-    expect(screen.getByText("상가 임대차계약서")).toBeInTheDocument();
+    expect(screen.getByText("표준근로계약서")).toBeInTheDocument();
     expect(screen.getByText("검토 권장 조항")).toBeInTheDocument();
     expect(screen.getByText("계약서 원본 (발췌)")).toBeInTheDocument();
     expect(screen.getByText("계약서 분석 정보")).toBeInTheDocument();

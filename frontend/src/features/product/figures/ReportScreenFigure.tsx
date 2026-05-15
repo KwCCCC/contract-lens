@@ -124,7 +124,7 @@ export function ReportScreenFigure() {
       <div className="p-3 bg-paper">
         <div className="flex justify-between items-start gap-2.5">
           <b className="text-[12px] font-extrabold tracking-[-0.028em] leading-[1.1]">
-            상가 임대차계약서
+            표준근로계약서
           </b>
           <div className="text-right shrink-0">
             <div className="inline-flex items-center gap-1 text-[6.5px] font-bold text-risk-amber">
@@ -175,7 +175,7 @@ export function ReportScreenFigure() {
               </div>
               <div className="mb-2">
                 <div className="text-[6.5px] font-bold text-ink-700 mb-[3px]">
-                  제3조 (보증금)
+                  제3조 (월 급여)
                 </div>
                 <div className="h-[3.5px] rounded-[2px] bg-ink-100 mb-[2.5px] w-[96%]" />
                 <div className="h-[3.5px] rounded-[2px] bg-ink-100 mb-[2.5px] w-[88%]" />
@@ -183,7 +183,7 @@ export function ReportScreenFigure() {
               </div>
               <div className="mb-2">
                 <div className="text-[6.5px] font-bold text-risk-amber mb-[3px]">
-                  제6조 (수선의무)
+                  제8조 (경업금지)
                 </div>
                 <div className="h-[3.5px] rounded-[2px] bg-risk-amber/30 mb-[2.5px] w-[92%]" />
                 <div className="h-[3.5px] rounded-[2px] bg-risk-amber/30 mb-[2.5px] w-[97%]" />
@@ -191,7 +191,7 @@ export function ReportScreenFigure() {
               </div>
               <div>
                 <div className="text-[6.5px] font-bold text-ink-700 mb-[3px]">
-                  제7조 (관할법원)
+                  제9조 (해고 예고)
                 </div>
                 <div className="h-[3.5px] rounded-[2px] bg-ink-100 mb-[2.5px] w-[84%]" />
                 <div className="h-[3.5px] rounded-[2px] bg-ink-100 w-[55%]" />
@@ -213,7 +213,7 @@ export function ReportScreenFigure() {
                 level="amber"
                 badge="표준과 상이"
                 title="위약금 / 손해배상"
-                summary="위약금이 표준계약서 권장 범위를 상회합니다."
+                summary="근로기준법 §20 위약금 예정 금지 조항과 차이가 있습니다."
               />
 
               <div className="bg-white border border-ink-300 rounded-md overflow-hidden">
@@ -224,10 +224,10 @@ export function ReportScreenFigure() {
                   </span>
                   <div className="min-w-0">
                     <b className="block text-[7.5px] font-extrabold">
-                      수선·유지보수 의무
+                      경업금지 / 비밀유지
                     </b>
                     <p className="text-[6.5px] text-ink-500 leading-[1.5] mt-px">
-                      수선의무가 전부 임차인에게 귀속되어 표준과 차이가 있습니다.
+                      경업금지 기간이 표준 권장 범위보다 길게 설정돼 있습니다.
                     </p>
                   </div>
                   <span className="ml-auto text-[8px] text-ink-300 shrink-0">
@@ -244,24 +244,24 @@ export function ReportScreenFigure() {
                       <div className="h-[3.5px] rounded-[2px] bg-ink-100 w-[80%]" />
                     </div>
                     <p className="text-[6px] text-ink-500 leading-[1.5] mt-1">
-                      건물 수선·유지에 관한 모든 비용을 임차인이 부담하도록 정하고
-                      있습니다.
+                      퇴사 후 2년간 동종 업종 회사 취업 및 경쟁사 창업을 금지하고
+                      위반 시 손해배상한다.
                     </p>
                   </div>
                   <ComparisonRow
                     tone="green"
                     label="표준 대비"
-                    text="표준계약서는 대규모 수선을 임대인 부담으로 정합니다."
+                    text="표준근로계약서는 경업금지 기간을 6개월~1년 수준으로 권장합니다."
                   />
                   <ComparisonRow
                     tone="red"
                     label="판례 대비"
-                    text="구조부 수선은 임대인 책임으로 본 판례가 있습니다."
+                    text="기간 2년 이상의 광범위한 경업금지를 무효로 본 판례가 있습니다."
                   />
                   <ComparisonRow
                     tone="amber"
                     label="시장 통계 대비"
-                    text="동종 계약의 다수는 수선 비용을 분담합니다."
+                    text="동종 업종 근로계약 다수는 경업금지 기간을 1년 이하로 정합니다."
                   />
                 </div>
               </div>
@@ -269,8 +269,8 @@ export function ReportScreenFigure() {
               <RiskCardRow
                 level="red"
                 badge="판례상 위험"
-                title="계약 갱신 / 해지"
-                summary="갱신 거절 사유가 판례 기준보다 넓게 설정돼 있습니다."
+                title="해고 예고 / 절차"
+                summary="30일 전 예고·예고수당 규정과 차이가 있습니다."
               />
             </div>
           </div>

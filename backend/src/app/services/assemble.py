@@ -90,14 +90,14 @@ def _locate_marks(
 def _assemble_standard(
     hit: CollectionHit | None, solar: SolarComparisonCell
 ) -> StandardCell:
-    if hit is None or not solar.relevant:
+    if hit is None:
         return StandardCell(
             relevant=False,
-            reason=solar.reason or ("해당 표준조항 미가용" if hit is None else None),
+            reason=solar.reason or "해당 표준조항 미가용",
         )
     return StandardCell(
         relevant=True,
-        diff_text=solar.diff_text,
+        diff_text=solar.diff_text or solar.reason or hit.document_text,
         source_id=hit.metadata.get("base_id"),
         source_url=hit.metadata.get("source_url"),
         source_title=hit.metadata.get("source_title"),
@@ -110,13 +110,13 @@ def _assemble_precedent(
     solar: SolarComparisonCell,
     extra_hits: list[CollectionHit] | None = None,
 ) -> PrecedentCell:
-    if hit is None or not solar.relevant:
+    if hit is None:
         return PrecedentCell(
             relevant=False,
-            reason=solar.reason or ("관련 판례 미가용" if hit is None else None),
+            reason=solar.reason or "관련 판례 미가용",
         )
     decided_iso = hit.metadata.get("decided_at_iso")
-    diff = solar.diff_text
+    diff = solar.diff_text or solar.reason
     if not diff:
         parts = hit.document_text.split("\n", 1)
         diff = parts[1] if len(parts) > 1 else hit.document_text
@@ -145,10 +145,10 @@ def _assemble_stat(
     solar: SolarComparisonCell,
     clause_severity: str,
 ) -> StatCell:
-    if hit is None or not solar.relevant:
+    if hit is None:
         return StatCell(
             relevant=False,
-            reason=solar.reason or ("공식 통계 미가용" if hit is None else None),
+            reason=solar.reason or "공식 통계 미가용",
         )
     dim = hit.metadata.get("dimension_key")
     rule = get_distribution_rule(dim) if dim else None
@@ -167,7 +167,7 @@ def _assemble_stat(
         meta_note = rule["meta_note"]
     return StatCell(
         relevant=True,
-        diff_text=solar.diff_text or hit.document_text,
+        diff_text=solar.diff_text or solar.reason or hit.document_text,
         source_id=hit.metadata.get("id"),
         source_url=hit.metadata.get("source_url"),
         value_label=hit.metadata.get("value_label"),

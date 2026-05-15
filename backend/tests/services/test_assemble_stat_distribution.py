@@ -53,6 +53,9 @@ def test_assemble_stat_unknown_dim_no_distribution():
     assert cell.meta_note is None
 
 
-def test_assemble_stat_irrelevant_no_distribution():
+def test_assemble_stat_relevant_overridden_when_hit_present():
+    # solar.relevant=False 라도 hit 있으면 relevant=True 로 force + distribution 합성 (시연 정책)
     cell = _assemble_stat(_hit("probation"), _solar(relevant=False), clause_severity="red")
-    assert cell.distribution is None
+    assert cell.relevant is True
+    assert cell.distribution is not None
+    assert len(cell.distribution) == 3

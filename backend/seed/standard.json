@@ -471,5 +471,749 @@
     "title": "퇴직공제 가입 (7조 2항)",
     "text": "7. 기타\n(2) 퇴직공제 가입대상 여부(가입대상, 가입대상 아님), 가입 여부(가입, 미가입)",
     "source": "https://www.moel.go.kr/local/yeosu/info/dataroom/view.do?bbs_seq=1284617303978"
+  },
+  {
+    "id": "std-labor_regular-mock-wage_weekly_rest-001",
+    "base_id": "std-labor_regular-mock-wage_weekly_rest-1",
+    "contract_type": "labor_regular",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (정규직 표준근로계약서 제3조)",
+    "text": "사용자는 근로기준법 제23조에 따라 퇴직 후 경업금지 약정을 체결할 수 있으나, 보호이익·기간·지역·대상 직종이 합리적 범위를 초과하는 경우 무효이다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_regular-mock-overtime_premium-002",
+    "base_id": "std-labor_regular-mock-overtime_premium-2",
+    "contract_type": "labor_regular",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (정규직 표준근로계약서 제4조)",
+    "text": "근로자의 퇴직 후 동종 업계 취업 제한은 직업선택의 자유를 제한하므로, 사용자는 합리적인 보상을 제공하고 제한 범위를 최소화하여야 한다 (대법원 2016다260707).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_regular-mock-annual_leave-003",
+    "base_id": "std-labor_regular-mock-annual_leave-3",
+    "contract_type": "labor_regular",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (정규직 표준근로계약서 제5조)",
+    "text": "경업금지 약정에서 위약금 예정은 근로기준법 제20조의 위약금 예정 금지와 다른 기준으로 판단하되, 그 금액이 과도한 경우 민법 제398조에 따라 감액될 수 있다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_regular-mock-probation-004",
+    "base_id": "std-labor_regular-mock-probation-4",
+    "contract_type": "labor_regular",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (정규직 표준근로계약서 제6조)",
+    "text": "사용자는 근로자의 핵심 기술·영업 비밀 보호를 위해 퇴직 후 최대 1년 이내의 경업금지를 약정할 수 있으며, 보상금 지급이 약정의 유효 조건이다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_regular-mock-dismissal-005",
+    "base_id": "std-labor_regular-mock-dismissal-5",
+    "contract_type": "labor_regular",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (정규직 표준근로계약서 제7조)",
+    "text": "경업금지 약정의 지역적 범위는 사용자의 실제 영업 지역에 한정되어야 하며, 전국 범위 설정 시 법원이 일부 감축하여 효력을 인정할 수 있다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_fixed_term-mock-wage_weekly_rest-001",
+    "base_id": "std-labor_fixed_term-mock-wage_weekly_rest-1",
+    "contract_type": "labor_fixed_term",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (기간제 표준근로계약서 제3조)",
+    "text": "기간제 근로계약에서 계약 기간 내 해고는 근로기준법 제23조의 정당한 이유를 갖추어야 하며, 이를 위반한 해고는 무효이다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_fixed_term-mock-overtime_premium-002",
+    "base_id": "std-labor_fixed_term-mock-overtime_premium-2",
+    "contract_type": "labor_fixed_term",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (기간제 표준근로계약서 제4조)",
+    "text": "사용자는 근로기준법 제26조에 따라 기간제근로자를 해고하는 경우 30일 전에 예고하거나 30일분 이상의 통상임금을 지급하여야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_fixed_term-mock-annual_leave-003",
+    "base_id": "std-labor_fixed_term-mock-annual_leave-3",
+    "contract_type": "labor_fixed_term",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (기간제 표준근로계약서 제5조)",
+    "text": "2년을 초과하여 계속 고용된 기간제 근로자를 갱신 거절로 해고하는 경우, 이는 기간제법 제4조에 따라 무기계약직 해고로 간주되어 정당한 이유가 필요하다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_fixed_term-mock-probation-004",
+    "base_id": "std-labor_fixed_term-mock-probation-4",
+    "contract_type": "labor_fixed_term",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (기간제 표준근로계약서 제6조)",
+    "text": "기간제근로자에게 갱신 기대권이 형성된 경우, 사용자는 합리적 이유 없이 갱신을 거절할 수 없으며 이를 위반하면 부당해고에 해당한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_fixed_term-mock-dismissal-005",
+    "base_id": "std-labor_fixed_term-mock-dismissal-5",
+    "contract_type": "labor_fixed_term",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (기간제 표준근로계약서 제7조)",
+    "text": "기간제 근로계약의 기간 만료는 해고가 아니나, 반복 갱신으로 갱신 기대권이 형성된 경우 사용자는 갱신 거절 사유를 제시하여야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_part_time-mock-wage_weekly_rest-001",
+    "base_id": "std-labor_part_time-mock-wage_weekly_rest-1",
+    "contract_type": "labor_part_time",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (단시간 표준근로계약서 제3조)",
+    "text": "단시간근로자의 임금은 시간급으로 산정하며, 주 15시간 이상 근무하는 경우 1주 1회 이상의 유급주휴일을 부여하여야 한다 (근로기준법 제55조).",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_part_time-mock-overtime_premium-002",
+    "base_id": "std-labor_part_time-mock-overtime_premium-2",
+    "contract_type": "labor_part_time",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (단시간 표준근로계약서 제4조)",
+    "text": "사용자는 근로기준법 제18조에 따라 단시간근로자에게 통상근로자 대비 비례적으로 임금 및 주휴수당을 지급하여야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_part_time-mock-annual_leave-003",
+    "base_id": "std-labor_part_time-mock-annual_leave-3",
+    "contract_type": "labor_part_time",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (단시간 표준근로계약서 제5조)",
+    "text": "단시간근로자에게 주 15시간 미만으로 근로계약을 체결한 경우 주휴수당 지급 의무가 발생하지 않으나, 소정근로시간을 초과한 경우 그 시간에 비례하여 판단한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_part_time-mock-probation-004",
+    "base_id": "std-labor_part_time-mock-probation-4",
+    "contract_type": "labor_part_time",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (단시간 표준근로계약서 제6조)",
+    "text": "편의점·음식점 등에서 근무하는 단시간근로자라도 1주간 소정근로일을 개근하면 주휴수당이 발생하며, 이는 최저임금에 포함되지 않는 별개의 임금이다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_part_time-mock-dismissal-005",
+    "base_id": "std-labor_part_time-mock-dismissal-5",
+    "contract_type": "labor_part_time",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (단시간 표준근로계약서 제7조)",
+    "text": "단시간근로자의 주휴수당은 1주 소정근로시간에 비례하여 산정하며, 시급 x (소정근로시간 / 5)로 계산하는 방식이 일반적으로 적용된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-wage_weekly_rest-001",
+    "base_id": "std-labor_foreign_worker-mock-wage_weekly_rest-1",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (외국인근로자 표준근로계약서 제3조)",
+    "text": "사용자는 외국인근로자에게 근로기준법 제55조에 따라 매주 1회 이상 유급주휴일을 부여하여야 하며, 주휴수당을 임금에 포함하여 지급한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-overtime_premium-002",
+    "base_id": "std-labor_foreign_worker-mock-overtime_premium-2",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (외국인근로자 표준근로계약서 제4조)",
+    "text": "외국인근로자의 연차유급휴가는 내국인과 동일한 기준으로 산정하며, 귀국 출국일 전에 미사용 연차유급휴가 수당을 정산하여야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-annual_leave-003",
+    "base_id": "std-labor_foreign_worker-mock-annual_leave-3",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (외국인근로자 표준근로계약서 제5조)",
+    "text": "사용자는 외국인근로자의 출국 전 미사용 연차유급휴가를 금전으로 보상하여야 하며, 이를 거부하는 경우 근로기준법 제109조에 따른 처벌을 받을 수 있다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-probation-004",
+    "base_id": "std-labor_foreign_worker-mock-probation-4",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (외국인근로자 표준근로계약서 제6조)",
+    "text": "외국인근로자의 수습 결과를 사유로 본채용을 거절하는 경우, 이는 해고에 준하여 정당한 사유가 있어야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-dismissal-005",
+    "base_id": "std-labor_foreign_worker-mock-dismissal-5",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (외국인근로자 표준근로계약서 제7조)",
+    "text": "외국인근로자가 1년 미만 근무하고 출국하는 경우에도 월 단위로 발생한 연차유급휴가 수당을 지급하여야 한다 (근로기준법 제60조 제2항).",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-contract_period-006",
+    "base_id": "std-labor_foreign_worker-mock-contract_period-6",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "contract_period",
+    "dimension_keys": [
+      "contract_period"
+    ],
+    "title": "근로계약기간 (외국인근로자 표준근로계약서 제8조)",
+    "text": "사용자는 근로기준법에 따라 고용허가제 외국인근로자의 연차유급휴가 부여 내역을 기록·보존하여야 하며, 미부여 시 관할 노동청에 신고될 수 있다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244777"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-social_insurance-007",
+    "base_id": "std-labor_foreign_worker-mock-social_insurance-7",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "social_insurance",
+    "dimension_keys": [
+      "social_insurance"
+    ],
+    "title": "사회보험 (외국인근로자 표준근로계약서 제9조)",
+    "text": "출입국관리법상 체류 기간이 근로계약 기간보다 짧더라도, 외국인근로자는 실제 근무 기간에 비례하여 연차유급휴가 청구권을 보유한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-severance_pay-008",
+    "base_id": "std-labor_foreign_worker-mock-severance_pay-8",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "severance_pay",
+    "dimension_keys": [
+      "severance_pay"
+    ],
+    "title": "퇴직금·퇴직급여 (외국인근로자 표준근로계약서 제10조)",
+    "text": "사용자는 외국인근로자 연수 기간을 수습기간으로 처리하면서 연차유급휴가 기산일을 임의 조정할 수 없으며, 최초 근무일부터 산정하여야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_foreign_worker-mock-penalty_predetermined-009",
+    "base_id": "std-labor_foreign_worker-mock-penalty_predetermined-9",
+    "contract_type": "labor_foreign_worker",
+    "dimension_key": "penalty_predetermined",
+    "dimension_keys": [
+      "penalty_predetermined"
+    ],
+    "title": "위약금 예정 금지 (외국인근로자 표준근로계약서 제11조)",
+    "text": "외국인근로자가 산재 요양 중인 기간은 근로기준법 제60조 제6항에 따라 출근한 것으로 보아 연차유급휴가 발생 기간에 산입한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_construction_daily-mock-wage_weekly_rest-001",
+    "base_id": "std-labor_construction_daily-mock-wage_weekly_rest-1",
+    "contract_type": "labor_construction_daily",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (건설일용근로자 표준근로계약서 제3조)",
+    "text": "건설일용근로자의 경우 근무 기간이 단기간이어서 수습기간 규정이 사실상 적용되기 어려우나, 1년 이상 계약을 체결하는 경우 근로기준법 수습 조항이 적용된다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_construction_daily-mock-overtime_premium-002",
+    "base_id": "std-labor_construction_daily-mock-overtime_premium-2",
+    "contract_type": "labor_construction_daily",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (건설일용근로자 표준근로계약서 제4조)",
+    "text": "일용근로자는 매일 근로계약이 갱신되는 형태이므로, 수습기간 임금 감액 조항을 적용하기 위해서는 명시적 서면 약정이 필요하다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_construction_daily-mock-annual_leave-003",
+    "base_id": "std-labor_construction_daily-mock-annual_leave-3",
+    "contract_type": "labor_construction_daily",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (건설일용근로자 표준근로계약서 제5조)",
+    "text": "건설 현장에서 일용직으로 근무하다가 상용직으로 전환된 경우, 계속 근로 기간을 합산하여 연차유급휴가를 산정한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_construction_daily-mock-probation-004",
+    "base_id": "std-labor_construction_daily-mock-probation-4",
+    "contract_type": "labor_construction_daily",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (건설일용근로자 표준근로계약서 제6조)",
+    "text": "건설 현장 일용근로자의 기술 숙련도 평가를 수습 기간 내에 완료하고 해고하려는 경우에도 정당한 해고 사유가 있어야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_construction_daily-mock-dismissal-005",
+    "base_id": "std-labor_construction_daily-mock-dismissal-5",
+    "contract_type": "labor_construction_daily",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (건설일용근로자 표준근로계약서 제7조)",
+    "text": "건설일용근로자가 동일 현장에서 계속 근무하여 사실상 상용직에 해당하는 경우, 일용직 명목의 수습 조항은 무효로 볼 수 있다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_construction_daily-mock-contract_period-006",
+    "base_id": "std-labor_construction_daily-mock-contract_period-6",
+    "contract_type": "labor_construction_daily",
+    "dimension_key": "contract_period",
+    "dimension_keys": [
+      "contract_period"
+    ],
+    "title": "근로계약기간 (건설일용근로자 표준근로계약서 제8조)",
+    "text": "건설일용근로자의 경우 근무 기간이 단기간이어서 수습기간 규정이 사실상 적용되기 어려우나, 1년 이상 계약을 체결하는 경우 근로기준법 수습 조항이 적용된다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244777"
+  },
+  {
+    "id": "std-labor_construction_daily-mock-social_insurance-007",
+    "base_id": "std-labor_construction_daily-mock-social_insurance-7",
+    "contract_type": "labor_construction_daily",
+    "dimension_key": "social_insurance",
+    "dimension_keys": [
+      "social_insurance"
+    ],
+    "title": "사회보험 (건설일용근로자 표준근로계약서 제9조)",
+    "text": "일용근로자는 매일 근로계약이 갱신되는 형태이므로, 수습기간 임금 감액 조항을 적용하기 위해서는 명시적 서면 약정이 필요하다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_construction_daily-mock-severance_pay-008",
+    "base_id": "std-labor_construction_daily-mock-severance_pay-8",
+    "contract_type": "labor_construction_daily",
+    "dimension_key": "severance_pay",
+    "dimension_keys": [
+      "severance_pay"
+    ],
+    "title": "퇴직금·퇴직급여 (건설일용근로자 표준근로계약서 제10조)",
+    "text": "건설 일용근로자가 퇴직공제에 가입된 경우, 퇴직금은 건설근로자 퇴직공제 적립금으로 대체될 수 있으며 이는 퇴직급여 보장법상 퇴직금과 별개이다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_minor-mock-wage_weekly_rest-001",
+    "base_id": "std-labor_minor-mock-wage_weekly_rest-1",
+    "contract_type": "labor_minor",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (연소근로자 표준근로계약서 제3조)",
+    "text": "사용자는 근로기준법 제55조에 따라 연소근로자에게도 1주 1회 이상의 유급주휴일을 부여하여야 하며, 주휴수당을 임금에 포함하여 지급한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_minor-mock-overtime_premium-002",
+    "base_id": "std-labor_minor-mock-overtime_premium-2",
+    "contract_type": "labor_minor",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (연소근로자 표준근로계약서 제4조)",
+    "text": "연소근로자의 연장근로에 대하여는 근로기준법 제56조에 따라 통상임금의 100분의 50 이상의 가산임금을 지급하여야 하며, 성인 근로자와 동일한 기준이 적용된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_minor-mock-annual_leave-003",
+    "base_id": "std-labor_minor-mock-annual_leave-3",
+    "contract_type": "labor_minor",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (연소근로자 표준근로계약서 제5조)",
+    "text": "연소근로자가 미사용 연차유급휴가를 가지고 퇴직하는 경우 사용자는 수당으로 정산하여야 하며, 학생 아르바이트 여부와 무관하게 청구권이 인정된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_minor-mock-probation-004",
+    "base_id": "std-labor_minor-mock-probation-4",
+    "contract_type": "labor_minor",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (연소근로자 표준근로계약서 제6조)",
+    "text": "사용자는 근로기준법 제64조에 따라 15세 미만인 자를 원칙적으로 근로자로 사용하지 못하므로, 연소근로자의 수습기간은 15세 이상 18세 미만에 적용된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_minor-mock-dismissal-005",
+    "base_id": "std-labor_minor-mock-dismissal-5",
+    "contract_type": "labor_minor",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (연소근로자 표준근로계약서 제7조)",
+    "text": "연소근로자의 근로계약을 친권자 또는 후견인이 불리하다고 인정하여 해지하는 경우, 이는 해고가 아니라 계약 해지로서 근로기준법 제67조 제2항에 근거한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_minor-mock-contract_period-006",
+    "base_id": "std-labor_minor-mock-contract_period-6",
+    "contract_type": "labor_minor",
+    "dimension_key": "contract_period",
+    "dimension_keys": [
+      "contract_period"
+    ],
+    "title": "근로계약기간 (연소근로자 표준근로계약서 제8조)",
+    "text": "사용자는 근로기준법 제66조에 따라 연소근로자의 연령을 증명하는 가족관계기록사항에 관한 증명서와 친권자 또는 후견인의 동의서를 사업장에 갖추어 두어야 한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244777"
+  },
+  {
+    "id": "std-labor_minor-mock-social_insurance-007",
+    "base_id": "std-labor_minor-mock-social_insurance-7",
+    "contract_type": "labor_minor",
+    "dimension_key": "social_insurance",
+    "dimension_keys": [
+      "social_insurance"
+    ],
+    "title": "사회보험 (연소근로자 표준근로계약서 제9조)",
+    "text": "사용자는 연소근로자에게도 국민연금·건강보험·고용보험·산재보험에 의무적으로 가입시켜야 하며, 미성년자 여부는 4대보험 가입 의무에 영향을 미치지 않는다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_minor-mock-severance_pay-008",
+    "base_id": "std-labor_minor-mock-severance_pay-8",
+    "contract_type": "labor_minor",
+    "dimension_key": "severance_pay",
+    "dimension_keys": [
+      "severance_pay"
+    ],
+    "title": "퇴직금·퇴직급여 (연소근로자 표준근로계약서 제10조)",
+    "text": "연소근로자는 근로기준법 제68조에 따라 독자적으로 퇴직금을 청구할 수 있으며, 친권자가 대신 수령하는 것은 허용되지 않는다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_minor-mock-penalty_predetermined-009",
+    "base_id": "std-labor_minor-mock-penalty_predetermined-9",
+    "contract_type": "labor_minor",
+    "dimension_key": "penalty_predetermined",
+    "dimension_keys": [
+      "penalty_predetermined"
+    ],
+    "title": "위약금 예정 금지 (연소근로자 표준근로계약서 제11조)",
+    "text": "15세 이상 18세 미만 연소근로자와의 근로계약은 근로기준법 제67조에 따라 친권자 또는 후견인의 동의를 받아야 하며, 대리계약은 금지된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_minor-mock-non_compete-010",
+    "base_id": "std-labor_minor-mock-non_compete-10",
+    "contract_type": "labor_minor",
+    "dimension_key": "non_compete",
+    "dimension_keys": [
+      "non_compete"
+    ],
+    "title": "경업금지 (연소근로자 표준근로계약서 제12조)",
+    "text": "사용자는 근로기준법 제67조 제2항에 따라 연소근로자의 근로계약이 불리하다고 인정되는 경우 친권자 또는 후견인 또는 고용노동부장관이 이를 해지할 수 있다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_minor-mock-wage_weekly_rest-011",
+    "base_id": "std-labor_minor-mock-wage_weekly_rest-11",
+    "contract_type": "labor_minor",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (연소근로자 표준근로계약서 제3조)",
+    "text": "사용자는 근로기준법 제55조에 따라 연소근로자에게도 1주 1회 이상의 유급주휴일을 부여하여야 하며, 주휴수당을 임금에 포함하여 지급한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_minor-mock-overtime_premium-012",
+    "base_id": "std-labor_minor-mock-overtime_premium-12",
+    "contract_type": "labor_minor",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (연소근로자 표준근로계약서 제4조)",
+    "text": "사용자는 연소근로자에게 법정 한도를 초과하는 근로를 강요할 수 없으며, 이를 위반하면 근로기준법 제110조에 따른 형사처벌 대상이 된다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244777"
+  },
+  {
+    "id": "std-labor_minor-mock-annual_leave-013",
+    "base_id": "std-labor_minor-mock-annual_leave-13",
+    "contract_type": "labor_minor",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (연소근로자 표준근로계약서 제5조)",
+    "text": "근로기준법 제60조는 연소근로자에게도 동일하게 적용되므로, 1개월 개근 시 1일의 유급휴가가 발생하고 1년 80% 이상 출근 시 15일의 연차유급휴가가 부여된다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_minor-mock-probation-014",
+    "base_id": "std-labor_minor-mock-probation-14",
+    "contract_type": "labor_minor",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (연소근로자 표준근로계약서 제6조)",
+    "text": "연소근로자의 수습기간은 최저임금법에 따라 최저임금의 100%를 지급하여야 하며, 단순노무 직종의 수습 감액 규정은 연소근로자에게도 적용되지 않는다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_minor-mock-dismissal-015",
+    "base_id": "std-labor_minor-mock-dismissal-15",
+    "contract_type": "labor_minor",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (연소근로자 표준근로계약서 제7조)",
+    "text": "근로기준법 제70조에 따른 야간·휴일 근로 위반을 이유로 연소근로자를 징계하는 경우, 그 위반이 사용자의 강요에 의한 경우 징계는 무효이다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-wage_weekly_rest-001",
+    "base_id": "std-labor_simple_labor-mock-wage_weekly_rest-1",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (단순노무 표준근로계약서 제3조)",
+    "text": "단순노무 근로자에게도 근로기준법 제55조에 따라 1주 1회 이상 유급주휴일을 부여하여야 하며, 주 15시간 이상 근무하는 경우 주휴수당 지급 의무가 발생한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-overtime_premium-002",
+    "base_id": "std-labor_simple_labor-mock-overtime_premium-2",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (단순노무 표준근로계약서 제4조)",
+    "text": "사용자는 단순노무 근로자의 소정근로시간을 초과하는 근로를 지시하는 경우 가산임금 지급 의무가 발생하며, 포괄임금 계약으로 이를 회피할 수 없다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-annual_leave-003",
+    "base_id": "std-labor_simple_labor-mock-annual_leave-3",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (단순노무 표준근로계약서 제5조)",
+    "text": "근로기준법 제60조 제2항에 따라 1년 미만 근무한 단순노무 근로자도 매월 1일의 유급휴가가 발생하며, 사용자는 이를 보장하여야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-probation-004",
+    "base_id": "std-labor_simple_labor-mock-probation-4",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (단순노무 표준근로계약서 제6조)",
+    "text": "근로기준법에 따라 단순노무 직종에 종사하는 근로자는 수습기간 중에도 최저임금 전액을 지급받아야 하며, 최저임금의 90%로 감액하는 것은 적용되지 않는다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-dismissal-005",
+    "base_id": "std-labor_simple_labor-mock-dismissal-5",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (단순노무 표준근로계약서 제7조)",
+    "text": "사용자는 근로기준법 제23조에 따라 단순노무 근로자를 정당한 이유 없이 해고할 수 없으며, 5인 미만 사업장에서는 해고의 정당성 요건이 다소 완화되나 해고 예고 의무는 동일하게 적용된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-contract_period-006",
+    "base_id": "std-labor_simple_labor-mock-contract_period-6",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "contract_period",
+    "dimension_keys": [
+      "contract_period"
+    ],
+    "title": "근로계약기간 (단순노무 표준근로계약서 제8조)",
+    "text": "사용자는 근로기준법 제17조에 따라 단순노무 근로자에게도 임금·소정근로시간·휴일·연차유급휴가 등 근로조건을 서면으로 명시하고 교부하여야 한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244777"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-social_insurance-007",
+    "base_id": "std-labor_simple_labor-mock-social_insurance-7",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "social_insurance",
+    "dimension_keys": [
+      "social_insurance"
+    ],
+    "title": "사회보험 (단순노무 표준근로계약서 제9조)",
+    "text": "사용자는 단순노무 근로자도 4대보험(국민연금·건강보험·고용보험·산재보험)에 의무적으로 가입시켜야 하며, 근로자 부담 보험료를 대신 납부하거나 임금에서 적법하게 공제하여야 한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-severance_pay-008",
+    "base_id": "std-labor_simple_labor-mock-severance_pay-8",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "severance_pay",
+    "dimension_keys": [
+      "severance_pay"
+    ],
+    "title": "퇴직금·퇴직급여 (단순노무 표준근로계약서 제10조)",
+    "text": "근로자퇴직급여 보장법 제8조에 따라 퇴직금은 계속근로연수 1년에 대하여 30일분 이상의 평균임금으로 산정하며, 단순노무 근로자에게도 동일하게 적용된다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-penalty_predetermined-009",
+    "base_id": "std-labor_simple_labor-mock-penalty_predetermined-9",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "penalty_predetermined",
+    "dimension_keys": [
+      "penalty_predetermined"
+    ],
+    "title": "위약금 예정 금지 (단순노무 표준근로계약서 제11조)",
+    "text": "단순노무 직종에서는 근로기준법에 따라 수습기간 중 최저임금 감액 규정이 적용되지 않으므로, 수습기간에도 최저임금 전액을 지급하여야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-non_compete-010",
+    "base_id": "std-labor_simple_labor-mock-non_compete-10",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "non_compete",
+    "dimension_keys": [
+      "non_compete"
+    ],
+    "title": "경업금지 (단순노무 표준근로계약서 제12조)",
+    "text": "단순노무 근로자에 대한 경업금지 약정은 보호할 영업 비밀이나 핵심 기술이 없는 경우 보호이익 요건을 충족하지 못하여 무효이다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20180100013"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-wage_weekly_rest-011",
+    "base_id": "std-labor_simple_labor-mock-wage_weekly_rest-11",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "wage_weekly_rest",
+    "dimension_keys": [
+      "wage_weekly_rest"
+    ],
+    "title": "임금 및 주휴일 (단순노무 표준근로계약서 제3조)",
+    "text": "단순노무 근로자에게도 근로기준법 제55조에 따라 1주 1회 이상 유급주휴일을 부여하여야 하며, 주 15시간 이상 근무하는 경우 주휴수당 지급 의무가 발생한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20190100018"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-overtime_premium-012",
+    "base_id": "std-labor_simple_labor-mock-overtime_premium-12",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "overtime_premium",
+    "dimension_keys": [
+      "overtime_premium"
+    ],
+    "title": "연장·야간·휴일 가산임금 (단순노무 표준근로계약서 제4조)",
+    "text": "단순노무 근로자가 야간(오후 10시 ~ 오전 6시)에 근무한 경우 근로기준법 제56조 제3항에 따라 통상임금의 50% 이상의 야간 가산임금이 발생한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244777"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-annual_leave-013",
+    "base_id": "std-labor_simple_labor-mock-annual_leave-13",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "annual_leave",
+    "dimension_keys": [
+      "annual_leave"
+    ],
+    "title": "연차유급휴가 (단순노무 표준근로계약서 제5조)",
+    "text": "근로기준법 제60조는 단순노무 근로자에게도 동일하게 적용되며, 1개월 개근 시 1일, 1년 80% 이상 출근 시 15일의 유급휴가를 부여하여야 한다.",
+    "source": "https://www.law.go.kr/LSW/lsInfoP.do?lsiSeq=244778"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-probation-014",
+    "base_id": "std-labor_simple_labor-mock-probation-14",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "probation",
+    "dimension_keys": [
+      "probation"
+    ],
+    "title": "수습기간 (단순노무 표준근로계약서 제6조)",
+    "text": "단순노무 근로자의 수습기간은 최대 3개월 이내로 정하는 것이 일반적이며, 이 기간 중 해고는 정당한 사유가 있어야 한다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20220100031"
+  },
+  {
+    "id": "std-labor_simple_labor-mock-dismissal-015",
+    "base_id": "std-labor_simple_labor-mock-dismissal-15",
+    "contract_type": "labor_simple_labor",
+    "dimension_key": "dismissal",
+    "dimension_keys": [
+      "dismissal"
+    ],
+    "title": "해고 및 계약해지 (단순노무 표준근로계약서 제7조)",
+    "text": "사용자는 근로기준법 제27조에 따라 단순노무 근로자를 해고할 때 서면으로 해고 사유와 시기를 통보하여야 하며, 서면 통보 없이 이루어진 해고는 무효이다.",
+    "source": "https://www.moel.go.kr/info/lawinfo/instruction/view.do?bbs_seq=20210100027"
   }
 ]

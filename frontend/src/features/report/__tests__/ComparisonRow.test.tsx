@@ -106,3 +106,59 @@ describe("ComparisonRow demo box style", () => {
     expect(screen.queryByTestId("comparison-row-standard-source")).toBeNull();
   });
 });
+
+describe("ComparisonRow extras", () => {
+  test("stat cell 에 distribution 있으면 DistributionBar 렌더", () => {
+    const cell: StatCell = {
+      relevant: true,
+      diff_text: "본문",
+      source_url: "https://example.go.kr/x",
+      value_label: "수습기간",
+      year: 2024,
+      distribution: [
+        { label: "a", value_pct: 80, severity: "green", is_user_position: false },
+        { label: "b", value_pct: 15, severity: "amber", is_user_position: false },
+        { label: "c", value_pct: 5, severity: "red", is_user_position: true },
+      ],
+      meta_note: "N=412",
+    };
+    render(<ComparisonRow kind="stat" label="시장 통계 대비" cell={cell} />);
+    expect(screen.getByTestId("distribution-bar")).toBeInTheDocument();
+    expect(screen.getByText("N=412")).toBeInTheDocument();
+  });
+
+  test("stat cell 에 distribution 없으면 DistributionBar 없음", () => {
+    const cell: StatCell = {
+      relevant: true,
+      diff_text: "본문",
+      source_url: "https://example.go.kr/x",
+    };
+    render(<ComparisonRow kind="stat" label="시장 통계 대비" cell={cell} />);
+    expect(screen.queryByTestId("distribution-bar")).toBeNull();
+  });
+
+  test("precedent cell 에 similar_cases 있으면 SimilarCasesList 렌더", () => {
+    const cell: PrecedentCell = {
+      relevant: true,
+      diff_text: "본문",
+      source_url: "https://example.go.kr/x",
+      court: "서울고법",
+      case_number: "2024다1",
+      similar_cases: ["대법원 2023다5", "부산고법 2024나8"],
+    };
+    render(<ComparisonRow kind="precedent" label="판례 대비" cell={cell} />);
+    expect(screen.getByTestId("similar-cases")).toBeInTheDocument();
+  });
+
+  test("standard cell 은 distribution / similar_cases 없음", () => {
+    const cell: StandardCell = {
+      relevant: true,
+      diff_text: "x",
+      source_url: "https://example.go.kr/x",
+      source_title: "t",
+    };
+    render(<ComparisonRow kind="standard" label="표준 대비" cell={cell} />);
+    expect(screen.queryByTestId("distribution-bar")).toBeNull();
+    expect(screen.queryByTestId("similar-cases")).toBeNull();
+  });
+});

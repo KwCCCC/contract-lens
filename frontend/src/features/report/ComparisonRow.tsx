@@ -1,6 +1,8 @@
 import type { components } from "@/api/openapi";
 import { formatPii } from "@/lib/formatPii";
 import { cn } from "@/lib/utils";
+import { DistributionBar } from "./DistributionBar";
+import { SimilarCasesList } from "./SimilarCasesList";
 
 type StandardCell = components["schemas"]["StandardCell"];
 type PrecedentCell = components["schemas"]["PrecedentCell"];
@@ -114,6 +116,15 @@ export function ComparisonRow({ kind, label, cell }: Props) {
         <p className="text-sm text-ink-900 leading-6 break-keep">
           {formatPii(cell.diff_text)}
         </p>
+      )}
+      {kind === "stat" && "distribution" in cell && cell.distribution && (
+        <DistributionBar points={cell.distribution} />
+      )}
+      {kind === "stat" && "meta_note" in cell && cell.meta_note && (
+        <p className="text-xs text-ink-500 mt-2.5">{cell.meta_note}</p>
+      )}
+      {kind === "precedent" && "similar_cases" in cell && cell.similar_cases && (
+        <SimilarCasesList cases={cell.similar_cases} />
       )}
     </div>
   );

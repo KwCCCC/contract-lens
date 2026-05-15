@@ -51,4 +51,17 @@ export function agentDisplayText(slice: AgentSlice): string {
   return readableAgentText(slice.message);
 }
 
+export type DoneCellOutcome = "completed" | "failed";
+
+/** 완료 셀의 분기 outcome — agent 단위 실패가 하나라도 있으면 failed, 아니면 completed */
+export function doneCellOutcome(cell: CellSlice): DoneCellOutcome {
+  const anyFailed = AGENT_ORDER.some((id) => cell.agents[id].status === "failed");
+  return anyFailed ? "failed" : "completed";
+}
+
+/** outcome 에 대응하는 사용자 표시 라벨 */
+export function doneCellLabel(outcome: DoneCellOutcome): string {
+  return outcome === "failed" ? "검토 실패" : "검토 완료";
+}
+
 export { AGENT_ORDER };

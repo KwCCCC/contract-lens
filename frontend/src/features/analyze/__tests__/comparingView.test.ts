@@ -2,7 +2,8 @@ import { describe, expect, test } from "vitest";
 
 import type { CellSlice } from "../agentState";
 import { emptyAgentSlice } from "../agentState";
-import { splitCells, readableAgentText, doneCellVerdictLabel } from "../comparingView";
+import { splitCells, readableAgentText, doneCellOutcome, doneCellLabel } from "../comparingView";
+import type { AgentSlice } from "../agentState";
 
 function cell(over: Partial<CellSlice>): CellSlice {
   return {
@@ -48,29 +49,73 @@ describe("readableAgentText", () => {
   });
 });
 
-describe("doneCellVerdictLabel", () => {
-  test("rewrite 없이 통과", () => {
+function agent(over: Partial<AgentSlice>): AgentSlice {
+  return { status: "pending", subtasks: [], ...over };
+}
+
+describe("doneCellOutcome", () => {
+  test("agents 전부 ok 종결이면 completed", () => {
     const c = cell({
       status: "done",
+      agents: {
+        a: agent({ status: "done" }),
+        b: agent({ status: "done" }),
+        judge: agent({ status: "done" }),
+        verifier: agent({ status: "done" }),
+      },
       loop_turns: [{ role: "verify", agent_id: "verifier", verdict: "pass", flags: [] }],
     });
-    expect(doneCellVerdictLabel(c)).toBe("통과");
+    expect(doneCellOutcome(c)).toBe("completed");
   });
 
-  test("rewrite 후 통과", () => {
+  test("verifier verdict 가 fail 이어도 agents 가 failed 아니면 completed (가드 흡수)", () => {
     const c = cell({
       status: "done",
-      rewrite_attempts: 1,
-      loop_turns: [{ role: "verify", agent_id: "verifier", verdict: "pass", flags: [] }],
+      agents: {
+        a: agent({ status: "done" }),
+        b: agent({ status: "done" }),
+        judge: agent({ status: "done" }),
+        verifier: agent({ status: "done" }),
+      },
+      loop_turns: [
+        { role: "verify", agent_id: "verifier", verdict: "fail", flags: ["판례 인용 부재"] },
+      ],
     });
-    expect(doneCellVerdictLabel(c)).toBe("재작성 1회 → 통과");
+    expect(doneCellOutcome(c)).toBe("completed");
   });
 
-  test("판정이 pass 가 아니면 검토 실패", () => {
+  test("agents.a.status === 'failed' 면 failed", () => {
     const c = cell({
       status: "done",
-      loop_turns: [{ role: "verify", agent_id: "verifier", verdict: "fail", flags: [] }],
+      agents: {
+        a: agent({ status: "failed" }),
+        b: agent({ status: "done" }),
+        judge: agent({ status: "pending" }),
+        verifier: agent({ status: "pending" }),
+      },
     });
-    expect(doneCellVerdictLabel(c)).toBe("검토 실패");
+    expect(doneCellOutcome(c)).toBe("failed");
+  });
+
+  test("agents.verifier.status === 'failed' 면 failed", () => {
+    const c = cell({
+      status: "done",
+      agents: {
+        a: agent({ status: "done" }),
+        b: agent({ status: "done" }),
+        judge: agent({ status: "done" }),
+        verifier: agent({ status: "failed" }),
+      },
+    });
+    expect(doneCellOutcome(c)).toBe("failed");
+  });
+});
+
+describe("doneCellLabel", () => {
+  test("completed → '검토 완료'", () => {
+    expect(doneCellLabel("completed")).toBe("검토 완료");
+  });
+  test("failed → '검토 실패'", () => {
+    expect(doneCellLabel("failed")).toBe("검토 실패");
   });
 });

@@ -31,7 +31,7 @@ samples:
     risk_summary: "주의 3건 · 28개 조항"
     risk_tier: "medium"
     prebaked_report_id: null
-    display_order: 3
+    display_order: 99
     html_path: "backend/seed/samples/sample-4-live.html"
     pdf_path: "backend/seed/sample_pdfs/sample-4-live.pdf"
 
@@ -43,6 +43,6 @@ samples:
     risk_summary: "안내 1-2건"
     risk_tier: "low"
     prebaked_report_id: "rpt_sample-1-normal"
-    display_order: 99
+    display_order: 3
     html_path: "backend/seed/samples/sample-1-normal.html"
     pdf_path: "backend/seed/sample_pdfs/sample-1-normal.pdf"

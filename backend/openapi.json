@@ -269,6 +269,40 @@
       "DimensionKey": {
         "type": "string"
       },
+      "DistributionPoint": {
+        "additionalProperties": false,
+        "properties": {
+          "is_user_position": {
+            "default": false,
+            "title": "Is User Position",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "green",
+              "amber",
+              "red"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "value_pct": {
+            "title": "Value Pct",
+            "type": "number"
+          }
+        },
+        "required": [
+          "label",
+          "value_pct",
+          "severity"
+        ],
+        "title": "DistributionPoint",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -595,6 +629,20 @@
             "title": "Relevant",
             "type": "boolean"
           },
+          "similar_cases": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Similar Cases"
+          },
           "source_id": {
             "anyOf": [
               {
@@ -901,6 +949,20 @@
             ],
             "title": "Diff Text"
           },
+          "distribution": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/DistributionPoint"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Distribution"
+          },
           "industry": {
             "anyOf": [
               {
@@ -911,6 +973,17 @@
               }
             ],
             "title": "Industry"
+          },
+          "meta_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meta Note"
           },
           "reason": {
             "anyOf": [

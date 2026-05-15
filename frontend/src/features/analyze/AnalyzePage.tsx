@@ -123,7 +123,7 @@ function ReportInlineEphemeral({
 }) {
   const report = state.reportInline as unknown as components["schemas"]["ReportResponse"];
   return (
-    <div data-testid="page-analyze-ephemeral" className="max-w-7xl mx-auto px-6 py-8">
+    <div data-testid="page-analyze-ephemeral" className="max-w-[1440px] mx-auto px-6 py-8">
       <div className="bg-amber-50/80 border border-amber-200 rounded-lg p-4 mb-6">
         <div className="font-semibold text-slate-900 text-sm">이번만 보는 결과 — 저장되지 않음</div>
         <p className="text-xs text-slate-700 mt-1">

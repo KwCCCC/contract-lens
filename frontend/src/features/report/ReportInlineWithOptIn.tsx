@@ -17,7 +17,7 @@ export function ReportInlineWithOptIn({ state, onAnswer, pending }: Props) {
   const report = state.reportInline as unknown as ReportResponse;
   return (
     <>
-      <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="max-w-[1440px] mx-auto px-6 py-8">
         <ReportLayout report={report} />
       </div>
       <OptInModal

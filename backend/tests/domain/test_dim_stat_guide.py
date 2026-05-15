@@ -1,4 +1,3 @@
-import pytest
 from app.domain.dim_stat_guide import DIM_STAT_GUIDE, get_guide
 
 EXPECTED_DIMS = {

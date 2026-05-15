@@ -17,7 +17,7 @@ SYSTEM_PROMPT_B = (
     "- dim_guides 의 narrative_type 에 따라 서술 각도를 분기:\n"
     "  * distribution → 사용자 계약 수치 vs 시장 분포 (예: '시장 중앙값 60일 대비 30일 길음')\n"
     "  * prevalence  → 조항의 보편/예외 (예: '전체 근로자의 11.8% 만 이 조항을 채택')\n"
-    "  * risk        → 조항이 만든 위험 (예: '위약금 약정의 78.5% 가 법원에서 무효')\n"
+    "  * risk        → 조항이 만든 위험 (예: '위약금 약정의 78.5% 가 법원에서 효력 인정 받지 못함')\n"
     "- cited_cases 의 case_no 는 fixture 에 있는 값만 사용. 추측 금지.\n"
     "- rationale 은 150자 이내로 간결하게.\n"
     "- cited_cases 는 최대 3건.\n"

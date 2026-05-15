@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from scripts.seed_collect.verify_seed import (
+    check_stat_primary_key,
     verify_dedupe,
     verify_dim_floor,
     verify_id_formats,
@@ -82,3 +83,32 @@ def test_verify_dim_floor_stat_excludes_absent_dims() -> None:
     ]
     result = verify_dim_floor(rows, kind="stat")
     assert result.ok, result.failures
+
+
+def test_stat_primary_key_rule_rejects_missing_primary_key() -> None:
+    rows = [
+        {"id": "stat-x-2024", "dimension_key": "contract_period", "industry": "전산업",
+         "year": 2024, "value": {"total_workers": 100}, "source": "https://x.go.kr"},
+    ]
+    # contract_period 의 primary_key 는 fixed_term_ratio_pct -> 누락
+    errors = check_stat_primary_key(rows)
+    assert len(errors) == 1
+    assert "fixed_term_ratio_pct" in errors[0]
+
+
+def test_stat_primary_key_rule_passes_when_present() -> None:
+    rows = [
+        {"id": "stat-x-2024", "dimension_key": "contract_period", "industry": "전산업",
+         "year": 2024, "value": {"fixed_term_ratio_pct": 11.8}, "source": "https://x.go.kr"},
+    ]
+    errors = check_stat_primary_key(rows)
+    assert errors == []
+
+
+def test_stat_primary_key_rule_skips_unknown_dim() -> None:
+    rows = [
+        {"id": "stat-x-2024", "dimension_key": "unknown_dim", "industry": "전산업",
+         "year": 2024, "value": {"x": 1}, "source": "https://x.go.kr"},
+    ]
+    errors = check_stat_primary_key(rows)
+    assert errors == []  # unknown dim 은 skip

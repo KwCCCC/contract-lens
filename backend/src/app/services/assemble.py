@@ -106,7 +106,9 @@ def _assemble_standard(
 
 
 def _assemble_precedent(
-    hit: CollectionHit | None, solar: SolarComparisonCell
+    hit: CollectionHit | None,
+    solar: SolarComparisonCell,
+    extra_hits: list[CollectionHit] | None = None,
 ) -> PrecedentCell:
     if hit is None or not solar.relevant:
         return PrecedentCell(
@@ -118,6 +120,14 @@ def _assemble_precedent(
     if not diff:
         parts = hit.document_text.split("\n", 1)
         diff = parts[1] if len(parts) > 1 else hit.document_text
+    similar_cases: list[str] | None = None
+    if extra_hits:
+        collected: list[str] = []
+        for h in extra_hits[:3]:
+            cn = h.metadata.get("case_number") or h.metadata.get("case_no")
+            if cn:
+                collected.append(cn)
+        similar_cases = collected or None
     return PrecedentCell(
         relevant=True,
         diff_text=diff,
@@ -126,6 +136,7 @@ def _assemble_precedent(
         court=hit.metadata.get("court"),
         decided_at=date.fromisoformat(decided_iso) if decided_iso else None,
         case_number=hit.metadata.get("case_number"),
+        similar_cases=similar_cases,
     )
 
 
@@ -170,9 +181,10 @@ def _assemble_stat(
 def _assemble_comparisons(
     hit: RetrievedHits, solar_cmp: SolarComparisons, severity: str
 ) -> Comparisons:
+    extras = getattr(hit, "precedent_extras", None) or []
     return Comparisons(
         standard=_assemble_standard(hit.standard, solar_cmp.standard),
-        precedent=_assemble_precedent(hit.precedent, solar_cmp.precedent),
+        precedent=_assemble_precedent(hit.precedent, solar_cmp.precedent, extra_hits=extras),
         stat=_assemble_stat(hit.stat, solar_cmp.stat, clause_severity=severity),
     )
 

@@ -170,10 +170,10 @@ type NumberItemData = {
 
 function Numbers() {
   const items: NumberItemData[] = [
-    { value: "18", suffix: "건", label: "정부 표준계약서 조항", delay: 0 },
-    { value: "55", suffix: "건", label: "대법원·하급심 판례", delay: 80 },
+    { value: "105", suffix: "건", label: "정부 표준계약서 조항", delay: 0 },
+    { value: "300", suffix: "건", label: "대법원·하급심 판례", delay: 80 },
     { value: "6", suffix: "종", label: "업종별 임금·근로 통계", delay: 160 },
-    { value: "30", suffix: "초", label: "평균 분석 소요", delay: 240 },
+    { value: "5", suffix: "분", label: "평균 분석 소요", delay: 240 },
   ];
   return (
     <div className="border-t border-b border-ink-100 py-8 grid grid-cols-2 sm:grid-cols-4 gap-y-7 gap-x-4">

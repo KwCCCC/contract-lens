@@ -16,13 +16,17 @@ from app.services.multiagent.tools import (
 
 SYSTEM_PROMPT_VERIFIER = (
     "당신은 법적 해석이 사용자에게 직접 전달되는 것을 막는 검증 도우미입니다.\n"
-    "다음 5 phase 를 순서대로 진행하세요:\n"
+    "다음 6 phase 를 순서대로 진행하세요:\n"
     "1. 금지 단어 사전 로드 (check_legal_terms)\n"
     "2. 비교 사실 외 단정 표현 스캔 (도구 없이 본인 추론)\n"
     "3. 판례 인용 fixture 매칭 (validate_case_id, cited_cases 마다 호출)\n"
     "4. 표준 인용 fixture 매칭 (validate_quote_in_context)\n"
-    "5. verdict 결정 + submit_verifier_verdict\n"
+    "5. highlight 본문 grounding·관련성 검증 (validate_highlight_grounding, highlight 마다 호출)\n"
+    "6. verdict 결정 + submit_verifier_verdict\n"
     "verdict='pass' = 통과 / 'rewrite' = 정정 필요 / 'fail' = 통과 불가\n"
+    "highlight 검증 — 둘 중 하나라도 걸리면 verdict='rewrite':\n"
+    "  · 환각: text_span 이 cell.clause_text 에 없음\n"
+    "  · 의도 불일치: text_span 은 본문에 있으나 reason 이 지적하는 위험과 무관한 구절\n"
 )
 
 
@@ -50,10 +54,17 @@ async def run_agent_verifier(
         async def _validate_quote(quote: str) -> bool:
             return validate_quote_in_context(quote, standards_top3)
 
+        clause_text = str(cell.get("clause_text", ""))
+
+        async def _validate_highlight_grounding(text_span: str) -> bool:
+            """judge highlight 의 text_span 이 cell.clause_text 에 실재하는지 (환각 검출)."""
+            return validate_quote_in_context(text_span, [clause_text])
+
         tool_registry: dict[str, Callable[..., Awaitable[Any]]] = {
             "check_legal_terms": _check_legal_terms,
             "validate_case_id": _validate_case_id,
             "validate_quote_in_context": _validate_quote,
+            "validate_highlight_grounding": _validate_highlight_grounding,
         }
 
         seed_messages = [
@@ -92,8 +103,19 @@ async def rewrite_judge(
     judge_out: JudgeOut,
     ver_out: VerifierOut,
     llm_call: LlmCall,
+    cell: dict[str, Any] | None = None,
 ) -> JudgeOut:
     from app.services.multiagent.loop import _terminal_to_tool_schema
+
+    # 본문에 grounding 안 된 highlight (환각) 는 제거. cell 미전달이면 전체 보존.
+    clause_text = str(cell.get("clause_text", "")) if cell else ""
+    if clause_text:
+        grounded = [
+            h for h in judge_out.highlights
+            if validate_quote_in_context(h.text_span, [clause_text])
+        ]
+    else:
+        grounded = list(judge_out.highlights)
 
     tool_schema = _terminal_to_tool_schema("submit_judge", JudgeOut)
     prompt = (
@@ -116,11 +138,11 @@ async def rewrite_judge(
                 "severity": args.get("severity", judge_out.severity),
                 "summary": args.get("summary", judge_out.summary),
                 "recommendation": args.get("recommendation", judge_out.recommendation),
-                "highlights": [h.model_dump() for h in judge_out.highlights],
+                "highlights": [h.model_dump() for h in grounded],
             })
         except Exception:
-            return judge_out
-    return judge_out
+            return judge_out.model_copy(update={"highlights": grounded})
+    return judge_out.model_copy(update={"highlights": grounded})
 
 
 def _format_verifier_prompt(

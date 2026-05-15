@@ -99,7 +99,7 @@ async def test_rewrite_judge_includes_schema_in_prompt() -> None:
 
 @pytest.mark.asyncio
 async def test_rewrite_judge_preserves_highlights() -> None:
-    """rewrite 는 summary/recommendation 톤만 정정 — highlights span 은 보존."""
+    """rewrite 는 summary/recommendation 톤만 정정 — 본문에 grounded 된 highlights 는 보존."""
 
     async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
         return {
@@ -116,8 +116,37 @@ async def test_rewrite_judge_preserves_highlights() -> None:
         highlights=[Highlight(text_span="위약금 300만원", severity="red", reason="표준 위반")],
     )
     ver = VerifierOut(verdict="rewrite", flags=["legal_term"], rewritten=None)
+    cell = {"id": "c1", "clause_text": "계약 위반 시 위약금 300만원을 지급한다."}
 
-    out = await rewrite_judge(judge_out=judge, ver_out=ver, llm_call=llm)
+    out = await rewrite_judge(judge_out=judge, ver_out=ver, llm_call=llm, cell=cell)
     assert out.summary == "표준과 차이가 있는 위약금 조항"
     assert len(out.highlights) == 1
     assert out.highlights[0].text_span == "위약금 300만원"
+
+
+@pytest.mark.asyncio
+async def test_rewrite_judge_drops_ungrounded_highlights() -> None:
+    """cell.clause_text 에 없는 highlight (환각) 는 rewrite 시 제거된다."""
+
+    async def llm(messages: Any, tools: Any, **kwargs: Any) -> dict[str, Any]:
+        return {
+            "content": "",
+            "tool_calls": [{"id": "call_0", "name": "submit_judge", "args": {
+                "consensus": "agree", "severity": "amber",
+                "summary": "표준과 차이", "recommendation": "검토 권장",
+            }}],
+        }
+
+    judge = JudgeOut(
+        consensus="agree", severity="amber",
+        summary="원본", recommendation="원본",
+        highlights=[
+            Highlight(text_span="위약금 300만원", severity="red", reason="§20"),
+            Highlight(text_span="존재하지 않는 환각 구절", severity="red", reason="환각"),
+        ],
+    )
+    ver = VerifierOut(verdict="rewrite", flags=["ungrounded_highlight"], rewritten=None)
+    cell = {"id": "c1", "clause_text": "계약 위반 시 위약금 300만원을 지급한다."}
+
+    out = await rewrite_judge(judge_out=judge, ver_out=ver, llm_call=llm, cell=cell)
+    assert [h.text_span for h in out.highlights] == ["위약금 300만원"]

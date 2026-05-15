@@ -5,7 +5,7 @@
     python scripts/fetch_precedents.py
 
 옵션:
-    --per-keyword N       키워드당 keep 목표 수 (기본 3, 필터 통과 row 기준)
+    --per-keyword N       키워드당 keep 목표 수 (기본 5, 필터 통과 row 기준)
     --sleep S             호출 간 sleep 초 (기본 1.0)
     --output PATH         출력 경로 (기본 backend/seed/_raw/precedents_raw.json)
     --dimensions D1 D2... 특정 dimension 만 처리
@@ -36,16 +36,57 @@ LIST_URL = "http://www.law.go.kr/DRF/lawSearch.do"
 DETAIL_URL = "http://www.law.go.kr/DRF/lawService.do"
 
 DIMENSION_KEYWORDS: dict[str, list[str]] = {
-    "penalty_predetermined": ["근로기준법 제20조", "위약 예정"],
-    "dismissal": ["근로기준법 제26조 해고예고", "부당해고 구제"],
-    "non_compete": ["근로자 경업금지", "퇴직 후 경업금지"],
-    "probation": ["수습근로자 최저임금", "수습기간 임금"],
-    "annual_leave": ["근로기준법 제60조 연차"],
-    "wage_weekly_rest": ["최저임금법 위반", "근로기준법 제55조 주휴"],
-    "contract_period": ["기간제 및 단시간근로자 갱신", "갱신기대권"],
-    "overtime_premium": ["근로기준법 제56조 가산임금", "연장근로 가산수당"],
-    "social_insurance": ["근로자 4대보험 가입", "고용보험 사업주 신고"],
-    "severance_pay": ["근로자퇴직급여 보장법 미지급", "퇴직금 산정"],
+    "penalty_predetermined": [
+        "근로기준법 제20조",
+        "위약 예정",
+        "손해배상 예정 무효",
+    ],
+    "dismissal": [
+        "근로기준법 제26조 해고예고",
+        "부당해고 구제",
+        "통상해고 정당사유",
+        "해고예고수당 미지급",
+    ],
+    "non_compete": [
+        "근로자 경업금지",
+        "퇴직 후 경업금지",
+        "전직금지 약정 효력",
+    ],
+    "probation": [
+        "수습근로자 최저임금",
+        "수습기간 임금 감액",
+        "수습평가 해고",
+    ],
+    "annual_leave": [
+        "근로기준법 제60조 연차",
+        "연차휴가 미사용 수당",
+        "연차 사용촉진",
+    ],
+    "wage_weekly_rest": [
+        "최저임금법 위반",
+        "근로기준법 제55조 주휴",
+        "통상임금 산정",
+    ],
+    "contract_period": [
+        "기간제 및 단시간근로자 갱신",
+        "갱신기대권",
+        "기간제 무기계약 전환",
+    ],
+    "overtime_premium": [
+        "근로기준법 제56조 가산임금",
+        "연장근로 가산수당",
+        "포괄임금제 가산수당",
+    ],
+    "social_insurance": [
+        "근로자 4대보험 가입",
+        "고용보험 사업주 신고",
+        "산재보험 적용 제외",
+    ],
+    "severance_pay": [
+        "근로자퇴직급여 보장법 미지급",
+        "퇴직금 산정 평균임금",
+        "퇴직연금 미가입",
+    ],
 }
 
 LABOR_LAW_TERMS: tuple[str, ...] = (
@@ -71,7 +112,7 @@ def fetch_json(url: str, params: dict[str, str], timeout: float = 30.0) -> Any:
     return json.loads(body)
 
 
-def _extract_items(data: Any) -> list[dict]:
+def _extract_items(data: Any) -> list[dict[str, Any]]:
     if not isinstance(data, dict):
         return []
     for container_key in ("PrecSearch", "prec", "Prec"):
@@ -88,7 +129,7 @@ def _extract_items(data: Any) -> list[dict]:
     return []
 
 
-def search_list(api_key: str, keyword: str, display: int) -> list[dict]:
+def search_list(api_key: str, keyword: str, display: int) -> list[dict[str, Any]]:
     try:
         data = fetch_json(LIST_URL, {
             "OC": api_key,
@@ -106,7 +147,7 @@ def search_list(api_key: str, keyword: str, display: int) -> list[dict]:
     return _extract_items(data)
 
 
-def get_serial(item: dict) -> str | None:
+def get_serial(item: dict[str, Any]) -> str | None:
     for key in SERIAL_KEYS:
         v = item.get(key)
         if v:
@@ -114,7 +155,7 @@ def get_serial(item: dict) -> str | None:
     return None
 
 
-def fetch_detail(api_key: str, serial: str) -> dict | None:
+def fetch_detail(api_key: str, serial: str) -> dict[str, Any] | None:
     try:
         data = fetch_json(DETAIL_URL, {
             "OC": api_key,
@@ -134,7 +175,7 @@ def fetch_detail(api_key: str, serial: str) -> dict | None:
     return data
 
 
-def passes_filter(detail: dict | None) -> tuple[bool, str]:
+def passes_filter(detail: dict[str, Any] | None) -> tuple[bool, str]:
     if not detail:
         return False, "no_detail"
     holding = detail.get("판결요지") or ""
@@ -146,9 +187,9 @@ def passes_filter(detail: dict | None) -> tuple[bool, str]:
     return True, "ok"
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None) -> int:  # noqa: PLR0912
     parser = argparse.ArgumentParser()
-    parser.add_argument("--per-keyword", type=int, default=3)
+    parser.add_argument("--per-keyword", type=int, default=5)
     parser.add_argument("--sleep", type=float, default=1.0)
     parser.add_argument(
         "--output",
@@ -171,7 +212,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         targets = {k: v for k, v in DIMENSION_KEYWORDS.items() if k in args.dimensions}
 
-    collected: list[dict] = []
+    collected: list[dict[str, Any]] = []
     seen_case_numbers: set[str] = set()
     skip_counts: Counter[str] = Counter()
     display = min(max(args.per_keyword * 5, 20), 100)

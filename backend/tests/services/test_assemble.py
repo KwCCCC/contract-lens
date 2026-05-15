@@ -334,6 +334,45 @@ def test_assemble_clause_stat_attaches_metadata() -> None:
     assert cell.year == 2024
 
 
+def test_assemble_report_failed_card_renders_amber_and_counted() -> None:
+    """분석에 실패한 카드는 green 으로 숨기지 않고 amber 로 노출하며 위험도에 카운트한다."""
+    cards = [_card("c-1"), _card("c-2", text="해고 30일")]
+    retrieved = [
+        RetrievedHits(standard=None, precedent=None, stat=None),
+        RetrievedHits(standard=None, precedent=None, stat=None),
+    ]
+    outputs = [
+        _solar(severity="green", comparable=False),
+        _solar(severity="green", comparable=True),
+    ]
+    report = assemble_report(
+        ie_clauses=[_clause("c-1"), _clause("c-2", text="해고 30일")],
+        cards=cards,
+        retrieved=retrieved,
+        solar_outputs=outputs,
+        failed_card_ids=frozenset({"c-1"}),
+    )
+    failed = next(c for c in report.clauses if c.clause_order == 1)
+    assert failed.severity == "amber"
+    assert failed.summary != ""
+    assert report.risk_summary.amber_count == 1
+
+
+def test_assemble_report_failed_card_distinct_from_unanalyzed() -> None:
+    """failed_card_ids 에 없는 미분석 조항은 기존대로 green fallback 을 유지한다."""
+    cards = [_card("c-1")]
+    retrieved = [RetrievedHits(standard=None, precedent=None, stat=None)]
+    outputs = [_solar(severity="green", comparable=False)]
+    report = assemble_report(
+        ie_clauses=[_clause("c-1"), _clause("c-2", text="기타 특약")],
+        cards=cards,
+        retrieved=retrieved,
+        solar_outputs=outputs,
+    )
+    assert [c.severity for c in report.clauses] == ["green", "green"]
+    assert report.risk_summary.amber_count == 0
+
+
 def test_assemble_clause_highlights_become_marks() -> None:
     highlights = [SolarHighlight(text_span="100만원", severity="amber", reason="표준 미달")]
     cards = [_card("c-1", text="월 100만원\n주 5일")]

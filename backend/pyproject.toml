@@ -31,6 +31,9 @@ dev = [
   "types-requests>=2.32",
   "types-PyYAML>=6.0",
   "playwright>=1.59.0",
+  "Pillow>=11.0",
+  "pypdfium2>=5.8.0",
+  "python-dotenv>=1.2.2",
 ]
 
 [tool.uv]
@@ -60,6 +63,8 @@ python_version = "3.12"
 plugins = ["pydantic.mypy"]
 warn_unused_ignores = true
 exclude = ["alembic/versions/"]
+explicit_package_bases = true
+mypy_path = ["src", ".."]
 
 [[tool.mypy.overrides]]
 module = ["chromadb.*", "rank_bm25.*"]
@@ -68,4 +73,4 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", ".."]

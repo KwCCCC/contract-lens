@@ -136,8 +136,10 @@ JUDGE_PHASES: list[Phase] = [
         tools=["lookup_law_article", "search_law_article"],
         max_turns=4,
         manual=(
-            "이번 phase 목표: 필요시 lookup_law_article / search_law_article 로 관련 법조문 1~2건 확인 (선택).\n"
-            "- 법조문은 severity 판단의 보조 근거. red 단정에 사용 가능.\n"
+            "이번 phase 목표: amber/red 로 판단할 가능성이 있으면 lookup_law_article /\n"
+            "search_law_article 로 근거 법조문을 *반드시* 1건 이상 확인. green 만 예상되면 생략 가능.\n"
+            "- 확인한 조문은 conclude 의 highlight reason 에 명시할 근거가 된다.\n"
+            "- 조문 근거 없이 red/amber 단정 금지.\n"
             "- submit_judge 호출 금지."
         ),
     ),
@@ -203,6 +205,25 @@ VERIFIER_PHASES: list[Phase] = [
         manual=(
             "이번 phase 목표: Analyzer A 의 standard_quote 가 standards_top3 어디엔가 substring 으로 존재하는지 validate_quote_in_context 로 확인.\n"
             "- 없으면 verdict='rewrite' 후보. submit_verifier_verdict 호출 금지."
+        ),
+    ),
+    Phase(
+        id="validate_grounding",
+        label="highlight 본문 grounding·관련성 검증",
+        tools=["validate_highlight_grounding"],
+        max_turns=3,
+        manual=(
+            "이번 phase 목표: judge.highlights 의 각 항목을 두 가지로 검증한다.\n"
+            "1. grounding (도구): text_span 이 cell.clause_text 에 실제로 존재하는지\n"
+            "   validate_highlight_grounding 으로 확인. 본문에 없는 span = 환각.\n"
+            "2. relevance (본인 추론): text_span 이 그 highlight 의 reason 이 지적하는\n"
+            "   위험과 실제로 관련된 구절인지 판단. 다음은 잘못 가져온 경우다:\n"
+            "   - reason 은 '위약금 예정' 을 말하는데 text_span 은 계약 체결\n"
+            "     보일러플레이트('...아래와 같이 계약을 체결한다') 를 가리킴\n"
+            "   - reason 의 위험 근거가 text_span 이 아니라 다른 문장에 있음\n"
+            "   - text_span 이 조항 heading('제N조 (...)') 만 가리켜 위험 근거가 없음\n"
+            "- 환각이거나 의도 불일치인 highlight 가 하나라도 있으면 verdict='rewrite' 후보.\n"
+            "- highlights 가 비어있으면 통과. submit_verifier_verdict 호출 금지."
         ),
     ),
     Phase(

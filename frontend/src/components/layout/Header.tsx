@@ -5,6 +5,11 @@ import { BrandMark } from "./BrandMark";
 const NAV_ITEMS = [
   { to: "/", label: "홈", isActive: (p: string) => p === "/" },
   {
+    to: "/product",
+    label: "제품 소개",
+    isActive: (p: string) => p.startsWith("/product"),
+  },
+  {
     to: "/admin",
     label: "관리자",
     isActive: (p: string) => p.startsWith("/admin"),

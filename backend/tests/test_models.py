@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 from sqlmodel import Session, SQLModel, create_engine, select
 
+from app.domain.seed_schemas import StandardSeed
 from app.models import (
     AggregatedStat,
     CacheEntry,
@@ -187,3 +188,43 @@ def test_db_module_pragmas(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
         wal = c.exec_driver_sql("PRAGMA journal_mode").scalar()
     assert fk == 1
     assert str(wal).lower() == "wal"
+
+
+def test_standard_seed_accepts_foreign_worker_type() -> None:
+    row = StandardSeed(
+        id="std-labor_foreign_worker-wage-001",
+        base_id="std-labor_foreign_worker-wage",
+        contract_type="labor_foreign_worker",
+        dimension_keys=["wage_weekly_rest"],
+        title="외국인근로자 임금",
+        text="사용자는 외국인근로자에게...",
+        source="https://www.moel.go.kr/some/path",
+    )
+    assert row.contract_type == "labor_foreign_worker"
+
+
+def test_standard_seed_accepts_construction_daily_type() -> None:
+    row = StandardSeed(
+        id="std-labor_construction_daily-wage-001",
+        base_id="std-labor_construction_daily-wage",
+        contract_type="labor_construction_daily",
+        dimension_keys=["wage_weekly_rest"],
+        title="건설일용근로자 임금",
+        text="...",
+        source="https://www.moel.go.kr/x",
+    )
+    assert row.contract_type == "labor_construction_daily"
+
+
+def test_standard_seed_accepts_minor_and_simple_labor() -> None:
+    for ct in ("labor_minor", "labor_simple_labor"):
+        row = StandardSeed(
+            id=f"std-{ct}-wage-001",
+            base_id=f"std-{ct}-wage",
+            contract_type=ct,
+            dimension_keys=["wage_weekly_rest"],
+            title="t",
+            text="x",
+            source="https://www.moel.go.kr/x",
+        )
+        assert row.contract_type == ct

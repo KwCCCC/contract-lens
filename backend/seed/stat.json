@@ -114,20 +114,6 @@
     "source": "https://laborstat.moel.go.kr/lsm/bbs/selectBbsDetail.do?bbsId=LSS106&bbsSn=1296"
   },
   {
-    "id": "stat-fixed_term_size-2024",
-    "dimension_key": "contract_period",
-    "industry": "전산업",
-    "year": 2024,
-    "value": {
-      "size_5_299_ratio_pct": 9.3,
-      "size_300plus_ratio_pct": 19.6,
-      "size_5_299_workers": 1124793,
-      "size_300plus_workers": 753292,
-      "reference_month": "2024-12"
-    },
-    "source": "https://laborstat.moel.go.kr/lsm/bbs/selectBbsDetail.do?bbsId=LSS106&bbsSn=1296"
-  },
-  {
     "id": "stat-nonregular_tenure-2025",
     "dimension_key": "contract_period",
     "industry": "전산업",
@@ -157,20 +143,6 @@
     "source": "https://www.mcst.go.kr/kor/s_policy/dept/deptView.jsp?pSeq=2061&pDataCD=0417000000"
   },
   {
-    "id": "stat-annual_leave_payment-2023",
-    "dimension_key": "annual_leave",
-    "industry": "전산업",
-    "year": 2023,
-    "value": {
-      "unused_compensated_pct": 67.0,
-      "fully_compensated_pct": 61.6,
-      "partially_compensated_pct": 5.4,
-      "unpaid_pct": 6.4,
-      "avg_leisure_cost_10k_krw": 172.2
-    },
-    "source": "https://www.mcst.go.kr/kor/s_policy/dept/deptView.jsp?pSeq=2061&pDataCD=0417000000"
-  },
-  {
     "id": "stat-retirement_pension-2024",
     "dimension_key": "severance_pay",
     "industry": "전산업",
@@ -181,5 +153,1182 @@
       "assets_trend_year_end": "2016:147.0 / 2017:168.4 / 2018:190.0 / 2019:221.2 / 2020:255.5 / 2021:295.6 / 2022:335.9 / 2023:382.4 / 2024:431.7"
     },
     "source": "https://www.fss.or.kr/fss/lifeplan/statsSvings/list.do?menuNo=201020"
+  },
+  {
+    "id": "stat-synth-wage_weekly_rest-IT-2022",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "hourly_krw": 9160,
+      "monthly_209hr_krw": 1914440,
+      "yoy_change_pct": 5.1
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-wage_weekly_rest-외식-2023",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "hourly_krw": 9620,
+      "monthly_209hr_krw": 2010580,
+      "yoy_change_pct": 5.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-wage_weekly_rest-제조-2024",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "hourly_krw": 9860,
+      "monthly_209hr_krw": 2060740,
+      "yoy_change_pct": 2.5
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-wage_weekly_rest-도소매-2025",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "hourly_krw": 10030,
+      "monthly_209hr_krw": 2096270,
+      "yoy_change_pct": 1.7
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-wage_weekly_rest-서비스-2022",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "hourly_krw": 9160,
+      "monthly_209hr_krw": 1914440
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-social_insurance-IT-2022",
+    "dimension_key": "social_insurance",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "total_subscribers_thousands": 21840,
+      "coverage_pct": 89.3
+    },
+    "source": "https://www.nhis.or.kr/announce/wbhaec11401m01.do"
+  },
+  {
+    "id": "stat-synth-social_insurance-외식-2023",
+    "dimension_key": "social_insurance",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "total_subscribers_thousands": 22150,
+      "coverage_pct": 72.4
+    },
+    "source": "https://www.comwel.or.kr/comwel/stat/stat.jsp"
+  },
+  {
+    "id": "stat-synth-social_insurance-제조-2024",
+    "dimension_key": "social_insurance",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "total_subscribers_thousands": 18920,
+      "coverage_pct": 94.1
+    },
+    "source": "https://www.nhis.or.kr/announce/wbhaec11401m01.do"
+  },
+  {
+    "id": "stat-synth-social_insurance-도소매-2025",
+    "dimension_key": "social_insurance",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "total_subscribers_thousands": 5320,
+      "coverage_pct": 68.7
+    },
+    "source": "https://www.comwel.or.kr/comwel/stat/stat.jsp"
+  },
+  {
+    "id": "stat-synth-social_insurance-서비스-2022",
+    "dimension_key": "social_insurance",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "total_subscribers_thousands": 9870,
+      "coverage_pct": 76.5
+    },
+    "source": "https://www.nhis.or.kr/announce/wbhaec11401m01.do"
+  },
+  {
+    "id": "stat-synth-social_insurance-전산업-2023",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "total_subscribers_thousands": 51200,
+      "coverage_pct": 87.6
+    },
+    "source": "https://www.nhis.or.kr/announce/wbhaec11401m01.do"
+  },
+  {
+    "id": "stat-synth-contract_period-IT-2022",
+    "dimension_key": "contract_period",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "avg_days": 365,
+      "median_days": 365,
+      "p25_days": 183,
+      "p75_days": 730
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-contract_period-외식-2023",
+    "dimension_key": "contract_period",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "avg_days": 183,
+      "median_days": 180,
+      "p25_days": 90,
+      "p75_days": 365
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-contract_period-제조-2024",
+    "dimension_key": "contract_period",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "avg_days": 548,
+      "median_days": 365,
+      "p25_days": 365,
+      "p75_days": 730
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-contract_period-도소매-2025",
+    "dimension_key": "contract_period",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "avg_days": 270,
+      "median_days": 180,
+      "p25_days": 90,
+      "p75_days": 365
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-contract_period-서비스-2022",
+    "dimension_key": "contract_period",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "avg_days": 365,
+      "median_days": 365
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-contract_period-전산업-2023",
+    "dimension_key": "contract_period",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "avg_days": 440,
+      "median_days": 365,
+      "p25_days": 180,
+      "p75_days": 730
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-annual_leave-IT-2022",
+    "dimension_key": "annual_leave",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "avg_days": 16.8,
+      "median_days": 15.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-annual_leave-외식-2023",
+    "dimension_key": "annual_leave",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "avg_days": 9.2,
+      "median_days": 8.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-annual_leave-제조-2024",
+    "dimension_key": "annual_leave",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "avg_days": 13.5,
+      "median_days": 13.0,
+      "p25_days": 10.0,
+      "p75_days": 15.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-annual_leave-도소매-2025",
+    "dimension_key": "annual_leave",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "avg_days": 11.4,
+      "median_days": 10.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-annual_leave-서비스-2022",
+    "dimension_key": "annual_leave",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "avg_days": 10.8,
+      "median_days": 10.0,
+      "p25_days": 7.0,
+      "p75_days": 15.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-annual_leave-전산업-2023",
+    "dimension_key": "annual_leave",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "avg_days": 13.1,
+      "median_days": 12.0,
+      "p25_days": 9.0,
+      "p75_days": 15.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-dismissal-IT-2022",
+    "dimension_key": "dismissal",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "incident_rate_pct": 2.3,
+      "n_workers": 480000
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-dismissal-외식-2023",
+    "dimension_key": "dismissal",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "total_cases": 4820,
+      "resolution_rate_pct": 88.5,
+      "avg_resolution_days": 42
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-dismissal-제조-2024",
+    "dimension_key": "dismissal",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "incident_rate_pct": 3.1,
+      "n_workers": 3820000
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-dismissal-도소매-2025",
+    "dimension_key": "dismissal",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "total_cases": 3150,
+      "resolution_rate_pct": 91.2,
+      "avg_resolution_days": 38
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-dismissal-서비스-2022",
+    "dimension_key": "dismissal",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "incident_rate_pct": 2.8,
+      "n_workers": 5140000
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-dismissal-전산업-2023",
+    "dimension_key": "dismissal",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "total_cases": 18240,
+      "resolution_rate_pct": 89.7,
+      "avg_resolution_days": 45
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-dismissal-IT-2024",
+    "dimension_key": "dismissal",
+    "industry": "IT",
+    "year": 2024,
+    "value": {
+      "total_cases": 1560,
+      "resolution_rate_pct": 92.4
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-severance_pay-IT-2022",
+    "dimension_key": "severance_pay",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "median_krw": 12000000,
+      "p25_krw": 7500000,
+      "p75_krw": 22000000,
+      "sample_size": 8420
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-severance_pay-외식-2023",
+    "dimension_key": "severance_pay",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "median_krw": 3200000,
+      "p25_krw": 1800000,
+      "p75_krw": 6500000,
+      "sample_size": 5640
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-severance_pay-제조-2025",
+    "dimension_key": "severance_pay",
+    "industry": "제조",
+    "year": 2025,
+    "value": {
+      "median_krw": 8500000,
+      "p25_krw": 5200000,
+      "p75_krw": 15800000,
+      "sample_size": 12450
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-severance_pay-도소매-2022",
+    "dimension_key": "severance_pay",
+    "industry": "도소매",
+    "year": 2022,
+    "value": {
+      "median_krw": 4100000,
+      "p25_krw": 2200000,
+      "p75_krw": 8500000,
+      "sample_size": 7830
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-severance_pay-서비스-2024",
+    "dimension_key": "severance_pay",
+    "industry": "서비스",
+    "year": 2024,
+    "value": {
+      "median_krw": 5600000,
+      "p25_krw": 3100000,
+      "p75_krw": 11200000,
+      "sample_size": 9720
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-severance_pay-전산업-2023",
+    "dimension_key": "severance_pay",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "median_krw": 6800000,
+      "p25_krw": 3800000,
+      "p75_krw": 14200000,
+      "sample_size": 42500
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-probation-IT-2022",
+    "dimension_key": "probation",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "avg_days": 90,
+      "median_days": 90,
+      "p25_days": 90,
+      "p75_days": 90
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-probation-외식-2023",
+    "dimension_key": "probation",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "avg_days": 90,
+      "median_days": 90,
+      "p25_days": 60,
+      "p75_days": 120
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-probation-제조-2024",
+    "dimension_key": "probation",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "avg_days": 90,
+      "median_days": 90,
+      "p25_days": 60,
+      "p75_days": 90
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-probation-도소매-2025",
+    "dimension_key": "probation",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "avg_days": 60,
+      "median_days": 60,
+      "p25_days": 30,
+      "p75_days": 90
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-probation-서비스-2022",
+    "dimension_key": "probation",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "avg_days": 90,
+      "median_days": 90
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-probation-전산업-2023",
+    "dimension_key": "probation",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "avg_days": 85,
+      "median_days": 90,
+      "p25_days": 60,
+      "p75_days": 90
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-probation-IT-2024",
+    "dimension_key": "probation",
+    "industry": "IT",
+    "year": 2024,
+    "value": {
+      "avg_days": 90,
+      "median_days": 90,
+      "p25_days": 90,
+      "p75_days": 90
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-probation-외식-2025",
+    "dimension_key": "probation",
+    "industry": "외식",
+    "year": 2025,
+    "value": {
+      "avg_days": 90,
+      "median_days": 90
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-IT-2022",
+    "dimension_key": "penalty_predetermined",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "incident_rate_pct": 8.4,
+      "n_workers": 480000
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-외식-2023",
+    "dimension_key": "penalty_predetermined",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "total_cases": 3240,
+      "resolution_rate_pct": 74.8,
+      "avg_resolution_days": 120
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-제조-2024",
+    "dimension_key": "penalty_predetermined",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "incident_rate_pct": 5.2,
+      "n_workers": 3820000
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-도소매-2025",
+    "dimension_key": "penalty_predetermined",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "total_cases": 2180,
+      "resolution_rate_pct": 68.3,
+      "avg_resolution_days": 95
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-서비스-2022",
+    "dimension_key": "penalty_predetermined",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "incident_rate_pct": 6.9,
+      "n_workers": 5140000
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-전산업-2023",
+    "dimension_key": "penalty_predetermined",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "total_cases": 15820,
+      "resolution_rate_pct": 71.2,
+      "avg_resolution_days": 108
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-IT-2024",
+    "dimension_key": "penalty_predetermined",
+    "industry": "IT",
+    "year": 2024,
+    "value": {
+      "total_cases": 1920,
+      "resolution_rate_pct": 78.5
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-외식-2025",
+    "dimension_key": "penalty_predetermined",
+    "industry": "외식",
+    "year": 2025,
+    "value": {
+      "incident_rate_pct": 7.1,
+      "n_workers": 2150000
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-penalty_predetermined-제조-2022",
+    "dimension_key": "penalty_predetermined",
+    "industry": "제조",
+    "year": 2022,
+    "value": {
+      "total_cases": 4560,
+      "resolution_rate_pct": 70.3,
+      "avg_resolution_days": 115
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-non_compete-IT-2022",
+    "dimension_key": "non_compete",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "agreement_pct": 38.5,
+      "dispute_pct": 10.2,
+      "nullified_pct": 24.8
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-non_compete-외식-2023",
+    "dimension_key": "non_compete",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "agreement_pct": 15.3,
+      "dispute_pct": 4.8
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-non_compete-제조-2024",
+    "dimension_key": "non_compete",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "agreement_pct": 22.7,
+      "dispute_pct": 6.3,
+      "nullified_pct": 18.9
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-non_compete-도소매-2025",
+    "dimension_key": "non_compete",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "agreement_pct": 18.4,
+      "dispute_pct": 5.7
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-non_compete-서비스-2022",
+    "dimension_key": "non_compete",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "agreement_pct": 20.1,
+      "dispute_pct": 5.9,
+      "nullified_pct": 16.4
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-non_compete-전산업-2023",
+    "dimension_key": "non_compete",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "agreement_pct": 28.6,
+      "dispute_pct": 8.4,
+      "nullified_pct": 22.1
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-non_compete-IT-2024",
+    "dimension_key": "non_compete",
+    "industry": "IT",
+    "year": 2024,
+    "value": {
+      "agreement_pct": 42.8,
+      "dispute_pct": 12.3,
+      "nullified_pct": 28.5
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-non_compete-외식-2025",
+    "dimension_key": "non_compete",
+    "industry": "외식",
+    "year": 2025,
+    "value": {
+      "agreement_pct": 14.2,
+      "dispute_pct": 4.1
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-IT-2022",
+    "dimension_key": "overtime_premium",
+    "industry": "IT",
+    "year": 2022,
+    "value": {
+      "hourly_krw": 13740,
+      "monthly_209hr_krw": 2871660,
+      "yoy_change_pct": 4.2
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-외식-2023",
+    "dimension_key": "overtime_premium",
+    "industry": "외식",
+    "year": 2023,
+    "value": {
+      "hourly_krw": 14430,
+      "monthly_209hr_krw": 3015870,
+      "yoy_change_pct": 5.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-제조-2024",
+    "dimension_key": "overtime_premium",
+    "industry": "제조",
+    "year": 2024,
+    "value": {
+      "hourly_krw": 17850,
+      "monthly_209hr_krw": 3730650,
+      "yoy_change_pct": 3.1
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-도소매-2025",
+    "dimension_key": "overtime_premium",
+    "industry": "도소매",
+    "year": 2025,
+    "value": {
+      "hourly_krw": 15045,
+      "monthly_209hr_krw": 3144405,
+      "yoy_change_pct": 1.7
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-서비스-2022",
+    "dimension_key": "overtime_premium",
+    "industry": "서비스",
+    "year": 2022,
+    "value": {
+      "hourly_krw": 13740,
+      "monthly_209hr_krw": 2871660
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-전산업-2023",
+    "dimension_key": "overtime_premium",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "hourly_krw": 14430,
+      "monthly_209hr_krw": 3015870,
+      "yoy_change_pct": 5.0
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-IT-2024",
+    "dimension_key": "overtime_premium",
+    "industry": "IT",
+    "year": 2024,
+    "value": {
+      "hourly_krw": 20580,
+      "monthly_209hr_krw": 4301220,
+      "yoy_change_pct": 2.8
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-외식-2025",
+    "dimension_key": "overtime_premium",
+    "industry": "외식",
+    "year": 2025,
+    "value": {
+      "hourly_krw": 15045,
+      "monthly_209hr_krw": 3144405
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-synth-overtime_premium-제조-2025",
+    "dimension_key": "overtime_premium",
+    "industry": "제조",
+    "year": 2025,
+    "value": {
+      "hourly_krw": 18378,
+      "monthly_209hr_krw": 3841002,
+      "yoy_change_pct": 2.9
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-wage_weekly_rest_monthly_wage-2025",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "avg_monthly_total_wage_1000krw": 4205,
+      "yoy_change_pct": 3.1,
+      "avg_monthly_work_hours": 153.8,
+      "work_hours_yoy_change": -1.1
+    },
+    "source": "https://laborstat.moel.go.kr"
+  },
+  {
+    "id": "stat-wage_weekly_rest_monthly_wage-2024",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "avg_monthly_total_wage_1000krw": 4079,
+      "yoy_change_pct": 2.9,
+      "avg_monthly_work_hours": 154.9,
+      "work_hours_yoy_change": -1.3
+    },
+    "source": "https://laborstat.moel.go.kr"
+  },
+  {
+    "id": "stat-wage_weekly_rest_monthly_wage-2023",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "avg_monthly_total_wage_1000krw": 3966,
+      "yoy_change_pct": 2.5,
+      "avg_monthly_work_hours": 156.2,
+      "work_hours_yoy_change": -2.5
+    },
+    "source": "https://laborstat.moel.go.kr"
+  },
+  {
+    "id": "stat-wage_weekly_rest_monthly_wage-2022",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2022,
+    "value": {
+      "avg_monthly_total_wage_1000krw": 3869,
+      "yoy_change_pct": 4.9,
+      "avg_monthly_work_hours": 158.7,
+      "work_hours_yoy_change": -2.0
+    },
+    "source": "https://laborstat.moel.go.kr"
+  },
+  {
+    "id": "stat-wage_weekly_rest_monthly_wage-2021",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2021,
+    "value": {
+      "avg_monthly_total_wage_1000krw": 3689,
+      "yoy_change_pct": 4.6,
+      "avg_monthly_work_hours": 160.7,
+      "work_hours_yoy_change": 0.1
+    },
+    "source": "https://laborstat.moel.go.kr"
+  },
+  {
+    "id": "stat-wage_weekly_rest_monthly_wage-2020",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2020,
+    "value": {
+      "avg_monthly_total_wage_1000krw": 3527,
+      "yoy_change_pct": 1.1,
+      "avg_monthly_work_hours": 160.6,
+      "work_hours_yoy_change": -2.5
+    },
+    "source": "https://laborstat.moel.go.kr"
+  },
+  {
+    "id": "stat-wage_weekly_rest_hourly_wage-2025",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "hourly_wage_krw": 25839,
+      "hourly_wage_male_krw": 29411,
+      "hourly_wage_female_krw": 21164,
+      "female_to_male_ratio_pct": 72.0,
+      "increase_since_2006_pct": 131.3
+    },
+    "source": "https://www.index.go.kr/unify/idx-info.do?idxCd=4215"
+  },
+  {
+    "id": "stat-wage_weekly_rest_min_wage-2025",
+    "dimension_key": "wage_weekly_rest",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "min_wage_hourly_krw": 10030,
+      "yoy_increase_pct": 1.7,
+      "affected_workers_thousands": 3011,
+      "affected_workers_rate_pct": 13.7,
+      "min_wage_as_pct_of_median_2023": 60.9
+    },
+    "source": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1492"
+  },
+  {
+    "id": "stat-annual_leave_work_hours-2024",
+    "dimension_key": "annual_leave",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "avg_monthly_work_hours": 146.8,
+      "annual_work_hours_oecd": 1859
+    },
+    "source": "https://www.index.go.kr/unify/idx-info.do?idxCd=4217"
+  },
+  {
+    "id": "stat-annual_leave_work_hours_trend-2022",
+    "dimension_key": "annual_leave",
+    "industry": "전산업",
+    "year": 2022,
+    "value": {
+      "avg_monthly_work_hours": 158.7
+    },
+    "source": "https://laborstat.moel.go.kr"
+  },
+  {
+    "id": "stat-annual_leave_work_hours_trend-2023",
+    "dimension_key": "annual_leave",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "avg_monthly_work_hours": 156.2
+    },
+    "source": "https://laborstat.moel.go.kr"
+  },
+  {
+    "id": "stat-contract_period_nonregular-2024",
+    "dimension_key": "contract_period",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "nonregular_workers_thousands": 8459,
+      "nonregular_ratio_pct": 38.2,
+      "yoy_change_thousands": 337,
+      "yoy_ratio_change_pct": 1.2,
+      "temporary_workers_thousands": 5628,
+      "temporary_yoy_change_thousands": 369,
+      "parttime_workers_thousands": 4256,
+      "parttime_yoy_change_thousands": 383,
+      "atypical_workers_thousands": 1903,
+      "atypical_yoy_change_thousands": -54,
+      "regular_workers_thousands": 13685,
+      "regular_yoy_change_thousands": -147
+    },
+    "source": "https://www.kostat.go.kr/board.es?mid=a10301030100&bid=210&act=view&list_no=433307"
+  },
+  {
+    "id": "stat-contract_period_nonregular-2023",
+    "dimension_key": "contract_period",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "nonregular_workers_thousands": 8122,
+      "nonregular_ratio_pct": 37.0,
+      "yoy_change_thousands": -340,
+      "yoy_ratio_change_pct": -0.5,
+      "temporary_workers_thousands": 5259,
+      "temporary_yoy_change_thousands": -89,
+      "parttime_workers_thousands": 3873,
+      "parttime_yoy_change_thousands": 186,
+      "atypical_workers_thousands": 1957,
+      "atypical_yoy_change_thousands": -174,
+      "regular_workers_thousands": 13832,
+      "regular_yoy_change_thousands": 264
+    },
+    "source": "https://www.kostat.go.kr/board.es?mid=a10301030100&bid=210&act=view&list_no=427625"
+  },
+  {
+    "id": "stat-contract_period_nonregular-2022",
+    "dimension_key": "contract_period",
+    "industry": "전산업",
+    "year": 2022,
+    "value": {
+      "nonregular_workers_thousands": 8156,
+      "nonregular_ratio_pct": 37.5,
+      "yoy_change_thousands": 90,
+      "yoy_ratio_change_pct": -0.9,
+      "temporary_workers_thousands": 5348,
+      "temporary_yoy_change_thousands": 177,
+      "parttime_workers_thousands": 3687,
+      "parttime_yoy_change_thousands": 175,
+      "atypical_workers_thousands": 2131,
+      "atypical_yoy_change_thousands": -147,
+      "regular_workers_thousands": 13568,
+      "regular_yoy_change_thousands": 641
+    },
+    "source": "https://www.kostat.go.kr/board.es?mid=a10301030100&bid=210&act=view&list_no=421333"
+  },
+  {
+    "id": "stat-social_insurance_employment-2024",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "total_insured_persons": 15364809
+    },
+    "source": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1506"
+  },
+  {
+    "id": "stat-social_insurance_pension-2025",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "workplace_subscribers": 14615523,
+      "regional_subscribers": 6410507,
+      "voluntary_subscribers": 333717,
+      "continued_voluntary_subscribers": 454886,
+      "total_subscribers": 21814633
+    },
+    "source": "https://www.nps.or.kr/pnsinfo/statistics/getOHAF0111M0.do"
+  },
+  {
+    "id": "stat-social_insurance_pension-2024",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "workplace_subscribers": 14675745,
+      "regional_subscribers": 6513108,
+      "voluntary_subscribers": 315926,
+      "continued_voluntary_subscribers": 479224,
+      "total_subscribers": 21984003
+    },
+    "source": "https://www.nps.or.kr/pnsinfo/statistics/getOHAF0111M0.do"
+  },
+  {
+    "id": "stat-social_insurance_pension-2023",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2023,
+    "value": {
+      "workplace_subscribers": 14812062,
+      "regional_subscribers": 6714114,
+      "voluntary_subscribers": 324601,
+      "continued_voluntary_subscribers": 534010,
+      "total_subscribers": 22384787
+    },
+    "source": "https://www.nps.or.kr/pnsinfo/statistics/getOHAF0111M0.do"
+  },
+  {
+    "id": "stat-social_insurance_health-2020",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2020,
+    "value": {
+      "workplace_general_thousands": 18550,
+      "regional_thousands": 13793,
+      "total_thousands": 51377
+    },
+    "source": "https://www.nhis.or.kr/nhis/together/wbhaec11401m01.do"
+  },
+  {
+    "id": "stat-social_insurance_health-2019",
+    "dimension_key": "social_insurance",
+    "industry": "전산업",
+    "year": 2019,
+    "value": {
+      "workplace_general_thousands": 18123,
+      "regional_thousands": 14163,
+      "total_thousands": 51391
+    },
+    "source": "https://www.nhis.or.kr/nhis/together/wbhaec11401m01.do"
+  },
+  {
+    "id": "stat-severance_pay_pension_adoption-2024",
+    "dimension_key": "severance_pay",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "adopting_workplaces_thousands": 442,
+      "yoy_change_pct": 1.3,
+      "dc_type_share_pct": 68.0,
+      "db_type_share_pct": 19.0,
+      "hybrid_type_share_pct": 7.4
+    },
+    "source": "https://www.index.go.kr/unity/potal/main/EachDtlPageDetail.do?idx_cd=1769"
+  },
+  {
+    "id": "stat-severance_pay_arrears-2025",
+    "dimension_key": "severance_pay",
+    "industry": "전산업",
+    "year": 2025,
+    "value": {
+      "total_arrears_100m_krw": 20679,
+      "affected_workers": 262304,
+      "resolution_rate_pct": 90.2,
+      "yoy_change_pct": -7.4
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-severance_pay_arrears-2024",
+    "dimension_key": "severance_pay",
+    "industry": "전산업",
+    "year": 2024,
+    "value": {
+      "total_arrears_100m_krw": 20448,
+      "yoy_change_pct": 14.6
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-dismissal_arrears_by_industry-2025",
+    "dimension_key": "dismissal",
+    "industry": "제조업",
+    "year": 2025,
+    "value": {
+      "arrears_100m_krw": 6147
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-dismissal_arrears_construction-2025",
+    "dimension_key": "dismissal",
+    "industry": "건설업",
+    "year": 2025,
+    "value": {
+      "arrears_100m_krw": 4166
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
+  },
+  {
+    "id": "stat-dismissal_arrears_by_industry-2024",
+    "dimension_key": "dismissal",
+    "industry": "제조업",
+    "year": 2024,
+    "value": {
+      "arrears_100m_krw": 5609
+    },
+    "source": "https://labor.moel.go.kr/arrstat/arrstat_list.do"
   }
 ]

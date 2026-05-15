@@ -1,14 +1,17 @@
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
 from app.api.deps import verify_origin
-from app.api.schemas.sample import SampleMeta
+from app.api.schemas.sample import SampleDetail, SampleMeta
+from app.api.schemas.sse_recording import SseRecording
 from app.db import get_session
 from app.models.sample import Sample
+from app.prebake.sse_capture import load_recording_from_path
 
 router = APIRouter(
     prefix="/samples",
@@ -30,6 +33,21 @@ def _to_meta(row: Sample) -> SampleMeta:
     )
 
 
+def _to_detail(row: Sample) -> SampleDetail:
+    recording: SseRecording | None = None
+    if row.sse_recording_path:
+        p = Path(row.sse_recording_path)
+        if p.exists():
+            try:
+                recording = load_recording_from_path(p)
+            except Exception:
+                recording = None
+    return SampleDetail(
+        **_to_meta(row).model_dump(),
+        sse_recording=recording,
+    )
+
+
 @router.get(
     "",
     response_model=list[SampleMeta],
@@ -44,11 +62,11 @@ def list_samples(session: SessionDep) -> list[SampleMeta]:
 
 @router.get(
     "/{sample_id}",
-    response_model=SampleMeta,
+    response_model=SampleDetail,
     operation_id="samples_get",
 )
-def get_sample(sample_id: str, session: SessionDep) -> SampleMeta:
+def get_sample(sample_id: str, session: SessionDep) -> SampleDetail:
     row = session.get(Sample, sample_id)
     if row is None:
         raise HTTPException(status_code=404, detail="sample_not_found")
-    return _to_meta(row)
+    return _to_detail(row)

@@ -164,6 +164,117 @@ def test_risk_summary_column_present() -> None:
 
 
 @pytest.mark.asyncio
+async def test_get_sample_inlines_sse_recording_when_available(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    recording_json = {
+        "sample_id": "sample-Z",
+        "captured_at": "2026-05-16T00:00:00+00:00",
+        "duration_ms": 200,
+        "events": [
+            {"ts_ms": 0, "type": "stage", "payload": {"stage": "queued"}},
+            {"ts_ms": 200, "type": "stage", "payload": {"stage": "parsing"}},
+        ],
+    }
+    rec_path = tmp_path / "sample-Z.sse.json"
+    import json as _json
+
+    rec_path.write_text(_json.dumps(recording_json), encoding="utf-8")
+
+    eng = _make_engine(tmp_path / "samples.db")
+    with Session(eng) as s:
+        s.add(
+            Sample(
+                id="sample-Z",
+                title="테스트 샘플 Z",
+                industry="IT",
+                description="녹화 파일 있는 샘플",
+                prebaked_report_id=None,
+                risk_summary="안내 1건",
+                sse_recording_path=str(rec_path),
+            )
+        )
+        s.commit()
+
+    get_settings.cache_clear()
+    from app.main import create_app
+
+    app = create_app()
+    _wire_origin(app)
+    app.dependency_overrides[get_session] = _seeded_session_override(eng)
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+            r = await c.get("/api/v1/samples/sample-Z", headers={"origin": _ORIGIN})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert r.status_code == 200
+    body = r.json()
+    assert body["sse_recording"] is not None
+    assert body["sse_recording"]["duration_ms"] == 200
+    assert len(body["sse_recording"]["events"]) == 2
+
+
+@pytest.mark.asyncio
+async def test_get_sample_returns_null_recording_when_path_missing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    eng = _make_engine(tmp_path / "samples.db")
+    with Session(eng) as s:
+        s.add(
+            Sample(
+                id="sample-N",
+                title="녹화 없는 샘플",
+                industry="IT",
+                description="sse_recording_path 미설정",
+                prebaked_report_id=None,
+                risk_summary="안내 0건",
+                sse_recording_path=None,
+            )
+        )
+        s.commit()
+
+    get_settings.cache_clear()
+    from app.main import create_app
+
+    app = create_app()
+    _wire_origin(app)
+    app.dependency_overrides[get_session] = _seeded_session_override(eng)
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+            r = await c.get("/api/v1/samples/sample-N", headers={"origin": _ORIGIN})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert r.status_code == 200
+    body = r.json()
+    assert body["sse_recording"] is None
+
+
+@pytest.mark.asyncio
+async def test_list_samples_does_not_include_sse_recording(
+    monkeypatch: pytest.MonkeyPatch, seeded_samples: dict[str, Any]
+) -> None:
+    get_settings.cache_clear()
+    from app.main import create_app
+
+    app = create_app()
+    _wire_origin(app)
+    app.dependency_overrides[get_session] = seeded_samples["session_override"]
+    try:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+            r = await c.get("/api/v1/samples", headers={"origin": _ORIGIN})
+    finally:
+        app.dependency_overrides.clear()
+
+    assert r.status_code == 200
+    body = r.json()
+    assert isinstance(body, list)
+    for item in body:
+        assert "sse_recording" not in item
+
+
+@pytest.mark.asyncio
 async def test_list_samples_forbidden_origin(
     monkeypatch: pytest.MonkeyPatch, seeded_samples: dict[str, Any]
 ) -> None:

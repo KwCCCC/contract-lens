@@ -28,8 +28,8 @@ describe("ClauseTrace", () => {
     expect(container.querySelectorAll("[data-testid='agent-row']")).toHaveLength(4);
     const text = container.textContent ?? "";
     expect(text).toContain("제8조 — 위약금 예정 조항");
-    expect(text).toContain("기준 검토");
-    expect(text).toContain("표현 점검");
+    expect(text).toContain("기준 검토 에이전트");
+    expect(text).toContain("분석 내용 검증 에이전트");
   });
 
   test("완료 에이전트의 실제 출력 텍스트를 렌더", () => {

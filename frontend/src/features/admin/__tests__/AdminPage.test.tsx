@@ -44,6 +44,31 @@ function mkSnapshot(): HealthSnapshot {
   };
 }
 
+type FetchPayload = (url: string) => unknown;
+
+function mockFetchByUrl(
+  fetchSpy: ReturnType<typeof vi.fn>,
+  payload: FetchPayload,
+  ok = true,
+  status = 200,
+) {
+  fetchSpy.mockImplementation((url: string) =>
+    Promise.resolve({
+      ok,
+      status,
+      headers: new Headers({ "content-type": "application/json" }),
+      json: async () => payload(String(url)),
+    }),
+  );
+}
+
+function defaultPayload(url: string) {
+  if (url.match(/\/admin\/cache\/entries$/)) {
+    return { items: [], total: 0 };
+  }
+  return mkSnapshot();
+}
+
 describe("AdminPage", () => {
   let fetchSpy: ReturnType<typeof vi.fn>;
 
@@ -65,12 +90,7 @@ describe("AdminPage", () => {
 
   test("토큰 있으면 4 위젯 모두 mount (KPI / Donut / per-api / errors)", async () => {
     sessionStorage.setItem(STORAGE_KEY, "tk");
-    fetchSpy.mockResolvedValue({
-      ok: true,
-      status: 200,
-      headers: new Headers({ "content-type": "application/json" }),
-      json: async () => mkSnapshot(),
-    });
+    mockFetchByUrl(fetchSpy, defaultPayload);
     render(wrap(<AdminPage />));
     await waitFor(() =>
       expect(screen.getByTestId("admin-dashboard")).toBeInTheDocument(),
@@ -98,12 +118,7 @@ describe("AdminPage", () => {
 
   test("토큰 입력 form 으로 새 토큰 저장 → dashboard 진입", async () => {
     sessionStorage.clear();
-    fetchSpy.mockResolvedValue({
-      ok: true,
-      status: 200,
-      headers: new Headers({ "content-type": "application/json" }),
-      json: async () => mkSnapshot(),
-    });
+    mockFetchByUrl(fetchSpy, defaultPayload);
     render(wrap(<AdminPage />));
     fireEvent.change(screen.getByTestId("admin-token-input"), {
       target: { value: "new-tk" },

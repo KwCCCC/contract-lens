@@ -8,16 +8,75 @@ type Props = {
   delay?: number;
 };
 
-function extractRiskCount(risk_summary: string): number {
-  const m = risk_summary.match(/(\d+)/);
-  return m?.[1] ? parseInt(m[1], 10) : 0;
+type RiskTier = "high" | "medium" | "low";
+
+type ParsedRisk = {
+  tier: RiskTier;
+  flaggedCount: number;
+  totalClauses: number | null;
+  flaggedLabel: string;
+};
+
+const TIER_KEYWORDS: { tier: RiskTier; tokens: string[] }[] = [
+  { tier: "high", tokens: ["위반", "위법", "변호사"] },
+  { tier: "medium", tokens: ["주의", "검토"] },
+  { tier: "low", tokens: ["안내", "안전"] },
+];
+
+function parseRisk(risk_summary: string): ParsedRisk {
+  const tier: RiskTier =
+    TIER_KEYWORDS.find((t) => t.tokens.some((tok) => risk_summary.includes(tok)))
+      ?.tier ?? "low";
+  const numbers = risk_summary.match(/\d+/g) ?? [];
+  const flaggedCount = numbers[0] ? parseInt(numbers[0], 10) : 0;
+  const totalClauses = numbers[1] ? parseInt(numbers[1], 10) : null;
+  const flaggedLabel = (() => {
+    if (tier === "high") return "위반 의심";
+    if (tier === "medium") return "주의";
+    return "안내";
+  })();
+  return { tier, flaggedCount, totalClauses, flaggedLabel };
 }
+
+const TIER_STYLE: Record<
+  RiskTier,
+  {
+    dot: string;
+    chipBg: string;
+    chipText: string;
+    chipBorder: string;
+    chipLabel: string;
+  }
+> = {
+  high: {
+    dot: "bg-rose-500",
+    chipBg: "bg-rose-50",
+    chipText: "text-rose-700",
+    chipBorder: "border-rose-200",
+    chipLabel: "위반 의심",
+  },
+  medium: {
+    dot: "bg-amber-500",
+    chipBg: "bg-amber-50",
+    chipText: "text-amber-700",
+    chipBorder: "border-amber-200",
+    chipLabel: "주의",
+  },
+  low: {
+    dot: "bg-emerald-500",
+    chipBg: "bg-emerald-50",
+    chipText: "text-emerald-700",
+    chipBorder: "border-emerald-200",
+    chipLabel: "안전",
+  },
+};
 
 export function SampleCard({ sample, delay = 0 }: Props) {
   const navigate = useNavigate();
   const reveal = useReveal<HTMLButtonElement>({ delay });
   const disabled = !sample.prebaked_report_id;
-  const riskN = extractRiskCount(sample.risk_summary);
+  const risk = parseRisk(sample.risk_summary);
+  const style = TIER_STYLE[risk.tier];
 
   return (
     <button
@@ -32,24 +91,58 @@ export function SampleCard({ sample, delay = 0 }: Props) {
       disabled={disabled}
       style={reveal.style}
       data-reveal={reveal["data-reveal"]}
-      className={`${reveal.className} bg-white border border-ink-100 rounded-[14px] px-[22px] py-6 text-left transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-[3px] hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)] hover:border-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-500 disabled:opacity-50 disabled:cursor-not-allowed`}
+      className={`${reveal.className} group relative bg-white border border-ink-100 rounded-[14px] p-[22px] text-left transition-[transform,box-shadow,border-color] duration-200 hover:-translate-y-[3px] hover:shadow-[0_12px_32px_-16px_rgba(15,23,42,0.18)] hover:border-ink-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-cta-500 disabled:opacity-50 disabled:cursor-not-allowed flex flex-col`}
     >
-      <span className="inline-flex items-center gap-1.5 bg-cta-50 text-cta-700 border border-cta-200 rounded-full px-[10px] py-[3px] text-[11px] font-semibold tracking-[0.02em] mb-[14px]">
-        근로계약
-      </span>
+      <div className="flex items-center justify-between mb-[14px]">
+        <span className="inline-flex items-center gap-1.5 bg-ink-50 text-ink-700 border border-ink-100 rounded-full px-[10px] py-[3px] text-[11px] font-semibold tracking-[0.02em]">
+          {sample.industry}
+        </span>
+        <span
+          data-testid={`sample-risk-tier-${sample.id}`}
+          className={`inline-flex items-center gap-1.5 ${style.chipBg} ${style.chipText} border ${style.chipBorder} rounded-full px-[10px] py-[3px] text-[11px] font-semibold tracking-[0.02em]`}
+        >
+          <span
+            aria-hidden="true"
+            className={`w-1.5 h-1.5 rounded-full ${style.dot}`}
+          />
+          {style.chipLabel}
+        </span>
+      </div>
+
       <h3 className="text-[17px] font-bold tracking-[-0.015em] leading-[1.4] text-ink-900 mb-2 break-keep">
         {sample.title}
       </h3>
       <p className="text-[13px] text-ink-500 leading-[1.6] mb-5 break-keep">
         {sample.description}
       </p>
-      <div className="flex justify-between items-center pt-[14px] border-t border-ink-100 text-[12px] text-ink-400">
-        <span>{sample.industry}</span>
-        <span className="text-ink-900 font-bold">
-          위험
-          <span className="bg-ink-50 px-2 py-[2px] rounded-[4px] text-[11px] ml-1 font-bold">
-            {riskN}
+
+      <div className="mt-auto pt-[14px] border-t border-ink-100 flex items-end justify-between gap-3">
+        <div className="flex flex-col">
+          <span className="text-[10px] font-mono tracking-widest text-ink-300 uppercase mb-1">
+            {risk.flaggedLabel}
           </span>
+          <span className="text-[22px] leading-none font-extrabold text-ink-900 tabular-nums tracking-[-0.02em]">
+            {risk.flaggedCount}
+            <span className="text-[12px] font-semibold text-ink-400 ml-1">
+              건
+            </span>
+          </span>
+        </div>
+        {risk.totalClauses !== null && (
+          <div className="text-right flex flex-col">
+            <span className="text-[10px] font-mono tracking-widest text-ink-300 uppercase mb-1">
+              총 조항
+            </span>
+            <span className="text-[14px] font-semibold text-ink-500 tabular-nums">
+              {risk.totalClauses}
+            </span>
+          </div>
+        )}
+        <span
+          aria-hidden="true"
+          className="self-end text-ink-300 group-hover:text-ink-700 transition-colors text-[18px] leading-none -mb-[2px]"
+        >
+          →
         </span>
       </div>
     </button>

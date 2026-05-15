@@ -91,6 +91,12 @@ _PARTY_INFO: dict[str, dict[str, str]] = {
         "phone": "010-3456-7890",
         "biz_num": "345-67-89012",
     },
+    "sample-4-live": {
+        "company": "리테일포레스트",
+        "worker": "최수아",
+        "phone": "010-4567-8901",
+        "biz_num": "456-78-90123",
+    },
 }
 
 
@@ -177,6 +183,10 @@ _MOCK_PROFILE: dict[str, dict[str, Any]] = {
     "sample-3-violation": {
         "level": "high",
         "severities": ["red", "red", "red", "red", "red", "amber"],  # 6 clauses
+    },
+    "sample-4-live": {
+        "level": "medium",
+        "severities": ["amber", "amber", "amber", "green", "green"],  # 5 clauses, 3 amber
     },
 }
 

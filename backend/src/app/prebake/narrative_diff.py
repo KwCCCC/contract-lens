@@ -42,6 +42,12 @@ EXPECTED: Final[dict[str, ExpectedProfile]] = {
         carded_clauses_min=6,
         red_count_min=5,
     ),
+    "sample-4-live": ExpectedProfile(
+        overall="medium",
+        carded_clauses_min=5,
+        red_count_max=0,
+        amber_count_min=3,
+    ),
 }
 
 

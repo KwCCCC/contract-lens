@@ -83,21 +83,40 @@ describe("LandingPage", () => {
     expect(navigateMock).toHaveBeenCalledWith("/report/r1");
   });
 
-  test("SampleCard mockup 디자인 — badge '근로계약' + title + description + industry + 위험 pill 숫자", () => {
+  test("SampleCard 새 디자인 — industry chip + title + description + risk tier chip + flagged 카운트", () => {
     useSamplesMock.mockReturnValue({ data: [sampleA], isLoading: false });
     render(wrap(<LandingPage />));
     const card = screen.getByTestId("sample-card-s1");
-    // badge hardcode
-    expect(card.textContent).toMatch(/근로계약/);
-    // title from sampleA = "표준 임대차계약서 (서울)"
     expect(card.textContent).toMatch(/표준 임대차계약서/);
-    // description
     expect(card.textContent).toMatch(/표준조항 일치 샘플/);
-    // industry
     expect(card.textContent).toMatch(/주거 임대/);
-    // 위험 label
-    expect(card.textContent).toMatch(/위험/);
-    // pill 숫자 = risk_summary "안내 1-2건" 의 첫 숫자 = 1
-    expect(card.textContent).toMatch(/위험\s*1/);
+    // risk_summary "안내 1-2건" → low tier → "안전" chip
+    const tierChip = screen.getByTestId("sample-risk-tier-s1");
+    expect(tierChip.textContent).toMatch(/안전/);
+    // flagged count = 첫 숫자 1
+    expect(card.textContent).toMatch(/1\s*건/);
+  });
+
+  test("SampleCard risk tier 매핑 — '위반 의심 5건' → high, '주의 2건' → medium", () => {
+    const high: SampleMeta = {
+      ...sampleA,
+      id: "s-high",
+      risk_summary: "위반 의심 5건 · 33개 조항",
+    };
+    const med: SampleMeta = {
+      ...sampleA,
+      id: "s-med",
+      risk_summary: "주의 2건 · 27개 조항",
+    };
+    useSamplesMock.mockReturnValue({ data: [high, med], isLoading: false });
+    render(wrap(<LandingPage />));
+    expect(screen.getByTestId("sample-risk-tier-s-high").textContent).toMatch(
+      /위반 의심/,
+    );
+    expect(screen.getByTestId("sample-risk-tier-s-med").textContent).toMatch(
+      /주의/,
+    );
+    // 총 조항 표시
+    expect(screen.getByTestId("sample-card-s-high").textContent).toMatch(/33/);
   });
 });

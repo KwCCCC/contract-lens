@@ -1,4 +1,40 @@
 samples:
+  - id: sample-2-warn
+    title: "카페 단시간 알바 근로계약서"
+    industry: "외식"
+    contract_type: "part_time"
+    description: "음료 제조·매장 보조 / 1주 15시간. 수습 시급 70%·해고 예고 미명시 등 표준과 차이가 있는 사례."
+    risk_summary: "주의 2건 · 27개 조항"
+    risk_tier: "medium"
+    prebaked_report_id: "875b49b80ef14fd48caa179ad6528670"
+    display_order: 1
+    html_path: "backend/seed/samples/sample-2-warn.html"
+    pdf_path: "backend/seed/sample_pdfs/sample-2-warn.pdf"
+
+  - id: sample-3-violation
+    title: "IT 외주(용역) 계약서"
+    industry: "IT"
+    contract_type: "fixed_term"
+    description: "소프트웨어 개발 외주 / 주 6일·12시간. 수습 6개월·임금 50%, 위약금 200만원, 경업금지 24개월 등 위반 의심 사례."
+    risk_summary: "위반 의심 5건 · 33개 조항"
+    risk_tier: "high"
+    prebaked_report_id: "c66e0e2dd7c244afbd388b2200653dd1"
+    display_order: 2
+    html_path: "backend/seed/samples/sample-3-violation.html"
+    pdf_path: "backend/seed/sample_pdfs/sample-3-violation.pdf"
+
+  - id: sample-4-live
+    title: "야간 매장 단시간 근로계약서"
+    industry: "유통"
+    contract_type: "part_time"
+    description: "매장 진열·결제·청소 / 1주 18시간. 연차 사용시기 일방 결정·해고 예고 7일 등 표준 미달 사례."
+    risk_summary: "주의 3건 · 28개 조항"
+    risk_tier: "medium"
+    prebaked_report_id: "3d423397f48f4d6bb38c7f091320b1d7"
+    display_order: 3
+    html_path: "backend/seed/samples/sample-4-live.html"
+    pdf_path: "backend/seed/sample_pdfs/sample-4-live.pdf"
+
   - id: sample-1-normal
     title: "스타트업 백엔드 정규직 (정상)"
     industry: "IT"
@@ -7,30 +43,6 @@ samples:
     risk_summary: "안내 1-2건"
     risk_tier: "low"
     prebaked_report_id: "rpt_sample-1-normal"
-    display_order: 1
+    display_order: 99
     html_path: "backend/seed/samples/sample-1-normal.html"
     pdf_path: "backend/seed/sample_pdfs/sample-1-normal.pdf"
-
-  - id: sample-2-warn
-    title: "카페 단시간 알바 (주의)"
-    industry: "외식"
-    contract_type: "part_time"
-    description: "수습·주휴·연차 등 표준과 차이가 있는 사례"
-    risk_summary: "검토 권장 3-4건"
-    risk_tier: "medium"
-    prebaked_report_id: "rpt_sample-2-warn"
-    display_order: 2
-    html_path: "backend/seed/samples/sample-2-warn.html"
-    pdf_path: "backend/seed/sample_pdfs/sample-2-warn.pdf"
-
-  - id: sample-3-violation
-    title: "IT 외주 계약 (위법 의심)"
-    industry: "IT"
-    contract_type: "fixed_term"
-    description: "경업금지·위약·해고예고 등 법령 위반 의심 조항 포함 사례"
-    risk_summary: "변호사 상담 권장 5-6건"
-    risk_tier: "high"
-    prebaked_report_id: "rpt_sample-3-violation"
-    display_order: 3
-    html_path: "backend/seed/samples/sample-3-violation.html"
-    pdf_path: "backend/seed/sample_pdfs/sample-3-violation.pdf"

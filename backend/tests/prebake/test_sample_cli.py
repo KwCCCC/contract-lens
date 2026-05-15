@@ -34,14 +34,14 @@ def _patch_engine(
     return engine
 
 
-def test_cli_run_inserts_3_reports(_patch_engine: Engine) -> None:
+def test_cli_run_inserts_4_reports(_patch_engine: Engine) -> None:
     rc = sample_cli.main([])
     assert rc == 0
     with Session(_patch_engine) as s:
         cnt = len(s.exec(select(Report)).all())
         sample_cnt = len(s.exec(select(Sample)).all())
-    assert cnt == 3
-    assert sample_cnt == 3
+    assert cnt == 4
+    assert sample_cnt == 4
 
 
 def test_rerun_only_idempotent(_patch_engine: Engine) -> None:
@@ -49,7 +49,7 @@ def test_rerun_only_idempotent(_patch_engine: Engine) -> None:
     assert sample_cli.main(["--rerun-only"]) == 0
     with Session(_patch_engine) as s:
         cnt = len(s.exec(select(Report)).all())
-    assert cnt == 3
+    assert cnt == 4
 
 
 def test_narrative_diff_pass_for_aligned_sample(_patch_engine: Engine) -> None:
@@ -183,7 +183,7 @@ def test_no_mock_runs_all_samples_in_single_event_loop(
     rc = sample_cli.main(["--no-mock"])
 
     assert rc == 0
-    assert len(seen_loop_ids) == 3
+    assert len(seen_loop_ids) == 4
     assert len(set(seen_loop_ids)) == 1, "모든 sample 이 동일 event loop 에서 처리돼야 함"
 
 
@@ -191,16 +191,17 @@ def test_export_prebaked_seed_writes_json(
     _patch_engine: Engine, tmp_path: Path
 ) -> None:
     """_export_prebaked_seed 가 DB 의 prebaked report 를 seed JSON 으로 내보낸다."""
-    assert sample_cli.main([]) == 0  # mock 모드로 3 report 적재
+    assert sample_cli.main([]) == 0  # mock 모드로 4 report 적재
     out = tmp_path / "prebaked_reports.json"
     with Session(_patch_engine) as s:
         n = sample_cli._export_prebaked_seed(s, out)
-    assert n == 3
+    assert n == 4
     rows = json.loads(out.read_text(encoding="utf-8"))
     assert {r["id"] for r in rows} == {
         "rpt_sample-1-normal",
-        "rpt_sample-2-warn",
-        "rpt_sample-3-violation",
+        "875b49b80ef14fd48caa179ad6528670",
+        "c66e0e2dd7c244afbd388b2200653dd1",
+        "3d423397f48f4d6bb38c7f091320b1d7",
     }
     for r in rows:
         json.loads(r["clean_report"])  # 유효한 JSON 문자열

@@ -102,9 +102,13 @@ describe("LandingPage 통합", () => {
 
   it("Numbers strip 4 item 모두 .reveal class", () => {
     renderPage();
-    const values = ["18", "55", "6", "30"];
+    const values = ["105", "300", "6", "5"];
     for (const v of values) {
-      const valueDiv = screen.getByText(v, { exact: false, selector: "div" });
+      const valueDiv = screen.getByText(
+        (_, el) =>
+          el?.tagName === "DIV" &&
+          (el.firstChild?.textContent ?? "").trim() === v,
+      );
       const revealEl = valueDiv.closest("[data-reveal]");
       expect(revealEl?.className ?? "").toContain("reveal");
     }

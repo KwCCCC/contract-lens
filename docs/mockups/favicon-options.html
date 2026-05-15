@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<title>계약돋보기 favicon 옵션</title>
+<style>
+  :root {
+    --paper: hsl(210 40% 98%);
+    --ink-100: hsl(214 32% 91%);
+    --ink-500: hsl(222 47% 31%);
+    --ink-900: hsl(222 47% 11%);
+    --cta-400: hsl(198 93% 48%);
+    --cta-500: hsl(201 96% 32%);
+    --cta-700: hsl(202 80% 22%);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px;
+    font-family: -apple-system, "Pretendard", sans-serif;
+    background: var(--paper);
+    color: var(--ink-900);
+  }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .sub { color: var(--ink-500); font-size: 13px; margin-bottom: 28px; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  .card {
+    background: white;
+    border: 1px solid var(--ink-100);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .card h2 {
+    font-size: 15px;
+    margin: 0 0 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--ink-100);
+    color: var(--ink-500);
+    font-weight: normal;
+  }
+  .concept { font-size: 12px; color: var(--ink-500); margin: 0 0 16px; line-height: 1.5; }
+  .hero {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--paper);
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 16px;
+    border: 1px dashed var(--ink-100);
+  }
+  .hero svg { width: 70%; height: 70%; }
+  .sizes {
+    display: flex;
+    align-items: end;
+    justify-content: space-around;
+    gap: 8px;
+    padding: 12px;
+    background: var(--paper);
+    border-radius: 8px;
+    border: 1px solid var(--ink-100);
+  }
+  .size { text-align: center; }
+  .size .label { font-size: 10px; color: var(--ink-500); margin-top: 4px; }
+  .size .frame {
+    display: inline-grid;
+    place-items: center;
+    background: white;
+    border-radius: 4px;
+    border: 1px solid var(--ink-100);
+  }
+  .s-16 .frame { width: 16px; height: 16px; }
+  .s-32 .frame { width: 32px; height: 32px; }
+  .s-48 .frame { width: 48px; height: 48px; }
+  .s-64 .frame { width: 64px; height: 64px; }
+  .s-16 .frame svg, .s-32 .frame svg, .s-48 .frame svg, .s-64 .frame svg {
+    width: 100%; height: 100%;
+  }
+  .tab-mock {
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--ink-100);
+    border-radius: 8px 8px 0 0;
+    font-size: 12px;
+    color: var(--ink-900);
+  }
+  .tab-mock svg { width: 14px; height: 14px; }
+</style>
+</head>
+<body>
+  <h1>계약돋보기 favicon 옵션</h1>
+  <p class="sub">브랜드 컬러: CTA #0369A1(cta-500), ink-900 네이비. 3안 비교.</p>
+
+  <div class="grid">
+
+    <!-- 옵션 A: 돋보기 + 문서 (조합형) -->
+    <div class="card">
+      <h2>A안 <span class="tag">돋보기 + 문서</span></h2>
+      <p class="concept">계약서(흰 시트 + 텍스트 라인) 위에 돋보기를 얹은 조합형. 의미 전달 가장 명확하지만 16px 에서 디테일 손실 위험.</p>
+      <div class="hero">
+        <!-- SVG A -->
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <!-- 문서 -->
+          <rect x="10" y="8" width="32" height="42" rx="3" fill="white" stroke="hsl(222 47% 11%)" stroke-width="2.5"/>
+          <line x1="16" y1="18" x2="36" y2="18" stroke="hsl(222 47% 31%)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="16" y1="25" x2="36" y2="25" stroke="hsl(222 47% 31%)" stroke-width="2" stroke-linecap="round"/>
+          <line x1="16" y1="32" x2="30" y2="32" stroke="hsl(222 47% 31%)" stroke-width="2" stroke-linecap="round"/>
+          <!-- 돋보기 -->
+          <circle cx="40" cy="38" r="13" fill="hsl(210 40% 98%)" stroke="hsl(201 96% 32%)" stroke-width="4"/>
+          <line x1="49" y1="47" x2="58" y2="56" stroke="hsl(201 96% 32%)" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="sizes">
+        <div class="size s-16"><div class="frame"><svg viewBox="0 0 64 64"><rect x="10" y="8" width="32" height="42" rx="3" fill="white" stroke="hsl(222 47% 11%)" stroke-width="2.5"/><line x1="16" y1="18" x2="36" y2="18" stroke="hsl(222 47% 31%)" stroke-width="2"/><line x1="16" y1="25" x2="36" y2="25" stroke="hsl(222 47% 31%)" stroke-width="2"/><line x1="16" y1="32" x2="30" y2="32" stroke="hsl(222 47% 31%)" stroke-width="2"/><circle cx="40" cy="38" r="13" fill="hsl(210 40% 98%)" stroke="hsl(201 96% 32%)" stroke-width="4"/><line x1="49" y1="47" x2="58" y2="56" stroke="hsl(201 96% 32%)" stroke-width="5"/></svg></div><div class="label">16</div></div>
+        <div class="size s-32"><div class="frame"><svg viewBox="0 0 64 64"><rect x="10" y="8" width="32" height="42" rx="3" fill="white" stroke="hsl(222 47% 11%)" stroke-width="2.5"/><line x1="16" y1="18" x2="36" y2="18" stroke="hsl(222 47% 31%)" stroke-width="2"/><line x1="16" y1="25" x2="36" y2="25" stroke="hsl(222 47% 31%)" stroke-width="2"/><line x1="16" y1="32" x2="30" y2="32" stroke="hsl(222 47% 31%)" stroke-width="2"/><circle cx="40" cy="38" r="13" fill="hsl(210 40% 98%)" stroke="hsl(201 96% 32%)" stroke-width="4"/><line x1="49" y1="47" x2="58" y2="56" stroke="hsl(201 96% 32%)" stroke-width="5"/></svg></div><div class="label">32</div></div>
+        <div class="size s-48"><div class="frame"><svg viewBox="0 0 64 64"><rect x="10" y="8" width="32" height="42" rx="3" fill="white" stroke="hsl(222 47% 11%)" stroke-width="2.5"/><line x1="16" y1="18" x2="36" y2="18" stroke="hsl(222 47% 31%)" stroke-width="2"/><line x1="16" y1="25" x2="36" y2="25" stroke="hsl(222 47% 31%)" stroke-width="2"/><line x1="16" y1="32" x2="30" y2="32" stroke="hsl(222 47% 31%)" stroke-width="2"/><circle cx="40" cy="38" r="13" fill="hsl(210 40% 98%)" stroke="hsl(201 96% 32%)" stroke-width="4"/><line x1="49" y1="47" x2="58" y2="56" stroke="hsl(201 96% 32%)" stroke-width="5"/></svg></div><div class="label">48</div></div>
+        <div class="size s-64"><div class="frame"><svg viewBox="0 0 64 64"><rect x="10" y="8" width="32" height="42" rx="3" fill="white" stroke="hsl(222 47% 11%)" stroke-width="2.5"/><line x1="16" y1="18" x2="36" y2="18" stroke="hsl(222 47% 31%)" stroke-width="2"/><line x1="16" y1="25" x2="36" y2="25" stroke="hsl(222 47% 31%)" stroke-width="2"/><line x1="16" y1="32" x2="30" y2="32" stroke="hsl(222 47% 31%)" stroke-width="2"/><circle cx="40" cy="38" r="13" fill="hsl(210 40% 98%)" stroke="hsl(201 96% 32%)" stroke-width="4"/><line x1="49" y1="47" x2="58" y2="56" stroke="hsl(201 96% 32%)" stroke-width="5"/></svg></div><div class="label">64</div></div>
+      </div>
+      <div class="tab-mock">
+        <svg viewBox="0 0 64 64"><rect x="10" y="8" width="32" height="42" rx="3" fill="white" stroke="hsl(222 47% 11%)" stroke-width="2.5"/><circle cx="40" cy="38" r="13" fill="hsl(210 40% 98%)" stroke="hsl(201 96% 32%)" stroke-width="4"/><line x1="49" y1="47" x2="58" y2="56" stroke="hsl(201 96% 32%)" stroke-width="5"/></svg>
+        계약돋보기
+      </div>
+    </div>
+
+    <!-- 옵션 B: 돋보기 안에 "계" 글자 -->
+    <div class="card">
+      <h2>B안 <span class="tag">돋보기 + 계</span></h2>
+      <p class="concept">돋보기 렌즈 안에 "계" 글자. 한글 브랜드 명시적, 16px 에서도 원형+글자가 또렷. 한국어권 전용 느낌.</p>
+      <div class="hero">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="26" cy="26" r="18" fill="white" stroke="hsl(201 96% 32%)" stroke-width="5"/>
+          <text x="26" y="33" font-family="-apple-system, Pretendard, sans-serif" font-size="22" font-weight="800" fill="hsl(222 47% 11%)" text-anchor="middle">계</text>
+          <line x1="40" y1="40" x2="56" y2="56" stroke="hsl(201 96% 32%)" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="sizes">
+        <div class="size s-16"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(201 96% 32%)" stroke-width="5"/><text x="26" y="33" font-size="22" font-weight="800" fill="hsl(222 47% 11%)" text-anchor="middle">계</text><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(201 96% 32%)" stroke-width="7" stroke-linecap="round"/></svg></div><div class="label">16</div></div>
+        <div class="size s-32"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(201 96% 32%)" stroke-width="5"/><text x="26" y="33" font-size="22" font-weight="800" fill="hsl(222 47% 11%)" text-anchor="middle">계</text><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(201 96% 32%)" stroke-width="7" stroke-linecap="round"/></svg></div><div class="label">32</div></div>
+        <div class="size s-48"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(201 96% 32%)" stroke-width="5"/><text x="26" y="33" font-size="22" font-weight="800" fill="hsl(222 47% 11%)" text-anchor="middle">계</text><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(201 96% 32%)" stroke-width="7" stroke-linecap="round"/></svg></div><div class="label">48</div></div>
+        <div class="size s-64"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(201 96% 32%)" stroke-width="5"/><text x="26" y="33" font-size="22" font-weight="800" fill="hsl(222 47% 11%)" text-anchor="middle">계</text><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(201 96% 32%)" stroke-width="7" stroke-linecap="round"/></svg></div><div class="label">64</div></div>
+      </div>
+      <div class="tab-mock">
+        <svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(201 96% 32%)" stroke-width="5"/><text x="26" y="33" font-size="22" font-weight="800" fill="hsl(222 47% 11%)" text-anchor="middle">계</text><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(201 96% 32%)" stroke-width="7" stroke-linecap="round"/></svg>
+        계약돋보기
+      </div>
+    </div>
+
+    <!-- 옵션 C: 미니멀 돋보기 + 하이라이트 라인 -->
+    <div class="card">
+      <h2>C안 <span class="tag">돋보기 + 하이라이트</span></h2>
+      <p class="concept">렌즈 안에 형광펜 하이라이트 라인 2줄. "조항 차이를 짚어준다" 핵심 기능 시각화. 가장 추상적·모던.</p>
+      <div class="hero">
+        <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="26" cy="26" r="18" fill="white" stroke="hsl(222 47% 11%)" stroke-width="5"/>
+          <rect x="14" y="20" width="24" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.85"/>
+          <rect x="14" y="28" width="16" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.45"/>
+          <line x1="40" y1="40" x2="56" y2="56" stroke="hsl(222 47% 11%)" stroke-width="7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="sizes">
+        <div class="size s-16"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(222 47% 11%)" stroke-width="5"/><rect x="14" y="20" width="24" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.85"/><rect x="14" y="28" width="16" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.45"/><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(222 47% 11%)" stroke-width="7" stroke-linecap="round"/></svg></div><div class="label">16</div></div>
+        <div class="size s-32"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(222 47% 11%)" stroke-width="5"/><rect x="14" y="20" width="24" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.85"/><rect x="14" y="28" width="16" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.45"/><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(222 47% 11%)" stroke-width="7" stroke-linecap="round"/></svg></div><div class="label">32</div></div>
+        <div class="size s-48"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(222 47% 11%)" stroke-width="5"/><rect x="14" y="20" width="24" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.85"/><rect x="14" y="28" width="16" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.45"/><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(222 47% 11%)" stroke-width="7" stroke-linecap="round"/></svg></div><div class="label">48</div></div>
+        <div class="size s-64"><div class="frame"><svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(222 47% 11%)" stroke-width="5"/><rect x="14" y="20" width="24" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.85"/><rect x="14" y="28" width="16" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.45"/><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(222 47% 11%)" stroke-width="7" stroke-linecap="round"/></svg></div><div class="label">64</div></div>
+      </div>
+      <div class="tab-mock">
+        <svg viewBox="0 0 64 64"><circle cx="26" cy="26" r="18" fill="white" stroke="hsl(222 47% 11%)" stroke-width="5"/><rect x="14" y="20" width="24" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.85"/><rect x="14" y="28" width="16" height="4" rx="1" fill="hsl(201 96% 32%)" opacity="0.45"/><line x1="40" y1="40" x2="56" y2="56" stroke="hsl(222 47% 11%)" stroke-width="7" stroke-linecap="round"/></svg>
+        계약돋보기
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>

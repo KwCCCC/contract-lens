@@ -247,7 +247,7 @@ def test_no_mock_writes_sse_recording_file(
             _JobStage.COMPARING,
             _JobStage.ASSEMBLING,
         ):
-            await on_stage_enter(stage)  # type: ignore[misc]
+            await on_stage_enter(stage)  # type: ignore[operator]
         sid = pdf_path.stem
         return SimpleNamespace(
             report=sample_cli._build_mock_report(sid, f"rpt_{sid}"),
@@ -308,7 +308,7 @@ def test_no_mock_recording_contains_stage_and_done_events(
         if on_stage_enter is not None:
             from app.models.job import JobStage as _JobStage
             for stage in (_JobStage.PARSING, _JobStage.ASSEMBLING):
-                await on_stage_enter(stage)  # type: ignore[misc]
+                await on_stage_enter(stage)  # type: ignore[operator]
         sid = pdf_path.stem
         return SimpleNamespace(
             report=sample_cli._build_mock_report(sid, f"rpt_{sid}"),

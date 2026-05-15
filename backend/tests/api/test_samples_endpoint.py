@@ -167,7 +167,7 @@ def test_resolve_recording_path_absolute_passthrough(tmp_path: Path) -> None:
 
 def test_resolve_recording_path_relative_uses_sse_base_dir() -> None:
     """파일명(상대경로)은 _SSE_BASE_DIR 기준으로 resolve."""
-    from app.api.endpoints.samples import (  # noqa: PLC0415
+    from app.api.endpoints.samples import (
         _SSE_BASE_DIR,
         _resolve_recording_path,
     )

@@ -58,6 +58,22 @@ for (const html of htmls) {
     }, crop);
     await page.setViewportSize({ width: VW, height: cutY });
     await page.screenshot({ path: resolve(tmpDir, crop.out), fullPage: false });
+
+    // 07-report: risk-list 의 좌표/폭 export (CTA 패널 paste 위치 정렬용)
+    if (html === "07-report.html") {
+      const box = await page.evaluate(() => {
+        const el = document.querySelector(".risk-list");
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { left: r.left + window.scrollX, width: r.width };
+      });
+      if (box) {
+        writeFileSync(
+          resolve(tmpDir, "07-report-risklist.json"),
+          JSON.stringify({ left: box.left * SCALE, width: box.width * SCALE }),
+        );
+      }
+    }
   } else {
     await page.screenshot({ path: resolve(demoDir, png), fullPage: true });
   }

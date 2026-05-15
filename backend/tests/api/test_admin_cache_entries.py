@@ -133,3 +133,59 @@ async def test_entries_caps_at_100(
     body = r.json()
     assert len(body["items"]) == 100
     assert body["total"] == 101
+
+
+@pytest.mark.asyncio
+async def test_delete_entry_unauthorized(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setenv("ADMIN_TOKEN", "s")
+    get_settings.cache_clear()
+    app, _ = _build_app(tmp_path, seed=2)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        r = await c.delete(f"/api/v1/admin/cache/entries/{0:064x}")
+    assert r.status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_delete_entry_existing(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from sqlmodel import select
+
+    monkeypatch.setenv("ADMIN_TOKEN", "s")
+    get_settings.cache_clear()
+    app, factory = _build_app(tmp_path, seed=3)
+    target = f"{1:064x}"
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        r = await c.delete(
+            f"/api/v1/admin/cache/entries/{target}",
+            headers={"x-admin-token": "s"},
+        )
+    assert r.status_code == 200
+    assert r.json() == {"deleted": True}
+    with factory() as session:
+        remaining = [it.sha256 for it in session.exec(select(CacheEntry)).all()]
+    assert target not in remaining
+    assert len(remaining) == 2
+
+
+@pytest.mark.asyncio
+async def test_delete_entry_missing_returns_false(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    from sqlmodel import select
+
+    monkeypatch.setenv("ADMIN_TOKEN", "s")
+    get_settings.cache_clear()
+    app, factory = _build_app(tmp_path, seed=2)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        r = await c.delete(
+            f"/api/v1/admin/cache/entries/{'ff' * 32}",
+            headers={"x-admin-token": "s"},
+        )
+    assert r.status_code == 200
+    assert r.json() == {"deleted": False}
+    with factory() as session:
+        rows = session.exec(select(CacheEntry)).all()
+    assert len(rows) == 2

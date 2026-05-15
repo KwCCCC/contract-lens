@@ -305,3 +305,20 @@ def list_cache_entries(session: SessionDep) -> CacheEntriesResponse:
         ],
         total=total,
     )
+
+
+class CacheEntryDeleteResponse(BaseModel):
+    deleted: bool = Field(
+        ..., description="존재해서 삭제했으면 true, 없었으면 false (idempotent)"
+    )
+
+
+@router.delete(
+    "/cache/entries/{sha256}",
+    response_model=CacheEntryDeleteResponse,
+    operation_id="admin_delete_cache_entry",
+)
+def delete_cache_entry(sha256: str, session: SessionDep) -> CacheEntryDeleteResponse:
+    deleted = cache_repo.delete_by_sha(session, sha=sha256)
+    session.commit()
+    return CacheEntryDeleteResponse(deleted=deleted)

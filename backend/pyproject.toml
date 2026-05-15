@@ -1,5 +1,5 @@
 [project]
-name = "contract-magnifier-backend"
+name = "contract-lens-backend"
 version = "0.0.1"
 description = "계약돋보기 backend (FastAPI + SQLModel + Chroma + Upstage)"
 requires-python = ">=3.12"

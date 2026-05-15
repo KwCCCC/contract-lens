@@ -71,7 +71,7 @@ class UpstageTimeoutError(UpstageError):
 
 def to_problem_details(exc: UpstageError, *, status: int) -> dict[str, Any]:
     return {
-        "type": f"https://contract-magnifier.local/errors/{exc.code.value}",
+        "type": f"https://contract-lens.local/errors/{exc.code.value}",
         "title": _TITLES.get(exc.code, exc.code.value),
         "status": status,
         "detail": exc.detail,

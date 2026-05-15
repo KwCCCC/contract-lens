@@ -6,7 +6,7 @@
 
 - **분할 깊이**: 옵션 C — 컴포넌트 단위 14 spec (도메인 별도)
 - **결정 방식**: spec 하나당 별도 세션, 세션 안에서 아래 *Skill 선택 가이드* 에 따라 brainstorming 메인 + 필요 시 grill 보조
-- **세션 시작 시 우선 로드**: 이 파일 + `docs/contract-magnifier-proposal.pdf` + `docs/superpowers/meeting-prep/2026-05-11-brainstorming-notes.md` + `demo/index.html`. 그리고 진행 중 spec 의 의존 spec (이미 완성된 것).
+- **세션 시작 시 우선 로드**: 이 파일 + `docs/contract-lens-proposal.pdf` + `docs/superpowers/meeting-prep/2026-05-11-brainstorming-notes.md` + `demo/index.html`. 그리고 진행 중 spec 의 의존 spec (이미 완성된 것).
 
 ## Skill 선택 가이드
 
@@ -328,7 +328,7 @@ INDEX 의 trigger 들을 target spec 별 사이클로 묶어 적용. 사이클 �
 
 ## 산출물 / 참고 자료
 
-- 기획서 원본: `docs/contract-magnifier-proposal.pdf`
+- 기획서 원본: `docs/contract-lens-proposal.pdf`
 - 회의 노트 (5/11 브레인스토밍 + 5/12 회의 결과): `docs/superpowers/meeting-prep/2026-05-11-brainstorming-notes.md`
 - 데모 UI 시안: `demo/index.html` (단일 HTML, Tailwind, Trust & Authority 스타일, 4단 비교 인터랙션 시안)
 - spec-1 pre-brainstorm draft (참고만): `docs/superpowers/specs/_pre-brainstorm-draft-system-and-deployment.md`

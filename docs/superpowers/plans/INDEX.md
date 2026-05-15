@@ -102,7 +102,7 @@ scripts/
 ## 외부 자료 (참조)
 
 - `docs/superpowers/specs/INDEX.md` — 14 spec 마감 + P3 사이클 1-15 done
-- `docs/contract-magnifier-proposal.pdf` — 기획서 원안
+- `docs/contract-lens-proposal.pdf` — 기획서 원안
 - `docs/superpowers/meeting-prep/2026-05-11-brainstorming-notes.md`
 - `demo/index.html` — UI baseline (spec-13 진입 시 reference, 최종 산출은 이 수준 이상)
 - 기존 메모리: `spec-sync-and-plan-entry`, `contract-magnifier-pivot`

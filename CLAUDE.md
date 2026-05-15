@@ -10,7 +10,7 @@
 - **핵심 포지셔닝**: "위법 여부" 같은 법률 판단을 직접 내리지 않고 **비교 사실만 제공** → 변호사법(§109) 회피, 우려 조항은 제휴 변호사 유료 상담으로 연결
 - **타깃**: 변호사 자문은 부담스럽지만 계약 빈도는 높은 소상공인·자영업자(약 730만 명), 신규 임차인·근로자, 가맹 희망자
 - **산출물**:
-  1. 해커톤 기획서 (현재 초안: `docs/contract-magnifier-proposal.pdf`)
+  1. 해커톤 기획서 (현재 초안: `docs/contract-lens-proposal.pdf`)
   2. 작동하는 데모/프로토타입
 - **현재 단계**: 새 아이디어 확정 직후. Brainstorming부터 다시 진행 예정
 
@@ -18,7 +18,7 @@
 
 ## 2. 단일 진실 공급원 (SSOT)
 
-- 현 단계 기획 원안: `docs/contract-magnifier-proposal.pdf` (팀 제출 기획서)
+- 현 단계 기획 원안: `docs/contract-lens-proposal.pdf` (팀 제출 기획서)
 - Brainstorming/Spec/Plan 결과물은 `docs/superpowers/{specs,plans}/`에 작성 (디렉토리는 작업 시 생성)
 - 결정 변경 시 spec/plan을 먼저 갱신한 뒤 그에 맞춰 작업
 

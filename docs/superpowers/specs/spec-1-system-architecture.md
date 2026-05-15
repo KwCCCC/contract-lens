@@ -1,6 +1,6 @@
 # Spec 1 — System Architecture
 
-계약돋보기 (Contract Magnifier). 한국 근로계약서 PDF / 이미지 / HWP / HWPX 업로드 → 표준조항·판례·통계 비교 리포트.
+계약돋보기 (Contract Lens). 한국 근로계약서 PDF / 이미지 / HWP / HWPX 업로드 → 표준조항·판례·통계 비교 리포트.
 
 본 문서는 시스템 전체 골격의 단일 진실 공급원 (SSOT). Stack 선택 / 런타임 모델 / 데이터 흐름 / 외부 의존 / 배포 환경 / 동시성 / 보안의 거시 결정만 다룸. DB 스키마 세부는 spec-3·6, RAG 알고리즘은 spec-9, UI 인터랙션은 spec-13, 테스트 전략은 spec-16 으로 위임.
 

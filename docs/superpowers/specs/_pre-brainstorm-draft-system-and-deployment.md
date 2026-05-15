@@ -1,6 +1,6 @@
 # Spec 1 — System Architecture & Deployment
 
-계약돋보기 (Contract Magnifier) — 한국 근로계약서 분석 서비스.
+계약돋보기 (Contract Lens) — 한국 근로계약서 분석 서비스.
 연고전 AI 해커톤 Business Track, 제출 2026-05-13.
 
 ---

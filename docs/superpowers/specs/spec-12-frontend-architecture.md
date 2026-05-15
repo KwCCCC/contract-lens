@@ -975,7 +975,7 @@ export default defineConfig({
 
 ```jsonc
 {
-  "name": "contract-magnifier-frontend",
+  "name": "contract-lens-frontend",
   "private": true,
   "type": "module",
   "scripts": {

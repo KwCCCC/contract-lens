@@ -1,6 +1,6 @@
 # Spec 16 — Dev & Test Strategy
 
-계약돋보기 (Contract Magnifier). spec-1 의 toolchain 합의 (ruff / mypy / pytest / vitest / playwright / pre-commit / GitHub Actions) 위에 *어떻게 짜고, 어디까지 테스트하고, 어떻게 머지에 안전하게 도달하는가* 의 단일 진실 공급원 (SSOT).
+계약돋보기 (Contract Lens). spec-1 의 toolchain 합의 (ruff / mypy / pytest / vitest / playwright / pre-commit / GitHub Actions) 위에 *어떻게 짜고, 어디까지 테스트하고, 어떻게 머지에 안전하게 도달하는가* 의 단일 진실 공급원 (SSOT).
 
 본 spec 가 닫는 것:
 - TDD 적용 범위 / boundary

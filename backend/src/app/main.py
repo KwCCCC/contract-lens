@@ -107,7 +107,7 @@ def create_app() -> FastAPI:
     app.state.task_manager = TaskManager()
     app.state.opt_in_store = OptInStore()
     app.state.sse_publisher = SsePublisher()
-    app.state.upload_tmp_dir = Path(tempfile.gettempdir()) / "contract-magnifier-uploads"
+    app.state.upload_tmp_dir = Path(tempfile.gettempdir()) / "contract-lens-uploads"
     app.state.upload_tmp_dir.mkdir(parents=True, exist_ok=True)
 
     app.include_router(api_v1)

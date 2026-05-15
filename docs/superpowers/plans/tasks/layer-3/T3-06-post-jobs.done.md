@@ -69,7 +69,7 @@ async def test_tmp_cleanup_on_exception(monkeypatch):
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
         r = await c.post("/api/v1/jobs", files={"file": ("x.pdf", b"%PDF-fake", "application/pdf")}, headers={"origin": "http://localhost:3000"})
     after = set(os.listdir("/tmp"))
-    assert not any("contract-magnifier" in p for p in (after - before))
+    assert not any("contract-lens" in p for p in (after - before))
 ```
 
 ## DoD

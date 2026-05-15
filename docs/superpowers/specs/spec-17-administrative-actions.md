@@ -143,7 +143,7 @@ D-11 로 변호사 추천 UI 전면 폐기. 본 spec 의 AdminCTAPanel 이 그 �
 | spec-15 | 변호사 송출 정책 절 | 삭제 |
 | `frontend/src/features/report/LawyerCTAPanel.tsx` | 컴포넌트 파일 | 제거 |
 | `frontend/src/features/report/LawyerLinkCta.tsx` | 컴포넌트 파일 | 제거 |
-| 기획서 `contract-magnifier-proposal.pdf` | "변호사 무료 송출 수익 모델" | 별도 처리 (proposal 수정은 본 spec 범위 외, 팀 결정 사항) |
+| 기획서 `contract-lens-proposal.pdf` | "변호사 무료 송출 수익 모델" | 별도 처리 (proposal 수정은 본 spec 범위 외, 팀 결정 사항) |
 
 ---
 

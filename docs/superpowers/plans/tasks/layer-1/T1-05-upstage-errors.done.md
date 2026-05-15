@@ -69,5 +69,5 @@ def test_error_codes_single_source():
 - spec-7 §5.1: 예외 계층 — `UpstageError` (base) → `NoClausesError` / `UpstageSchemaMismatch` / `UpstageQuotaError` / `UpstageNetworkError` / `UpstageTimeoutError`
 - `class ErrorCode(StrEnum)`: 모든 도메인 error_code 의 *유일한 정의 위치*. Router/Service 어디서도 string literal 금지
 - `class UpstageError(Exception)`: `code: ErrorCode` 필드 + `detail: str` 필드
-- `to_problem_details(exc: UpstageError, *, status: int) -> dict[str, Any]`: RFC 7807 dict 반환 (`type=f'https://contract-magnifier.local/errors/{exc.code.value}'`, `title=human readable`, `status`, `detail=exc.detail`, `code=exc.code.value`)
+- `to_problem_details(exc: UpstageError, *, status: int) -> dict[str, Any]`: RFC 7807 dict 반환 (`type=f'https://contract-lens.local/errors/{exc.code.value}'`, `title=human readable`, `status`, `detail=exc.detail`, `code=exc.code.value`)
 - spec-10 §9.4: 라우터 ExceptionHandler 가 본 모듈의 `to_problem_details` 호출 (Layer 2 라우터에서 사용)

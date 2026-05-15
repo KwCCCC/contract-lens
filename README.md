@@ -1,4 +1,4 @@
-# 계약돋보기 (Contract Magnifier)
+# 계약돋보기 (Contract Lens)
 
 연고전 AI 해커톤 Business Track 출품작. 사용자가 업로드한 계약서를 (1) 정부 표준계약서, (2) 같은 업종 익명 계약 통계, (3) 판례 DB와 비교해 **차이점**을 30초 안에 리포트로 제공한다.
 
@@ -72,7 +72,7 @@ cd .. && uv run --frozen --project backend python scripts/compose-upload.py
 │   ├── src/                 features/ + components/
 │   └── e2e/                 Playwright
 ├── docs/
-│   ├── contract-magnifier-proposal.pdf   기획서 (SSOT)
+│   ├── contract-lens-proposal.pdf   기획서 (SSOT)
 │   ├── DEPLOY.md            배포 매뉴얼 (Railway + Vercel)
 │   └── superpowers/         specs/, plans/ (작업 흐름 산출물)
 ├── scripts/                 worker chain / seed / verify 자동화

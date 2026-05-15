@@ -2,7 +2,7 @@
 
 이 디렉토리는 **전세닥터** 아이디어 단계의 산출물을 보관한다.
 
-해커톤 출품 아이디어가 **계약돋보기** (`docs/contract-magnifier-proposal.pdf`)로 변경되어 본 자료는 더 이상 활성 SSOT가 아니다.
+해커톤 출품 아이디어가 **계약돋보기** (`docs/contract-lens-proposal.pdf`)로 변경되어 본 자료는 더 이상 활성 SSOT가 아니다.
 
 ## 파일
 

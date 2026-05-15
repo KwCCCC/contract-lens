@@ -71,7 +71,19 @@ export function ComparisonRow({ kind, label, cell }: Props) {
   const tone = KIND_TONE[kind];
   const testid = `comparison-row-${kind}`;
 
-  if (!cell.relevant) {
+  const bodyText = cell.diff_text || cell.reason || null;
+  const distribution =
+    kind === "stat" && "distribution" in cell ? cell.distribution : null;
+  const metaNote =
+    kind === "stat" && "meta_note" in cell ? cell.meta_note : null;
+  const similarCases =
+    kind === "precedent" && "similar_cases" in cell ? cell.similar_cases : null;
+
+  const hasContent = Boolean(
+    bodyText || (distribution && distribution.length > 0) || (similarCases && similarCases.length > 0),
+  );
+
+  if (!hasContent) {
     return (
       <div
         data-testid={testid}
@@ -82,7 +94,7 @@ export function ComparisonRow({ kind, label, cell }: Props) {
           <span className="w-1.5 h-1.5 rounded-full bg-ink-300" />
           {label}
         </div>
-        <p className="text-sm text-ink-500 italic">{cell.reason ?? "자료 미가용"}</p>
+        <p className="text-sm text-ink-500 italic">자료 미가용</p>
       </div>
     );
   }
@@ -92,7 +104,7 @@ export function ComparisonRow({ kind, label, cell }: Props) {
   return (
     <div
       data-testid={testid}
-      data-relevant="true"
+      data-relevant={cell.relevant ? "true" : "false"}
       className={cn("rounded-md p-4 border", tone.bg, tone.border)}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
@@ -112,19 +124,19 @@ export function ComparisonRow({ kind, label, cell }: Props) {
           </a>
         )}
       </div>
-      {cell.diff_text && (
+      {bodyText && (
         <p className="text-sm text-ink-900 leading-6 break-keep">
-          {formatPii(cell.diff_text)}
+          {formatPii(bodyText)}
         </p>
       )}
-      {kind === "stat" && "distribution" in cell && cell.distribution && (
-        <DistributionBar points={cell.distribution} />
+      {distribution && distribution.length > 0 && (
+        <DistributionBar points={distribution} />
       )}
-      {kind === "stat" && "meta_note" in cell && cell.meta_note && (
-        <p className="text-xs text-ink-500 mt-2.5">{cell.meta_note}</p>
+      {metaNote && (
+        <p className="text-xs text-ink-500 mt-2.5">{metaNote}</p>
       )}
-      {kind === "precedent" && "similar_cases" in cell && cell.similar_cases && (
-        <SimilarCasesList cases={cell.similar_cases} />
+      {similarCases && similarCases.length > 0 && (
+        <SimilarCasesList cases={similarCases} />
       )}
     </div>
   );

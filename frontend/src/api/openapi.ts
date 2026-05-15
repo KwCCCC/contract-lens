@@ -21,6 +21,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/cache/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Cache Entries */
+        get: operations["admin_list_cache_entries"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/cache/entries/{sha256}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Cache Entry */
+        delete: operations["admin_delete_cache_entry"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/cost-distribution": {
         parameters: {
             query?: never;
@@ -294,6 +328,51 @@ export interface components {
              * @description 삭제된 cache_entries 행 수
              */
             deleted: number;
+        };
+        /** CacheEntriesResponse */
+        CacheEntriesResponse: {
+            /**
+             * Items
+             * @description 최근 created_at DESC 정렬, 최대 100건
+             */
+            items: components["schemas"]["CacheEntryItem"][];
+            /**
+             * Total
+             * @description cache_entries 전체 행 수
+             */
+            total: number;
+        };
+        /** CacheEntryDeleteResponse */
+        CacheEntryDeleteResponse: {
+            /**
+             * Deleted
+             * @description 존재해서 삭제했으면 true, 없었으면 false (idempotent)
+             */
+            deleted: boolean;
+        };
+        /** CacheEntryItem */
+        CacheEntryItem: {
+            /**
+             * Created At
+             * Format: date-time
+             * @description cache_entries.created_at (UTC)
+             */
+            created_at: string;
+            /**
+             * Hit Count
+             * @description 누적 캐시 히트 수
+             */
+            hit_count: number;
+            /**
+             * Report Id
+             * @description 매핑된 reports.id
+             */
+            report_id: string;
+            /**
+             * Sha256
+             * @description 64자 sha256 hex digest
+             */
+            sha256: string;
         };
         /** ClauseCard */
         ClauseCard: {
@@ -749,6 +828,70 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CacheClearResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_list_cache_entries: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CacheEntriesResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_delete_cache_entry: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Token"?: string | null;
+            };
+            path: {
+                sha256: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CacheEntryDeleteResponse"];
                 };
             };
             /** @description Validation Error */

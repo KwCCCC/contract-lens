@@ -66,8 +66,18 @@ async def run_agent_b(
 
 def _format_cell_prompt(cell: dict[str, Any], context: dict[str, Any]) -> str:
     import json
+
+    from app.domain.dim_stat_guide import get_guide
+
+    dim_guides: dict[str, dict[str, Any]] = {}
+    for dim in cell.get("dimension_keys", []):
+        g = get_guide(dim)
+        if g is not None:
+            dim_guides[dim] = dict(g)
+
     return json.dumps({
         "cell": {"clause_text": cell["clause_text"], "dimension_keys": cell["dimension_keys"]},
+        "dim_guides": dim_guides,
         "stats_seed": [s.get("document_text", "") for s in context.get("stats", [])],
         "precedents_seed": [p.get("document_text", "") for p in context.get("precedents", [])],
     }, ensure_ascii=False)

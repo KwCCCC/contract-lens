@@ -1,5 +1,7 @@
 from app.api.schemas.report import (
-    DistributionPoint, StatCell, PrecedentCell, StandardCell,
+    DistributionPoint,
+    PrecedentCell,
+    StatCell,
 )
 
 

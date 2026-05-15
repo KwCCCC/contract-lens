@@ -126,6 +126,7 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
         qc.setQueryData(["report", reportId], data.report);
         // cache hit 시 prebaked sample 매칭 확인 → 매칭되면 recorded_replay UI 로
         let matchedSampleId: string | null = null;
+        let matchedReportId: string = reportId;
         try {
           const samples = await qc.fetchQuery<SampleMeta[]>({
             queryKey: ["samples"],
@@ -135,7 +136,11 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
             },
             staleTime: 0,
           });
-          const match = samples.find((s) => s.prebaked_report_id === reportId);
+          // report_id 매칭 우선 → 실패 시 file 이름 기반 fallback (예: sample-1-normal.pdf → sample-1-normal)
+          const fileBase = file.name.replace(/\.[^.]+$/, "");
+          const match =
+            samples.find((s) => s.prebaked_report_id === reportId) ??
+            samples.find((s) => s.id === fileBase);
           if (match) {
             const detail = await qc.fetchQuery<SampleDetail>({
               queryKey: ["sample", match.id],
@@ -147,8 +152,11 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
               },
               staleTime: 0,
             });
-            if (detail?.sse_recording) {
+            if (detail?.sse_recording && match.prebaked_report_id) {
               matchedSampleId = match.id;
+              matchedReportId = match.prebaked_report_id;
+              // sample 의 prebaked_report_id 키로도 report 데이터 등록 (recorded_replay 이후 /report 이동 시 사용)
+              qc.setQueryData(["report", matchedReportId], data.report);
             }
           }
         } catch {
@@ -160,7 +168,7 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
             state: {
               recordedReplay: true,
               sampleId: matchedSampleId,
-              reportId,
+              reportId: matchedReportId,
               fileName: file.name,
             },
           });

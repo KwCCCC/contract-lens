@@ -43,6 +43,8 @@ async def index_standards_to_chroma(
                     "dimension_key": dim,
                     "contract_type": r.contract_type,
                     "source_type": "standard",
+                    "source_url": r.source,
+                    "source_title": r.title,
                 }
             )
             documents.append(text)
@@ -70,6 +72,8 @@ async def index_precedents_to_chroma(
             "court": r.court,
             "decided_at_iso": r.decided_at.isoformat(),
             "source_type": "case",
+            "source_url": r.source,
+            "case_number": r.case_no,
         }
         for r in rows
     ]
@@ -99,6 +103,8 @@ async def index_stats_to_chroma(
             "year": r.year,
             "industry_or_total": r.industry or "all",
             "source_type": "stat",
+            "source_url": r.source,
+            "value_label": f"{r.dimension_key} {r.industry or '전체'}",
         }
         for r in rows
     ]

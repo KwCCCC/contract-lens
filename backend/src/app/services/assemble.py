@@ -112,9 +112,13 @@ def _assemble_precedent(
             reason=solar.reason or ("관련 판례 미가용" if hit is None else None),
         )
     decided_iso = hit.metadata.get("decided_at_iso")
+    diff = solar.diff_text
+    if not diff:
+        parts = hit.document_text.split("\n", 1)
+        diff = parts[1] if len(parts) > 1 else hit.document_text
     return PrecedentCell(
         relevant=True,
-        diff_text=solar.diff_text,
+        diff_text=diff,
         source_id=hit.metadata.get("id"),
         source_url=hit.metadata.get("source_url"),
         court=hit.metadata.get("court"),
@@ -131,7 +135,7 @@ def _assemble_stat(hit: CollectionHit | None, solar: SolarComparisonCell) -> Sta
         )
     return StatCell(
         relevant=True,
-        diff_text=solar.diff_text,
+        diff_text=solar.diff_text or hit.document_text,
         source_id=hit.metadata.get("id"),
         source_url=hit.metadata.get("source_url"),
         value_label=hit.metadata.get("value_label"),

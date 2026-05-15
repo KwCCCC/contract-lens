@@ -43,22 +43,22 @@ type Props = {
   cell: Cell;
 };
 
-const BOX_CLASS: Record<RowKind, string> = {
-  standard: "rounded-md p-4 border bg-emerald-50 border-emerald-200",
-  stat: "rounded-md p-4 border bg-amber-50 border-amber-200",
-  precedent: "rounded-md p-4 border bg-red-50 border-red-200",
+const BOX_STYLE: Record<RowKind, React.CSSProperties> = {
+  standard: { backgroundColor: "#D1FAE5", border: "1px solid #6EE7B7" },
+  stat: { backgroundColor: "#FEF3C7", border: "1px solid #FCD34D" },
+  precedent: { backgroundColor: "#FEE2E2", border: "1px solid #FCA5A5" },
 };
 
-const DOT_CLASS: Record<RowKind, string> = {
-  standard: "w-1.5 h-1.5 rounded-full bg-risk-green",
-  stat: "w-1.5 h-1.5 rounded-full bg-risk-amber",
-  precedent: "w-1.5 h-1.5 rounded-full bg-risk-red",
+const DOT_STYLE: Record<RowKind, React.CSSProperties> = {
+  standard: { backgroundColor: "#059669" },
+  stat: { backgroundColor: "#D97706" },
+  precedent: { backgroundColor: "#DC2626" },
 };
 
-const HEADER_CLASS: Record<RowKind, string> = {
-  standard: "flex items-center gap-2 text-xs font-semibold text-risk-green",
-  stat: "flex items-center gap-2 text-xs font-semibold text-risk-amber",
-  precedent: "flex items-center gap-2 text-xs font-semibold text-risk-red",
+const HEADER_TEXT_STYLE: Record<RowKind, React.CSSProperties> = {
+  standard: { color: "#059669" },
+  stat: { color: "#D97706" },
+  precedent: { color: "#DC2626" },
 };
 
 export function ComparisonRow({ kind, label, cell }: Props) {
@@ -78,11 +78,18 @@ export function ComparisonRow({ kind, label, cell }: Props) {
     <div
       data-testid={testid}
       data-relevant={cell.relevant ? "true" : "false"}
-      className={BOX_CLASS[kind]}
+      className="rounded-md p-4"
+      style={BOX_STYLE[kind]}
     >
       <div className="flex items-start justify-between gap-2 mb-2">
-        <div className={HEADER_CLASS[kind]}>
-          <span className={DOT_CLASS[kind]} />
+        <div
+          className="flex items-center gap-2 text-xs font-semibold"
+          style={HEADER_TEXT_STYLE[kind]}
+        >
+          <span
+            className="w-1.5 h-1.5 rounded-full inline-block"
+            style={DOT_STYLE[kind]}
+          />
           {label}
         </div>
         {showLink && cell.source_url && (

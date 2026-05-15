@@ -20,8 +20,8 @@ describe("ComparisonRow demo box style", () => {
     const { container } = render(
       <ComparisonRow kind="standard" label="표준 대비" cell={cell} />
     );
-    const root = container.querySelector('[data-testid="comparison-row-standard"]');
-    expect(root?.className).toContain("bg-emerald-50");
+    const root = container.querySelector('[data-testid="comparison-row-standard"]') as HTMLElement | null;
+    expect(root?.style.backgroundColor).toBe("rgb(209, 250, 229)");
   });
 
   test("stat 박스는 amber-50 배경", () => {
@@ -35,8 +35,8 @@ describe("ComparisonRow demo box style", () => {
     const { container } = render(
       <ComparisonRow kind="stat" label="시장 통계 대비" cell={cell} />
     );
-    const root = container.querySelector('[data-testid="comparison-row-stat"]');
-    expect(root?.className).toContain("bg-amber-50");
+    const root = container.querySelector('[data-testid="comparison-row-stat"]') as HTMLElement | null;
+    expect(root?.style.backgroundColor).toBe("rgb(254, 243, 199)");
   });
 
   test("precedent 박스는 red-50 배경", () => {
@@ -50,8 +50,8 @@ describe("ComparisonRow demo box style", () => {
     const { container } = render(
       <ComparisonRow kind="precedent" label="판례 대비" cell={cell} />
     );
-    const root = container.querySelector('[data-testid="comparison-row-precedent"]');
-    expect(root?.className).toContain("bg-red-50");
+    const root = container.querySelector('[data-testid="comparison-row-precedent"]') as HTMLElement | null;
+    expect(root?.style.backgroundColor).toBe("rgb(254, 226, 226)");
   });
 
   test("precedent source label = court + case_number", () => {

@@ -36,10 +36,15 @@
 
 ![](docs/mockups/demo/07-report.png)
 
+### 제품 소개 페이지 (`/product`)
+
+![](docs/mockups/demo/08-product.png)
+
 원본 HTML 목업은 `docs/mockups/demo/*.html`. PNG 재생성:
 
 ```bash
 cd frontend && node capture-mockups.mjs
+cd .. && uv run --frozen --project backend python scripts/compose-upload.py
 ```
 
 ---

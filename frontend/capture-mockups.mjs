@@ -50,6 +50,33 @@ for (const html of htmls) {
   await page.close();
 }
 
+// production 제품 소개 페이지 (/product) fullPage 캡처
+{
+  const page = await ctx.newPage();
+  await page.goto(PROD_URL + "product", { waitUntil: "networkidle" });
+  await page.waitForTimeout(1500);
+  await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    let last = -1;
+    for (let i = 0; i < 60; i++) {
+      window.scrollBy(0, 600);
+      await sleep(150);
+      if (window.scrollY === last) break;
+      last = window.scrollY;
+    }
+    window.scrollTo(0, 0);
+    await sleep(500);
+  });
+  await page.waitForLoadState("networkidle");
+  await page.waitForTimeout(800);
+  await page.screenshot({
+    path: resolve(demoDir, "08-product.png"),
+    fullPage: true,
+  });
+  console.log("captured 08-product.png");
+  await page.close();
+}
+
 // production 페이지의 "끌어 놓기 힌트 아래" 부분 캡처
 {
   const page = await ctx.newPage();

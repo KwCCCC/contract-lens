@@ -9,6 +9,7 @@ from app.api.schemas.report import (
     ClauseCard,
     ClauseMetadata,
     Comparisons,
+    DistributionPoint,
     Mark,
     Paragraph,
     PrecedentCell,
@@ -17,6 +18,7 @@ from app.api.schemas.report import (
     StandardCell,
     StatCell,
 )
+from app.domain.dim_distribution import get_distribution_rule
 from app.services.classify import ClassifiedClause, ExtractedClause
 from app.services.comparison import (
     SolarComparisonCell,
@@ -127,12 +129,31 @@ def _assemble_precedent(
     )
 
 
-def _assemble_stat(hit: CollectionHit | None, solar: SolarComparisonCell) -> StatCell:
+def _assemble_stat(
+    hit: CollectionHit | None,
+    solar: SolarComparisonCell,
+    clause_severity: str,
+) -> StatCell:
     if hit is None or not solar.relevant:
         return StatCell(
             relevant=False,
             reason=solar.reason or ("공식 통계 미가용" if hit is None else None),
         )
+    dim = hit.metadata.get("dimension_key")
+    rule = get_distribution_rule(dim) if dim else None
+    distribution: list[DistributionPoint] | None = None
+    meta_note: str | None = None
+    if rule is not None:
+        distribution = [
+            DistributionPoint(
+                label=b["label"],
+                value_pct=b["value_pct"],
+                severity=b["severity"],
+                is_user_position=(b["severity"] == clause_severity),
+            )
+            for b in rule["buckets"]
+        ]
+        meta_note = rule["meta_note"]
     return StatCell(
         relevant=True,
         diff_text=solar.diff_text or hit.document_text,
@@ -141,16 +162,18 @@ def _assemble_stat(hit: CollectionHit | None, solar: SolarComparisonCell) -> Sta
         value_label=hit.metadata.get("value_label"),
         industry=hit.metadata.get("industry_or_total"),
         year=hit.metadata.get("year"),
+        distribution=distribution,
+        meta_note=meta_note,
     )
 
 
 def _assemble_comparisons(
-    hit: RetrievedHits, solar_cmp: SolarComparisons
+    hit: RetrievedHits, solar_cmp: SolarComparisons, severity: str
 ) -> Comparisons:
     return Comparisons(
         standard=_assemble_standard(hit.standard, solar_cmp.standard),
         precedent=_assemble_precedent(hit.precedent, solar_cmp.precedent),
-        stat=_assemble_stat(hit.stat, solar_cmp.stat),
+        stat=_assemble_stat(hit.stat, solar_cmp.stat, clause_severity=severity),
     )
 
 
@@ -230,7 +253,7 @@ def _assemble_clause(
             for i, t in enumerate(paragraphs_text)
         ],
         commentary_text=solar.commentary,
-        comparisons=_assemble_comparisons(hit, solar.comparisons),
+        comparisons=_assemble_comparisons(hit, solar.comparisons, severity=solar.severity),
         metadata=ClauseMetadata(),
     )
 

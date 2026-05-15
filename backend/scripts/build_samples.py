@@ -22,7 +22,7 @@ SAMPLES_HTML_DIR = REPO_ROOT / "backend" / "seed" / "samples"
 OUT_DIR = REPO_ROOT / "backend" / "seed" / "sample_pdfs"
 
 SAMPLE_IDS = ("sample-1-normal", "sample-2-warn", "sample-3-violation")
-SAMPLE_IDS_BUILD = SAMPLE_IDS + ("sample-4-live",)
+SAMPLE_IDS_BUILD = (*SAMPLE_IDS, "sample-4-live")
 
 
 def _use_existing() -> int:

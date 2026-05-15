@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from scripts.seed_collect.backup_mock import backup_seeds
 
 

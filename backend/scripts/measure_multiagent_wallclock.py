@@ -25,7 +25,6 @@ from pathlib import Path
 
 import httpx
 
-
 SAMPLE_PDF = Path(os.environ.get("SAMPLE_PDF", "seed/sample_pdfs/sample-1-normal.pdf"))
 BACKEND_URL = os.environ.get("BACKEND_URL", "http://localhost:8000")
 CELL_INFLIGHT_CAPS = [

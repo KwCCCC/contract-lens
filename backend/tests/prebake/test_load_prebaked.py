@@ -87,9 +87,8 @@ def test_load_prebaked_sse_paths_updates_sample(
     with Session(engine) as s:
         row = s.get(Sample, "sample-A")
         assert row is not None
-        assert row.sse_recording_path is not None
-        assert Path(row.sse_recording_path).is_absolute()
-        assert row.sse_recording_path.endswith("sample-A.json")
+        # 파일명만 저장 — 절대경로 금지 (Railway 이식성)
+        assert row.sse_recording_path == "sample-A.json"
 
 
 def test_load_prebaked_sse_paths_missing_dir_returns_zero(

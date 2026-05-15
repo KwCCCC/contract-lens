@@ -11,7 +11,11 @@ from app.api.schemas.sample import SampleDetail, SampleMeta
 from app.api.schemas.sse_recording import SseRecording
 from app.db import get_session
 from app.models.sample import Sample
+from app.prebake.sample_cli import BACKEND_DIR
 from app.prebake.sse_capture import load_recording_from_path
+
+# prebaked SSE 파일 기본 디렉토리 (load_prebaked_sse_paths 와 동일 위치)
+_SSE_BASE_DIR = BACKEND_DIR / "seed" / "prebaked_sse"
 
 router = APIRouter(
     prefix="/samples",
@@ -33,10 +37,22 @@ def _to_meta(row: Sample) -> SampleMeta:
     )
 
 
+def _resolve_recording_path(raw: str) -> Path:
+    """DB 에 저장된 경로 문자열을 절대 Path 로 변환한다.
+
+    - 절대경로면 그대로 반환 (구버전 호환 + 테스트에서 직접 절대경로 주입 시)
+    - 상대경로(파일명)면 _SSE_BASE_DIR 기준으로 resolve
+    """
+    p = Path(raw)
+    if p.is_absolute():
+        return p
+    return _SSE_BASE_DIR / p
+
+
 def _to_detail(row: Sample) -> SampleDetail:
     recording: SseRecording | None = None
     if row.sse_recording_path:
-        p = Path(row.sse_recording_path)
+        p = _resolve_recording_path(row.sse_recording_path)
         if p.exists():
             try:
                 recording = load_recording_from_path(p)

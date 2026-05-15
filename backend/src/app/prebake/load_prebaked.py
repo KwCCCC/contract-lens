@@ -59,7 +59,7 @@ def load_prebaked_sse_paths(
             row = session.get(Sample, sample_id)
             if row is None:
                 continue
-            row.sse_recording_path = str(jf.resolve())
+            row.sse_recording_path = jf.name  # 파일명만 — 절대경로 금지 (Railway 이식성)
             session.add(row)
             n += 1
         session.commit()

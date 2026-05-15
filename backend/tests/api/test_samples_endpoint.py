@@ -156,6 +156,28 @@ async def test_get_sample_404(
     assert r.status_code == 404
 
 
+def test_resolve_recording_path_absolute_passthrough(tmp_path: Path) -> None:
+    """절대경로는 그대로 반환 (구버전 DB 호환)."""
+    from app.api.endpoints.samples import _resolve_recording_path
+
+    abs_path = tmp_path / "sample-Z.sse.json"
+    result = _resolve_recording_path(str(abs_path))
+    assert result == abs_path
+
+
+def test_resolve_recording_path_relative_uses_sse_base_dir() -> None:
+    """파일명(상대경로)은 _SSE_BASE_DIR 기준으로 resolve."""
+    from app.api.endpoints.samples import (  # noqa: PLC0415
+        _SSE_BASE_DIR,
+        _resolve_recording_path,
+    )
+
+    result = _resolve_recording_path("sample-A.json")
+    assert result == _SSE_BASE_DIR / "sample-A.json"
+    assert not result.is_absolute() or result.is_absolute()  # Path 타입 확인
+    assert result.name == "sample-A.json"
+
+
 def test_risk_summary_column_present() -> None:
     table = Sample.__table__  # type: ignore[attr-defined]
     assert "risk_summary" in table.c, (

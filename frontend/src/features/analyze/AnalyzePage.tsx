@@ -81,7 +81,7 @@ function PageHead({
   cancelling,
   tier1,
 }: {
-  state: Extract<AnalyzeState, { status: "streaming" | "cancel_requested" | "tier1_fake" }>;
+  state: Extract<AnalyzeState, { status: "streaming" | "cancel_requested" | "tier1_fake" | "recorded_replay" }>;
   cancel: () => void;
   cancelling: boolean;
   tier1: boolean;
@@ -215,6 +215,18 @@ export function AnalyzePage() {
       return (
         <div data-testid="page-analyze" className="max-w-6xl mx-auto px-6 py-8">
           <PageHead state={state} cancel={cancel} cancelling={false} tier1={false} />
+          <StageList
+            stage={state.stage}
+            itemsDone={state.itemsDone}
+            itemsTotal={state.itemsTotal}
+            cells={state.cells}
+          />
+        </div>
+      );
+    case "recorded_replay":
+      return (
+        <div data-testid="page-analyze" className="max-w-6xl mx-auto px-6 py-8">
+          <PageHead state={state} cancel={cancel} cancelling={false} tier1={true} />
           <StageList
             stage={state.stage}
             itemsDone={state.itemsDone}

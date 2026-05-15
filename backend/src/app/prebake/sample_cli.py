@@ -4,7 +4,6 @@ usage:
   python -m app.prebake.sample_cli                # default --mock --use-existing-pdf
   python -m app.prebake.sample_cli --rerun-only   # 이미 prebake 된 sample skip
   python -m app.prebake.sample_cli --no-mock      # 실 Upstage 호출 (staging T-S1)
-  python -m app.prebake.sample_cli --sse-only     # TEMP: SSE 녹화만 재캡처, report 보존 (시연 D-3, T14 후 revert)
 
 D-82: 본 chain 의 default 는 mocked Upstage. 실 호출 (--no-mock) 은 시연 D-3
 (2026-05-19) 매뉴얼 staging task 에서.
@@ -14,7 +13,6 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
-import logging
 import sys
 from collections.abc import Iterable
 from datetime import UTC, datetime
@@ -314,40 +312,15 @@ def _get_real_deps() -> tuple[Bm25Indexes, ChromaCollections, Any, frozenset[str
 
 
 async def _process_sample_real(
-    session: Session,
-    sample: dict[str, Any],
-    *,
-    rerun_only: bool,
-    sse_only: bool = False,  # TEMP: 시연 D-3 임시 — T14 후 revert
+    session: Session, sample: dict[str, Any], *, rerun_only: bool
 ) -> DiffResult:
     """실 Upstage 호출 + multiagent 경로 (라이브 pipeline.py 와 동일).
 
     bm25+chroma+law_index+precedents 환경 + .env 필수. 본 chain 의 default
     scope 밖 — CLI 에서 --no-mock 시에만 호출.
-
-    sse_only=True (TEMP): 기존 prebaked_report 가 있을 때만 동작. 분석 pipeline 은
-    그대로 실행(SSE 캡처 목적)하되, done 이벤트의 report_id 를 기존 id 로 강제 교체,
-    DB upsert 및 prebaked_reports.json write 를 skip 한다.
     """
     sid = str(sample["id"])
     report_id = str(sample["prebaked_report_id"])
-
-    # TEMP: sse_only — 기존 report 가 없으면 skip (캡처 대상 없음)
-    preserved_clean_json: str | None = None
-    if sse_only:
-        existing_report = session.exec(
-            select(Report).where(Report.id == report_id)
-        ).first()
-        if existing_report is None:
-            logging.getLogger(__name__).warning(
-                "sse_only: prebaked_report 없음, skip — sample=%s report_id=%s",
-                sid,
-                report_id,
-            )
-            # 기존 report 없으므로 diff 계산 불가 — 빈 결과 반환
-            return compute_diff(sid, {})
-        preserved_clean_json = existing_report.clean_report
-
     if rerun_only and _report_exists(session, report_id):
         existing = session.exec(select(Report).where(Report.id == report_id)).first()
         assert existing is not None
@@ -412,8 +385,6 @@ async def _process_sample_real(
     report = result.report.model_copy(update={"id": report_id})
 
     # DONE stage + done 이벤트 — run_pipeline 의 _complete_pipeline_pending_optin 흐름 모사
-    # TEMP (sse_only): done 이벤트의 report_id 는 기존 prebaked_report_id 로 강제 유지.
-    # report_id == sample["prebaked_report_id"] 이므로 sse_only 여부와 무관하게 동일.
     await publisher.publish(
         report_id,
         StageEvent(
@@ -436,12 +407,7 @@ async def _process_sample_real(
     raw_json = report.model_dump_json()
     party_strings = [v for v in result.parties.values() if v]
     redacted_json = redact_report(raw_json, party_strings)
-
-    if sse_only:
-        # TEMP: DB upsert 및 prebaked_reports.json write skip — 기존 report 보존
-        pass
-    else:
-        _upsert_report(session, report_id, redacted_json)
+    _upsert_report(session, report_id, redacted_json)
 
     # sanity check: stage 와 done 이벤트가 반드시 존재해야 함
     snapshot = publisher.snapshot()
@@ -459,12 +425,7 @@ async def _process_sample_real(
     # SSE 이벤트 녹화를 seed 파일로 저장
     sse_out = _PREBAKED_SSE_DIR / f"{sid}.json"
     dump_recording(snapshot, sse_out, sample_id=sid)
-
-    if sse_only and preserved_clean_json is not None:
-        # TEMP: diff 는 보존된 기존 report 기준으로 계산
-        actual = json.loads(preserved_clean_json)
-    else:
-        actual = json.loads(redacted_json)
+    actual = json.loads(redacted_json)
     return compute_diff(sid, actual)
 
 
@@ -494,7 +455,6 @@ async def _run_samples(
     no_mock: bool,
     rerun_only: bool,
     max_iterations: int,
-    sse_only: bool = False,  # TEMP: 시연 D-3 임시 — T14 후 revert
 ) -> list[DiffResult]:
     """모든 sample 을 단일 event loop 에서 처리.
 
@@ -505,9 +465,7 @@ async def _run_samples(
     for s in samples:
         for _iteration in range(max(1, max_iterations)):
             if no_mock:
-                diff = await _process_sample_real(
-                    session, s, rerun_only=rerun_only, sse_only=sse_only
-                )
+                diff = await _process_sample_real(session, s, rerun_only=rerun_only)
             else:
                 diff = _process_sample_mock(session, s, rerun_only=rerun_only)
             if diff.is_aligned():
@@ -537,24 +495,7 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="실 Upstage 호출 (staging T-S1, D-82). default = mock",
     )
-    # TEMP: 시연 D-3 임시 플래그 — T14 실 녹화 후 revert 예정
-    parser.add_argument(
-        "--sse-only",
-        action="store_true",
-        help=(
-            "TEMP: SSE 녹화만 재캡처. 기존 prebaked_report/prebaked_reports.json 보존. "
-            "--no-mock 강제. --rerun-only 와 mutual exclusive."
-        ),
-    )
     args = parser.parse_args(argv)
-
-    # TEMP: mutual exclusion 검증
-    if args.sse_only and args.rerun_only:
-        parser.error("--sse-only 와 --rerun-only 는 함께 사용할 수 없음")
-
-    # TEMP: --sse-only 는 --no-mock 강제
-    if args.sse_only:
-        args.no_mock = True
 
     init_db()
     samples = _load_samples_yaml()
@@ -567,12 +508,11 @@ def main(argv: list[str] | None = None) -> int:
                 no_mock=args.no_mock,
                 rerun_only=args.rerun_only,
                 max_iterations=args.max_iterations,
-                sse_only=args.sse_only,
             )
         )
         # reports 적재 후 samples 테이블 (FK 제약 만족)
         _seed_samples_table(session, samples)
-        if args.no_mock and not args.sse_only:
+        if args.no_mock:
             n = _export_prebaked_seed(session)
             print(f"OK exported {n} prebaked reports -> {PREBAKED_REPORTS_PATH}")
     table = format_diff_table(results)

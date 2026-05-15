@@ -7,6 +7,9 @@ import type { SseSchema } from "@/api/events";
 import { mapSseEventToAction } from "./sseMapper";
 import type { AnalyzeEvent, AnalyzeState } from "./state";
 
+// comparing stage 이후 events 의 wall-clock 만 가속
+const COMPARING_REPLAY_SPEED = 2;
+
 export function useRecordedStream(
   state: AnalyzeState,
   dispatch: Dispatch<AnalyzeEvent>,
@@ -21,6 +24,15 @@ export function useRecordedStream(
     if (recording === null) return;
 
     const events: SseRecordingEvent[] = recording.events;
+    const comparingTs = (() => {
+      for (const ev of events) {
+        if (ev.type === "stage" && (ev.payload as { stage?: string }).stage === "comparing") {
+          return ev.ts_ms;
+        }
+      }
+      return null;
+    })();
+
     const timers = events.map((ev) =>
       setTimeout(() => {
         // SseRecordingEvent.payload 는 type 필드를 제외한 wire event body
@@ -32,7 +44,9 @@ export function useRecordedStream(
         } else {
           dispatch(action);
         }
-      }, ev.ts_ms),
+      }, comparingTs !== null && ev.ts_ms >= comparingTs
+        ? comparingTs + (ev.ts_ms - comparingTs) / COMPARING_REPLAY_SPEED
+        : ev.ts_ms),
     );
 
     return () => {

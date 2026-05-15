@@ -6,7 +6,7 @@ import { useNavigate } from "react-router-dom";
 
 import { api } from "@/api/client";
 import { ProblemError } from "@/api/problem";
-import type { ConfigResponse } from "@/api/queries";
+import type { ConfigResponse, SampleDetail, SampleMeta } from "@/api/queries";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -122,11 +122,52 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
         /* sessionStorage 제한 환경 무시 */
       }
       if (data.status === "done" && data.report_id && data.report) {
-        qc.setQueryData(["report", data.report_id], data.report);
-        navigate(`/analyze/${data.job_id}`, {
-          replace: true,
-          state: { tier1: true, reportId: data.report_id, fileName: file.name },
-        });
+        const reportId = data.report_id;
+        qc.setQueryData(["report", reportId], data.report);
+        // cache hit 시 prebaked sample 매칭 확인 → 매칭되면 recorded_replay UI 로
+        let matchedSampleId: string | null = null;
+        try {
+          const samples = await qc.fetchQuery<SampleMeta[]>({
+            queryKey: ["samples"],
+            queryFn: async () => {
+              const { data: list } = await api.GET("/api/v1/samples");
+              return list!;
+            },
+          });
+          const match = samples.find((s) => s.prebaked_report_id === reportId);
+          if (match) {
+            const detail = await qc.fetchQuery<SampleDetail>({
+              queryKey: ["sample", match.id],
+              queryFn: async () => {
+                const { data: d } = await api.GET("/api/v1/samples/{sample_id}", {
+                  params: { path: { sample_id: match.id } },
+                });
+                return d!;
+              },
+            });
+            if (detail?.sse_recording) {
+              matchedSampleId = match.id;
+            }
+          }
+        } catch {
+          /* sample 매칭 실패 시 tier1_fake fallback */
+        }
+        if (matchedSampleId) {
+          navigate(`/analyze/sample-${matchedSampleId}`, {
+            replace: true,
+            state: {
+              recordedReplay: true,
+              sampleId: matchedSampleId,
+              reportId,
+              fileName: file.name,
+            },
+          });
+        } else {
+          navigate(`/analyze/${data.job_id}`, {
+            replace: true,
+            state: { tier1: true, reportId, fileName: file.name },
+          });
+        }
       } else {
         navigate(`/analyze/${data.job_id}`, { replace: true });
       }

@@ -18,7 +18,7 @@ def test_verify_id_format_precedents_fail() -> None:
     rows = [{"id": "wrong-format", "dimension_key": "dismissal"}]
     result = verify_id_formats(rows, kind="precedents")
     assert not result.ok
-    assert result.rejected[0]["reason"] == "id format mismatch (expected ^case_\\d+$)"
+    assert result.rejected[0]["reason"] == "id format mismatch (expected ^case_[A-Za-z0-9_]+$)"
 
 
 def test_verify_id_format_stat_pass() -> None:

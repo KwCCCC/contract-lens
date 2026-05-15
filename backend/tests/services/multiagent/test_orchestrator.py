@@ -166,7 +166,8 @@ async def test_compare_cell_verifier_non_pass_keeps_judge_verdict(
     async def fake_verifier(**kw: Any) -> VerifierOut:
         return VerifierOut(verdict="rewrite", flags=["잔여 우려"], rewritten=None)
     async def fake_rewrite(**kw: Any) -> JudgeOut:
-        return kw["judge_out"]
+        judge_out: JudgeOut = kw["judge_out"]
+        return judge_out
 
     monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_a", fake_a)
     monkeypatch.setattr("app.services.multiagent.orchestrator.run_agent_b", fake_b)

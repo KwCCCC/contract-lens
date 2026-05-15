@@ -49,6 +49,7 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://glaw.scourt.go.kr/wsjo/panre/sjo100.do",
         diff_text:
           "수습 6개월·임금 80% 약정에 대해 3개월 초과분의 차액을 임금체불로 인정한 사례가 있습니다.",
+        similar_cases: ["대법원 2017다14375", "광주지법 2020가단5183"],
       },
       stat: {
         relevant: true,
@@ -59,6 +60,12 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://www.moel.go.kr/info/publict/publictDataList.do",
         diff_text:
           "동종 직군 평균 수습 2.4개월, 수습 임금 평균 본봉의 95% — 본 계약은 기간 2.5배, 임금 -15%p 차이.",
+        distribution: [
+          { label: "3개월 이하", value_pct: 74, severity: "green", is_user_position: false },
+          { label: "3-5개월", value_pct: 21, severity: "amber", is_user_position: false },
+          { label: "6개월+", value_pct: 5, severity: "red", is_user_position: true },
+        ],
+        meta_note: "마케팅·콘텐츠 직군 N=412 (2024)",
       },
     },
   },
@@ -106,6 +113,7 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://glaw.scourt.go.kr/wsjo/panre/sjo100.do",
         diff_text:
           "근로기준법 §56 의 가산율을 미달하는 약정은 강행규정 위반으로 효력 인정 받지 못한 사례가 있습니다.",
+        similar_cases: ["대법원 2018다296595", "서울고법 2021나2034123"],
       },
       stat: {
         relevant: true,
@@ -116,6 +124,12 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://www.moel.go.kr/info/publict/publictDataList.do",
         diff_text:
           "5인 이상 사업장 가산수당 50% 명시 비율 92.4% — 30% 명시는 0.7%.",
+        distribution: [
+          { label: "50% 가산 (법정)", value_pct: 78.5, severity: "green", is_user_position: false },
+          { label: "30~50% 가산", value_pct: 16.3, severity: "amber", is_user_position: false },
+          { label: "30% 미만", value_pct: 5.2, severity: "red", is_user_position: true },
+        ],
+        meta_note: "사업체노동력조사 2024",
       },
     },
   },
@@ -154,6 +168,7 @@ const CLAUSES: ClauseCard[] = [
         relevant: false,
         reason:
           "조문 인용 오기 자체로 효력을 부정한 판례는 확인되지 않습니다.",
+        similar_cases: ["대법원 2019다213132", "서울중앙지법 2022가합504789"],
       },
       stat: {
         relevant: true,
@@ -164,6 +179,12 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://www.moel.go.kr/info/publict/publictDataList.do",
         diff_text:
           "정형 근로계약서에서 연차 근거를 §60 으로 인용한 비율은 99.6%, §56 으로 인용한 사례는 0.2% 미만입니다.",
+        distribution: [
+          { label: "법정 15일 보장", value_pct: 82.4, severity: "green", is_user_position: false },
+          { label: "차감 약정", value_pct: 14.1, severity: "amber", is_user_position: true },
+          { label: "휴가 박탈", value_pct: 3.5, severity: "red", is_user_position: false },
+        ],
+        meta_note: "근로자휴가조사 2023 (문체부)",
       },
     },
   },
@@ -216,6 +237,7 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://glaw.scourt.go.kr/wsjo/panre/sjo100.do",
         diff_text:
           "경영상 필요라도 해고예고 절차를 면제한다는 약정은 강행규정 위반으로 효력 인정 받지 못한 사례가 있습니다.",
+        similar_cases: ["서울행정법원 2019구합54891", "부산고등법원 2020나10543"],
       },
       stat: {
         relevant: true,
@@ -226,6 +248,12 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://www.moel.go.kr/info/publict/publictDataList.do",
         diff_text:
           "30일 해고예고 명시 87.0%, '즉시 해지' 명시 1.2% — 본 계약은 하위 1.2% 군에 속합니다.",
+        distribution: [
+          { label: "30일 예고 명시", value_pct: 87, severity: "green", is_user_position: false },
+          { label: "예고 단축", value_pct: 11.8, severity: "amber", is_user_position: false },
+          { label: "즉시 해지", value_pct: 1.2, severity: "red", is_user_position: true },
+        ],
+        meta_note: "고용노동부 근로계약서 실태조사 2024 (N=12,500)",
       },
     },
   },
@@ -275,6 +303,7 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://glaw.scourt.go.kr/wsjo/panre/sjo100.do",
         diff_text:
           "보상 없이 2년을 초과하는 광범위 경업금지 약정은 효력 인정 받지 못한 사례가 있습니다.",
+        similar_cases: ["대법원 2020다247968", "서울고법 2019나2034567"],
       },
       stat: {
         relevant: true,
@@ -285,6 +314,12 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://www.moel.go.kr/info/publict/publictDataList.do",
         diff_text:
           "동종 직군 평균 경업금지 기간 0.8년, 손해배상 명시 비율 11% — 본 계약은 기간 6.25배.",
+        distribution: [
+          { label: "미약정", value_pct: 57.2, severity: "green", is_user_position: false },
+          { label: "약정 (1년 이하)", value_pct: 30.5, severity: "amber", is_user_position: true },
+          { label: "약정 (1년+)", value_pct: 12.3, severity: "red", is_user_position: false },
+        ],
+        meta_note: "고용노동부 근로계약서 실태조사 2024",
       },
     },
   },
@@ -328,6 +363,7 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://glaw.scourt.go.kr/wsjo/panre/sjo100.do",
         diff_text:
           "통상임금 기준 퇴직금 약정은 근퇴법에 미달하여 효력 인정 받지 못한 사례가 있습니다.",
+        similar_cases: ["대법원 2018다243089", "서울행정법원 2020구합73456"],
       },
       stat: {
         relevant: true,
@@ -338,6 +374,12 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://www.moel.go.kr/info/publict/publictDataList.do",
         diff_text:
           "정규직 평균임금/통상임금 격차 평균 12.7% — 본 계약 적용 시 1년차 퇴직금 약 36만원 손실 추정.",
+        distribution: [
+          { label: "30일분 이상 적립", value_pct: 84.7, severity: "green", is_user_position: false },
+          { label: "적립 부족", value_pct: 11.5, severity: "amber", is_user_position: false },
+          { label: "미적립", value_pct: 3.8, severity: "red", is_user_position: true },
+        ],
+        meta_note: "퇴직연금 도입현황 (금감원) 2024",
       },
     },
   },
@@ -385,6 +427,7 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://glaw.scourt.go.kr/wsjo/panre/sjo100.do",
         diff_text:
           "퇴사 시 위약금 약정은 §20 위반으로 효력 인정 받지 못한 사례가 있습니다.",
+        similar_cases: ["대법원 2018다278996", "서울고법 2020나5678"],
       },
       stat: {
         relevant: true,
@@ -395,6 +438,12 @@ const CLAUSES: ClauseCard[] = [
         source_url: "https://www.moel.go.kr/info/publict/publictDataList.do",
         diff_text:
           "퇴사 위약금 조항 포함률 4.1% — 대부분 강행규정 위반으로 효력이 인정되지 않습니다.",
+        distribution: [
+          { label: "위약금 없음", value_pct: 95.9, severity: "green", is_user_position: false },
+          { label: "약정 (효력 인정)", value_pct: 1.8, severity: "amber", is_user_position: false },
+          { label: "약정 (효력 부정)", value_pct: 2.3, severity: "red", is_user_position: true },
+        ],
+        meta_note: "대법원 판례 메타분석 2024 (N=3,200)",
       },
     },
   },

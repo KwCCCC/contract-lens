@@ -16,20 +16,20 @@ const KIND_TONE: Record<
   { bg: string; border: string; dot: string; text: string }
 > = {
   standard: {
-    bg: "bg-emerald-50/50",
-    border: "border-emerald-100",
+    bg: "bg-emerald-50",
+    border: "border-emerald-200",
     dot: "bg-risk-green",
     text: "text-risk-green",
   },
   stat: {
-    bg: "bg-amber-50/50",
-    border: "border-amber-100",
+    bg: "bg-amber-50",
+    border: "border-amber-200",
     dot: "bg-risk-amber",
     text: "text-risk-amber",
   },
   precedent: {
-    bg: "bg-red-50/50",
-    border: "border-red-100",
+    bg: "bg-red-50",
+    border: "border-red-200",
     dot: "bg-risk-red",
     text: "text-risk-red",
   },

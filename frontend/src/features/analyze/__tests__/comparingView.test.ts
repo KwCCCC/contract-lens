@@ -1,9 +1,8 @@
 import { describe, expect, test } from "vitest";
 
-import type { CellSlice } from "../agentState";
+import type { AgentSlice, CellSlice } from "../agentState";
 import { emptyAgentSlice } from "../agentState";
 import { splitCells, readableAgentText, doneCellOutcome, doneCellLabel } from "../comparingView";
-import type { AgentSlice } from "../agentState";
 
 function cell(over: Partial<CellSlice>): CellSlice {
   return {

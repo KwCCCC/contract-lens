@@ -53,7 +53,10 @@ export function agentDisplayText(slice: AgentSlice): string {
 
 export type DoneCellOutcome = "completed" | "failed";
 
-/** 완료 셀의 분기 outcome — agent 단위 실패가 하나라도 있으면 failed, 아니면 completed */
+/**
+ * 완료 셀의 분기 outcome — agent 단위 실패가 하나라도 있으면 failed, 아니면 completed.
+ * @param cell — `cell.status === "done"` 인 셀만 전달 (호출 측이 splitCells 로 분리)
+ */
 export function doneCellOutcome(cell: CellSlice): DoneCellOutcome {
   const anyFailed = AGENT_ORDER.some((id) => cell.agents[id].status === "failed");
   return anyFailed ? "failed" : "completed";

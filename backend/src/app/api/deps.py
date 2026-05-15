@@ -1,4 +1,5 @@
 import hmac
+import re
 from pathlib import Path
 from typing import Annotated, cast
 
@@ -15,9 +16,15 @@ from app.sse.pubsub import SsePublisher
 
 async def verify_origin(request: Request) -> None:
     allowed: list[str] = getattr(request.app.state, "allowed_origins", [])
+    regex: str | None = getattr(request.app.state, "allowed_origin_regex", None)
     origin = request.headers.get("origin") or request.headers.get("referer")
-    if origin is None or not any(origin.startswith(o) for o in allowed):
+    if origin is None:
         raise HTTPException(status_code=403, detail="forbidden_origin")
+    if any(origin.startswith(o) for o in allowed):
+        return
+    if regex and re.match(regex, origin):
+        return
+    raise HTTPException(status_code=403, detail="forbidden_origin")
 
 
 async def verify_admin_token(

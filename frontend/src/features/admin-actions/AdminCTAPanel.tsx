@@ -28,10 +28,7 @@ export function AdminCTAPanel({ report }: Props) {
       {/* 정적 헤더 */}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-slate-200 bg-slate-100 px-5 py-[13px]">
         <span className="text-[13px] font-bold text-ink-900">
-          이미 서명한 계약서라면
-        </span>
-        <span className="text-[11.5px] text-slate-500">
-          서명 후에도 할 수 있는 행정 처리가 있습니다
+          이 계약서, 이미 서명하셨나요?
         </span>
       </div>
 

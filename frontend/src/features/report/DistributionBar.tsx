@@ -9,10 +9,16 @@ const TRACK_BG: Record<"green" | "amber" | "red", string> = {
   red: "bg-red-100",
 };
 
-const FILL_BG: Record<"green" | "amber" | "red", string> = {
+const FILL_BG_USER: Record<"green" | "amber" | "red", string> = {
   green: "bg-risk-green",
   amber: "bg-risk-amber",
   red: "bg-risk-red",
+};
+
+const FILL_BG_DIM: Record<"green" | "amber" | "red", string> = {
+  green: "bg-risk-green/60",
+  amber: "bg-risk-amber/60",
+  red: "bg-risk-red/60",
 };
 
 export function DistributionBar({ points }: { points: DistributionPoint[] }) {
@@ -20,7 +26,7 @@ export function DistributionBar({ points }: { points: DistributionPoint[] }) {
     <div data-testid="distribution-bar" className="space-y-1.5 mt-3">
       {points.map((p, idx) => {
         const sev = p.severity as "green" | "amber" | "red";
-        const fillOpacity = p.is_user_position ? "" : "/60";
+        const fillClass = p.is_user_position ? FILL_BG_USER[sev] : FILL_BG_DIM[sev];
         return (
           <div key={idx} className="flex items-center gap-2">
             <span
@@ -36,7 +42,7 @@ export function DistributionBar({ points }: { points: DistributionPoint[] }) {
             <div className={cn("flex-1 h-2 rounded-full overflow-hidden", TRACK_BG[sev])}>
               <div
                 data-testid={`bar-fill-${idx}`}
-                className={cn("h-full rounded-full", `${FILL_BG[sev]}${fillOpacity}`)}
+                className={cn("h-full rounded-full", fillClass)}
                 style={{ width: `${p.value_pct}%` }}
               />
             </div>

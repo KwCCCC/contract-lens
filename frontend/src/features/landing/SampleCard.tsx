@@ -98,6 +98,7 @@ export function SampleCard({ sample, delay = 0 }: Props) {
             });
             return data!;
           },
+          staleTime: 0,
         }),
         qc.prefetchQuery({
           queryKey: ["report", reportId],
@@ -107,6 +108,7 @@ export function SampleCard({ sample, delay = 0 }: Props) {
             });
             return data!;
           },
+          staleTime: 0,
         }),
       ]);
 

@@ -9,6 +9,7 @@ from sqlalchemy import func
 from sqlmodel import Session, select
 
 from app.api.deps import get_task_manager, verify_admin_token
+from app.cache import repository as cache_repo
 from app.db import get_session
 from app.models.cost_event import CostEvent
 from app.models.job import Job, JobStatus
@@ -251,3 +252,18 @@ def get_health_snapshot(
         recent_errors=recent_errors,
         per_api_stats=per_api_stats,
     )
+
+
+class CacheClearResponse(BaseModel):
+    deleted: int = Field(..., description="삭제된 cache_entries 행 수")
+
+
+@router.post(
+    "/cache/clear",
+    response_model=CacheClearResponse,
+    operation_id="admin_clear_cache",
+)
+def clear_cache(session: SessionDep) -> CacheClearResponse:
+    deleted = cache_repo.clear_all(session)
+    session.commit()
+    return CacheClearResponse(deleted=deleted)

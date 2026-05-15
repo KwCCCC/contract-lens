@@ -2,6 +2,7 @@ import { Loader2 } from "lucide-react";
 
 import { AdminAuthGate } from "./AdminAuthGate";
 import { AdminKpiCards } from "./AdminKpiCards";
+import { CacheClearPanel } from "./CacheClearPanel";
 import { DonutChart } from "./DonutChart";
 import { PerApiStatsTable } from "./PerApiStatsTable";
 import { RecentErrors } from "./RecentErrors";
@@ -54,6 +55,7 @@ function AdminDashboard() {
       <section className="bg-white border border-slate-200 rounded-lg p-5">
         <RecentErrors errors={snapshot.recent_errors} />
       </section>
+      <CacheClearPanel />
     </div>
   );
 }

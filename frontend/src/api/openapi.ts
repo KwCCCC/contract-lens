@@ -4,6 +4,23 @@
  */
 
 export interface paths {
+    "/api/v1/admin/cache/clear": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Clear Cache */
+        post: operations["admin_clear_cache"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/cost-distribution": {
         parameters: {
             query?: never;
@@ -269,6 +286,14 @@ export interface components {
             consent_acknowledged: boolean;
             /** File */
             file: string;
+        };
+        /** CacheClearResponse */
+        CacheClearResponse: {
+            /**
+             * Deleted
+             * @description 삭제된 cache_entries 행 수
+             */
+            deleted: number;
         };
         /** ClauseCard */
         ClauseCard: {
@@ -683,6 +708,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    admin_clear_cache: {
+        parameters: {
+            query?: never;
+            header?: {
+                "X-Admin-Token"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CacheClearResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     admin_get_cost_distribution: {
         parameters: {
             query?: never;

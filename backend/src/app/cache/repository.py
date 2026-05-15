@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from sqlalchemy import delete
 from sqlmodel import Session, select
 
 from app.models import CacheEntry, Report
@@ -24,3 +25,8 @@ def increment_hit_count(session: Session, *, sha: str) -> None:
         return
     entry.hit_count += 1
     session.add(entry)
+
+
+def clear_all(session: Session) -> int:
+    result = session.exec(delete(CacheEntry))
+    return int(result.rowcount or 0)

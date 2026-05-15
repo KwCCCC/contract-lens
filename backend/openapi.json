@@ -20,6 +20,20 @@
         "title": "Body_create_job_api_v1_jobs_post",
         "type": "object"
       },
+      "CacheClearResponse": {
+        "properties": {
+          "deleted": {
+            "description": "삭제된 cache_entries 행 수",
+            "title": "Deleted",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted"
+        ],
+        "title": "CacheClearResponse",
+        "type": "object"
+      },
       "ClauseCard": {
         "additionalProperties": false,
         "properties": {
@@ -1038,6 +1052,55 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/admin/cache/clear": {
+      "post": {
+        "operationId": "admin_clear_cache",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Admin-Token",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Admin-Token"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CacheClearResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Clear Cache",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/api/v1/admin/cost-distribution": {
       "get": {
         "operationId": "admin_get_cost_distribution",

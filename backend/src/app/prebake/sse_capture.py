@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 from time import monotonic
 
 from app.api.schemas.sse_recording import SseRecording, SseRecordingEvent
@@ -49,3 +51,18 @@ class RecordingPublisher(SsePublisher):
             duration_ms=duration,
             events=list(self._events),
         )
+
+
+def dump_recording(recording: SseRecording, out_path: Path, *, sample_id: str) -> None:
+    payload = {
+        "sample_id": sample_id,
+        **recording.model_dump(mode="json"),
+    }
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+def load_recording_from_path(path: Path) -> SseRecording:
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    raw.pop("sample_id", None)
+    return SseRecording.model_validate(raw)

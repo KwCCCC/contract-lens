@@ -133,6 +133,7 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
               const { data: list } = await api.GET("/api/v1/samples");
               return list!;
             },
+            staleTime: 0,
           });
           const match = samples.find((s) => s.prebaked_report_id === reportId);
           if (match) {
@@ -144,6 +145,7 @@ export function UploadModal({ open, onClose, config }: UploadModalProps) {
                 });
                 return d!;
               },
+              staleTime: 0,
             });
             if (detail?.sse_recording) {
               matchedSampleId = match.id;

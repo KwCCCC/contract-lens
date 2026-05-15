@@ -6,7 +6,7 @@ from app.services.multiagent.agent_b import _build_tool_registry
 
 
 @pytest.mark.asyncio
-async def test_lookup_statistics_includes_guide_header():
+async def test_lookup_statistics_includes_guide_header() -> None:
     context = {
         "stats": [{"document_text": "probation | 수습기간 중앙값=60일 | narrative_type=distribution | IT (2024)"}],
         "precedents": [],

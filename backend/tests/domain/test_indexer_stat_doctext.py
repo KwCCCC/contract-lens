@@ -4,7 +4,7 @@ from app.domain.indexer import _format_stat_document_text
 from app.domain.seed_schemas import StatSeed
 
 
-def test_doc_text_contains_primary_key_label_and_value():
+def test_doc_text_contains_primary_key_label_and_value() -> None:
     row = StatSeed(
         id="stat-fixed_term_ratio-2024",
         dimension_key="contract_period",
@@ -20,7 +20,7 @@ def test_doc_text_contains_primary_key_label_and_value():
     assert "%" in text
 
 
-def test_doc_text_fallback_when_primary_key_missing():
+def test_doc_text_fallback_when_primary_key_missing() -> None:
     row = StatSeed(
         id="stat-x-2024",
         dimension_key="contract_period",
@@ -33,7 +33,7 @@ def test_doc_text_fallback_when_primary_key_missing():
     assert "통계 자료 부족" in text or "primary_key 없음" in text
 
 
-def test_doc_text_unknown_dim_falls_back_to_legacy_format():
+def test_doc_text_unknown_dim_falls_back_to_legacy_format() -> None:
     # validation bypass: unknown_dim 은 DIMENSION_META 에 없어서 Pydantic reject 됨
     row = StatSeed.model_construct(
         id="stat-unknown-2024",

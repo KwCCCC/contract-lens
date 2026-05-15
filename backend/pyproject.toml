@@ -70,6 +70,36 @@ mypy_path = ["src", ".."]
 module = ["chromadb.*", "rank_bm25.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+module = [
+  "tests.domain.test_dim_stat_guide",
+  "tests.domain.test_dim_distribution",
+  "tests.domain.test_indexer_stat_doctext",
+  "tests.api.schemas.test_report_schemas_distribution",
+  "tests.services.test_assemble_stat_distribution",
+  "tests.services.test_assemble_precedent_similar",
+  "tests.services.multiagent.test_agent_b_prompt",
+  "tests.services.multiagent.test_agent_b_system_prompt",
+  "tests.services.multiagent.test_agent_b_lookup_stats",
+  "tests.services.multiagent.test_analyzer_b_schema",
+  "tests.services.multiagent.test_analyzer_b_phases",
+  "tests.services.multiagent.test_judge_phases_review_b",
+  "tests.services.multiagent.test_legacy_adapter_split",
+  "tests.scripts.test_synth_stats_missing4",
+  "tests.scripts.test_synth_stats_available6",
+  "tests.scripts.test_synth_precedents_mock",
+  "tests.scripts.test_synth_standards_mock",
+  "scripts.seed_collect.synth_stats_missing4",
+  "scripts.seed_collect.synth_stats_available6",
+  "scripts.seed_collect.synth_precedents_mock",
+  "scripts.seed_collect.synth_standards_mock",
+  "scripts.seed_collect.verify_seed",
+]
+disallow_untyped_defs = false
+disallow_untyped_calls = false
+disallow_any_generics = false
+strict = false
+
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]

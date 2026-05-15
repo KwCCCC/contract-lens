@@ -4,7 +4,7 @@ from pydantic import ValidationError
 from app.services.multiagent.schemas import AnalyzerBOut, CaseLawCite
 
 
-def test_analyzer_b_out_requires_two_rationales():
+def test_analyzer_b_out_requires_two_rationales() -> None:
     out = AnalyzerBOut(
         sample_size=10,
         sample_match_pct=11.8,
@@ -16,28 +16,27 @@ def test_analyzer_b_out_requires_two_rationales():
     assert out.precedent_rationale.startswith("대법원")
 
 
-def test_analyzer_b_out_rejects_legacy_rationale_field():
+def test_analyzer_b_out_rejects_legacy_rationale_field() -> None:
     with pytest.raises(ValidationError):
         AnalyzerBOut(
             sample_size=10,
             sample_match_pct=11.8,
             cited_cases=[],
-            rationale="legacy 단일 필드",  # extra="forbid" 라 거부
+            rationale="legacy 단일 필드",  # type: ignore[call-arg]
         )
 
 
-def test_analyzer_b_out_requires_both_rationales():
+def test_analyzer_b_out_requires_both_rationales() -> None:
     with pytest.raises(ValidationError):
-        AnalyzerBOut(
+        AnalyzerBOut(  # type: ignore[call-arg]
             sample_size=10,
             sample_match_pct=11.8,
             cited_cases=[],
             stat_rationale="only stat",
-            # precedent_rationale 누락
         )
 
 
-def test_analyzer_b_out_empty_cited_cases_default():
+def test_analyzer_b_out_empty_cited_cases_default() -> None:
     out = AnalyzerBOut(
         sample_size=0,
         sample_match_pct=0.0,

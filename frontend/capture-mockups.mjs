@@ -20,7 +20,8 @@ const ctx = await browser.newContext({
 });
 
 const cropSelectors = {
-  "01-upload.html": "section.hero .cta-row",
+  "01-upload.html": { selector: "section.hero .cta-row", out: "01-upload-top.png", buffer: 32 },
+  "07-report.html": { selector: ".risk-card", out: "07-report-top.png", buffer: 24 },
 };
 
 const PROD_URL = "https://contract-magnifier-frontend.vercel.app/";
@@ -33,19 +34,30 @@ for (const html of htmls) {
   await page.goto(url, { waitUntil: "networkidle" });
   const png = html.replace(/\.html$/, ".png");
 
-  const cropSelector = cropSelectors[html];
-  if (cropSelector) {
-    const cutY = await page.evaluate((sel) => {
-      const el = document.querySelector(sel);
+  if (html === "07-report.html") {
+    // 좌측 계약서 원본 박스를 우측 risk-list 높이에 맞춰 잘라 잔여 텍스트 제거
+    await page.evaluate(() => {
+      const right = document.querySelector(".risk-list");
+      const left = document.querySelector("aside .clause-viewer");
+      if (right && left) {
+        const h = right.getBoundingClientRect().height;
+        left.style.maxHeight = `${Math.ceil(h)}px`;
+        left.style.overflow = "hidden";
+      }
+    });
+  }
+
+  const crop = cropSelectors[html];
+  if (crop) {
+    const cutY = await page.evaluate(({ selector, buffer }) => {
+      const els = document.querySelectorAll(selector);
+      const el = els[els.length - 1];
       if (!el) return 0;
       const r = el.getBoundingClientRect();
-      return Math.ceil(r.top + window.scrollY + r.height + 32);
-    }, cropSelector);
+      return Math.ceil(r.top + window.scrollY + r.height + buffer);
+    }, crop);
     await page.setViewportSize({ width: VW, height: cutY });
-    await page.screenshot({ path: resolve(tmpDir, "01-upload-top.png"), fullPage: false });
-  } else if (html === "07-report.html") {
-    // mockup 부분만 tmp 에 저장 (compose 단계에서 production 카드 이어붙임)
-    await page.screenshot({ path: resolve(tmpDir, "07-report-top.png"), fullPage: true });
+    await page.screenshot({ path: resolve(tmpDir, crop.out), fullPage: false });
   } else {
     await page.screenshot({ path: resolve(demoDir, png), fullPage: true });
   }
@@ -128,27 +140,14 @@ for (const html of htmls) {
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(1000);
 
-  // "이 계약서, 이미 서명하셨나요?" 카드 top y 좌표
-  const cutY = await page.evaluate(() => {
-    const headings = [...document.querySelectorAll("*")].filter(
-      (el) => el.children.length === 0 && el.textContent?.trim() === "이 계약서, 이미 서명하셨나요?",
-    );
-    if (!headings.length) return null;
-    let card = headings[0];
-    for (let i = 0; i < 6 && card.parentElement; i++) {
-      card = card.parentElement;
-      if (card.offsetWidth > 600) break;
-    }
-    const r = card.getBoundingClientRect();
-    return Math.max(0, Math.floor(r.top + window.scrollY - 24));
-  });
-
-  if (cutY == null) {
-    console.warn("'이 계약서, 이미 서명하셨나요?' 카드 못 찾음 — 07-report.png 그대로 둠");
+  const panel = page.locator('[data-testid="admin-cta-panel"]');
+  if ((await panel.count()) === 0) {
+    console.warn("admin-cta-panel 못 찾음 — 07-report.png 그대로 둠");
   } else {
-    await page.screenshot({ path: resolve(tmpDir, "07-report-prod.png"), fullPage: true });
-    writeFileSync(resolve(tmpDir, "07-report-cut.txt"), String(cutY * SCALE));
-    console.log("captured prod report, cutY(css px)=", cutY);
+    await panel.first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(500);
+    await panel.first().screenshot({ path: resolve(tmpDir, "07-report-cta.png") });
+    console.log("captured admin-cta-panel");
   }
   await page.close();
 }

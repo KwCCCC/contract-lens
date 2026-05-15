@@ -35,11 +35,27 @@ compose(
     DEMO / "01-upload.png",
 )
 
-# 2. 리포트 화면 (mockup top + production '이 계약서, 이미 서명하셨나요?' 부터)
-report_top = TMP / "07-report-top.png"
-report_prod = TMP / "07-report-prod.png"
-report_cut = TMP / "07-report-cut.txt"
-if report_top.exists() and report_prod.exists() and report_cut.exists():
-    compose(report_top, report_prod, report_cut, DEMO / "07-report.png")
+# 2. 리포트 화면 (mockup top + admin-cta-panel element 스크린샷)
+report_top_p = TMP / "07-report-top.png"
+report_cta_p = TMP / "07-report-cta.png"
+if report_top_p.exists() and report_cta_p.exists():
+    top = Image.open(report_top_p).convert("RGB")
+    cta = Image.open(report_cta_p).convert("RGB")
+
+    # cta panel 폭이 mockup 폭보다 좁으면 좌우 여백 두고 가운데 정렬
+    if cta.width > top.width:
+        new_h = round(cta.height * top.width / cta.width)
+        cta = cta.resize((top.width, new_h), Image.LANCZOS)
+
+    pad_top = 48   # mockup 마지막 카드와 cta 사이 여백
+    pad_bottom = 48
+    canvas_h = top.height + pad_top + cta.height + pad_bottom
+    out = Image.new("RGB", (top.width, canvas_h), (245, 246, 248))
+    out.paste(top, (0, 0))
+    x = (top.width - cta.width) // 2
+    out.paste(cta, (x, top.height + pad_top))
+    out_path = DEMO / "07-report.png"
+    out.save(out_path, optimize=True)
+    print(f"wrote {out_path} ({out.width}x{out.height})")
 else:
-    print("skip 07-report compose (prod 또는 mockup top 캡처 없음)")
+    print("skip 07-report compose (cta panel 또는 mockup top 캡처 없음)")

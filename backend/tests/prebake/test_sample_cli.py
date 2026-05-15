@@ -370,3 +370,124 @@ def test_no_mock_sanity_check_raises_when_no_stage(
             raise RuntimeError(
                 "녹화에 stage 이벤트가 없음: sample=dummy, events=0"
             )
+
+
+# TEMP: 시연 D-3 임시 테스트 (--sse-only 모드) — T14 후 revert
+
+
+def test_sse_only_preserves_existing_report(
+    _patch_engine: Engine, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """--sse-only: 기존 prebaked_report 를 보존한 채 SSE 녹화 파일만 생성한다.
+
+    - seed/prebaked_sse/<sid>.json 이 생성됨
+    - done 이벤트의 report_id == 기존 prebaked_report_id
+    - DB 의 기존 report row 가 갱신되지 않음 (clean_report 필드 불변)
+    - prebaked_reports.json 파일이 변경되지 않음
+    """
+    sse_out_dir = tmp_path / "prebaked_sse"
+    monkeypatch.setattr(sample_cli, "_PREBAKED_SSE_DIR", sse_out_dir)
+
+    # prebaked_reports.json 파일을 tmp 로 대체하여 변경 여부를 추적
+    prebaked_reports_path = tmp_path / "prebaked_reports.json"
+    prebaked_reports_path.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(sample_cli, "PREBAKED_REPORTS_PATH", prebaked_reports_path)
+
+    # mock 모드로 4개 report 를 먼저 적재 (기존 prebaked_report 역할)
+    assert sample_cli.main([]) == 0
+
+    # 적재 직후 report clean_report 값을 snapshot
+    with Session(_patch_engine) as s:
+        original_clean: dict[str, str] = {
+            r.id: r.clean_report
+            for r in s.exec(select(Report)).all()
+        }
+
+    # prebaked_reports.json 초기 내용 snapshot
+    initial_prebaked_content = prebaked_reports_path.read_text(encoding="utf-8")
+
+    # _fake_analyze 는 새로운 분석 결과(다른 report) 를 반환 — sse_only 가 이를 무시해야 함
+    async def _fake_analyze(
+        pdf_path: Path,
+        bm25: object,
+        chroma: object,
+        *,
+        original_filename: str,
+        on_stage_enter: object = None,
+        on_retrieve_item_start: object = None,
+        on_retrieve_item_done: object = None,
+        on_compare_item_start: object = None,
+        on_compare_item_done: object = None,
+        law_index: object = None,
+        case_no_set: object = None,
+        broadcaster: object = None,
+    ) -> SimpleNamespace:
+        if on_stage_enter is not None:
+            from app.models.job import JobStage as _JobStage
+            for stage in (_JobStage.PARSING, _JobStage.ASSEMBLING):
+                await on_stage_enter(stage)  # type: ignore[misc]
+        sid = pdf_path.stem
+        # 고의로 다른 report_id 로 빌드 — sse_only 가 기존 id 로 교체해야 함
+        return SimpleNamespace(
+            report=sample_cli._build_mock_report(sid, f"NEW_rpt_{sid}"),
+            parties=sample_cli._PARTY_INFO[sid],
+        )
+
+    monkeypatch.setattr(sample_cli, "analyze_to_clean_report", _fake_analyze)
+    monkeypatch.setattr(
+        sample_cli, "_get_real_deps", lambda: (None, None, None, frozenset())
+    )
+
+    rc = sample_cli.main(["--sse-only"])
+    assert rc == 0
+
+    # SSE 녹화 파일 생성 확인
+    assert sse_out_dir.is_dir()
+    expected_sids = {
+        "sample-1-normal",
+        "sample-2-warn",
+        "sample-3-violation",
+        "sample-4-live",
+    }
+    written_sids = {p.stem for p in sse_out_dir.glob("*.json")}
+    assert written_sids == expected_sids
+
+    # samples.yaml 에서 실제 prebaked_report_id 를 로드하여 검증에 사용
+    sid_to_report_id: dict[str, str] = {
+        str(s["id"]): str(s["prebaked_report_id"])
+        for s in sample_cli._load_samples_yaml()
+    }
+
+    # done 이벤트의 report_id == 기존 prebaked_report_id 확인
+    for json_file in sse_out_dir.glob("*.json"):
+        data = json.loads(json_file.read_text(encoding="utf-8"))
+        sid = data["sample_id"]
+        done_events = [ev for ev in data["events"] if ev["type"] == "done"]
+        assert done_events, f"{json_file.name}: done 이벤트 없음"
+        actual_report_id = done_events[0]["payload"]["report_id"]
+        expected_report_id = sid_to_report_id[sid]
+        assert actual_report_id == expected_report_id, (
+            f"{sid}: done.report_id={actual_report_id!r}, 기대={expected_report_id!r}"
+        )
+
+    # DB 기존 report row 가 갱신되지 않았음을 확인
+    with Session(_patch_engine) as s:
+        for rid, orig_clean in original_clean.items():
+            row = s.exec(select(Report).where(Report.id == rid)).first()
+            assert row is not None, f"report {rid} 사라짐"
+            assert row.clean_report == orig_clean, f"report {rid} clean_report 변경됨"
+
+    # prebaked_reports.json 내용이 변경되지 않았음을 확인
+    final_prebaked_content = prebaked_reports_path.read_text(encoding="utf-8")
+    assert final_prebaked_content == initial_prebaked_content, (
+        "sse_only 모드에서 prebaked_reports.json 이 변경됨"
+    )
+
+
+def test_sse_only_and_rerun_only_are_mutually_exclusive(
+    _patch_engine: Engine,
+) -> None:
+    """--sse-only 와 --rerun-only 를 동시에 지정하면 에러를 반환해야 한다."""
+    with pytest.raises(SystemExit) as exc_info:
+        sample_cli.main(["--sse-only", "--rerun-only"])
+    assert exc_info.value.code != 0
